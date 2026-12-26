@@ -20,9 +20,9 @@ LEVELS = {
 # Paintings that are already a whole map. `k`: how many times bigger. `pad`: black added left and right. Shapes are points on the painting.
 CITY = [(455,155),(455,275),(570,340),(750,375),(930,375),(1080,350),(1220,275),(1232,170),(1232,0),(455,0)]
 WHOLE = {
-  'map-0': dict(pic='map-market', k=5/3, fade=95, dry=[[(180,430),(200,325),(285,215),(450,135),(645,85),(780,60),(840,48),(900,60),(1035,85),(1230,135),(1390,215),(1478,305),(1502,430),(1502,555),(1400,730),(1180,840),(935,882),(948,944),(732,944),(745,882),(500,838),(285,732),(180,560)]]),
-  'map-0-tall': dict(pic='map-market-tall', k=1.1, pad=1021, fade=240, dry=[[(33,690),(90,535),(190,415),(335,336),(420,318),(472,304),(530,318),(608,336),(752,415),(852,535),(908,690),(912,865),(842,1130),(705,1300),(548,1400),(642,1680),(300,1680),(396,1400),(230,1300),(98,1130),(33,865)]]),
-  'map-1': dict(pic='map-ring-1', k=5/3, never=[CITY, [(0,0),(1680,0),(1680,221),(0,221)]],
+  'map-0': dict(pic='map-market-dark', k=5/3, fade=95, dry=[[(180,430),(200,325),(285,215),(450,135),(645,85),(780,60),(840,48),(900,60),(1035,85),(1230,135),(1390,215),(1478,305),(1502,430),(1502,555),(1400,730),(1180,840),(935,882),(948,944),(732,944),(745,882),(500,838),(285,732),(180,560)]]),
+  'map-0-tall': dict(pic='map-market-tall-dark', k=1.1, pad=1021, fade=240, dry=[[(33,690),(90,535),(190,415),(335,336),(420,318),(472,304),(530,318),(608,336),(752,415),(852,535),(908,690),(912,865),(842,1130),(705,1300),(548,1400),(642,1680),(300,1680),(396,1400),(230,1300),(98,1130),(33,865)]]),
+  'map-1': dict(pic='map-ring-1-dark', k=5/3, never=[CITY, [(0,0),(1680,0),(1680,221),(0,221)]],
     sea=[[(0,221),(300,221),(255,285),(200,285),(170,275),(110,275),(80,305),(150,330),(240,322),(120,352),(60,372),(0,374)], [(1370,221),(1680,221),(1680,314),(1600,305),(1588,262),(1505,262),(1490,296),(1455,308),(1430,300),(1430,280),(1375,258)],
          [(0,600),(95,700),(270,790),(500,852),(735,905),(810,905),(820,944),(0,944)], [(945,905),(1170,862),(1360,775),(1550,700),(1680,610),(1680,944),(862,944),(870,905)]],
     water=[[(290,328),(320,335),(345,378),(330,398),(300,360)], [(352,405),(395,405),(505,450),(495,482),(440,465),(370,432)], [(535,478),(560,464),(660,490),(690,480),(745,510),(700,575),(655,625),(615,652),(560,610),(610,560),(652,510)], [(505,650),(575,650),(560,695),(505,742),(425,728),(470,690)], [(715,455),(745,410),(798,410),(762,470)],
@@ -69,7 +69,7 @@ def whole(name, pic, k, dry=(), sea=(), never=(), water=(), pools=(), pad=0, fad
     blue = nd.gaussian_filter(a[..., 2] - a[..., 0], 2); land = np.ones((ph, pw), bool); inside = np.full((ph, pw), 1.); solid = lambda m, n: nd.binary_dilation(nd.binary_opening(nd.binary_closing(m, iterations=4), iterations=3), iterations=n)
     if dry: land = f(dry) | solid(lum > 62, 3)                                        # the city, and the drowned houses that still stand out of the water
     if sea:
-        out = f(sea) & ~solid(lum > 78, 2); canal = f(water) | f([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in pools]); canal &= nd.binary_opening(nd.binary_closing(blue > 9, iterations=3), iterations=1); land = ~(out | canal)
+        out = f(sea) & ~solid(lum > 78, 2); canal = f(water) | f([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)] for x0, y0, x1, y1 in pools]); canal &= nd.binary_opening(nd.binary_closing((blue > 9) | (lum < 26), iterations=3), iterations=1); land = ~(out | canal)
         d = nd.distance_transform_edt(~f(sea)); inside = np.clip(d / 470, 0, .97)
     mask = np.stack([land * 255., f(never) * 255., inside * 255.], 2).astype(np.uint8)
     im = Image.fromarray((np.maximum(a - 5, 0) * 1.02).clip(0, 255).astype(np.uint8)).resize((round(pw * k), round(ph * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.8, 85, 2)); m = Image.fromarray(mask).filter(ImageFilter.GaussianBlur(1))
