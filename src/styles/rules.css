@@ -41,3 +41,4 @@
 .rings-pic { width: 100%; max-width: 17rem; } .rings-pic svg { display: block; width: 100%; aspect-ratio: 1; clip-path: polygon(1% 0, 99% 1.5%, 100% 98%, 0 100%); } .rings-pic ellipse { transition: rx .9s ease-in-out, ry .9s ease-in-out; } .roll-row .rings-pic { width: 13rem; } [data-text=tv] .rings-pic { max-width: 13rem; } [data-text=tv] .roll-row .rings-pic { width: 10rem; }
 @media (max-aspect-ratio: 1/1), (max-width: 760px) { .roll-row .rings-pic { width: 9rem; } }
 .rules .verdict { opacity: 1; font: inherit; min-height: 0; display: grid; gap: .35rem; }
+.team-move { min-height: 4.2em; }

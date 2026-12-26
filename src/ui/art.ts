@@ -1,5 +1,6 @@
 import type { Stage } from '../stage/stage.ts';
-const url = (name: string) => `${import.meta.env.BASE_URL}art/${name}.webp`;
+/** Always a full address: a relative one inside a CSS variable is looked up next to the style sheet, which is in another folder once the game is built. */
+const url = (name: string) => new URL(`${import.meta.env.BASE_URL}art/${name}.webp`, document.baseURI).href;
 export const artUrl = url;
 /** Close-up of a hero, god or enemy. */
 export const faceUrl = (name: string) => url('face-' + name);

@@ -51,8 +51,8 @@ export const SUNS: Record<Sun, { name: string; short: string; lights: string; no
 /** What each size of crew is like. */
 export const CREW: Record<number, { title: string; good: string[]; bad: string[] }> = {
   1: { title: 'Alone', good: ['4 actions a round', `You carry up to ${BOARD.size[1].carry} gems`, 'Enemies notice you less'], bad: ['Nobody can help you or carry you home'] },
-  2: { title: 'Two of you', good: ['3 actions each, every round', 'Fight side by side, and carry each other home'], bad: ['Two debts to pay'] },
-  3: { title: 'All three', good: ['Every power, working together', 'Someone is always near enough to help'], bad: ['2 actions each, every round', 'Three debts to pay'] },
+  2: { title: 'Two of you', good: ['3 actions each, every round', 'Fight side by side, and carry each other home'], bad: ['Enemies are harder to beat alone', 'Two debts to pay'] },
+  3: { title: 'All three', good: ['Every power, working together', 'Someone is always near enough to help'], bad: ['Enemies are harder to beat alone', '2 actions each, and three debts to pay'] },
 };
 /** One line at the moment it first matters. Each is shown once. `glow` is what it points at. */
 export const HINT = {
@@ -70,7 +70,9 @@ export const HINT = {
   tasks: { text: 'Two of these tasks open the gate to the next ring. All three make everyone stronger.', glow: '.bd-tasks' },
   gate: { text: 'The gate is open. More gems wait out there, and worse things too. It tells you if you are strong enough.', glow: '.bd-pin.gate' },
   sea: { text: 'The dark can come in from now on. It takes the outermost ring first, and every gem carried there. It can’t take a ring the sun is lighting.', glow: '.bd-round' },
-  help: { text: 'Each friend standing beside you adds 1 to your fight roll.', glow: '' },
+  help: { text: `Each friend standing beside you adds ${BOARD.help} to your fight roll. If one of you misses, the next one hits harder.`, glow: '' },
+  call: { text: 'A friend is in trouble. Call the enemy over to you, and it leaves them alone.', glow: '[data-key=call]' },
+  trade: { text: 'You’re standing together, so you can pass gems and relics for free.', glow: '[data-key=trade]' },
 } as const;
 /** What a hero gives up when they forget their own past. */
 export const POWER: Record<'R' | 'B' | 'L', string> = { R: 'Lose Never Full: eating a gem to win a lost fight', B: 'Lose Shared Breath: rolling a lost fight again', L: 'Lose Forget Me: slipping away from an enemy' };

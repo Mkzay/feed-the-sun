@@ -1,6 +1,6 @@
 # The Godmarket: the rules
 
-*Rules v4, 26 December 2026. This is the one game, under "Single player" on the main menu: three nights, for one to three heroes. Rings 2 and 3 still use their older, smaller maps.*
+*Rules v5, 26 December 2026. This is the one game, under "Single player" on the main menu: three nights, for one to three heroes. Rings 2 and 3 still use their older, smaller maps.*
 
 **Goal:** after three nights, have **everyone home**, **a bright sun** and **every debt paid**. All three is a full win.
 
@@ -20,7 +20,7 @@ A ring in the light:
 - can't be taken by the dark
 - keeps its gate open for the next night
 
-The first night starts with a **dimming** sun. It asks for **7 gems**, and 1 more every night. A stronger, **blazing** sun that lights four rings is planned, once there are rings far enough out to hold the gems for it.
+The first night starts with a **dimming** sun. It asks for **7 gems**, or 8 for a crew of three, and 1 more every night. A stronger, **blazing** sun that lights four rings is planned, once there are rings far enough out to hold the gems for it.
 
 ## The Market
 
@@ -61,7 +61,9 @@ Quiet places never wake an enemy. Risky places pay 1 more gem and wake more. Bot
 | Gems in Ring 1 | 7 | 8 | 10 |
 | Gems in Ring 2 | 6 | 7 | 8 |
 | Gems in Ring 3 | No limit | No limit | No limit |
-| Special | Enemies wake 1 less often | Help each other | Help each other |
+| Gems for a bright sun, first night | 7 | 7 | 8 |
+| Roll needed to win a fight, by ring | 3, 4, 5 | 4, 5, 6 | 4, 5, 6 |
+| Special | Enemies wake 1 less often | Teamwork | Teamwork |
 
 The numbers are set in `src/engine/board.ts`.
 
@@ -77,8 +79,25 @@ The numbers are set in `src/engine/board.ts`.
 | Risky | 1 to 3 | 4 or more, and 1 more gem |
 
   You find as many gems as the ring's number. On Ring 3, a 6 finds a relic.
-- **Fight.** You need 3, 4 or 5, by ring. Each friend beside you adds 1. A miss costs 1, 2 or 3 health.
+- **Fight.** You need 3, 4 or 5, by ring, and 1 more in a crew. A miss costs 1, 2 or 3 health.
 - **Rest**, once, at the few places that allow it. It heals 2.
+
+## Working together
+
+A crew faces tougher enemies than a lone hero: hard to beat alone, fair with a friend beside you.
+
+| Move | Cost | What it does | Best at it |
+|---|---|---|---|
+| **Fight side by side** | Free | Each friend on your place adds 2 to your fight roll | |
+| **Call it here** | 1 action | An awake enemy up to 3 places away comes to you, off a friend, and is **off balance** | **Lacuna:** up to 6 places away |
+| **Off balance** | Free | After a call or a miss, the next friend to fight that enemy this round adds 1 | **Ravener:** adds 2 |
+| **Stand guard** | 1 action | When the round ends, the enemy here hits you and nobody else, for 1 less. Walking away ends it | **Bearer:** 2 less |
+| **Keep watch** | Free | With a friend here or on the next place, your search wakes an enemy 1 less often | |
+| **Trade** | Free | On the same place, pass gems and relics. You can also empty a fallen friend's bag | |
+
+**One enemy at a time.** If a search would wake an enemy within 3 places of one that is already awake, it is the same one, and it comes to you. This is also true for a lone hero.
+
+Two heroes can't do any of this for each other once one has sold their memory of the other.
 
 ## When the round ends
 
@@ -121,7 +140,7 @@ After a bright morning, one hero may take a step. It is for good, each hero has 
 
 ## Gifts
 
-Each god sells their usual gift on the first night, then the other two in either order. A gift lasts one night. The price is for good.
+Each god sells their usual gift on the first night, then the other two in either order. A gift lasts one night.
 
 | God | First night | Later nights |
 |---|---|---|
@@ -129,20 +148,26 @@ Each god sells their usual gift on the first night, then the other two in either
 | **Ansel** | The first 2 hits do nothing | The first time you fall, you stand up at full health · Heroes in your ring burn no gems for light, and you wake fewer enemies |
 | **Ilien** | If the dark takes you, you wake in the Market | Once a round, a search that finds nothing good is rolled again · 1 more action every round |
 
-The price is a year (1 less health), every memory of a crewmate, or, for a hero alone, one of their own powers. That last one can only be sold once.
+The price is a year, every memory of a crewmate, or, for a hero alone, one of their own powers. That last one can only be sold once.
+
+**A year** is 1 less health. In a crew, friends share the price, so it comes back in the morning. For a hero alone, or one whose friends have all been forgotten, it is for good.
 
 ## Fairness
 
-A careful computer player, 60 games for each crew. A person will win less often.
+A careful computer player, 80 to 150 games for each crew. A person will win less often. The number is how often everything is saved.
 
-| Crew | Everything saved, no gifts | Everything saved, a year sold for a gift every night | City survives |
+| Crew | Every hero for themself | Working together | Working together, with a year sold for a gift every night |
 |---|---|---|---|
-| One hero | 62 to 72% | 68 to 75% | 88 to 98% |
-| Two heroes | 62 to 75% | 43 to 50% | 90 to 95% |
-| Three heroes | 72% | 50% | 97 to 98% |
+| One hero | 66 to 72% | | 71 to 75% |
+| Ravener and Bearer | 58% | 69% | 70% |
+| Ravener and Lacuna | 74% | 82% | 85% |
+| Bearer and Lacuna | 49% | 76% | 64% |
+| All three | 48% | 70% | 68% |
 
-Every omen brings home about the same number of gems, so none is a bad draw.
+Working together helps every crew. Before rules v5, buying gifts every night cost a crew 18 to 25 points. Now it is about even, except for the Bearer and the Lacuna.
 
-**Known weakness:** in a crew, the computer player wins less when every hero sells a year every night. Either it uses the gifts badly, or they cost a crew too much. This belongs with the teamwork work on [the checklist](../checklist.md).
+**Known limits**
+- The computer player rarely calls or guards with only two heroes. People should find better uses for both.
+- The Ravener and the Lacuna are the easiest pair.
 
-Check again with `node tools/playtest/board-odds.ts`.
+Check again with `node tools/playtest/board-odds.ts`. Put `APART=1` in front to see a crew that never helps each other.

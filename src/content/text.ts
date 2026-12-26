@@ -11,6 +11,12 @@ export const HERO: Record<HeroId, { name: string; path: string; art: string; col
   L: { name: 'The Lacuna', path: 'Memory', art: 'lacuna', colour: '#9a7fa6', line: 'You have met before. You will not remember.', brief: 'The ghost. Enemies forget they ever saw them.', powers: [
     { name: 'Forget Me', text: 'Twice each night, an enemy forgets the Lacuna was ever there. It leaves at once, costs no action, and drops nothing.' }] },
 };
+/** What each hero does best for the others. */
+export const TEAM: Record<HeroId, { name: string; text: string }> = {
+  R: { name: 'The finisher', text: 'Adds 2, not 1, against an enemy a friend has thrown off balance.' },
+  B: { name: 'The wall', text: 'Standing guard takes 2 off a hit, not 1.' },
+  L: { name: 'The lure', text: 'Calls an enemy from twice as far away.' },
+};
 export const GOD: Record<GodId, { name: string; title: string; art: string; colour: string; shrine: string }> = {
   V: { name: 'Vessa', title: 'the Open Mouth', art: 'vessa', colour: '#c4553f', shrine: 'The Open Mouth' },
   A: { name: 'Ansel', title: 'the Soft Hand', art: 'ansel', colour: '#6f9489', shrine: 'The Soft Hand' },

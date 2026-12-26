@@ -1,10 +1,10 @@
-import { BOARD, law, carry, lit, bonus, danger, floor, lampHere, taskDone, tasksOn, coming, enemyAt, goal, hero, legal, newBoard, oddsAt, play, result, ringOf, route, searchable, sizeOf, up, down, type BAction, type BState } from './board-tools.ts';
+import { BOARD, fightNeeds, law, carry, lit, bonus, own, callable, danger, floor, lampHere, taskDone, tasksOn, coming, enemyAt, goal, hero, legal, newBoard, oddsAt, play, result, ringOf, route, searchable, sizeOf, up, down, type BAction, type BState } from './board-tools.ts';
 import { RULES } from '../src/engine/rules.ts';
 import { MARKET, SPOTS, steps } from '../src/engine/board-map.ts';
 import type { GodId, HeroId } from '../src/engine/types.ts';
 export type Gifts = 'none' | 'year' | 'other' | 'first' | 'last';
 /** Plays like a careful person: clear the near ring, go deeper while the sea is slow, and turn back in time. */
-export function boardPlan(s: BState, gifts: Gifts | GodId = 'none', deepest = 3): BAction {
+export function boardPlan(s: BState, gifts: Gifts | GodId = 'none', deepest = 3, team = true): BAction {
   const all = legal(s), of = <T extends BAction['type']>(t: T) => all.filter(a => a.type === t) as Extract<BAction, { type: T }>[];
   if (s.phase === 'bargain') { if ((gifts === 'first' && s.night > 1) || (gifts === 'last' && s.night < BOARD.nights)) return of('setOut')[0]; const want = gifts.length === 1 ? gifts : 'V', buys = of('buy').filter(a => gifts === 'other' ? a.pay !== 'year' : a.pay === 'year' || !law(s).years); return gifts === 'none' ? of('setOut')[0] : buys.find(a => a.god === want) ?? buys[0] ?? of('setOut')[0]; }
   if (s.phase === 'fight') { const f = s.fight!, h = hero(s, f.hero); return h.hp <= RULES.fightWounds[ringOf(h.at)] && of('neverFull')[0] || of('sharedBreath')[0] || of('neverFull')[0] || all[0]; }
@@ -19,7 +19,20 @@ export function boardPlan(s: BState, gifts: Gifts | GodId = 'none', deepest = 3)
     const walkTo = (to: string): BAction | undefined => { const r = route(s, k, to); if (!r) return; if (r.cost <= h.actions) return { type: 'walk', hero: k, to }; for (let i = r.path.length - 1; i >= 0; i--) { const a = mine.find(x => x.type === 'walk' && x.to === r.path[i]); if (a) return a; } };
     const ring = ringOf(h.at), away = Math.ceil(steps(h.at, MARKET) / (h.back ? BOARD.burden : BOARD.stride)), rounds = Math.ceil((away - h.actions) / sizeOf(s).actions), risk = ring > lit(s) && s.edge <= Math.max(1, ring) && s.round + rounds >= law(s).darkAt - 5, full = h.gems >= carry(s, k);
     if (slip) return slip; const kind = mine.find(a => a.type === 'kindness'); if (kind && fight) return kind;
-    if (fight) { const odds = Math.min(6, Math.max(0, 7 - RULES.fightNeeds[ring] + bonus(s, k))) / 6; if (h.hp > RULES.fightWounds[ring] ? odds >= .5 : odds >= .84 || (k === 'R' && h.gems)) return fight; const out = walkTo(MARKET); if (out) return out; return fight; }
+    const chance = (q: HeroId, r: number, more = 0) => Math.min(6, Math.max(0, 7 - fightNeeds(s, r) + own(s, q) + more)) / 6;
+    if (team) {
+      /* hand gems to a friend with room, always the same way round, so nobody passes them back and forth */
+      const gift = full ? mine.filter(a => a.type === 'give' && s.crew.indexOf(a.to) < s.crew.indexOf(k)).pop() : undefined; if (gift) return gift;
+      /* pull an enemy off a friend who can't beat it, or go and help them; and if help can come, wait for it */
+      const helps = (q: HeroId, who: HeroId): BAction | undefined => {
+        const a = hero(s, who), b = hero(s, q), rr = ringOf(b.at); if (who === q || !up(s, who) || !up(s, q) || enemyAt(s, a.at) || !enemyAt(s, b.at) || a.back || b.guard || a.actions < 2 || a.hp <= RULES.fightWounds[rr] || (b.actions && chance(q, rr) > .5 && b.hp > RULES.fightWounds[rr])) return;
+        const r = route(s, who, b.at); if (r && r.cost < a.actions && chance(who, rr, BOARD.help) >= .66) return { type: 'walk', hero: who, to: b.at }; if (callable(s, who).includes(b.at) && chance(who, rr) >= .5) return { type: 'call', hero: who, spot: b.at };
+      };
+      for (const q of s.crew) { const a = helps(q, k); if (a) return a; } if (fight && s.crew.some(q => helps(k, q))) continue;
+      /* stand in front of someone weaker when there is only time for one thing */
+      const guard = mine.find(a => a.type === 'guard'); if (guard && h.actions === 1 && bonus(s, k) + 7 - fightNeeds(s, ring) < 4 && h.hp > BOARD.strikes[ring]) return guard;
+    }
+    if (fight) { const odds = Math.min(6, Math.max(0, 7 - fightNeeds(s, ring) + bonus(s, k))) / 6; if (h.hp > RULES.fightWounds[ring] ? odds >= .5 : odds >= .84 || (k === 'R' && h.gems)) return fight; const out = walkTo(MARKET); if (out) return out; return fight; }
     if (lift) return lift; const friend = fallen.find(q => !s.crew.some(c => hero(s, c).back === q)); if (friend && !h.back && s.crew.filter(q => up(s, q)).sort((a, b) => steps(hero(s, a).at, hero(s, friend).at) - steps(hero(s, b).at, hero(s, friend).at))[0] === k) { const a = walkTo(hero(s, friend).at); if (a) return a; }
     if (h.back || enough || full || risk || h.hp <= 1 + (ring > 1 ? 1 : 0)) { if (h.at === MARKET) continue; if (!h.back && !enough && fallen.length) continue; const a = walkTo(MARKET); if (a) return a; }
     const rest = mine.find(a => a.type === 'rest'), lamp = mine.find(a => a.type === 'light'); if (rest && h.max - h.hp >= 2) return rest; if (lamp) return lamp; if (search) return search;
@@ -30,9 +43,9 @@ export function boardPlan(s: BState, gifts: Gifts | GodId = 'none', deepest = 3)
   }
   return of('endRound')[0];
 }
-export function playOut(seed: number, crew: HeroId[], gifts: Gifts | GodId, deepest = 3) {
-  let s = newBoard(seed, crew), n = 0; const nights: { sun: string; omen: string; rounds: number; have: number; fed: number; lost: number }[] = [];
-  while (s.phase !== 'end' && n++ < 2000) { const a = boardPlan(s, gifts, deepest); if (a.type === 'finish') nights.push({ sun: s.sun, omen: s.omen ?? '', rounds: s.round, have: s.choosing!.start.pool, fed: s.fed, lost: s.crew.filter(k => hero(s, k).lost).length }); s = play(s, a).state; }
-  if (s.phase !== 'end') throw new Error('never finished: ' + seed); return { ...result(s), night: s.night, sunEnd: s.sun, nights, turns: n };
+export function playOut(seed: number, crew: HeroId[], gifts: Gifts | GodId, deepest = 3, team = true) {
+  let s = newBoard(seed, crew), n = 0; const used: Record<string, number> = {}; const nights: { sun: string; omen: string; rounds: number; have: number; fed: number; lost: number }[] = [];
+  while (s.phase !== 'end' && n++ < 2000) { const a = boardPlan(s, gifts, deepest, team); used[a.type] = (used[a.type] ?? 0) + 1; if (a.type === 'finish') nights.push({ sun: s.sun, omen: s.omen ?? '', rounds: s.round, have: s.choosing!.start.pool, fed: s.fed, lost: s.crew.filter(k => hero(s, k).lost).length }); s = play(s, a).state; }
+  if (s.phase !== 'end') throw new Error('never finished: ' + seed); return { ...result(s), night: s.night, sunEnd: s.sun, nights, turns: n, used };
 }
 void coming; void ringOf;
