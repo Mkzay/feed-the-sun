@@ -573,3 +573,28 @@ Wonderful, keep that style exactly. Create a new image, wide 16:9, with TWO SEPA
 
 - **Works:** several figures in one wide picture, "well apart, with plain solid black between them". They match each other, and take one request instead of three.
 - **Works:** giving each figure its own scrap of wall. It explains the pose without painting a room.
+
+---
+
+# Art test 20: five more gods and three more heroes
+
+*26 December 2026. The gods were made in one chat with Vessa, Ansel and Ilien attached as the style, and the heroes in a second chat with the first three heroes attached. Each is 864 by 1152.*
+
+| Picture | What it shows | What had to change |
+|---|---|---|
+| [Bram, the Shut Door](../../art/source/full/bram.png) | A guardian curled round the people like a wall, sliding a bolt across the last way out. Broken keys for a halo. | The first head looked like a knight's helmet and the cloak like tartan. His face is now an old house door with a slot for his eyes. |
+| [Tamsin, the Loose Rope](../../art/source/full/tamsin.png) | A carved ship's figurehead leaning over the drop, cutting her anchor loose while people walk her ropes. | The first dress was a kimono. She is now cracked bone-white wood, wrapped in sailcloth and rope. |
+| [Oswin, the Wax Seal](../../art/source/full/oswin.png) | A judge made of paper promises, with a wax seal for a face, sewing a torn promise together. | The first pose, arms stretched out under a chain, looked like a crucifixion. |
+| [Nora, the Held Breath](../../art/source/full/nora.png) | Stone in level layers, frozen while turning to reach for somebody who has gone. | The first one lay down and looked like a Greek statue. |
+| [Simeon, the First Crown](../../art/source/full/simeon.png) | A man who built himself into an unfinished tower, too tall for anybody to help. | Nothing. |
+| [The Prism](../../art/source/full/prism.png) | A gem in the forehead, a cracked glass visor, a halo of mirrors with open eyes. | Nothing. |
+| [The Warden](../../art/source/full/warden.png) | A night-watch keeper with a house door for a shield and the gem in its lock. | Nothing. |
+| [The Gambit](../../art/source/full/gambit.png) | One foot on a rope over nothing, six dice in the air above the gem in his palm. | Nothing. |
+
+**Still to paint.** Gemini's picture limit was reached on 26 December. The prompts are ready in [to-paint.md](to-paint.md).
+
+## Notes
+
+- **Works:** say what the head must *be*, not only what it must not look like.
+- **Lesson:** "arms stretched out" with anything hanging from the hands reads as a crucifixion. Give the hands a small job in front of the chest.
+- **Lesson:** never put chains or a sewn mouth on a dark-skinned person. The first Surety had both, and it was thrown away.
