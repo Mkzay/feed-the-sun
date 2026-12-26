@@ -1,6 +1,6 @@
 # The Godmarket
 
-*Working title.* A story-driven digital board game about a drowned world, a sun that burns gems, and gods who sell you everything at the worst possible price.
+*Working title.* A story-driven digital board game about a world swallowed by darkness, a sun that burns gems, and gods who sell you everything at the worst possible price.
 
 **Now:** one full single-player game, for phone, tablet, computer and TV, with touch, mouse, keyboard or controller.
 
@@ -20,9 +20,10 @@
 | What the game should feel like | [docs/design/creative-direction.md](docs/design/creative-direction.md) |
 | How it looks | [docs/art/art-bible.md](docs/art/art-bible.md) |
 | The image prompts that worked | [docs/art/prompts.md](docs/art/prompts.md) |
-| Rules on paper | [One night](docs/rules/test-rules.md) and [three nights](docs/rules/three-nights.md), and [the Hollows](docs/rules/big-board.md) |
+| Rules on paper | [the game](docs/rules/big-board.md). Older versions: [one night](docs/rules/test-rules.md), [three nights](docs/rules/three-nights.md) |
 | What testers said and what changed | [docs/playtests](docs/playtests/) |
 | How it's built, and other platforms | [docs/tech/architecture.md](docs/tech/architecture.md) |
+| **Everything left to do** | [docs/checklist.md](docs/checklist.md) |
 | What's next | [docs/roadmap.md](docs/roadmap.md) |
 
 The interactive rules are inside the game: **Rules** on the main menu, or while paused.

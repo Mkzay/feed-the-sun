@@ -1,6 +1,6 @@
 # The Godmarket: the rules
 
-*Rules v3, 26 December 2026. This is the one game, under "Single player" on the main menu: three nights, for one to three heroes. Rings 2 and 3 still use their older, smaller maps.*
+*Rules v4, 26 December 2026. This is the one game, under "Single player" on the main menu: three nights, for one to three heroes. Rings 2 and 3 still use their older, smaller maps.*
 
 **Goal:** after three nights, have **everyone home**, **a bright sun** and **every debt paid**. All three is a full win.
 
@@ -28,7 +28,7 @@ Every night starts here, and nothing hurries you. Drag and zoom the map, and poi
 
 | Place | What it does |
 |---|---|
-| **The Open Mouth, the Soft Hand, the Empty Mask** | See the gift, then go in to hear the price. Any hero can visit any god, in any order. Each god sells once, and each hero holds one gift |
+| **The Open Mouth, the Soft Hand, the Empty Mask** | See tonight's gift, then go in to hear the price. Any hero can visit any god, in any order. Each god sells once, and each hero holds one gift |
 | **The six closed shrines** | Six more gods are coming. You can look at their shrines, but nobody is trading yet |
 | **The lodge** | Change your heroes, on the first night only |
 | **Home** | Back to the main menu. The game is saved |
@@ -94,18 +94,55 @@ The numbers are set in `src/engine/board.ts`.
 - A hero who still owes anything loses 1 health for good. One who owes **4 or more** is taken by the gods.
 - Kept for the next night: the sun, debts, sold years and memories, relics, and open gates inside the light. Health, gifts, tasks and the places in each ring start fresh.
 
+- After a **bright** morning, one hero may take a step on their path (see below).
+
+## Omens
+
+The first night is always the same. On the second and third nights you wake up to an omen, never the same one twice. Its name stays in the corner of the screen, and pressing it shows what it does. **No omen can make a lit ring unsafe.**
+
+| Omen | Gives | Takes |
+|---|---|---|
+| **The Patient Dark** | The dark needs 13 to come in, not 12 | The sun asks for 1 more gem |
+| **The Restless Dead** | Every win pays 1 more gem | Plain places wake an enemy on 1 to 3 |
+| **The Thick Dark** | Ring 1 holds 4 more gems | Beyond the sun, light costs 2 gems a round. Without enough, everyone there loses 2 health |
+| **The Generous Dark** | Rings 1 and 2 hold 3 more gems each | Every win pays 1 gem less |
+| **The Singing** | A 6 finds a relic on Ring 2, and a 5 or 6 on Ring 3 | Enemies move 3 places a round, not 2 |
+| **The Jealous Gods** | Each hero owes 1 more tonight, not 2 | Gifts can't be paid for with a year, and the sun asks for 1 more gem |
+
+## Steps on a path
+
+After a bright morning, one hero may take a step. It is for good, each hero has two, and nobody has to take one.
+
+| Hero | First step | Second step |
+|---|---|---|
+| **Ravener** | **Old Appetite:** Devour starts every night at 2, and can reach 4 | **Swallow the Wound:** the first 2 hits every night do nothing |
+| **Bearer** | **Last Kindness:** once a night, for 1 action, lay an enemy to rest, here or on the next place. It counts as a win | **Wide Shoulders:** 2 more health |
+| **Lacuna** | **Light Fingers:** Forget Me works 3 times a night, and takes the enemy's gems | **Borrowed Past:** adds 2 to every fight roll |
+
+## Gifts
+
+Each god sells their usual gift on the first night, then the other two in either order. A gift lasts one night. The price is for good.
+
+| God | First night | Later nights |
+|---|---|---|
+| **Vessa** | Add 2 to every fight roll | Carry 3 more gems, and every find is 1 bigger · Every win pays 2 more gems and heals 1 |
+| **Ansel** | The first 2 hits do nothing | The first time you fall, you stand up at full health · Heroes in your ring burn no gems for light, and you wake fewer enemies |
+| **Ilien** | If the dark takes you, you wake in the Market | Once a round, a search that finds nothing good is rolled again · 1 more action every round |
+
+The price is a year (1 less health), every memory of a crewmate, or, for a hero alone, one of their own powers. That last one can only be sold once.
+
 ## Fairness
 
-A careful computer player, 100 games for each crew, without buying gifts:
+A careful computer player, 60 games for each crew. A person will win less often.
 
-| Crew | Everything saved | City survives |
-|---|---|---|
-| One hero | 64 to 73% | 83 to 97% |
-| Two heroes | 48 to 57% | 83 to 97% |
-| Three heroes | 55% | 83 to 97% |
+| Crew | Everything saved, no gifts | Everything saved, a year sold for a gift every night | City survives |
+|---|---|---|---|
+| One hero | 62 to 72% | 68 to 75% | 88 to 98% |
+| Two heroes | 62 to 75% | 43 to 50% | 90 to 95% |
+| Three heroes | 72% | 50% | 97 to 98% |
 
-A person will win less often. Check again with `node tools/playtest/board-odds.ts`.
+Every omen brings home about the same number of gems, so none is a bad draw.
 
-## Not in this game yet
+**Known weakness:** in a crew, the computer player wins less when every hero sells a year every night. Either it uses the gifts badly, or they cost a crew too much. This belongs with the teamwork work on [the checklist](../checklist.md).
 
-The older three-night game also had omens, heroes who grow in rank, and a second and third gift from each god. They are parked, not lost. See [the older rules](three-nights.md).
+Check again with `node tools/playtest/board-odds.ts`.

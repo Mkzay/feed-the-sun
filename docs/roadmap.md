@@ -3,14 +3,11 @@
 ## Now
 - A full single-player game that feels at home on a phone, tablet, computer and TV.
 - **One game**, under "Single player": three nights, one to three heroes, a Market you explore and full-screen ring maps. How well you feed the sun decides which rings are safe the next night. See [the rules](rules/big-board.md).
+- **No two nights alike:** omens change nights two and three, heroes grow stronger after bright mornings, and each god sells something new every night.
 - **A spoken opening:** ten lines, read by the narrator over moving pictures. See [the story](world/opening-story.md).
 
 ## Next
-1. **Bring over what is parked:** omens, heroes' ranks, and the gods' second and third gifts.
-2. **Paint out the water.** The Market and Ring 1 paintings still show water around the walls, and the story now says darkness.
-3. **Rings 4 to 6**, then Rings 2 and 3 widened to match. See [the brainstorm](brainstorm.md).
-
-The creator's critique sets the rest: one living board, crews of one to three, a guild hall, more gods, heroes and enemies, new sound, an animated opening, and playing together. See [the next big step](design/next-step.md).
+Everything left to do is on [the checklist](checklist.md), in one place.
 
 ## Ideas from testers, waiting for a decision
 Three nights came from this list. These are still open:

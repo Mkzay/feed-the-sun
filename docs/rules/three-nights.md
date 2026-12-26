@@ -1,6 +1,6 @@
 # The Godmarket: three nights (parked)
 
-**No longer on the menu.** There is now one game, with [these rules](big-board.md). It took the three nights, the debts and the morning from here. The omens, heroes' ranks and later gifts below still wait to be brought over.
+**No longer on the menu.** There is now one game, with [these rules](big-board.md). It took the three nights, the debts and the morning from here. The omens, heroes' ranks and later gifts came over too, with new numbers. Everything here is kept only as a record.
 
 *DRAFT rules v1, 26 December 2026. These match the digital game. Read [one Ebb](test-rules.md) first: every night is played by those rules, with the changes below.*
 

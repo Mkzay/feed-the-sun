@@ -1,5 +1,5 @@
 import type { GiftId, GodId, HeroId, OmenId, RelicId } from '../engine/types.ts';
-/** Words shared by the whole game. The parts only the parked three-night version uses (OMEN, RANKS, PROLOGUE, NIGHTS, MORNING, and `arrive`) still speak of water and terraces: rewrite them when they move over.
+/** Words shared by the whole game. The parts only the parked version uses (PROLOGUE, NIGHTS, MORNING, and `arrive`) still speak of water and terraces: rewrite them when they move over.
  *  All words live here, ready for translation later. Never put the draft story secret in this file. */
 export const HERO: Record<HeroId, { name: string; path: string; art: string; colour: string; line: string; brief: string; powers: { name: string; text: string }[] }> = {
   R: { name: 'The Ravener', path: 'Hunger', art: 'ravener', colour: '#c4553f', line: 'Eats what tries to eat the others.', brief: 'The fighter. Every win makes the next one easier.', powers: [
@@ -16,35 +16,35 @@ export const GOD: Record<GodId, { name: string; title: string; art: string; colo
   A: { name: 'Ansel', title: 'the Soft Hand', art: 'ansel', colour: '#6f9489', shrine: 'The Soft Hand' },
   I: { name: 'Ilien', title: 'the Empty Mask', art: 'ilien', colour: '#9a7fa6', shrine: 'The Empty Mask' },
 };
-/** Everything the gods sell. The first of each is their usual gift; the others only appear in the longer game. */
+/** Everything the gods sell. The first of each is their usual gift; the others come on later nights, in either order. */
 export const GIFTS: Record<GiftId, { god: GodId; name: string; text: string; greet: string }> = {
   V: { god: 'V', name: 'Her appetite', text: 'Add 2 to every fight roll.', greet: 'You came hungry. Good. I can work with hungry.' },
-  V2: { god: 'V', name: 'Her second stomach', text: 'Carry up to 8 gems, and every find is 1 gem bigger.', greet: 'There is always room. I have checked.' },
+  V2: { god: 'V', name: 'Her second stomach', text: 'Carry 3 more gems, and every find is 1 gem bigger.', greet: 'There is always room. I have checked.' },
   V3: { god: 'V', name: 'Her teeth', text: 'Every fight you win pays 2 more gems and heals you 1.', greet: 'Chew slowly. They were someone once.' },
   A: { god: 'A', name: 'His gentleness', text: 'The first 2 hits you take do nothing.', greet: 'Hold still. This part never hurts.' },
   A2: { god: 'A', name: 'His last stitch', text: 'The first time you fall, you stand up again at full health.', greet: 'If it stops, I will start it again. I always do.' },
-  A3: { god: 'A', name: 'His lantern', text: 'Your ring is always lit. Your group burns no gems for light.', greet: 'Nobody should have to be afraid of the dark.' },
+  A3: { god: 'A', name: 'His lantern', text: 'Heroes in your ring burn no gems for light, and you wake fewer enemies.', greet: 'Nobody should have to be afraid of the dark.' },
   I: { god: 'I', name: 'Their forgetting', text: 'Once, if the dark takes your ring, you wake in the Market with everything you carry.', greet: 'We have done this before. You asked me not to tell you.' },
   I2: { god: 'I', name: 'Their second look', text: 'Once a round, a search that finds nothing good is rolled again.', greet: 'You searched there already. You searched badly.' },
-  I3: { god: 'I', name: 'Their lost hour', text: 'You get 3 actions every round, not 2.', greet: 'An hour is missing from your childhood. I kept it for you.' },
+  I3: { god: 'I', name: 'Their lost hour', text: 'You get 1 more action every round.', greet: 'An hour is missing from your childhood. I kept it for you.' },
 };
 /** Steps on each path. Every step gives a power and quietly takes something. */
 export const RANKS: Record<HeroId, { name: string; text: string; price: string }[]> = {
-  R: [{ name: 'Old Appetite', text: 'Devour starts every night at +3, and can reach +5.', price: 'Bread tastes of nothing now.' },
-    { name: 'Swallow the Wound', text: 'The first 3 hits every night do nothing.', price: 'Music has stopped working, too.' }],
-  B: [{ name: 'Last Kindness', text: 'Once a night, lay an enemy on your terrace to rest, even a crewmate’s. It costs the Bearer 1 action and counts as a win.', price: 'You remember the last thing it remembered.' },
-    { name: 'Wide Shoulders', text: '1 more health, for good.', price: 'You can’t always tell healing someone from letting them go.' }],
+  R: [{ name: 'Old Appetite', text: 'Devour starts every night at 2, and can reach 4.', price: 'Bread tastes of nothing now.' },
+    { name: 'Swallow the Wound', text: 'The first 2 hits every night do nothing.', price: 'Music has stopped working, too.' }],
+  B: [{ name: 'Last Kindness', text: 'Once a night, for 1 action, lay an enemy to rest, here or on the next place. It counts as a win.', price: 'You remember the last thing it remembered.' },
+    { name: 'Wide Shoulders', text: '2 more health, for good.', price: 'You can’t always tell healing someone from letting them go.' }],
   L: [{ name: 'Light Fingers', text: 'Forget Me works 3 times a night, and takes the enemy’s gems too.', price: 'You found a stranger’s birthday in your head.' },
-    { name: 'Borrowed Past', text: 'Add 1 to your fight rolls, and the Ravener’s Devour as well.', price: 'You answered to someone else’s name today.' }],
+    { name: 'Borrowed Past', text: 'Add 2 to every fight roll. The skill belongs to someone else.', price: 'You answered to someone else’s name today.' }],
 };
 /** What bends the rules on the second and third night. */
 export const OMEN: Record<OmenId, { name: string; line: string; gives: string; takes: string }> = {
-  slow: { name: 'The Slow Sea', line: 'The water is in no hurry. It knows you will come back down.', gives: 'The sea comes one round later.', takes: 'The sun burns 6 tonight, not 5.' },
-  restless: { name: 'The Restless Dead', line: 'They heard you last night. They have been waiting up.', gives: 'Every win pays 4 gems, not 3.', takes: 'Plain places hide an enemy on 1 to 3.' },
-  dark: { name: 'The Thick Dark', line: 'The first stairs are as black as the last.', gives: 'Terrace 1 holds 9 gems, not 3.', takes: 'Terrace 1 is dark too, so it needs a light.' },
-  tide: { name: 'The Generous Tide', line: 'It left presents. The dead have already been through them.', gives: 'Terrace 1 holds 6 gems and Terrace 2 holds 9.', takes: 'A win pays 2 gems, not 3.' },
-  singing: { name: 'The Singing Below', line: 'Something at the bottom is humming a tune you almost know.', gives: 'On Terrace 3, a 5 or a 6 finds a relic.', takes: 'Enemies there hit for 2 when the round ends.' },
-  jealous: { name: 'The Jealous Gods', line: 'They have been talking about you.', gives: 'Each hero owes only 1 more gem tonight, not 2.', takes: 'Gifts cost memories, not years. The sun burns 6, not 5.' },
+  slow: { name: 'The Patient Dark', line: 'It is in no hurry. It knows you will come back out.', gives: 'The dark comes in one round later.', takes: 'The sun asks for 1 more gem.' },
+  restless: { name: 'The Restless Dead', line: 'They heard you last night. They have been waiting up.', gives: 'Every win pays 1 more gem.', takes: 'More places hide an enemy.' },
+  dark: { name: 'The Thick Dark', line: 'Your lamp works. There is just less of the world for it to reach.', gives: 'Ring 1 holds 4 more gems.', takes: 'Beyond the sun, light costs 2 gems a round, not 1.' },
+  tide: { name: 'The Generous Dark', line: 'It left presents. The dead have already been through them.', gives: 'Rings 1 and 2 hold 3 more gems each.', takes: 'Every win pays 1 gem less.' },
+  singing: { name: 'The Singing', line: 'Something far out is humming a tune you almost know.', gives: 'Relics are easier to find, and Ring 2 hides them too.', takes: 'Enemies move 1 place farther every round.' },
+  jealous: { name: 'The Jealous Gods', line: 'They have been talking about you.', gives: 'Each hero owes 1 more gem tonight, not 2.', takes: 'The gods won’t take years for their gifts, and the sun asks for 1 more gem.' },
 };
 export const NIGHTS = ['The first night', 'The second night', 'The third night'], MORNINGS = ['The first morning', 'The second morning', 'The last morning'];
 /** What the city looks like when the sun comes up. Brightest first: the lowest sun each line needs, then two ways to say it. */
