@@ -62,6 +62,8 @@ export const CHAPTER = {
 export type Foe = 'unnamed' | 'guest' | 'turned';
 /** `key` is where it is hidden, and is never shown. `hunted` holds every place searched for it since the crew knew what to look for. `given` is tonight's clues, and `landed` is tonight's hits on the boss. */
 export interface Chapter { key: string; hunted: string[]; clues: { id: string; at: string }[]; found: boolean; given: number; landed: number; /** The night the gate was opened. */ opened: number | null; /** The first night in this ring, and how much hungrier the sun was by then. */ since: number; hunger: number; /** Heroes who have a step on their path to take. */ owed: HeroId[] }
+/** Three moves with a price. Digging again where you just found gems wakes something more easily, and what it wakes carries nothing. Listening to an enemy costs actions but no risk, and counts as places searched towards the next clue. A gem, once a round, is worth one more action or a harder hit. */
+export const MOVES = { dig: { wakes: 1, gems: 4 }, listen: { cost: 2, places: 2 }, gem: { hit: 2, act: 1 } };
 /** What the gods' later gifts do, and what each step on a hero's path does. */
 export const GIFT = { carry: 3, find: 1, prize: 2, heals: 1, hush: 1, actions: 1 };
 export const RANK = { steps: 2, /** Old Appetite */ devour: 2, devourMax: 4, /** Swallow the Wound */ swallow: 2, /** Last Kindness: how often in a night */ kindness: 1, /** Wide Shoulders */ health: 2, /** Light Fingers */ forgetMe: 3, /** Borrowed Past */ fight: 2 };
@@ -77,7 +79,7 @@ export const law = (s: { omen: OmenId | null; chapter?: Chapter | null }): Law =
  *  No sun can ever light more than four rings. Blazing needs the stronger gems of rings that are not on the map yet. */
 export type Sun = 'out' | 'guttering' | 'dimming' | 'bright' | 'blazing';
 export const REACH: Record<Sun, number> = { out: 0, guttering: 0, dimming: 1, bright: 2, blazing: 4 };
-export interface BHero { hp: number; max: number; at: string; gems: number; relics: RelicId[]; debt: number; actions: number; /** Who sold them tonight's gift, and which one it was. */ god: GodId | null; gift: GiftId | null; sold: ('year' | 'past' | HeroId)[]; shield: number; mask: boolean; /** Ansel's last stitch and Ilien's second look, still unused. */ stand: boolean; reread: boolean; devour: number; forgetMe: number; kindness: number; /** Standing in front of friends until the round ends. */ guard: boolean; /** Too close to the Turned Away when the round ended. */ slow?: boolean; /** Friends shared the price of tonight's gift, so the health comes back in the morning. */ lent: boolean; /** Steps taken on their path. */ rank: number; /** Health lost for good to unpaid debts, that a bright morning can still give back. */ scars?: number; /** The fallen friend on their back. */ back: HeroId | null; home: boolean; lost: boolean }
+export interface BHero { hp: number; max: number; at: string; gems: number; relics: RelicId[]; debt: number; actions: number; /** Who sold them tonight's gift, and which one it was. */ god: GodId | null; gift: GiftId | null; sold: ('year' | 'past' | HeroId)[]; shield: number; mask: boolean; /** Ansel's last stitch and Ilien's second look, still unused. */ stand: boolean; reread: boolean; devour: number; forgetMe: number; kindness: number; /** Standing in front of friends until the round ends. */ guard: boolean; /** Too close to the Turned Away when the round ended. */ slow?: boolean; /** Already burned a gem for strength this round. */ spent?: boolean; /** Friends shared the price of tonight's gift, so the health comes back in the morning. */ lent: boolean; /** Steps taken on their path. */ rank: number; /** Health lost for good to unpaid debts, that a bright morning can still give back. */ scars?: number; /** The fallen friend on their back. */ back: HeroId | null; home: boolean; lost: boolean }
 /** Something to do on a ring. `at` is where it can be done, if it needs a place. */
 export type TaskId = 'lamp' | 'key' | 'beat' | 'search' | 'errand';
 export interface Task { id: TaskId; ring: Ring; need: number; have: number; at: string[]; /** Who is carrying the belongings, for an errand. */ by?: HeroId | null }
@@ -92,17 +94,18 @@ export interface BState {
   /** The farthest ring the dark has not taken tonight, and how many times it has come in. */
   edge: Ring; rises: number; gems: number[]; relicDeck: RelicId[]; breathUsed: boolean; gloveUsed: boolean;
   kinds: Record<string, Kind>; /** Places with an enemy awake on them. */ awake: string[]; /** Which of them never move, and how many gems each has taken. */ still?: Record<string, { kind: 'guest' | 'turned'; took: number }>; /** Enemies caught off balance this round, and who did it. The next friend to fight one hits harder. */ off: { at: string; by: HeroId }[]; searched: string[]; empty: string[]; /** Dark places someone has been close enough to see. */ seen: string[];
-  fight: { hero: HeroId; target: HeroId } | null;
+  fight: { hero: HeroId; target: HeroId; /** A gem was burned to hit harder. */ gem?: boolean } | null;
+  /** Places dug tonight, enemies that were woken by digging and carry nothing, and how many places' worth of clues the crew has heard from enemies. */ dug?: string[]; bare?: string[]; heard?: number;
   tasks: Task[]; /** The farthest ring whose gate is open. */ open: Ring; /** Where the gate keys really are. Never shown. */ keys: string[]; /** Places where a hero can still rest. */ rests: string[];
   choosing: { pool: number; credit: number; relics: RelicId[]; sold: RelicId[]; start: { pool: number; relics: RelicId[]; debt: Partial<Record<HeroId, number>> } } | null;
 }
 export type BAction =
   | { type: 'buy'; hero: HeroId; god: GodId; pay: 'year' | 'past' } | { type: 'buy'; hero: HeroId; god: GodId; pay: 'memory'; forget: HeroId } | { type: 'setOut' } | { type: 'setOut'; far: true }
-  | { type: 'walk'; hero: HeroId; to: string } | { type: 'search'; hero: HeroId } | { type: 'fight'; hero: HeroId } | { type: 'forgetMe'; hero: HeroId } | { type: 'glove'; hero: HeroId } | { type: 'kindness'; hero: HeroId } | { type: 'lift'; hero: HeroId; friend: HeroId } | { type: 'light'; hero: HeroId } | { type: 'rest'; hero: HeroId } | { type: 'pick'; hero: HeroId } | { type: 'deliver'; hero: HeroId } | { type: 'call'; hero: HeroId; spot: string } | { type: 'guard'; hero: HeroId } | { type: 'give'; hero: HeroId; to: HeroId; gems: number } | { type: 'pass'; hero: HeroId; to: HeroId; relic: RelicId } | { type: 'endRound' }
+  | { type: 'walk'; hero: HeroId; to: string } | { type: 'search'; hero: HeroId } | { type: 'fight'; hero: HeroId } | { type: 'fight'; hero: HeroId; gem: true } | { type: 'dig'; hero: HeroId } | { type: 'listen'; hero: HeroId } | { type: 'spend'; hero: HeroId } | { type: 'forgetMe'; hero: HeroId } | { type: 'glove'; hero: HeroId } | { type: 'kindness'; hero: HeroId } | { type: 'lift'; hero: HeroId; friend: HeroId } | { type: 'light'; hero: HeroId } | { type: 'rest'; hero: HeroId } | { type: 'pick'; hero: HeroId } | { type: 'deliver'; hero: HeroId } | { type: 'call'; hero: HeroId; spot: string } | { type: 'guard'; hero: HeroId } | { type: 'give'; hero: HeroId; to: HeroId; gems: number } | { type: 'pass'; hero: HeroId; to: HeroId; relic: RelicId } | { type: 'endRound' }
   | { type: 'sharedBreath' } | { type: 'neverFull' } | { type: 'takeWounds' } | { type: 'takePain'; from: HeroId; wounds: 1 | 2 } | { type: 'skipPain' } | { type: 'restore'; hero: HeroId }
   | { type: 'burn' } | { type: 'pay'; hero: HeroId } | { type: 'sell'; relic: RelicId } | { type: 'resetChoice' } | { type: 'finish' } | { type: 'rise'; hero: HeroId } | { type: 'nextNight' } | { type: 'stop' };
 export type BEvent =
-  | { type: 'clue'; hero: HeroId; id: string; out: string[]; left: number } | { type: 'keyFound'; hero: HeroId } | { type: 'bossWakes' } | { type: 'bossHit'; hero: HeroId; left: number } | { type: 'bossFalls'; hero: HeroId } | { type: 'bossSteps'; spot: string } | { type: 'bossAsks'; gave: HeroId[]; pushed: HeroId[]; to: string | null } | { type: 'stirs'; hero: HeroId; spot: string } | { type: 'steals'; hero: HeroId; spot: string } | { type: 'slows'; hero: HeroId; spot: string } | { type: 'returned'; hero: HeroId; count: number } | { type: 'taunted'; hero: HeroId } | { type: 'picked'; hero: HeroId } | { type: 'hushed' } | { type: 'mended'; hero: HeroId }
+  | { type: 'clue'; hero: HeroId; id: string; out: string[]; left: number } | { type: 'keyFound'; hero: HeroId } | { type: 'bossWakes' } | { type: 'bossHit'; hero: HeroId; left: number } | { type: 'bossFalls'; hero: HeroId } | { type: 'bossSteps'; spot: string } | { type: 'bossAsks'; gave: HeroId[]; pushed: HeroId[]; to: string | null } | { type: 'stirs'; hero: HeroId; spot: string } | { type: 'steals'; hero: HeroId; spot: string } | { type: 'slows'; hero: HeroId; spot: string } | { type: 'returned'; hero: HeroId; count: number } | { type: 'digs'; hero: HeroId } | { type: 'listens'; hero: HeroId; spot: string } | { type: 'spends'; hero: HeroId; on: 'act' | 'hit' } | { type: 'taunted'; hero: HeroId } | { type: 'picked'; hero: HeroId } | { type: 'hushed' } | { type: 'mended'; hero: HeroId }
   | { type: 'bought'; hero: HeroId; god: GodId; gift: GiftId; pay: 'year' | 'past' | HeroId } | { type: 'setOut' }
   | { type: 'walked'; hero: HeroId; path: string[]; fled: boolean; friend: HeroId | null } | { type: 'home'; hero: HeroId } | { type: 'seen'; spots: string[] }
   | { type: 'roll'; why: 'search' | 'fight' | 'sea'; value: number; bonus: number; need: number; hero: HeroId | null; found?: 'enemy' | 'nothing' | 'glow' }
@@ -129,7 +132,7 @@ export function threeNights(seed: number, crew: HeroId[]): BState {
   shuffle(s, s.relicDeck); lay(s); fate(s); return s;
 }
 /** What every hero wakes up with, before their rank and tonight's gift. */
-const FRESH = { god: null, gift: null, shield: 0, mask: false, stand: false, reread: false, devour: 0, forgetMe: RULES.forgetMe, kindness: 0, guard: false, slow: false, lent: false };
+const FRESH = { god: null, gift: null, shield: 0, mask: false, stand: false, reread: false, devour: 0, forgetMe: RULES.forgetMe, kindness: 0, guard: false, slow: false, spent: false, lent: false };
 /** Decides, once a game, which omens will come and what each god sells after their usual gift. */
 function fate(s: BState) { s.omens = shuffle(s, Object.keys(OMENS) as OmenId[]).slice(0, BOARD.nights - 1); for (const g of GODS) s.offers[g] = [STOCK[g][0], ...shuffle(s, STOCK[g].slice(1))]; }
 /** A game with no last night never runs out: the omens are shuffled again, and each god changes their gift every night. */
@@ -198,8 +201,10 @@ export type Quest = 'clues' | 'key' | 'boss' | 'gate';
 export const quest = (s: BState): Quest | null => { const c = s.chapter; return !c ? null : c.opened ? 'gate' : c.found ? 'boss' : knows(s) ? 'key' : 'clues'; };
 /** The crew has enough clues to know the key when they see it. */
 export const knows = (s: BState) => (s.chapter?.clues.length ?? 0) >= CHAPTER.enough;
+/** Places searched in Ring 1 tonight, and what enemies have told the crew. Every few of these leave a clue. */
+export const learned = (s: BState) => s.searched.filter(id => ringOf(id) === 1).length + (s.heard ?? 0);
 /** How many more places until tonight's next clue. 0 when the dark has left no more. */
-export const nextClue = (s: BState) => { const c = s.chapter; return !c || c.found || c.given >= CHAPTER.perNight || maybe(s).length < 2 ? 0 : CHAPTER.clueEvery - s.searched.filter(id => ringOf(id) === 1).length % CHAPTER.clueEvery; };
+export const nextClue = (s: BState) => { const c = s.chapter; return !c || c.found || c.given >= CHAPTER.perNight || maybe(s).length < 2 ? 0 : CHAPTER.clueEvery - learned(s) % CHAPTER.clueEvery; };
 /** Somewhere a search could still turn up a clue, or the key itself. */
 export const promising = (s: BState, id: string) => !!s.chapter && !s.chapter.found && ringOf(id) === 1 && ((knows(s) && maybe(s).includes(id)) || (nextClue(s) > 0 && !s.searched.includes(id)));
 const errandOf = (s: BState) => s.tasks.find(t => t.id === 'errand' && !taskDone(t));
@@ -209,7 +214,7 @@ export const helpers = (s: BState, k: HeroId) => s.crew.filter(q => q !== k && u
 /** This or more beats an enemy on this ring. */
 export const fightNeeds = (s: BState, ring: number) => RULES.fightNeeds[ring] + sizeOf(s).tough;
 /** What a hero adds to a fight without any help. */
-export const own = (s: BState, k: HeroId) => { const h = hero(s, k); return (h.gift === 'V' ? RULES.vessaBonus : 0) + h.devour + strength(s) + borrowed(s, k); };
+export const own = (s: BState, k: HeroId) => { const h = hero(s, k); return (h.gift === 'V' ? RULES.vessaBonus : 0) + h.devour + strength(s) + borrowed(s, k) + (s.fight?.gem && s.fight.hero === k ? MOVES.gem.hit : 0); };
 export const borrowed = (s: BState, k: HeroId) => k === 'L' && hero(s, k).rank > 1 ? RANK.fight : 0;
 export const bonus = (s: BState, k: HeroId) => own(s, k) + helpers(s, k).length * BOARD.help + opening(s, k);
 /** What a hero gains from an enemy here that a friend has thrown off balance. */
@@ -257,6 +262,10 @@ export const stride = (h: BHero) => h.back ? BOARD.burden : BOARD.stride;
 export const seaNeeds = (s: BState) => Math.max(1, law(s).darkAt - s.round);
 /** The rolls that matter at this place: this or less wakes an enemy, this or more finds gems. */
 export const oddsAt = (s: BState, id: string, k?: HeroId) => { const kind = s.kinds[id] ?? 'plain', x = BOARD.site[kind], gift = k && hero(s, k).gift, left = s.gems[ringOf(id)] ?? 0, finds = ringOf(id) + x.extra + (gift === 'V2' ? GIFT.find : 0), wakes = kind === 'plain' ? law(s).plain : x.enemy; return { relic: s.relicDeck.length ? law(s).relic[ringOf(id) - 2] ?? 7 : 7, enemy: Math.max(0, wakes - sizeOf(s).hush - (gift === 'A3' ? GIFT.hush : 0) - (k && watcher(s, k, id) ? BOARD.team.watch : 0) - (calmed(s, id) ? CHAPTER.hush : 0)), gems: x.gems, finds: left < 0 ? finds : Math.min(left, finds) }; };
+/** Digging at the place a hero stands on. */
+export const digOdds = (s: BState, k: HeroId) => { const at = hero(s, k).at, o = oddsAt(s, at, k), enemy = Math.min(5, o.enemy + MOVES.dig.wakes); return { enemy, gems: Math.max(MOVES.dig.gems, enemy + 1), finds: o.finds }; };
+/** Where a hero can dig: gems were found here, and nobody has dug yet. */
+export const diggable = (s: BState, id: string) => !!s.chapter && ringOf(id) === 1 && s.empty.includes(id) && !s.dug?.includes(id) && s.gems[1] !== 0;
 /** The great lamp is lit, so this ring sleeps more soundly tonight. */
 const calmed = (s: BState, id: string) => !!s.chapter && ringOf(id) === 1 && s.tasks.some(t => t.id === 'lamp' && t.ring === 1 && taskDone(t));
 /** A walk within this round: the places on the way, and what it costs. Nobody walks past an enemy. */
@@ -332,10 +341,12 @@ export function legal(s: BState): BAction[] {
     for (const k of s.crew) {
       const h = hero(s, k), foe = enemyAt(s, h.at); if (!up(s, k)) continue;
       if (k === 'L' && foe && canSlip(s)) a.push({ type: 'forgetMe', hero: k });
+      if (!h.actions && h.gems && !h.spent && h.at !== MARKET) a.push({ type: 'spend', hero: k });
       if (!h.actions) continue;
       if (k === 'B' && h.kindness && !h.back && kindTo(s)) a.push({ type: 'kindness', hero: k });
-      if (foe) { a.push({ type: 'fight', hero: k }); if (k === 'B' && h.relics.includes('G') && !s.gloveUsed && h.max - h.hp >= 2) a.push({ type: 'glove', hero: k }); }
+      if (foe) { a.push({ type: 'fight', hero: k }); if (h.gems && !h.spent && foeNeeds(s, h.at) - bonus(s, k) > 1) a.push({ type: 'fight', hero: k, gem: true }); if (s.chapter && ringOf(h.at) === 1 && h.at !== bossAt(s) && h.actions >= MOVES.listen.cost) a.push({ type: 'listen', hero: k }); if (k === 'B' && h.relics.includes('G') && !s.gloveUsed && h.max - h.hp >= 2) a.push({ type: 'glove', hero: k }); }
       else if (!h.back && searchable(s, h.at)) a.push({ type: 'search', hero: k });
+      if (!foe && !h.back && diggable(s, h.at)) a.push({ type: 'dig', hero: k });
       if (!foe && !h.back && h.gems && lampHere(s, h.at)) a.push({ type: 'light', hero: k });
       const job = errandOf(s); if (job && !foe && !h.back) { if (!job.by && job.at[0] === h.at) a.push({ type: 'pick', hero: k }); if (job.by === k && job.at[1] === h.at) a.push({ type: 'deliver', hero: k }); }
       if (!foe && !h.back && h.hp < h.max && s.rests.includes(h.at)) a.push({ type: 'rest', hero: k });
@@ -385,7 +396,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
   /** Looks for the key. It never depends on the dice. */
   const seek = (k: HeroId, at: string, first: boolean) => {
     const c = s.chapter; if (!c || c.found || ringOf(at) !== 1) return; const ready = knows(s); if (ready && !c.hunted.includes(at)) c.hunted.push(at);
-    if (ready && at === c.key) { c.found = true; c.landed = 0; s.awake = s.awake.filter(x => x !== CHAPTER.gate); if (s.still) delete s.still[CHAPTER.gate]; e.push({ type: 'keyFound', hero: k }, { type: 'bossWakes' }); } else if (first && c.given < CHAPTER.perNight && s.searched.filter(id => ringOf(id) === 1).length % CHAPTER.clueEvery === 0) clue(k);
+    if (ready && at === c.key) { c.found = true; c.landed = 0; s.awake = s.awake.filter(x => x !== CHAPTER.gate); if (s.still) delete s.still[CHAPTER.gate]; e.push({ type: 'keyFound', hero: k }, { type: 'bossWakes' }); } else if (first && c.given < CHAPTER.perNight && learned(s) % CHAPTER.clueEvery === 0) clue(k);
   };
   /** A hit on the boss. Enough of them in one night, and the gate is open for good. */
   const land = (k: HeroId) => {
@@ -415,25 +426,28 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
   /** Everyone has slept. The gates inside the light are still open, and the ruins have shifted. */
   const nextNight = () => {
     s.gone.push(...crew.filter(k => H[k].lost)); s.crew = crew.filter(k => !H[k].lost); s.night++; if (s.chapter) more(s); s.omen = s.omens.shift() ?? null; const now = sizeOf(s), reach_ = lit(s), bent = law(s);
-    Object.assign(s, { phase: 'bargain', round: 1, fed: 0, dawn: null, choosing: null, fight: null, edge: 3, rises: 0, gems: [0, now.gems[1] + bent.gems[0], now.gems[2] + bent.gems[1], -1], breathUsed: false, gloveUsed: false, awake: [], still: {}, off: [], searched: [], empty: [], open: s.chapter ? s.open : Math.max(1, Math.min(s.open, reach_)) }); if (s.chapter) { s.chapter.given = 0; if (!s.chapter.opened) s.chapter.landed = 0; }
+    Object.assign(s, { phase: 'bargain', round: 1, fed: 0, dawn: null, choosing: null, fight: null, edge: 3, rises: 0, gems: [0, now.gems[1] + bent.gems[0], now.gems[2] + bent.gems[1], -1], breathUsed: false, gloveUsed: false, awake: [], still: {}, dug: [], bare: [], heard: 0, off: [], searched: [], empty: [], open: s.chapter ? s.open : Math.max(1, Math.min(s.open, reach_)) }); if (s.chapter) { s.chapter.given = 0; if (!s.chapter.opened) s.chapter.landed = 0; }
     for (const k of s.crew) { const h = H[k]; Object.assign(h, { hp: h.max, at: MARKET, gems: 0, debt: h.debt + bent.debt, actions: now.actions, ...FRESH, back: null, home: false }); if (k === 'R' && h.rank > 0) h.devour = RANK.devour; if (k === 'R' && h.rank > 1) h.shield = RANK.swallow; if (k === 'B' && h.rank > 0) h.kindness = RANK.kindness; if (k === 'L' && h.rank > 0) h.forgetMe = RANK.forgetMe; }
     lay(s); e.push({ type: 'night', night: s.night, omen: s.omen });
   };
   /** An enemy is gone. Whatever it took goes to whoever sent it away. */
-  const gone = (spot: string, k: HeroId) => { const took = s.still?.[spot]?.took ?? 0; s.awake = s.awake.filter(x => x !== spot); if (s.still) delete s.still[spot]; if (!took) return; const n = Math.min(took, carry(s, k) - H[k].gems), ring = ringOf(spot); if (n > 0) { H[k].gems += n; e.push({ type: 'returned', hero: k, count: n }); } if (took > n && s.gems[ring] >= 0) s.gems[ring] += took - Math.max(0, n); };
+  const gone = (spot: string, k: HeroId) => { const took = s.still?.[spot]?.took ?? 0; s.awake = s.awake.filter(x => x !== spot); s.bare = s.bare?.filter(x => x !== spot); if (s.still) delete s.still[spot]; if (!took) return; const n = Math.min(took, carry(s, k) - H[k].gems), ring = ringOf(spot); if (n > 0) { H[k].gems += n; e.push({ type: 'returned', hero: k, count: n }); } if (took > n && s.gems[ring] >= 0) s.gems[ring] += took - Math.max(0, n); };
   /** An enemy is off balance: the next friend to fight it hits harder. */
   const trip = (at: string, by: HeroId) => { if (!alone(s)) s.off = [...s.off.filter(o => o.at !== at), { at, by }]; };
+  const moved = (from: string, to: string) => { if (s.bare?.includes(from)) s.bare = [...s.bare.filter(x => x !== from), to]; };
   /** An awake enemy comes straight to a hero. */
-  const come = (from: string, k: HeroId, type: 'called' | 'drawn') => { const to = H[k].at, path = roam(from, to)!; s.awake[s.awake.indexOf(from)] = to; s.off = s.off.filter(o => o.at !== from); e.push({ type, hero: k, from, to, path }); };
+  const come = (from: string, k: HeroId, type: 'called' | 'drawn') => { const to = H[k].at, path = roam(from, to)!; s.awake[s.awake.indexOf(from)] = to; moved(from, to); s.off = s.off.filter(o => o.at !== from); e.push({ type, hero: k, from, to, path }); };
+  /** A bad roll: something wakes here, or one that is already awake comes, or one that never moves only looks up. */
+  const wake = (k: HeroId) => { const at = H[k].at, same = trail(s, at), still = hushedBy(s, at), kind = wakesAt(s, at); if (same) { come(same, k, 'drawn'); return false; } if (still) { e.push({ type: 'stirs', hero: k, spot: still }); return false; } s.awake.push(at); if (kind !== 'unnamed') (s.still ??= {})[at] = { kind, took: 0 }; e.push({ type: 'enemy', hero: k, spot: at }); return true; };
   const settle = () => { if (crew.every(k => H[k].home || H[k].lost)) endEbb(); else if (!crew.some(k => up(s, k))) abandon(); };
   const arrive = (k: HeroId) => { H[k].home = true; e.push({ type: 'home', hero: k }); };
   const rollFight = () => { const f = s.fight!, h = H[f.hero], value = d6(s), plus = bonus(s, f.hero), need = foeNeeds(s, h.at); e.push({ type: 'roll', why: 'fight', value, bonus: plus, need, hero: f.hero }); if (value + plus >= need) return win(false); e.push({ type: 'fightLost', hero: f.hero }); s.phase = 'fight'; if (legal(s).length === 1) lost(); };
-  const win = (ate: boolean) => { const k = s.fight!.hero, h = H[k]; if (bossAt(s) === h.at) { s.fight = null; s.phase = 'dive'; e.push({ type: 'fightWon', hero: k, ate }); if (h.gift === 'V3') heal(k, GIFT.heals); if (k === 'R' && h.relics.includes('S')) heal(k, 1); land(k); settle(); return; } s.off = s.off.filter(o => o.at !== h.at); s.fight = null; s.phase = 'dive'; e.push({ type: 'fightWon', hero: k, ate }); gone(h.at, k); take(k, prize(s, k)); did('beat', k); if (h.gift === 'V3') heal(k, GIFT.heals); if (k === 'R') { if (h.devour < (h.rank ? RANK.devourMax : RULES.devourMax)) { h.devour++; e.push({ type: 'devoured', hero: k }); } if (h.relics.includes('S')) heal(k, 1); } settle(); };
+  const win = (ate: boolean) => { const k = s.fight!.hero, h = H[k]; if (bossAt(s) === h.at) { s.fight = null; s.phase = 'dive'; e.push({ type: 'fightWon', hero: k, ate }); if (h.gift === 'V3') heal(k, GIFT.heals); if (k === 'R' && h.relics.includes('S')) heal(k, 1); land(k); settle(); return; } s.off = s.off.filter(o => o.at !== h.at); s.fight = null; s.phase = 'dive'; e.push({ type: 'fightWon', hero: k, ate }); const bare = s.bare?.includes(h.at); gone(h.at, k); if (!bare) take(k, prize(s, k)); did('beat', k); if (h.gift === 'V3') heal(k, GIFT.heals); if (k === 'R') { if (h.devour < (h.rank ? RANK.devourMax : RULES.devourMax)) { h.devour++; e.push({ type: 'devoured', hero: k }); } if (h.relics.includes('S')) heal(k, 1); } settle(); };
   const lost = () => { const f = s.fight!; trip(H[f.hero].at, f.hero); s.fight = null; s.phase = 'dive'; hurt(f.target, RULES.fightWounds[ringOf(H[f.hero].at)], 'fight'); settle(); };
   const endRound = () => {
     s.phase = 'dive';
     for (const x of quietly(s)) if (x.type === 'steal') { H[x.hero].gems--; s.still![x.spot].took++; e.push({ type: 'steals', hero: x.hero, spot: x.spot }); } else { H[x.hero].slow = true; e.push({ type: 'slows', hero: x.hero, spot: x.spot }); }
-    const boss = bossAt(s); for (const spot of foes(s)) { const k = struck(s, spot, q => H[q].hp); if (k) { const n = blow(s, k, spot); e.push({ type: 'strikes', hero: k, spot }); if (H[k].guard) e.push({ type: 'guarded', hero: k, off: strikeAt(s, spot) - n }); hurt(k, n, 'strike'); } else if (spot !== boss) { const h = hunt(s, spot, boss ? [...s.awake, boss] : s.awake, q => H[q].hp); if (h) { s.awake[s.awake.indexOf(spot)] = h.to; e.push({ type: 'hunts', from: spot, ...h }); } } }
+    const boss = bossAt(s); for (const spot of foes(s)) { const k = struck(s, spot, q => H[q].hp); if (k) { const n = blow(s, k, spot); e.push({ type: 'strikes', hero: k, spot }); if (H[k].guard) e.push({ type: 'guarded', hero: k, off: strikeAt(s, spot) - n }); hurt(k, n, 'strike'); } else if (spot !== boss) { const h = hunt(s, spot, boss ? [...s.awake, boss] : s.awake, q => H[q].hp); if (h) { s.awake[s.awake.indexOf(spot)] = h.to; moved(spot, h.to); e.push({ type: 'hunts', from: spot, ...h }); } } }
     for (const ring of [1, 2, 3] as Ring[]) { const here = crew.filter(k => up(s, k) && ringOf(H[k].at) === ring); if (!here.length || ring <= lit(s)) continue; const pay = lightFrom(s, here); if (pay) { for (let i = 0; i < pay.cost; i++) H[[...here].sort((a, b) => H[b].gems - H[a].gems)[0]].gems--; e.push({ type: 'light', ring, ...pay }); } else { e.push({ type: 'dark', ring }); for (const k of here) hurt(k, BOARD.dark, 'dark'); } }
     const value = d6(s); e.push({ type: 'roll', why: 'sea', value, bonus: s.round, need: rules.darkAt, hero: null });
     if (value + s.round >= rules.darkAt && s.edge <= lit(s)) { s.rises++; e.push({ type: 'lightHolds', ring: s.edge, last: s.rises >= BOARD.rises }); }
@@ -444,7 +458,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
       s.edge = (ring - 1) as Ring; look();
     } else e.push({ type: 'seaWaits' });
     const waiting = crew.every(k => H[k].home || H[k].lost || H[k].at === MARKET); if (!s.edge || s.rises >= BOARD.rises || crew.every(k => H[k].home || H[k].lost) || (waiting && s.round > 2)) return endEbb(); if (!crew.some(k => up(s, k))) return abandon();
-    s.round++; s.off = []; s.breathUsed = s.gloveUsed = false; for (const k of crew) { H[k].guard = false; H[k].actions = up(s, k) ? Math.max(1, actionsOf(s, k) - (H[k].slow ? 1 : 0)) : 0; H[k].slow = false; H[k].reread = H[k].gift === 'I2'; } e.push({ type: 'round', round: s.round });
+    s.round++; s.off = []; s.breathUsed = s.gloveUsed = false; for (const k of crew) { H[k].guard = false; H[k].actions = up(s, k) ? Math.max(1, actionsOf(s, k) - (H[k].slow ? 1 : 0)) : 0; H[k].slow = false; H[k].spent = false; H[k].reread = H[k].gift === 'I2'; } e.push({ type: 'round', round: s.round });
   };
   switch (action.type) {
     case 'buy': { const k = action.hero, h = H[k], price = action.pay === 'memory' ? action.forget : action.pay; h.god = action.god; const gift = h.gift = offer(s, action.god); h.sold.push(price); if (gift === 'A') h.shield += RULES.anselHits; if (gift === 'I') h.mask = true; if (gift === 'A2') h.stand = true; if (gift === 'I2') h.reread = true; h.actions = actionsOf(s, k); if (price === 'year') { h.lent = shares(s, k); if (h.lent) h.sold.pop(); h.max--; h.hp = h.max; } e.push({ type: 'bought', hero: k, god: action.god, gift, pay: price }); break; }
@@ -456,12 +470,15 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
       if (dry) { e.push({ type: 'nothing', hero: k }); after(); break; }
       const roll = () => { const v = d6(s); e.push({ type: 'roll', why: 'search', value: v, bonus: 0, need: 0, hero: k, found: v <= odds.enemy ? 'enemy' : v < odds.gems ? 'nothing' : 'glow' }); return v; };
       let value = roll(); if (h.reread && value < odds.gems) { h.reread = false; e.push({ type: 'reread', hero: k }); value = roll(); } const relic = s.relicDeck[s.relicDeck.length - 1] as RelicId | undefined;
-      if (value <= odds.enemy) { const same = trail(s, at); const still = hushedBy(s, at), kind = wakesAt(s, at); if (same) come(same, k, 'drawn'); else if (still) e.push({ type: 'stirs', hero: k, spot: still }); else { s.awake.push(at); if (kind !== 'unnamed') (s.still ??= {})[at] = { kind, took: 0 }; e.push({ type: 'enemy', hero: k, spot: at }); } } else if (value < odds.gems) e.push({ type: 'nothing', hero: k });
+      if (value <= odds.enemy) wake(k); else if (value < odds.gems) e.push({ type: 'nothing', hero: k });
       else if (value >= odds.relic && relic && load(h) + RELIC[relic].size <= RULES.capacity) { s.empty.push(at); s.relicDeck.pop(); h.relics.push(relic); e.push({ type: 'relic', hero: k, relic }); if (relic !== 'P' && RELIC[relic].match !== k) heal(k, 1); if (relic === 'P' && k === 'L' && crew.some(q => H[q].sold.length && !H[q].lost)) s.phase = 'page'; }
       else if (take(k, odds.finds)) s.empty.push(at);
       after(); break;
     }
-    case 'fight': H[action.hero].actions--; s.fight = { hero: action.hero, target: action.hero }; rollFight(); break;
+    case 'dig': { const k = action.hero, h = H[k], at = h.at, o = digOdds(s, k), value = (h.actions--, (s.dug ??= []).push(at), d6(s)); e.push({ type: 'digs', hero: k }, { type: 'roll', why: 'search', value, bonus: 0, need: 0, hero: k, found: value <= o.enemy ? 'enemy' : value < o.gems ? 'nothing' : 'glow' }); if (value <= o.enemy) { if (wake(k)) (s.bare ??= []).push(at); } else if (value < o.gems) e.push({ type: 'nothing', hero: k }); else take(k, o.finds); break; }
+    case 'listen': { const k = action.hero, h = H[k], spot = h.at, was = learned(s); h.actions -= MOVES.listen.cost; e.push({ type: 'listens', hero: k, spot }); s.off = s.off.filter(o => o.at !== spot); gone(spot, k); s.heard = (s.heard ?? 0) + MOVES.listen.places; if (Math.floor(learned(s) / CHAPTER.clueEvery) > Math.floor(was / CHAPTER.clueEvery)) clue(k); break; }
+    case 'spend': { const h = H[action.hero]; h.gems--; h.spent = true; h.actions += MOVES.gem.act; e.push({ type: 'spends', hero: action.hero, on: 'act' }); break; }
+    case 'fight': { const h = H[action.hero], gem = 'gem' in action; h.actions--; if (gem) { h.gems--; h.spent = true; e.push({ type: 'spends', hero: action.hero, on: 'hit' }); } s.fight = { hero: action.hero, target: action.hero, ...(gem ? { gem } : {}) }; rollFight(); break; }
     case 'sharedBreath': s.breathUsed = true; s.fight!.target = 'B'; rollFight(); break;
     case 'neverFull': H.R.gems--; win(true); break;
     case 'takeWounds': lost(); break;

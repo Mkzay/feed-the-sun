@@ -26,7 +26,7 @@
 
 /* Wide screens: words on the left, the thing to try on the right, so a chapter fits without scrolling. */
 @media (min-aspect-ratio: 13/10) and (min-width: 1000px) {
-  .rules { grid-template-columns: 14.5rem 1fr; gap: .5rem 2.2vw; } .tab { font-size: 1.16rem; padding-block: .46rem .4rem; }
+  .rules { grid-template-columns: 14.5rem 1fr; gap: .5rem 2.2vw; } .tab { font-size: 1.16rem; padding-block: .38rem .33rem; }
   .chapter:has(.toy) { display: grid; grid-template: repeat(6, auto) 1fr / minmax(0, 1fr) minmax(0, 1.42fr); column-gap: 2rem; } .chapter:has(.toy) > * { grid-column: 1; max-width: none; } .chapter > .toy { grid-column: 2; grid-row: 1 / -1; align-self: start; background: #050505e2; padding: 1rem 1.2rem; gap: .75rem; } .chapter > .next { justify-self: start; }
   .chapter > h2 { font-size: 2.1rem; margin-bottom: .7rem; } .chapter > * { margin-bottom: .8rem; } .chapter { padding-bottom: 1rem; } .chapter p, .chapter li { font-size: 1.08rem; } .faces { gap: .4rem .7rem; } .face { font-size: .95rem; } .toy .chip { padding-inline: .8rem; } .toy .try { min-height: 2.6rem; } .toy .slides { align-items: start; } .slides { grid-template-columns: 1fr; } .slides img { aspect-ratio: 16/8; }
   .god-card { gap: 1rem; } .sells { gap: .3rem !important; } .hero-cards { grid-template-columns: repeat(3, 1fr); gap: 1.4rem; } .hero-cards article { grid-template-columns: 1fr; align-content: start; gap: .7rem; } .hero-cards img { height: 7.2rem; width: 100%; aspect-ratio: auto; } .god-card { grid-template-columns: 9rem 1fr; } .sheet td { font-size: 1rem; padding-block: .36rem; } .sheet th { font-size: 1.08rem; padding-block: .42rem; } .chapter:has(.sheet) > * { max-width: 46rem; }

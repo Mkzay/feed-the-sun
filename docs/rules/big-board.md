@@ -117,6 +117,20 @@ The numbers are set in `src/engine/board.ts`.
 - **Fight.** You need 3, 4 or 5, by ring, and 1 more in a crew. A miss costs 1, 2 or 3 health.
 - **Rest**, once, at the few places that allow it. It heals 2.
 
+## Three hard choices
+
+Each one gives something up to get something back, so none of them is always right.
+
+| Move | What it costs | What you get |
+|---|---|---|
+| **Dig deeper** *(Ring 1)* | 1 action, once at each place where gems were found | The same gems again on a 4 or more. It wakes something on 1 more number than a search does, and what you wake carries nothing |
+| **Listen to it** *(Ring 1)* | 2 actions, instead of fighting | No dice and no risk. The enemy leaves, and it counts as 2 places searched towards the next clue. No gems |
+| **Burn a gem** | 1 gem you carry, once a round for each hero | 1 more action when you have none left, or 2 more on one fight roll |
+
+- You can't listen to the boss.
+- Listening doesn't count for the job of beating enemies.
+- A Hollow Guest gives back what it took, whether you beat it or listen to it.
+
 ## Working together
 
 A crew faces tougher enemies than a lone hero: hard to beat alone, fair with a friend beside you.
@@ -219,6 +233,22 @@ A careful computer player, 120 games for each crew, without buying any gifts. Pe
 It has the key by the end of night 2 in 99 to 100% of games.
 
 Check again with `node tools/playtest/chapter-odds.ts RB 120 none`.
+
+**With the three hard choices,** 200 games for each crew:
+
+| Crew | Never uses them | Uses them sensibly |
+|---|---|---|
+| Ravener alone | 79% | 88% |
+| Bearer alone | 81% | 93% |
+| Lacuna alone | 72% | 80% |
+| Ravener and Bearer | 73% | 78% |
+| Ravener and Lacuna | 78% | 89% |
+| Bearer and Lacuna | 89% | 89% |
+| All three | 82% | 83% |
+
+A gap of up to about 8 can be luck. Doing the same thing every time is much worse: burning a gem every round opens the gate in only 40% of games for the Ravener alone, and 8% for all three. Listening every time gives the Ravener 53%.
+
+Check again with `node tools/playtest/moves-odds.ts 200 "RB never never never" "RB wise wise wise"`. The three words are how to use digging, listening and burning gems.
 
 **Known limits**
 - The Bearer and the Lacuna are the easiest pair.

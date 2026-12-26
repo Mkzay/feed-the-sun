@@ -41,7 +41,6 @@
 **Making it fun to play again and again**
 
 - [ ] **Play it.** You first, then someone new, without helping them. Whatever you find goes in part G, unless you say it must be fixed now · small
-- [ ] **More real choices each round**, most of all for one hero · Build · medium
 - [ ] **More things to find than gems and clues.** *New.* Ring 1 has no relics, people to meet or shortcuts to unlock · Paint and Build · big
 - [ ] **More small jobs.** There are three kinds. Add rescuing someone, following a trail, and choosing who to help · Build · medium
 - [ ] **Use the other two teamwork moves more.** Watch two people play as a pair: do they call and guard? · small
@@ -150,9 +149,11 @@
 
 - [ ] **Heroes cross the board too fast,** and setting the pace to Calm doesn't slow them down. Either the pace setting controls walking too *(my pick: one setting to understand)*, or walking gets its own speed setting · *You found this, 26 December* · small
 - [ ] **Let me go back out.** After you pay your debts and feed the sun, the only button is to sleep until the next night. You should be able to choose to go out again · *You found this, 26 December* · Decide, then Build · medium
+- [ ] **Waking an enemy is often good news.** Alone in Ring 1, an action spent fighting brings about 1.3 gems, and one spent searching brings 0.5 to 1. The story says you should dread them · *Found in testing, 26 December* · Decide, then Build · small
 
 ## Done
 
+- [x] **Three hard choices:** dig deeper where you found gems, listen to an enemy instead of fighting it, or burn a gem for 1 more action or a harder hit. Nine short enemy stories. [The plan](design/choices-plan.md)
 - [x] **Three kinds of enemy in Ring 1:** one follows, one steals your gems, one slows you down. Nine paintings, and each place tells you which it might wake. [The plan](design/enemies-plan.md)
 - [x] **A boss with new moves.** Somebody steps out of the line, and then it asks you for food
 - [x] **A gate must be earned.** Find a hidden key, then beat a boss. Once open, it stays open for good

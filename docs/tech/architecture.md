@@ -37,6 +37,7 @@ player presses → platform/input → ui/game → engine (state + action → new
 | Check the rules | `npm test` |
 | Make the finished version | `npm run build` (goes to `dist/`) |
 | Photograph every screen on one device | `node tools/playtest/screens.mjs <folder> phone` |
+| See if digging, listening and burning gems are real choices | `node tools/playtest/moves-odds.ts 200 "RB wise wise wise"` |
 | Let robots play and look for freezes | `node tools/playtest/bot.mjs` |
 | Compare plans, to see if one always wins | `node tools/playtest/plans.mjs` |
 | Print the paper rules again | `node tools/rules-pdf.mjs docs/rules/test-rules.pdf` |
