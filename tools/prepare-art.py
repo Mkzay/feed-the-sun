@@ -12,6 +12,8 @@ save(pic['title-dark'], 'title')
 t = pic['title-dark-tall'].convert('RGB'); w, h = t.size; edge = Image.new('L', (w, 1)); edge.putdata([min(255, 5 * min(x, w - 1 - x)) for x in range(w)]); W = round(h * 16 / 9); wide = Image.new('RGB', (W, h)); wide.paste(t, ((W - w) // 2, 0), edge.resize((w, h))); save(wide, 'title-tall')
 for n in sorted(pic):
     if n.startswith('opening-'): save(pic[n], n)
+# Ring 1's gate, open for the first time, wide and tall
+for n in ['gate-opens', 'gate-opens-tall']: save(pic[n], n)
 for i, (a, b) in enumerate([(50, 580), (590, 1100), (1085, 1670)]): save(pic['enemies'].crop((a, 20, b, 940)), f'enemy-{i + 1}')
 # Ring 1's other enemies: the left and right edge of each figure, then its close-up (centre x, centre y, width). Each stands in the middle of the same tall black shape.
 for sheet, figures in {'unnamed-more': {'enemy-1b': (60, 535, 325, 135, 240), 'enemy-1c': (816, 1281, 1053, 130, 230)},

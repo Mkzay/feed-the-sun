@@ -525,7 +525,7 @@ Create an image, wide 16:9, a new scene in exactly the same rough hand-carved wo
 - **Works:** the walls go up and break from the same viewpoint, so the film can cut straight between them.
 - **Checked:** the light in the rings picture covers rings 1 to 4 and stops at the fourth wall. The rings share one centre, so the game can shrink the light for line 7.
 - **Lesson:** say "no timber-framed houses", or the streets turn into ordinary fantasy.
-- **Lesson:** the Market and Ring 1 paintings still show water around the houses. They were made before the sea became darkness.
+- **Lesson:** the first Market and Ring 1 paintings showed water around the houses, because they were made before the sea became darkness. The game now uses dry versions, `map-market-dark`, `map-market-tall-dark` and `map-ring-1-dark`. Rings 2 and 3 still show water.
 
 ---
 

@@ -165,3 +165,11 @@
 /* Small phones: the tag sits above the name, never on it. Held sideways, the morning's payments share two columns so every button is on screen. */
 @media (max-height: 480px), (max-aspect-ratio: 1/1) { .bd-hero em:not(.steps) { top: -1.25rem; font-size: .82rem; } }
 @media (max-height: 480px) and (orientation: landscape) { .bd-morning .bd-list { grid-template-columns: 1fr 1fr; gap: .35rem .5rem; } .bd-panel.bd-morning { gap: .4rem; } .bd-ladder li { padding-block: .25rem; } }
+
+/* the gate stands open: the painting fills the card, and the words lie over its dark side */
+.bd-panel.bd-gate .view { width: 82%; background-position: 50% 50%; opacity: 1; -webkit-mask: linear-gradient(90deg, transparent, #000 48%); mask: linear-gradient(90deg, transparent, #000 48%); } .bd-gate :is(.city-says, .bd-marks, .lights) { max-width: 52%; }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) { .bd-panel.bd-gate.open { padding-top: min(19rem, 38vh); } .bd-panel.bd-gate .view { inset: 0 0 auto; width: 100%; height: min(24rem, 48vh); background-position: 50% 82%; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); } .bd-gate :is(.city-says, .bd-marks, .lights) { max-width: none; } }
+/* small screens: what it means the first time, tonight's small jobs after that */
+@media (max-aspect-ratio: 1/1), (max-height: 480px) { .bd-gate.first .bd-jobs, .bd-gate:not(.first) .bd-marks { display: none; } }
+@media (max-height: 480px) { .bd-panel.bd-gate.open { gap: .5rem; padding-block: 1rem; } .bd-panel.bd-gate h2 { font-size: 1.6rem; } .bd-gate .bd-marks { gap: .15rem; } .bd-gate :is(.bd-marks, .bd-jobs) li { font-size: 1rem; line-height: 1.2; } .bd-gate > :not(.view) { max-width: 54%; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .bd-panel.bd-gate.open { gap: .55rem; padding-top: 27vh; padding-bottom: 1.1rem; } .bd-panel.bd-gate .view { height: 37vh; } .bd-panel.bd-gate h2 { font-size: 1.55rem; } .bd-gate .bd-marks { gap: .25rem; } .bd-gate :is(.bd-marks, .bd-jobs) li, .bd-gate .lights { font-size: 1rem; line-height: 1.2; } .bd-gate .city-says { font-size: 1.1rem; } }

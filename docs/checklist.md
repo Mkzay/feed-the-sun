@@ -52,8 +52,7 @@
 
 **Story and looks**
 
-- [ ] **A proper end to the chapter.** *New.* A short painted scene when the gate opens, not only a card · Paint and Build · medium
-- [ ] **Paint out the water** around Ring 1. The story says darkness · Paint · medium
+- [ ] **A proper end to the chapter.** *New.* The gate painting is on the card now. Next: a short moving scene before it · Build · medium
 
 ## B. The Market, and your campaigns
 
@@ -61,7 +60,6 @@
 - [ ] **A reason to visit besides gifts.** *New.* Gems only feed the sun and pay debts, so there is nothing to save up for. *We agreed the answer at the very start, and it was never built: every gem can feed the city, strengthen a hero, or be sold to a god, but not all three. See [the brief](world/brief.md)* · Decide the prices, then Build · medium
 - [ ] **The guild hall,** where heroes rest, eat and show their scars between nights · Paint and Build · big
 - [ ] **Change your heroes** between nights, and what it costs. Today only on the first night · Decide, then Build · small
-- [ ] **Paint out the water** around the Market · Paint · small
 - [ ] **Decide:** is a lost hero gone for good, or can they be bought back?
 
 ## C. Gods and heroes
@@ -151,6 +149,7 @@
 
 ## Done
 
+- [x] **No more water** around the Market and Ring 1. The dark lies outside the walls and in the dry canals, and a new painting shows Ring 1's gate standing open. Painted by Gemini. [Its report](../antigravity/reports/pictures.md)
 - [x] **New music and sound, made by Gemini:** every tune now runs more than 3 minutes before it repeats, the opening has its own background sound, and the sounds you hear most have several versions. The boss, clues, key, gate and the three hard choices each have their own sound. [Its report](../antigravity/reports/sound.md)
 - [x] **Three hard choices:** dig deeper where you found gems, listen to an enemy instead of fighting it, or burn a gem for 1 more action or a harder hit. Nine short enemy stories. [The plan](design/choices-plan.md)
 - [x] **Three kinds of enemy in Ring 1:** one follows, one steals your gems, one slows you down. Nine paintings, and each place tells you which it might wake. [The plan](design/enemies-plan.md)

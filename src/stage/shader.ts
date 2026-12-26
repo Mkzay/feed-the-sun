@@ -43,15 +43,14 @@ void main(){
   float big=max(1.,wide.x), water=0., dry=1., far0=1.; vec2 z=w*big;
   if(wide.x>0.){
     vec4 m=mix(vec4(0.),texture(shore,clamp(w,.002,.998)),rim(w)); water=1.-smoothstep(.25,.75,m.r); dry=1.-water;
-    vec2 roll=vec2(sin(w.y*150.+t*.7)+.6*sin(w.y*63.-t*.5+w.x*40.),.7*sin(w.x*95.+t*.9)+.5*sin(w.x*41.-t*.6)); q+=water*roll*.00075;
+    vec2 roll=vec2(sin(w.y*150.+t*.7)+.6*sin(w.y*63.-t*.5+w.x*40.),.7*sin(w.x*95.+t*.9)+.5*sin(w.x*41.-t*.6));
     // the dark creeping over the land, from the shore inwards
     float edge=wide.y*1.02+.10*(fbm(vec2(w.x*22.,w.y*36.)+t*.10)-.5)*step(.001,wide.y)+.012*sin(t*.9+w.x*50.)*step(.001,wide.y)-m.b-m.g*3.; far0=wide.y>0.?edge:-1.; if(far0>0.&&dry>.5) q+=roll*.0011;
   } else far0=-1.;
   vec3 c=tex(q);
   if(wide.x>0.){
-    float swell=fbm(z*vec2(1.7,3.1)+vec2(t*.05,-t*.035)), lum=max(c.r,max(c.g,c.b));
-    c=mix(c,c*(.35+1.5*swell)+vec3(.10,.17,.165)*smoothstep(.16,.34,lum)*smoothstep(.55,.72,swell),water);
-    float lap=smoothstep(.30,.42,texture(shore,clamp(w+.0012*sin(t*.8+w.yx*70.),.002,.998)).r)*(1.-smoothstep(.42,.62,1.-water)); c+=BONE*.32*lap*step(.42,n(vec2(z.x*30.+t*.25,z.y*44.)))*water*rim(w);
+    // outside the walls and down in the dry canals lies darkness, not water: a slow shadow drifts there, with no waves and no shine
+    float swell=fbm(z*vec2(1.7,3.1)+vec2(t*.05,-t*.035)); c=mix(c,c*(.55+.75*swell),water);
     // the dark, coming in over the shore: black, slow, with a ragged edge and a thin line of ash where it meets the ground
     float smoke=fbm(z*vec2(2.6,4.4)+vec2(-t*.05,t*.07)); vec3 night=vec3(.012,.020,.022)+vec3(.050,.082,.080)*smoothstep(.52,.80,smoke);
     c=mix(c,night,water*smoothstep(0.,.30,wide.y)*.92);
