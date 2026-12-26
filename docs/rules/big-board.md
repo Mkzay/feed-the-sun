@@ -1,10 +1,10 @@
 # The Godmarket: the rules
 
-*Rules v6, 26 December 2026. This is the one game, under "Single player" on the main menu, for one to three heroes. Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
+*Rules v7, 26 December 2026. This is the one game, under "Single player" on the main menu, for one to three heroes. Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
 
 **Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
 
-**You lose** if the sun goes out, or if nobody is left to go out.
+**You lose** if the sun goes out, or if every hero is gone. If a whole crew is lost but somebody stayed home, or was never asked, they have to go next.
 
 ## Ring 1's chapter
 
@@ -19,8 +19,8 @@ The screen shows one goal at a time.
 | | One hero | Two | Three |
 |---|---|---|---|
 | Roll needed for a hit | 4 | 6 | 6 |
-| Hits needed, in one night | 4 | 7 | 14 |
-| Health it takes from one hero beside it, every round | 1 | 1 | 2 |
+| Hits needed, in one night | 5 | 9 | 26 |
+| Health it takes from one hero beside it, every round | 2 | 2 | 2 |
 
 - Every hit sends somebody in the queue home, and the picture shows it.
 - Friends beside you, calls, guards and gifts all help. The Ravener's Never Full doesn't work here.
@@ -73,6 +73,8 @@ A ring in the light:
 - burns no gems for light
 - can't be taken by the dark
 
+**A bright sun also feeds the city.** Every hero has 2 more health that night.
+
 The first night starts with a **dimming** sun. It asks for **7 gems**, or 8 for a crew of three, and 1 more once a chapter takes over 3 nights. A stronger, **blazing** sun that lights four rings is planned, once there are rings far enough out to hold the gems for it.
 
 ## The Market
@@ -81,12 +83,34 @@ Every night starts here, and nothing hurries you. Drag and zoom the map, and poi
 
 | Place | What it does |
 |---|---|
-| **The Open Mouth, the Soft Hand, the Empty Mask** | See tonight's gift, then go in to hear the price. Any hero can visit any god, in any order. Each god sells once, and each hero holds one gift |
+| **The Open Mouth, the Soft Hand, the Empty Mask** | See tonight's gift, then go in to hear the price. Any hero can visit any god, in any order. Each god sells once, and each hero holds one gift. They also sell one favour each, for gems |
 | **The six closed shrines** | Six more gods are coming. You can look at their shrines, but nobody is trading yet |
-| **The lodge** | Change your heroes, on the first night only |
-| **Home** | Back to the main menu. The game is saved |
+| **The guild hall** | See how each hero is, what they owe, and what they have lost or gained. From the second night, choose who goes out |
+| **Home** | The crew's chest, and the way back to the main menu. The game is saved |
 | **The sun** | How many gems it needs tonight |
 | **The gate** | Set out for Ring 1. You can go without any gift |
+
+### The chest
+
+Gems you don't use in the morning go in the chest, up to **6**. Anything over that is lost. The crew shares it. You can spend them in the Market, or take them out on any morning. It starts empty.
+
+| What gems buy in the Market | Price | What it does |
+|---|---|---|
+| **A mouthful**, from Vessa | 3 | Adds 1 to one hero's fight rolls tonight |
+| **One stitch**, from Ansel | 3 | The first hit on one hero does nothing tonight |
+| **The road remembered**, from Ilien | 3 | One hero has 1 more action in the first round |
+| **A memory of a friend, or a power you sold**, from Ilien | 6 | It comes back for good |
+| **A year you sold alone**, from Ansel | 6 | It comes back for good |
+
+Each god sells one favour a night. After the first night, one god is in a good mood: their shrine glows, and their favour costs 1 less. A hero can have a gift and a favour together. Nothing brings back a lost hero.
+
+### Changing heroes
+
+- From the second night, up to three heroes can go out, and at least one must.
+- A hero who stays home heals, but still owes, and their debt grows by 1 a night like everyone's. The crew can pay it for them in the morning.
+- If they owe nothing, a night at home gives back 1 lost health, whatever the sun.
+- Somebody new starts at the bottom of their path, owing 2.
+- A hero who has already bought something tonight has to go.
 
 ## The rings
 
@@ -190,8 +214,17 @@ Each place always wakes the same kind, and says which before you search. The rol
 2. An awake enemy beside a hero hits for 1, 2 or 3, by ring.
 3. Enemies near a hero move up to 2 places towards them.
 4. Each ring **beyond the sun's light** with heroes on it burns 1 gem they carry. With no gem, they lose 2 health.
-5. The dark rolls a die and adds the round number. On 12 or more, it comes in and takes the outermost ring. Anyone there loses 2 health, drops everything and is swept back one ring. If the sun lights that ring, the light holds instead.
+5. The dark rolls a die and adds the round number. On 12 or more, it comes in and takes the outermost ring. What happens to a hero there is in the table below. If the sun lights that ring, the light holds instead.
 6. **The third time the dark comes in, the night is over.** Everyone standing in the light walks home with what they carry. A hero who fell in the light is found, with empty hands. A hero who fell beyond it is lost.
+
+| When the dark takes a ring | What happens to a hero there |
+|---|---|
+| Standing, with a gem | The gem burns, and lights their way back one ring. They aren't hurt, and keep the rest |
+| Standing, without a gem | They lose 2 health and drop everything, but get back one ring. If that drops them, a friend has to carry them |
+| Fallen, and a friend is carrying them | Safe, wherever the friend goes |
+| Fallen, and nobody is carrying them | **Gone for good** |
+
+The game warns you a round before this can happen, and says who would be gone.
 
 ## The morning
 
@@ -239,27 +272,28 @@ The price is a year, every memory of a crewmate, or, for a hero alone, one of th
 
 ## Fairness
 
-A computer player, 150 games for each crew. The number is how often it opens the gate.
+A computer player, 100 games for each crew. The number is how often it opens the gate.
 
-| Crew | Ignores jobs, finds, calls, guards and hard choices | Uses them well |
-|---|---|---|
-| Ravener alone | 87% | 87% |
-| Bearer alone | 85% | 91% |
-| Lacuna alone | 80% | 95% |
-| Ravener and Bearer | 71% | 99% |
-| Ravener and Lacuna | 77% | 99% |
-| Bearer and Lacuna | 75% | 99% |
-| All three | 73% | 97% |
+| Crew | Always fills the sun | Feeds it halfway, and saves the rest | Careless, and always fills the sun |
+|---|---|---|---|
+| Ravener alone | 94% | 94% | 66% |
+| Bearer alone | 92% | 83% | |
+| Lacuna alone | 80% | 90% | |
+| Ravener and Bearer | 92% | 96% | 64% |
+| Bearer and Lacuna | 89% | 88% | |
+| All three | 96% | 91% | 75% |
 
-It takes 2.3 to 3 nights. A gap of up to about 8 can be luck.
+*Careless* means it ignores jobs, finds, calls, guards and hard choices. It takes 2.3 to 3.6 nights. A gap of up to about 10 can be luck.
 
-Check again with `node tools/playtest/finds-odds.ts 150 "RB keep wise wise jobs=near,call=wise,guard=wise" "RB never never never call=never,guard=never"`.
+- **Neither habit is clearly better.** Filling the sun opens the gate sooner, by up to a night. Saving takes longer.
+- Choosing by the night, instead of by habit, did not do measurably better.
+- These games never changed heroes. The gem that lights the way out was added after they were measured.
+
+Check again with `CORES=5 node tools/playtest/market-odds.ts 100 "RB sun never" "RB safe always" "RB sun never careless"`.
 
 **Known limits**
 - The computer uses clues perfectly and never forgets a move, so a person will do worse and need more nights.
-- The Ravener alone gains nothing from the new things.
 - If people find a crew too easy, make the boss tougher first: `CHAPTER.boss` in `src/engine/board.ts`.
-- Doing the same thing every time is much worse. Burning a gem every round opened the gate in only 40% of games for the Ravener alone, and 8% for all three (measured before the finds were added).
 
 ## Older saved games
 

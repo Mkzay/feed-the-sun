@@ -22,6 +22,12 @@ export const GOD: Record<GodId, { name: string; title: string; art: string; colo
   A: { name: 'Ansel', title: 'the Soft Hand', art: 'ansel', colour: '#6f9489', shrine: 'The Soft Hand' },
   I: { name: 'Ilien', title: 'the Empty Mask', art: 'ilien', colour: '#9a7fa6', shrine: 'The Empty Mask' },
 };
+/** The small thing each god sells for gems. It lasts one night. */
+export const FAVOURS: Record<GodId, { name: string; text: string; short: string }> = {
+  V: { name: 'A mouthful', text: 'Adds 1 to fight rolls tonight', short: '1 more in fights' },
+  A: { name: 'One stitch', text: 'The first hit tonight does nothing', short: 'The first hit does nothing' },
+  I: { name: 'The road remembered', text: '1 more action in the first round', short: '1 more action first' },
+};
 /** Everything the gods sell. The first of each is their usual gift; the others come on later nights, in either order. */
 export const GIFTS: Record<GiftId, { god: GodId; name: string; text: string; greet: string }> = {
   V: { god: 'V', name: 'Her appetite', text: 'Add 2 to every fight roll.', greet: 'You came hungry. Good. I can work with hungry.' },

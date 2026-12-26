@@ -31,6 +31,8 @@
 | **8. The graphics** | Better than still pictures, for Rings 1 to 3 | F |
 | **9. Ring 4 and onwards** | One ring at a time, up to Ring 10 | F |
 
+**Approved on 26 December:** [every choice in B, C and D](design/approval-b-to-d.md).
+
 ### How we work through it
 
 1. **Go in this order: A, B, C, D, E, then F,** one item at a time.
@@ -54,10 +56,10 @@
 ## B. The Market, and your campaigns
 
 - [x] **More than one saved game.** "Single player" now opens a list. Each game shows its heroes, night, story so far and when you last played. There is no limit, and deleting one asks first
-- [ ] **A reason to visit besides gifts.** *New.* Gems only feed the sun and pay debts, so there is nothing to save up for. *We agreed the answer at the very start, and it was never built: every gem can feed the city, strengthen a hero, or be sold to a god, but not all three. See [the brief](world/brief.md)* · Decide the prices, then Build · medium
-- [ ] **The guild hall,** where heroes rest, eat and show their scars between nights · Paint and Build · big
-- [ ] **Change your heroes** between nights, and what it costs. Today only on the first night · Decide, then Build · small
-- [ ] **Lost means lost.** *Your rule, 26 December.* With nine heroes, a careless player can lose the whole roster, and nobody can be bought back. Most of this is already in the game. The gem is new · Build, with a clear warning first · medium
+- [x] **A reason to visit besides gifts.** A chest at Home keeps up to 6 gems. Each god sells a small favour for gems, and a full chest buys back something you sold for good. A bright sun gives everyone 2 more health, and the boss is tougher. See [the plan](design/market-plan.md)
+- [ ] **The guild hall,** where heroes rest, eat and show their scars between nights. You can go in, see everyone and choose who goes out. The painted room is still to come · Paint · small
+- [x] **Change your heroes** between nights, in the guild hall. It's free, but a hero who stays home still owes
+- [x] **Lost means lost.** *Your rule, 26 December.* Nobody can be bought back. The game names who would be gone, a round before it can happen
 
   | When the dark takes a ring | What happens to a hero there |
   |---|---|
@@ -71,11 +73,15 @@
 
 ## C. Multiplayer
 
-- [ ] **Decide:** how does the game know who you are? See the choices below
+- [x] **Invite codes for now.** *You decided this, 26 December.* Signing in can come later, to keep your campaigns on every device. Friends will still join with an invite code even then
 - [ ] **One hero for each player.** *You decided this, 26 December.* Playing two or three heroes is only for a campaign alone. Leave room for the other six heroes from the start · Build · small
-- [ ] **Decide:** does everyone act at the same time, or take turns?
-- [ ] **Decide:** how far can betrayal go? The brainstorm says it is always a choice, never removes a player, and can be turned off
-- [ ] Shared rooms on Cloudflare · Build · big
+- [x] **Turns are taken by passing a lantern.** *You decided this, 26 December.* Only the hero holding it can act, and the big screen follows them. The crew chooses who goes next. You can pass it before your actions run out, and take it again later in the round. In the Market everyone chooses at once. The round ends when everyone is ready, and nobody waits for a player who has lost connection
+- [ ] Build the lantern, after Gemini's fixes to the connection · Build · medium
+- [x] **How far betrayal can go.** *You decided this, 26 December.* It is always on, with no switch, because the game is about free will. Saying yes to a deal is always a choice. Nobody can attack a friend or take their gems, and no deal asks you to lose somebody
+- [x] **The connection, as a test.** Gemini built rooms with a code and a QR code, a big screen and phones, one hero each, private notes, and coming back to the same hero. It runs only on this computer, on the branch `gemini/online`, and is not in the game yet
+- [x] **Seven fixes to that test,** all made by Gemini and checked again on 26 December. Everyone must be ready before a round ends, only the host or the big screen starts the game, the server picks the dice, and a phone that goes silent is dropped after about 30 seconds
+- [ ] **Two small leftovers, before anyone else can use it:** the limit on making rooms can be dodged by sending a new device code each time, so it should also count by internet address. And every phone saves the room each time it says "still here", which uses up the free allowance faster than it needs to · Build · small
+- [ ] Shared rooms on Cloudflare, joined to the real game screens · Build · big
 - [ ] **In one room:** the TV or main screen shows the board. Friends scan a QR code or type a short code, then choose and roll on their own phones. Every roll shows on the big screen · Build · big
 - [ ] **From far away:** join a friend's game with a code · Build · big
 - [ ] Coming back after losing the connection, and what happens when a friend is away · Build · medium
@@ -88,7 +94,7 @@
 | **Invite code, and an optional sign-in** *(my pick)* | Start in seconds. Sign in later to keep your campaigns on every device | A little more to build |
 | **Account first** | Safest, and simplest to understand | People leave before they have played |
 
-*26 December: you are leaning towards accounts, because they may matter later on. Still to be settled before anything is built.*
+*Settled on 26 December: invite codes first, and an optional sign-in later.*
 
 ## D. Gods and heroes
 
@@ -97,7 +103,7 @@
 - [ ] **Oswin Rell** (Oath), **Nora Senn** (Stillness) and **Simeon Varr** (Pride): design them, then paint them · Paint · medium
 - [ ] What the six new gods sell, and what they ask for · Decide, then Build · medium
 - [ ] Open their shrines a few each night, so nine never feels like too many · Build · medium
-- [ ] **Decide:** which gods hate each other, and what does that change?
+- [ ] **Rivals.** Vessa and Ansel, Maren and Ilien, Bram and Tamsin, Oswin and Simeon. Buy a gift from one, and their rival's favour costs 1 more that night · Build · small
 - [ ] Six more heroes: **the Prism, the Warden, the Gambit, the Surety, the Lull, the Heir** · Paint · big
 - [ ] Their powers, tested one at a time · Build · big
 - [ ] Six new relics, one for each new hero · Paint and Build · medium
@@ -165,6 +171,7 @@
 - [ ] **Waking an enemy is often good news.** Alone in Ring 1, an action spent fighting brings about 1.3 gems, and one spent searching brings 0.5 to 1. The story says you should dread them · *Found in testing, 26 December* · Decide, then Build · small
 - [ ] **Six paintings for Ring 1's finds:** the Lamplighter, the Baker, the Porter and the three shortcuts. Signs on the map stand in for them today · Paint · medium
 - [ ] **A beaten Hollow Guest stays on screen.** You beat it, but its picture was still showing. A simple win clears it properly on a phone and a laptop, so something else must happen first, perhaps another enemy moving on the same turn · *You found this, 26 December* · Build · small
+- [ ] **Ambushes and traps while heroes cross the map.** Walking should have surprises: an enemy jumps out, or a trap goes off · *You asked for this, 26 December. For later* · Decide, then Build · medium
 
 ## Done
 
