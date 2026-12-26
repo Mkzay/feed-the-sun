@@ -74,17 +74,17 @@
 ## C. Multiplayer
 
 - [x] **Invite codes for now.** *You decided this, 26 December.* Signing in can come later, to keep your campaigns on every device. Friends will still join with an invite code even then
-- [ ] **One hero for each player.** *You decided this, 26 December.* Playing two or three heroes is only for a campaign alone. Leave room for the other six heroes from the start · Build · small
+- [x] **One hero for each player.** *You decided this, 26 December.* Playing two or three heroes is only for a campaign alone. If your hero is lost for good, you choose any hero nobody plays, or share a friend's
 - [x] **Turns are taken by passing a lantern.** *You decided this, 26 December.* Only the hero holding it can act, and the big screen follows them. The crew chooses who goes next. You can pass it before your actions run out, and take it again later in the round. In the Market everyone chooses at once. The round ends when everyone is ready, and nobody waits for a player who has lost connection
-- [ ] Build the lantern, after Gemini's fixes to the connection · Build · medium
+- [x] **The lantern is built.** Take it, pass it early, or leave it for anyone. If the holder does nothing for 45 seconds, a friend can take it
 - [x] **How far betrayal can go.** *You decided this, 26 December.* It is always on, with no switch, because the game is about free will. Saying yes to a deal is always a choice. Nobody can attack a friend or take their gems, and no deal asks you to lose somebody
-- [x] **The connection, as a test.** Gemini built rooms with a code and a QR code, a big screen and phones, one hero each, private notes, and coming back to the same hero. It runs only on this computer, on the branch `gemini/online`, and is not in the game yet
-- [x] **Seven fixes to that test,** all made by Gemini and checked again on 26 December. Everyone must be ready before a round ends, only the host or the big screen starts the game, the server picks the dice, and a phone that goes silent is dropped after about 30 seconds
-- [ ] **Two small leftovers, before anyone else can use it:** the limit on making rooms can be dodged by sending a new device code each time, so it should also count by internet address. And every phone saves the room each time it says "still here", which uses up the free allowance faster than it needs to · Build · small
-- [ ] Shared rooms on Cloudflare, joined to the real game screens · Build · big
-- [ ] **In one room:** the TV or main screen shows the board. Friends scan a QR code or type a short code, then choose and roll on their own phones. Every roll shows on the big screen · Build · big
-- [ ] **From far away:** join a friend's game with a code · Build · big
-- [ ] Coming back after losing the connection, and what happens when a friend is away · Build · medium
+- [x] **The connection.** Gemini built the rooms and codes, and made seven fixes. It is now in the main game, rebuilt around the lantern
+- [x] **Safe for others to use.** The limit on new rooms counts by internet address too, wrong codes store nothing, and "still here" messages no longer use up the free allowance
+- [ ] **Put the server on your Cloudflare account,** on the free plan. Until then, Multiplayer says "Not open yet" in the live game. *You* sign in once, and the rest is two commands · small
+- [x] Shared rooms, joined to the real game screens. [How it works](tech/online.md)
+- [x] **In one room:** the TV or main screen shows the board. Friends scan a QR code or type a five-letter code, then play on their own phones. Every roll shows on the big screen
+- [x] **From far away:** join a friend's game with a code or a link
+- [x] **Coming back** after losing the connection. The crew can move that hero while you're away, and the dark never takes them
 - [ ] **Backstabbing:** secret deals from a god, hidden goals, keeping gems back, leaving someone behind · Build · big
 - [ ] Up to nine players · Build · big, after the first shared room works
 
@@ -98,13 +98,11 @@
 
 ## D. Gods and heroes
 
-- [ ] **Maren Keld** (Verity): painted. One optional touch-up to the lamp in her chest · Paint · small
-- [ ] **Bram Holst** (Dread) and **Tamsin Orlo** (Venture): the prompts are ready to run · Paint · small
-- [ ] **Oswin Rell** (Oath), **Nora Senn** (Stillness) and **Simeon Varr** (Pride): design them, then paint them · Paint · medium
+- [x] **Maren Keld, Bram Holst, Tamsin Orlo, Oswin Rell, Nora Senn and Simeon Varr** are painted. One optional touch-up is left, to the lamp in Maren's chest
 - [ ] What the six new gods sell, and what they ask for · Decide, then Build · medium
 - [ ] Open their shrines a few each night, so nine never feels like too many · Build · medium
 - [ ] **Rivals.** Vessa and Ansel, Maren and Ilien, Bram and Tamsin, Oswin and Simeon. Buy a gift from one, and their rival's favour costs 1 more that night · Build · small
-- [ ] Six more heroes: **the Prism, the Warden, the Gambit, the Surety, the Lull, the Heir** · Paint · big
+- [ ] Six more heroes. **The Prism, the Warden and the Gambit** are painted. **The Surety, the Lull and the Heir** are next, when Gemini's picture limit resets on 27 December · Paint · medium
 - [ ] Their powers, tested one at a time · Build · big
 - [ ] Six new relics, one for each new hero · Paint and Build · medium
 - [ ] How each hero's look changes as they grow stronger · Paint · big

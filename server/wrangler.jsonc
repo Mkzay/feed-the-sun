@@ -3,10 +3,6 @@
   "name": "godmarket-online",
   "main": "src/index.ts",
   "compatibility_date": "2025-06-01",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS"
-  },
   "durable_objects": {
     "bindings": [
       {
@@ -26,9 +22,6 @@
     }
   ],
   "observability": {
-    "enabled": true,
-    "traces": {
-      "enabled": true
-    }
+    "enabled": true
   }
 }

@@ -1,9 +1,12 @@
 import { DurableObject } from 'cloudflare:workers';
-import type { BEvent } from '../../src/engine/board.ts';
 import {
+  MAX_MESSAGE_CHARS,
+  PING,
+  PONG,
   ROOM_TTL_MS,
   type ClientMsg,
   type ClientRole,
+  type Happened,
   type PrivateMessage,
   type RoomMode,
   type ServerMsg,
@@ -13,10 +16,12 @@ import type { DeviceQuota } from './quota-do.ts';
 import {
   applyRoomMove,
   buildSnapshotFor,
+  chooseSeat,
   createRoomRecord,
   disconnectSeat,
   joinRoomSeat,
   leaveRoomSeat,
+  moveLantern,
   nextDeadlineForRoom,
   recordPrivateMessage,
   startRoomGame,
@@ -29,7 +34,6 @@ import {
 export interface Env {
   ROOMS: DurableObjectNamespace<GameRoom>;
   QUOTA: DurableObjectNamespace<DeviceQuota>;
-  ASSETS: Fetcher;
 }
 
 interface SocketMeta {
@@ -43,7 +47,24 @@ export class GameRoom extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    // "Still here" is answered by Cloudflare itself. The room sleeps through it, and nothing is saved.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
     ctx.blockConcurrencyWhile(async () => {
+      // A wrong code must not leave anything behind, so a room only gets its tables when it is made.
+      const made = this.ctx.storage.sql
+        .exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'room_state'")
+        .toArray();
+      if (made.length === 0) return;
+      const rows = this.ctx.storage.sql
+        .exec<{ data: string }>('SELECT data FROM room_state WHERE id = 1')
+        .toArray();
+      if (rows.length > 0) {
+        this.room = JSON.parse(rows[0].data) as RoomRecord;
+      }
+    });
+  }
+
+  private makeTables(): void {
       this.ctx.storage.sql.exec(`
         CREATE TABLE IF NOT EXISTS room_state (
           id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -61,13 +82,16 @@ export class GameRoom extends DurableObject<Env> {
       this.ctx.storage.sql.exec(`
         CREATE INDEX IF NOT EXISTS idx_private_to ON private_inbox (to_player_id, ts)
       `);
-      const rows = this.ctx.storage.sql
-        .exec<{ data: string }>('SELECT data FROM room_state WHERE id = 1')
-        .toArray();
-      if (rows.length > 0) {
-        this.room = JSON.parse(rows[0].data) as RoomRecord;
-      }
-    });
+  }
+
+  /** Brings every seat up to date with the last "still here" from its phone. */
+  private hearPings(): void {
+    if (!this.room) return;
+    for (const ws of this.ctx.getWebSockets()) {
+      const seatId = this.metaOf(ws)?.seatId, at = this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? 0;
+      const seat = seatId ? this.room.players.find((p) => p.seatId === seatId) : undefined;
+      if (seat?.connected && at > seat.lastSeenAt) seat.lastSeenAt = at;
+    }
   }
 
   private saveRoom(): void {
@@ -140,7 +164,7 @@ export class GameRoom extends DurableObject<Env> {
     }
   }
 
-  private broadcastSnapshots(except?: WebSocket): void {
+  private broadcastSnapshots(except?: WebSocket, happened?: Happened): void {
     if (!this.room) return;
     const displayCount = this.countDisplays();
     for (const ws of this.ctx.getWebSockets()) {
@@ -152,16 +176,8 @@ export class GameRoom extends DurableObject<Env> {
         playerId: m.playerId,
         displayCount,
       });
-      this.send(ws, { type: 'state', snapshot });
-    }
-  }
-
-  private broadcastEvents(seq: number, events: BEvent[], bySeatId: string | null): void {
-    if (!events.length) return;
-    const msg: ServerMsg = { type: 'events', seq, events, bySeatId };
-    for (const ws of this.ctx.getWebSockets()) {
-      if (!this.metaOf(ws)) continue;
-      this.send(ws, msg);
+      const told = happened && (happened.action || happened.events.length) ? { happened } : {};
+      this.send(ws, { type: 'state', snapshot, ...told });
     }
   }
 
@@ -177,6 +193,7 @@ export class GameRoom extends DurableObject<Env> {
 
   async alarm(): Promise<void> {
     if (!this.room) return;
+    this.hearPings();
     const res = sweepRoomTimeouts(this.room, Date.now());
     if (res.expired) {
       await this.deleteRoomNow();
@@ -200,10 +217,7 @@ export class GameRoom extends DurableObject<Env> {
 
     if (res.changed) {
       this.saveRoom();
-      if (res.firedEvents.length > 0) {
-        this.broadcastEvents(this.room.seq, res.firedEvents, null);
-      }
-      this.broadcastSnapshots();
+      this.broadcastSnapshots(undefined, res.happened);
     }
     await this.scheduleNextAlarm();
   }
@@ -221,7 +235,6 @@ export class GameRoom extends DurableObject<Env> {
         code?: string;
         mode?: RoomMode;
         maxPlayers?: number;
-        roster?: string[];
       };
       if (this.room) {
         return Response.json({ exists: true, code: this.room.code }, { status: 409 });
@@ -233,9 +246,9 @@ export class GameRoom extends DurableObject<Env> {
         code: body.code,
         mode: body.mode ?? 'table',
         maxPlayers: body.maxPlayers,
-        roster: body.roster,
         now,
       });
+      this.makeTables();
       this.saveRoom();
       await this.scheduleNextAlarm();
       return Response.json(
@@ -300,6 +313,7 @@ export class GameRoom extends DurableObject<Env> {
     let msg: ClientMsg;
     try {
       const text = typeof raw === 'string' ? raw : new TextDecoder().decode(raw);
+      if (text.length > MAX_MESSAGE_CHARS) throw new Error('too long');
       msg = JSON.parse(text) as ClientMsg;
     } catch {
       this.send(ws, { type: 'error', code: 'bad_message', message: 'Could not read message.' });
@@ -311,14 +325,7 @@ export class GameRoom extends DurableObject<Env> {
       return;
     }
 
-    if (msg.type === 'ping') {
-      const meta = this.metaOf(ws);
-      touchSeat(this.room, meta?.role === 'player' ? meta.playerId : null, now);
-      this.saveRoom();
-      this.send(ws, { type: 'pong', t: msg.t });
-      await this.scheduleNextAlarm();
-      return;
-    }
+    this.hearPings();
 
     if (msg.type === 'hello') {
       const role: ClientRole = msg.role === 'display' ? 'display' : 'player';
@@ -397,6 +404,26 @@ export class GameRoom extends DurableObject<Env> {
       return;
     }
 
+    if (msg.type === 'seat' || msg.type === 'lantern') {
+      if (meta.role !== 'player' || !meta.playerId) {
+        this.send(ws, { type: 'error', code: 'not_seated', message: 'Only players can do that.' });
+        return;
+      }
+      const res =
+        msg.type === 'seat'
+          ? chooseSeat(this.room, meta.playerId, { hero: msg.hero, nickname: msg.nickname }, now)
+          : moveLantern(this.room, meta.playerId, msg, now);
+      if (!res.ok) {
+        this.send(ws, { type: 'error', code: res.code, message: res.message, seq: this.room.seq });
+        this.sendLatest(ws, meta);
+        return;
+      }
+      this.saveRoom();
+      this.broadcastSnapshots(undefined, 'happened' in res ? (res.happened as Happened) : undefined);
+      await this.scheduleNextAlarm();
+      return;
+    }
+
     if (msg.type === 'unready') {
       if (meta.role !== 'player' || !meta.playerId) {
         this.send(ws, { type: 'error', code: 'not_seated', message: 'Only players can change ready status.' });
@@ -426,19 +453,11 @@ export class GameRoom extends DurableObject<Env> {
       });
       if (!res.ok) {
         this.send(ws, { type: 'error', code: res.code, message: res.message, seq: this.room.seq });
-        const latest = buildSnapshotFor(this.room, {
-          role: meta.role,
-          playerId: meta.playerId,
-          displayCount: this.countDisplays(),
-        });
-        this.send(ws, { type: 'state', snapshot: latest });
+        this.sendLatest(ws, meta);
         return;
       }
       this.saveRoom();
-      if (res.applied) {
-        this.broadcastEvents(this.room.seq, res.events, res.bySeatId);
-      }
-      this.broadcastSnapshots();
+      this.broadcastSnapshots(undefined, res.happened);
       await this.scheduleNextAlarm();
       return;
     }
@@ -467,10 +486,10 @@ export class GameRoom extends DurableObject<Env> {
     }
 
     if (msg.type === 'leave') {
-      let firedEvents: BEvent[] = [];
+      let happened: Happened | undefined;
       if (meta.role === 'player' && meta.playerId) {
         const left = leaveRoomSeat(this.room, meta.playerId, now);
-        firedEvents = left.firedEvents;
+        happened = left.happened;
         this.saveRoom();
       }
       ws.serializeAttachment(null);
@@ -479,32 +498,36 @@ export class GameRoom extends DurableObject<Env> {
       } catch {
         // ignore
       }
-      if (firedEvents.length > 0) {
-        this.broadcastEvents(this.room.seq, firedEvents, meta.seatId);
-      }
-      this.broadcastSnapshots();
+      this.broadcastSnapshots(undefined, happened);
       await this.scheduleNextAlarm();
     }
+  }
+
+  private sendLatest(ws: WebSocket, meta: SocketMeta): void {
+    if (!this.room) return;
+    const snapshot = buildSnapshotFor(this.room, {
+      role: meta.role,
+      playerId: meta.playerId,
+      displayCount: this.countDisplays(),
+    });
+    this.send(ws, { type: 'state', snapshot });
   }
 
   private async handleDisconnect(ws: WebSocket): Promise<void> {
     const meta = this.metaOf(ws);
     if (!meta || !this.room) return;
-    let firedEvents: BEvent[] = [];
+    let happened: Happened | undefined;
     if (meta.role === 'player' && meta.playerId) {
       const stillOpen = this.ctx
         .getWebSockets()
         .some((other) => other !== ws && this.metaOf(other)?.playerId === meta.playerId);
       if (!stillOpen) {
         const res = disconnectSeat(this.room, meta.playerId, Date.now());
-        firedEvents = res.firedEvents;
+        happened = res.happened;
         if (res.changed) this.saveRoom();
       }
     }
-    if (firedEvents.length > 0) {
-      this.broadcastEvents(this.room.seq, firedEvents, meta.seatId);
-    }
-    this.broadcastSnapshots(ws);
+    this.broadcastSnapshots(ws, happened);
     await this.scheduleNextAlarm();
   }
 

@@ -1,11 +1,14 @@
 import type { BAction, BEvent } from '../engine/board.ts';
+import type { HeroId } from '../engine/types.ts';
 import { defaultIdentity, type IdentityProvider } from './identity.ts';
 import {
   HEARTBEAT_INTERVAL_MS,
   HEARTBEAT_TIMEOUT_MS,
+  PING,
   normalizeRoomCode,
   type ClientMsg,
   type ClientRole,
+  type Happened,
   type PrivateMessage,
   type RoomErrorCode,
   type RoomMode,
@@ -74,6 +77,11 @@ export interface OnlineClient {
   startGame(): void;
   sendMove(action: BAction, expectedSeq?: number): void;
   unready(key?: string): void;
+  /** Another hero or name: anything in the lobby, and a hero in the Market. */
+  chooseSeat(choice: { hero?: string; nickname?: string }): void;
+  takeLantern(hero: HeroId): void;
+  passLantern(hero: HeroId): void;
+  freeLantern(): void;
   sendPrivate(toSeatId: string, kind: string, payload: unknown): void;
   leave(): void;
   /** Drops the socket WITHOUT releasing your hero seat so reconnect() can reclaim it. */
@@ -82,7 +90,8 @@ export interface OnlineClient {
   getSnapshot(): RoomSnapshot | null;
   getPrivateInbox(): PrivateMessage[];
   getStatus(): ConnectionState;
-  onChange(fn: (snapshot: RoomSnapshot) => void): () => void;
+  /** `happened` is the move that led to this, when there was one. */
+  onChange(fn: (snapshot: RoomSnapshot, happened?: Happened) => void): () => void;
   onEvents(fn: (info: { seq: number; events: BEvent[]; bySeatId: string | null }) => void): () => void;
   onPrivate(fn: (message: PrivateMessage) => void): () => void;
   onError(fn: (err: OnlineError) => void): () => void;
@@ -129,7 +138,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
   let pingTimer: ReturnType<typeof setInterval> | null = null;
   let lastInboundAt = 0;
 
-  const changeListeners = new Set<(s: RoomSnapshot) => void>();
+  const changeListeners = new Set<(s: RoomSnapshot, happened?: Happened) => void>();
   const eventListeners = new Set<(info: { seq: number; events: BEvent[]; bySeatId: string | null }) => void>();
   const privateListeners = new Set<(m: PrivateMessage) => void>();
   const errorListeners = new Set<(e: OnlineError) => void>();
@@ -184,7 +193,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
         return;
       }
       try {
-        socket.send(JSON.stringify({ type: 'ping', t: Date.now() }));
+        socket.send(PING);
       } catch {
         // ignore; close handler will trigger reconnect
       }
@@ -287,10 +296,10 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
           }
         } else if (msg.type === 'state') {
           snapshot = msg.snapshot;
-          for (const fn of changeListeners) fn(snapshot);
-        } else if (msg.type === 'events') {
-          for (const fn of eventListeners) {
-            fn({ seq: msg.seq, events: msg.events, bySeatId: msg.bySeatId });
+          for (const fn of changeListeners) fn(snapshot, msg.happened);
+          if (msg.happened?.events.length) {
+            const { events, bySeatId } = msg.happened;
+            for (const fn of eventListeners) fn({ seq: snapshot.seq, events, bySeatId });
           }
         } else if (msg.type === 'private') {
           privateInbox.push(msg.message);
@@ -303,7 +312,8 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
             (msg.code === 'room_not_found' ||
               msg.code === 'room_full' ||
               msg.code === 'already_started' ||
-              msg.code === 'hero_taken')
+              msg.code === 'hero_taken' ||
+              msg.code === 'bad_message')
           ) {
             shouldReconnect = false;
             failOnce(err);
@@ -402,6 +412,23 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
         type: 'unready',
         ...(key ? { key } : {}),
       });
+    },
+
+    chooseSeat(choice) {
+      if (activeJoin) Object.assign(activeJoin, choice);
+      sendRaw({ type: 'seat', ...choice });
+    },
+
+    takeLantern(hero) {
+      sendRaw({ type: 'lantern', do: 'take', hero });
+    },
+
+    passLantern(hero) {
+      sendRaw({ type: 'lantern', do: 'pass', hero });
+    },
+
+    freeLantern() {
+      sendRaw({ type: 'lantern', do: 'free' });
     },
 
     sendPrivate(toSeatId, kind, payload) {

@@ -1,6 +1,6 @@
 # The Godmarket: the rules
 
-*Rules v7, 26 December 2026. This is the one game, under "Single player" on the main menu, for one to three heroes. Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
+*Rules v7, 26 December 2026. This is the one game, for one to three heroes. Play it alone under "Single player", or with friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
 
 **Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
 
@@ -192,6 +192,25 @@ When it is a good moment to call or guard, the button turns gold and says why.
 **One enemy at a time.** If a search would wake an enemy within 3 places of one that is already awake, it is the same one, and it comes to you. This is also true for a lone hero.
 
 Two heroes can't do any of this for each other once one has sold their memory of the other.
+
+## Playing together
+
+*An early test, for two or three friends.* The rules are the same. These are the only differences.
+
+**One hero each.** In one room, a TV or computer shows the board and everyone plays on their own phone. Far apart, everyone has the whole board on their own screen. Either way, friends join with a code of five letters.
+
+**The lantern.** Only the hero holding the lantern can act, and every screen follows them.
+
+- If nobody has it, the first to move picks it up.
+- You can pass it before your actions run out, and take it again later in the round.
+- If the holder does nothing for 45 seconds, anyone can take it.
+- You can always look around the map while you wait.
+
+**Being ready.** A round ends when everyone still standing says so. You can change your mind until then. The whole crew also has to agree to set out, to share out the gems and to start the next night. In the Market everyone chooses at once, each for their own hero.
+
+**Nobody waits for a friend who has lost the connection.** The crew can move that hero for them. If the dark comes while they're away, their hero gets home with empty hands, so bad internet never loses a hero for good. Their place is kept for a week.
+
+**If the dark takes your hero for good,** you choose any hero nobody is playing, in the guild hall. If there are none left, you share a friend's.
 
 ## Ring 1's three enemies
 

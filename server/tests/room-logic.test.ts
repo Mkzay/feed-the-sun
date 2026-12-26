@@ -128,7 +128,7 @@ test('Fix 1: ready-gate waits for every connected player, shows who is ready, an
   assert.equal(room.state?.round, 1);
 
   const drop = disconnectSeat(room, 'p2');
-  assert.equal(drop.firedEvents.length > 0, true);
+  assert.equal(drop.happened.events.length > 0, true);
   assert.equal(room.state?.round, 2);
 
   // Reconnect p2 and finish night -> finish, then nextNight both gated too
@@ -200,7 +200,7 @@ test('Fix 3: silent phone times out after 30s without a ping and unblocks ready 
   assert.equal(room.players[1].connected, false);
   // endRound fired automatically once p2 timed out!
   assert.equal(room.state?.round, 2);
-  assert.ok(sweep.firedEvents.length > 0);
+  assert.ok(sweep.happened.events.length > 0);
 });
 
 test('Fix 4: lobby evicts away player after 60s and passes host to the next player', () => {
@@ -429,15 +429,15 @@ test('no peeking: seed, key, keys, unknown spoon, deck order and future omens ne
     { role: 'player' as const, playerId: 'p2' },
   ]) {
     const snap = buildSnapshotFor(room, recipient);
-    const json = JSON.stringify(snap);
-    assert.equal(json.includes('"seed"'), false);
+    const json = JSON.stringify(snap), s = snap.state!;
     assert.equal(json.includes('9876543'), false);
-    assert.equal(json.includes('"keys"'), false);
-    assert.equal(json.includes('"relicDeck"'), false);
-    assert.equal(json.includes('"omens":'), false);
-    assert.equal(json.includes('"key":'), false);
-    assert.equal(snap.state?.chapter?.finds?.spoon, null);
-    assert.equal(snap.state?.chapter?.finds?.spoonHidden, true);
+    assert.equal(s.seed, 0);
+    assert.deepEqual(s.keys, []);
+    assert.deepEqual(s.omens, []);
+    assert.equal(new Set(s.relicDeck).size <= 1, true, 'the order of the relics shows');
+    assert.equal(s.chapter?.key, '');
+    assert.equal(s.chapter?.finds?.spoon, null);
+    for (const god of ['V', 'A', 'I'] as const) assert.deepEqual(s.offers[god], [room.state!.offers[god][0]]);
     if (recipient.role === 'display') {
       assert.equal(snap.yourActions.length, 0);
     }

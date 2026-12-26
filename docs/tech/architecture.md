@@ -27,6 +27,7 @@ player presses → platform/input → ui/game → engine (state + action → new
 | `art/source/` | Original pictures. `full/` holds the best-quality masters |
 | `tools/` | Art preparation, typeface cutting, balance and play-testing |
 | `tests/` | Rules tests |
+| `src/online/`, `server/` | Playing together: the connection, and the server that runs shared games. See [playing together](online.md) |
 | `prototypes/` | The first one-page prototype, kept for reference |
 
 ## Useful commands
@@ -77,6 +78,6 @@ player presses → platform/input → ui/game → engine (state + action → new
 | Windows, Mac, Steam | Electron or Tauri | A window shell, Steam features |
 | Samsung and LG TVs | Tizen and webOS web apps | Packaging, testing on real sets. Remote buttons are already handled |
 | PlayStation, Xbox, Switch | Rebuild the screens in Godot or Unity | The rules, numbers, words, art and layout carry over; the interface is rewritten. Console makers must approve you as a developer |
-| Online multiplayer | A small server that runs the same engine | The server owns the state and sends each player only what they may know, so debts and deals stay private |
+| Online multiplayer | Built as an early test, for two or three. See [playing together](online.md) | Four to nine players, secret deals, and an optional sign-in |
 
 The engine's actions and events are plain data, so they can already be sent over a network or saved as a replay.

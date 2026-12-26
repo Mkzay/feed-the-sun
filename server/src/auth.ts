@@ -12,14 +12,12 @@ export async function resolveIdentity(rawToken: unknown): Promise<ResolvedIdenti
   if (typeof rawToken !== 'string') return null;
   const token = rawToken.trim();
   if (token.length < 16 || token.length > 256) return null;
-  const data = new TextEncoder().encode(token);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  const bytes = new Uint8Array(digest);
-  let hex = '';
-  for (let i = 0; i < 16; i++) {
-    hex += bytes[i].toString(16).padStart(2, '0');
-  }
-  return { playerId: `p_${hex}` };
+  return { playerId: `p_${await hashOf(token)}` };
+}
+
+export async function hashOf(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest).slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 export function sanitizeNickname(raw: unknown, fallback: string): string {

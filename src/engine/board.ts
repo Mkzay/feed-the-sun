@@ -112,7 +112,7 @@ export interface BState {
   /** Tonight's sun, and the gems fed to it this morning. */
   sun: Sun; fed: number; crew: HeroId[]; heroes: Partial<Record<HeroId, BHero>>;
   /** Heroes lost on an earlier night. */
-  gone: HeroId[]; /** Heroes staying in the guild hall tonight. */ bench?: HeroId[]; /** What the gods took this morning. */ dawn: { toll: HeroId[]; taken: HeroId[]; rose: HeroId | null; /** Who won back a health they had lost for good. */ mended?: HeroId[] } | null;
+  gone: HeroId[]; /** Heroes staying in the guild hall tonight. */ bench?: HeroId[]; /** Heroes whose player has lost the connection. The dark never takes them. Only used when playing together. */ away?: HeroId[]; /** What the gods took this morning. */ dawn: { toll: HeroId[]; taken: HeroId[]; rose: HeroId | null; /** Who won back a health they had lost for good. */ mended?: HeroId[] } | null;
   /** What bends the rules tonight, and what is still to come. */ omen: OmenId | null; omens: OmenId[]; /** What each god sells tonight, and on the nights after. */ offers: Record<GodId, GiftId[]>;
   /** The farthest ring the dark has not taken tonight, and how many times it has come in. */
   edge: Ring; rises: number; gems: number[]; relicDeck: RelicId[]; breathUsed: boolean; gloveUsed: boolean;
@@ -139,7 +139,7 @@ export type BEvent =
   | { type: 'called' | 'drawn'; hero: HeroId; from: string; to: string; path: string[] } | { type: 'guards'; hero: HeroId } | { type: 'guarded'; hero: HeroId; off: number } | { type: 'gave'; hero: HeroId; to: HeroId; gems: number; relic: RelicId | null }
   | { type: 'strikes'; hero: HeroId; spot: string } | { type: 'wound'; hero: HeroId; count: number; cause: 'fight' | 'strike' | 'dark' | 'sea' | 'pain' } | { type: 'blocked'; hero: HeroId } | { type: 'fell'; hero: HeroId } | { type: 'healed'; hero: HeroId; count: number }
   | { type: 'lifted'; hero: HeroId; friend: HeroId } | { type: 'light'; hero: HeroId; ring: Ring; free: boolean; cost: number } | { type: 'dark'; ring: Ring } | { type: 'hunts'; from: string; to: string; path: string[]; hero: HeroId }
-  | { type: 'seaRises'; ring: Ring } | { type: 'lightHolds'; ring: Ring; last: boolean } | { type: 'found'; hero: HeroId; dropped: boolean } | { type: 'seaWaits' } | { type: 'swept'; hero: HeroId; to: string; dropped: boolean } | { type: 'maskWake'; hero: HeroId } | { type: 'lost'; hero: HeroId } | { type: 'abandoned' }
+  | { type: 'seaRises'; ring: Ring } | { type: 'lightHolds'; ring: Ring; last: boolean } | { type: 'found'; hero: HeroId; dropped: boolean } | { type: 'seaWaits' } | { type: 'swept'; hero: HeroId; to: string; dropped: boolean } | { type: 'maskWake'; hero: HeroId } | { type: 'sheltered'; hero: HeroId; dropped: boolean } | { type: 'lost'; hero: HeroId } | { type: 'abandoned' }
   | { type: 'task'; task: Task; hero: HeroId } | { type: 'opened'; ring: Ring } | { type: 'stronger'; ring: Ring } | { type: 'lit'; hero: HeroId; spot: string } | { type: 'rested'; hero: HeroId }
   | { type: 'round'; round: number } | { type: 'restored'; hero: HeroId } | { type: 'ebbEnds'; gems: number } | { type: 'burned' } | { type: 'paid'; hero: HeroId } | { type: 'sold'; relic: RelicId } | { type: 'dawns'; sun: Sun } | { type: 'toll'; hero: HeroId } | { type: 'taken'; hero: HeroId } | { type: 'night'; night: number; omen: OmenId | null } | { type: 'finished' } | { type: 'favour'; hero: HeroId; god: GodId } | { type: 'regained'; hero: HeroId; what: Regain } | { type: 'stored'; count: number; over: number } | { type: 'fetched' } | { type: 'meal' } | { type: 'joined'; hero: HeroId; fresh: boolean } | { type: 'stayed'; hero: HeroId } | { type: 'sharded'; hero: HeroId; what: Shard } | { type: 'gemLight'; hero: HeroId; to: string };
 
@@ -511,7 +511,9 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     const pool = crew.reduce((n, k) => n + H[k].gems, s.chapter?.finds?.sent ?? 0), relics = crew.flatMap(k => H[k].relics); s.phase = 'choose'; s.fed = 0; s.awake = []; s.still = {};
     s.choosing = { pool, credit: 0, relics, sold: [], start: { pool, chest: chestOf(s), relics: [...relics], debt: Object.fromEntries([...crew, ...resting(s)].map(k => [k, H[k].debt])) } }; e.push({ type: 'ebbEnds', gems: pool });
   };
-  const abandon = () => { e.push({ type: 'abandoned' }); for (const k of crew) if (!H[k].home && !H[k].lost && ringOf(H[k].at) > lit(s)) lose(k); endEbb(); };
+  const abandon = () => { e.push({ type: 'abandoned' }); for (const k of crew) if (!H[k].home && !H[k].lost && ringOf(H[k].at) > lit(s)) { if (s.away?.includes(k)) shelter(k); else lose(k); } endEbb(); };
+  /** Somebody whose player is away gets home when the dark comes, and so does whoever they carry. What they had with them is left behind. */
+  const shelter = (k: HeroId) => { const h = H[k], f = h.back, dropped = h.gems + h.relics.length > 0; hide(k); empty(k); h.back = null; h.hp = Math.max(1, h.hp); h.at = MARKET; e.push({ type: 'sheltered', hero: k, dropped }); arrive(k); if (f) { H[f].at = MARKET; arrive(f); } };
   /** The gods collect, and then there is another night, or there isn't. */
   const dawn = () => {
     const c = s.choosing!, d = s.dawn = { toll: [], taken: [], rose: null } as NonNullable<BState['dawn']>, chest = s.chapter?.chest; if (chest && c.pool) { const count = Math.min(c.pool, DEALS.chest - chest.gems); chest.gems += count; e.push({ type: 'stored', count, over: c.pool - count }); c.pool = 0; }
@@ -556,7 +558,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     if (value + s.round >= rules.darkAt && s.edge <= lit(s)) { s.rises++; e.push({ type: 'lightHolds', ring: s.edge, last: s.rises >= BOARD.rises }); }
     else if (value + s.round >= rules.darkAt) {
       s.rises++; const ring = s.edge; e.push({ type: 'seaRises', ring }); s.awake = s.awake.filter(x => ringOf(x) !== ring); for (const x of Object.keys(s.still ?? {})) if (ringOf(x) === ring) delete s.still![x];
-      for (const k of crew) { const h = H[k]; if (h.lost || h.home || ringOf(h.at) !== ring) continue; const held = crew.some(q => H[q].back === k && up(s, q)); if (h.hp <= 0 && !held) { lose(k); continue; } if (h.mask && h.hp > 0) { h.mask = false; h.at = MARKET; const f = h.back; arrive(k); e.push({ type: 'maskWake', hero: k }); if (f) { H[f].at = MARKET; arrive(f); } continue; }
+      for (const k of crew) { const h = H[k]; if (h.lost || h.home || ringOf(h.at) !== ring) continue; const held = crew.some(q => H[q].back === k && up(s, q)); if (!held && s.away?.includes(k) && !(h.mask && h.hp > 0)) { shelter(k); continue; } if (h.hp <= 0 && !held) { lose(k); continue; } if (h.mask && h.hp > 0) { h.mask = false; h.at = MARKET; const f = h.back; arrive(k); e.push({ type: 'maskWake', hero: k }); if (f) { H[f].at = MARKET; arrive(f); } continue; }
         /* a gem lights the way out */
         if (s.chapter && h.hp > 0 && h.gems) { h.gems--; h.at = inward(h.at); e.push({ type: 'gemLight', hero: k, to: h.at }); if (h.at === MARKET) arrive(k); continue; }
         const dropped = h.gems > 0 || h.relics.length > 0; empty(k); h.at = inward(h.at); e.push({ type: 'swept', hero: k, to: h.at, dropped }); if (h.hp > 0) hurt(k, RULES.seaWounds, 'sea'); if (h.at === MARKET) arrive(k); }

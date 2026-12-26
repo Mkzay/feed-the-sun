@@ -1,5 +1,11 @@
-import { isValidRoomCode, normalizeRoomCode, type RoomMode } from '../../src/online/protocol.ts';
-import { resolveIdentity } from './auth.ts';
+import {
+  MAX_ROOMS_PER_ADDRESS_PER_HOUR,
+  MAX_ROOMS_PER_DEVICE_PER_HOUR,
+  isValidRoomCode,
+  normalizeRoomCode,
+  type RoomMode,
+} from '../../src/online/protocol.ts';
+import { hashOf, resolveIdentity } from './auth.ts';
 import { DeviceQuota } from './quota-do.ts';
 import { GameRoom, type Env } from './room-do.ts';
 import { generateRoomCode } from './room-logic.ts';
@@ -24,15 +30,13 @@ function withCors(res: Response): Response {
   });
 }
 
-async function resolveDeviceQuotaKey(request: Request): Promise<string> {
-  const rawToken = request.headers.get('X-Device-Token');
-  if (rawToken) {
-    const resolved = await resolveIdentity(rawToken);
-    if (resolved) return `tok:${resolved.playerId}`;
-  }
-  const ip = request.headers.get('CF-Connecting-IP');
-  if (ip) return `ip:${ip}`;
-  return 'ip:local';
+/** Counted by device, and by internet address too, because a device code can be made up. The address itself is never kept. */
+async function quotasFor(request: Request): Promise<{ key: string; limit: number }[]> {
+  const address = await hashOf(`address ${request.headers.get('CF-Connecting-IP') ?? 'local'}`);
+  const list = [{ key: `ip:${address}`, limit: MAX_ROOMS_PER_ADDRESS_PER_HOUR }];
+  const device = await resolveIdentity(request.headers.get('X-Device-Token'));
+  if (device) list.unshift({ key: `tok:${device.playerId}`, limit: MAX_ROOMS_PER_DEVICE_PER_HOUR });
+  return list;
 }
 
 export default {
@@ -45,14 +49,13 @@ export default {
 
     // Create a new room with an unambiguous 5-char code (rate-limited per device)
     if (request.method === 'POST' && url.pathname === '/api/rooms') {
-      const quotaKey = await resolveDeviceQuotaKey(request);
-      const quotaStub = env.QUOTA.getByName(quotaKey);
-      const quotaRes = await quotaStub.fetch('https://quota.internal/check', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: '{}',
-      });
-      if (quotaRes.status === 429) {
+      for (const { key, limit } of await quotasFor(request)) {
+        const quotaRes = await env.QUOTA.getByName(key).fetch('https://quota.internal/check', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ limit }),
+        });
+        if (quotaRes.status !== 429) continue;
         const q = (await quotaRes.json().catch(() => ({}))) as { retryAfterSec?: number };
         return withCors(
           Response.json(
@@ -68,7 +71,6 @@ export default {
       const body = (await request.json().catch(() => ({}))) as {
         mode?: RoomMode;
         maxPlayers?: number;
-        roster?: string[];
       };
 
       for (let attempt = 0; attempt < 8; attempt++) {
@@ -81,7 +83,6 @@ export default {
             code,
             mode: body.mode === 'remote' ? 'remote' : 'table',
             maxPlayers: body.maxPlayers,
-            roster: body.roster,
           }),
         });
         if (initRes.status === 409) continue;
@@ -131,7 +132,6 @@ export default {
       return stub.fetch('https://room.internal/ws', request);
     }
 
-    // Static test page assets
-    return env.ASSETS.fetch(request);
+    return new Response('Nothing is here. The game lives somewhere else.', { status: 404 });
   },
 };

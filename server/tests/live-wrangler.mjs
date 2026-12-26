@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { MAX_PRIVATE_NOTE_CHARS, MAX_ROOMS_PER_DEVICE_PER_HOUR, createMemoryIdentity, createOnlineClient } from '../../src/online/index.ts';
 
-const SERVER = 'http://localhost:8787';
+const SERVER = `http://localhost:${process.env.ROOM_PORT ?? 8787}`;
 
 async function waitFor(fn, label, timeoutMs = 5000) {
   const start = Date.now();
@@ -15,14 +15,10 @@ async function waitFor(fn, label, timeoutMs = 5000) {
 function assertNoLeaks(snap) {
   if (!snap?.state) return;
   const st = snap.state;
-  const raw = JSON.stringify(st);
-  assert.equal(raw.includes('"seed"'), false);
-  assert.equal(raw.includes('"keys"'), false);
-  assert.equal(raw.includes('"relicDeck"'), false);
-  assert.equal(raw.includes('"omens":'), false);
-  if (st.chapter) {
-    assert.equal('key' in st.chapter, false, 'leaked chapter.key');
-  }
+  assert.equal(st.seed, 0, 'leaked the seed');
+  assert.deepEqual([st.keys, st.omens], [[], []]);
+  assert.ok(new Set(st.relicDeck).size <= 1, 'leaked the order of the relics');
+  if (st.chapter) assert.equal(st.chapter.key, '', 'leaked where the key is');
   if (st.kinds) {
     const seen = new Set(st.seen ?? []);
     for (const spot of Object.keys(st.kinds)) {
@@ -106,7 +102,7 @@ async function runCoreChecks() {
 
   // Fix 2: client sending seed is rejected over raw WebSocket
   await new Promise((resolve, reject) => {
-    const ws = new WebSocket(`ws://localhost:8787/ws/${created.code}`);
+    const ws = new WebSocket(`${SERVER.replace("http", "ws")}/ws/${created.code}`);
     const seedTok = 'seed_test_token_1234567890';
     ws.onopen = () => {
       ws.send(JSON.stringify({ type: 'hello', token: seedTok, role: 'display' }));

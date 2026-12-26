@@ -1,8 +1,19 @@
-import { legal, newBoard, play, type BAction, type BEvent, type BState } from '../../src/engine/board.ts';
+import {
+  legal,
+  newBoard,
+  play,
+  resting,
+  strangers,
+  up,
+  type BAction,
+  type BEvent,
+  type BState,
+} from '../../src/engine/board.ts';
 import { HEROES } from '../../src/engine/rules.ts';
 import type { GiftId, GodId, HeroId, Kind } from '../../src/engine/types.ts';
 import {
   HEARTBEAT_TIMEOUT_MS,
+  LANTERN_IDLE_MS,
   LOBBY_EVICT_MS,
   MAX_PRIVATE_NOTE_CHARS,
   MAX_ROOMS_PER_DEVICE_PER_HOUR,
@@ -11,9 +22,10 @@ import {
   ROOM_CODE_LENGTH,
   ROOM_TTL_MS,
   type ClientRole,
+  type Happened,
+  type Lantern,
   type PrivateMessage,
   type PublicBoardState,
-  type PublicChapter,
   type PublicPlayer,
   type ReadyVote,
   type RoomErrorCode,
@@ -43,6 +55,8 @@ export interface RoomRecord {
   roster: string[];
   players: SeatRecord[];
   ready: ReadyVote[];
+  /** Missing in rooms made before there was a lantern. */
+  lantern?: Lantern | null;
   state: BState | null;
   createdAt: number;
   lastActivityAt: number;
@@ -64,6 +78,7 @@ const SHARED_ACTIONS = new Set<BAction['type']>([
   'setOut',
   'endRound',
   'burn',
+  'fetch',
   'pay',
   'sell',
   'resetChoice',
@@ -72,6 +87,9 @@ const SHARED_ACTIONS = new Set<BAction['type']>([
   'stop',
   'restore',
 ]);
+
+/** Crew choices that change the numbers everybody is looking at, so they must be made on the newest board. */
+const COUNTED = new Set<BAction['type']>(['burn', 'fetch', 'pay', 'sell', 'resetChoice', 'restore', 'finish']);
 
 const ENGINE_HERO_SET = new Set<string>(HEROES);
 
@@ -120,6 +138,7 @@ export function createRoomRecord(opts: {
     roster: cleanRoster,
     players: [],
     ready: [],
+    lantern: null,
     state: null,
     createdAt: now,
     lastActivityAt: now,
@@ -191,13 +210,9 @@ export function joinRoomSeat(
     if (!room.roster.includes(opts.preferredHero)) {
       return { ok: false, code: 'bad_message', message: 'That hero is not in this room.' };
     }
-    if (taken.has(opts.preferredHero)) {
-      return { ok: false, code: 'hero_taken', message: 'Another player already has that hero.' };
-    }
-    hero = opts.preferredHero;
-  } else {
-    hero = room.roster.find((h) => !taken.has(h));
+    if (!taken.has(opts.preferredHero)) hero = opts.preferredHero;
   }
+  hero ??= room.roster.find((h) => !taken.has(h));
 
   if (!hero) {
     return { ok: false, code: 'room_full', message: 'No heroes are left.' };
@@ -243,63 +258,222 @@ function removeSeatFromReady(room: RoomRecord, seatId: string, onlyKey?: string)
   return changed;
 }
 
-function tryFireReady(room: RoomRecord, now = Date.now()): { fired: boolean; events: BEvent[] } {
-  if (room.status !== 'playing' || !room.state || room.ready.length === 0) {
-    return { fired: false, events: [] };
+const seatById = (room: RoomRecord, seatId: string) => room.players.find((p) => p.seatId === seatId);
+
+/** Who really plays a hero right now. Two friends can share one hero after a loss. */
+export function playerOf(room: RoomRecord, hero: string): SeatRecord | undefined {
+  return room.players.find((p) => p.hero === hero && p.connected);
+}
+
+/** Heroes in the crew with nobody at the controls. Their friends can move them, and the dark never takes them. */
+export function awayHeroes(room: RoomRecord): HeroId[] {
+  return room.state ? room.state.crew.filter((k) => !playerOf(room, k)) : [];
+}
+
+/** Somebody whose hero was lost for good, and who has not chosen another. */
+function isLost(room: RoomRecord, seat: SeatRecord): boolean {
+  const s = room.state;
+  return !!s && s.phase === 'bargain' && !s.crew.includes(seat.hero as HeroId);
+}
+
+/** Everyone a crew decision has to wait for. Only a round's end is quicker: it does not wait for anyone who is home, lost or fallen. */
+function needsFor(room: RoomRecord, action: BAction): string[] {
+  const here = room.players.filter((p) => p.connected);
+  if (action.type !== 'endRound' || !room.state) return here.map((p) => p.seatId);
+  const standing = here.filter((p) => up(room.state!, p.hero as HeroId));
+  return (standing.length ? standing : here).map((p) => p.seatId);
+}
+
+const NOTHING_HAPPENED: Happened = { action: null, events: [], bySeatId: null };
+
+/** Plays one move on the board, and tidies up everything around it. */
+function advance(room: RoomRecord, action: BAction, bySeatId: string | null, now: number): Happened {
+  const before = room.state!;
+  const away = awayHeroes(room);
+  const { state: next, events } = play({ ...before, away }, action);
+  room.state = next;
+  room.seq++;
+  room.lastActivityAt = now;
+  if (next.phase === 'end') room.status = 'ended';
+  const over = next.phase === 'bargain' || next.phase === 'choose' || next.phase === 'dawn' || next.phase === 'end';
+  const lit = room.lantern;
+  if (over || next.round !== before.round || (lit && !up(next, lit.hero))) room.lantern = null;
+  if (next.night !== before.night) settleSeats(room);
+  return { action, events, bySeatId };
+}
+
+/** After a night: whoever lost their hero can choose another. With none left to choose, two friends share one. */
+function settleSeats(room: RoomRecord): void {
+  const s = room.state!;
+  for (const seat of room.players) {
+    if (s.crew.includes(seat.hero as HeroId)) continue;
+    if (heroesToPlay(room, seat).length === 0) seat.hero = s.crew[0];
   }
-  const connectedIds = room.players.filter((p) => p.connected).map((p) => p.seatId);
-  if (connectedIds.length === 0) return { fired: false, events: [] };
+}
+
+/** Heroes this player could play instead of their own, while everyone is in the Market. */
+export function heroesToPlay(room: RoomRecord, seat: SeatRecord): HeroId[] {
+  const s = room.state;
+  if (!s || s.phase !== 'bargain' || s.night < 2) return [];
+  const taken = new Set(room.players.filter((p) => p !== seat).map((p) => p.hero));
+  if (s.crew.includes(seat.hero as HeroId) && !taken.has(seat.hero)) {
+    // Someone who has already bought something tonight has to go out.
+    const own = s.heroes[seat.hero as HeroId]!;
+    if (own.god || own.favours?.length) return [];
+  }
+  return [...s.crew, ...resting(s), ...strangers(s)].filter((k) => k !== seat.hero && !taken.has(k));
+}
+
+/** In the lobby: another hero or name. In the Market: go out as somebody else, and leave this hero to rest. */
+export function chooseSeat(
+  room: RoomRecord,
+  playerId: string,
+  choice: { hero?: string; nickname?: string },
+  now = Date.now(),
+): { ok: true; happened: Happened } | LogicError {
+  const seat = findSeat(room, playerId);
+  if (!seat) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
+  touchSeat(room, playerId, now);
+  if (choice.nickname !== undefined) seat.nickname = sanitizeNickname(choice.nickname, seat.nickname);
+  const hero = choice.hero;
+  if (hero === undefined || hero === seat.hero) return { ok: true, happened: NOTHING_HAPPENED };
+  if (room.status === 'lobby') {
+    if (!room.roster.includes(hero)) return { ok: false, code: 'bad_message', message: 'That hero is not in this game.' };
+    if (room.players.some((p) => p.hero === hero)) return { ok: false, code: 'hero_taken', message: 'A friend already has that hero.' };
+    seat.hero = hero;
+    return { ok: true, happened: NOTHING_HAPPENED };
+  }
+  if (!heroesToPlay(room, seat).includes(hero as HeroId)) {
+    return { ok: false, code: 'not_allowed', message: 'You can’t play that hero tonight.' };
+  }
+  const old = seat.hero as HeroId, next = hero as HeroId, s = room.state!;
+  const shared = room.players.some((p) => p !== seat && p.hero === old);
+  const leaves = s.crew.includes(old) && !shared, joins = !s.crew.includes(next);
+  const steps: BAction[] = [];
+  if (leaves && s.crew.length > 1) steps.push({ type: 'stay', hero: old });
+  if (joins) steps.push({ type: 'join', hero: next });
+  if (leaves && s.crew.length === 1 && joins) steps.push({ type: 'stay', hero: old });
+  const saved = { state: room.state, seq: room.seq, activity: room.lastActivityAt };
+  const events: BEvent[] = [];
+  for (const step of steps) {
+    if (!legal(room.state!).some((a) => sameAction(a, step))) {
+      room.state = saved.state;
+      room.seq = saved.seq;
+      return { ok: false, code: 'not_allowed', message: 'You can’t play that hero tonight.' };
+    }
+    events.push(...advance(room, step, seat.seatId, now).events);
+  }
+  seat.hero = next;
+  removeSeatFromReady(room, seat.seatId);
+  return { ok: true, happened: { action: null, events, bySeatId: seat.seatId } };
+}
+
+/** Whether the lantern can be picked up. A holder who went away, ran out of actions or fell asleep does not keep it. */
+function lanternIsFree(room: RoomRecord, now: number): boolean {
+  const l = room.lantern, s = room.state;
+  if (!l || !s) return true;
+  const holder = seatById(room, l.seatId);
+  if (!holder?.connected) return true;
+  if (s.phase !== 'dive') return false;
+  return !s.heroes[l.hero]?.actions || now - l.at >= LANTERN_IDLE_MS;
+}
+
+/** Heroes this player could pick the lantern up for. */
+export function lanternFor(room: RoomRecord, seat: SeatRecord, now = Date.now()): HeroId[] {
+  const s = room.state;
+  if (!s || s.phase !== 'dive' || !seat.connected) return [];
+  const mine = room.lantern?.seatId === seat.seatId;
+  if (!mine && !lanternIsFree(room, now)) return [];
+  return s.crew.filter((k) => up(s, k) && k !== (mine ? room.lantern!.hero : null) && (k === seat.hero || !playerOf(room, k)));
+}
+
+export function moveLantern(
+  room: RoomRecord,
+  playerId: string,
+  what: { do: 'take' | 'pass' | 'free'; hero?: string },
+  now = Date.now(),
+): { ok: true } | LogicError {
+  const seat = findSeat(room, playerId), s = room.state;
+  if (!seat) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
+  if (!s || s.phase !== 'dive') return { ok: false, code: 'not_allowed', message: 'Nobody needs the lantern now.' };
+  touchSeat(room, playerId, now);
+  if (what.do === 'take') {
+    if (!lanternFor(room, seat, now).includes(what.hero as HeroId)) {
+      return { ok: false, code: 'not_allowed', message: 'Somebody else has the lantern.' };
+    }
+    room.lantern = { hero: what.hero as HeroId, seatId: seat.seatId, at: now };
+    removeSeatFromReady(room, seat.seatId);
+    return { ok: true };
+  }
+  if (room.lantern?.seatId !== seat.seatId) {
+    return { ok: false, code: 'not_allowed', message: 'You don’t have the lantern.' };
+  }
+  if (what.do === 'free') {
+    room.lantern = null;
+    return { ok: true };
+  }
+  const hero = what.hero as HeroId;
+  if (!s.crew.includes(hero) || !up(s, hero) || hero === room.lantern.hero) {
+    return { ok: false, code: 'not_allowed', message: 'That hero can’t take the lantern.' };
+  }
+  const to = playerOf(room, hero) ?? seat;
+  room.lantern = { hero, seatId: to.seatId, at: now };
+  removeSeatFromReady(room, to.seatId);
+  return { ok: true };
+}
+
+function tryFireReady(room: RoomRecord, now = Date.now()): { fired: boolean; happened: Happened } {
+  const no = { fired: false, happened: NOTHING_HAPPENED };
+  if (room.status !== 'playing' || !room.state || room.ready.length === 0) return no;
+  if (!room.players.some((p) => p.connected)) return no;
 
   const allowed = legal(room.state);
   for (const entry of room.ready) {
-    const allReady = connectedIds.every((id) => entry.seats.includes(id));
-    if (!allReady) continue;
+    if (!needsFor(room, entry.action).every((id) => entry.seats.includes(id))) continue;
     if (!allowed.some((a) => sameAction(a, entry.action))) continue;
-    const { state: next, events } = play(room.state, entry.action);
-    room.state = next;
-    room.seq++;
     room.ready = [];
-    room.lastActivityAt = now;
-    if (next.phase === 'end') room.status = 'ended';
-    return { fired: true, events };
+    return { fired: true, happened: advance(room, entry.action, null, now) };
   }
-  return { fired: false, events: [] };
+  return no;
+}
+
+/** A move changes the board, but not everybody's mind: a friend who is done for the round stays done. */
+function trimReady(room: RoomRecord, action: BAction, seatId: string): void {
+  removeSeatFromReady(room, seatId);
+  if (COUNTED.has(action.type)) room.ready = [];
+  const allowed = room.state ? legal(room.state) : [];
+  room.ready = room.ready.filter((r) => allowed.some((a) => sameAction(a, r.action)));
 }
 
 export function disconnectSeat(
   room: RoomRecord,
   playerId: string,
   now = Date.now(),
-): { changed: boolean; firedEvents: BEvent[]; bySeatId: string | null } {
+): { changed: boolean; happened: Happened } {
   const seat = findSeat(room, playerId);
   if (!seat || !seat.connected) {
-    return { changed: false, firedEvents: [], bySeatId: null };
+    return { changed: false, happened: NOTHING_HAPPENED };
   }
   seat.connected = false;
   seat.disconnectedAt = now;
   removeSeatFromReady(room, seat.seatId);
-  const res = tryFireReady(room, now);
-  return {
-    changed: true,
-    firedEvents: res.events,
-    bySeatId: res.fired ? seat.seatId : null,
-  };
+  return { changed: true, happened: tryFireReady(room, now).happened };
 }
 
 export function leaveRoomSeat(
   room: RoomRecord,
   playerId: string,
   now = Date.now(),
-): { changed: boolean; firedEvents: BEvent[] } {
+): { changed: boolean; happened: Happened } {
   const idx = room.players.findIndex((p) => p.playerId === playerId);
-  if (idx === -1) return { changed: false, firedEvents: [] };
+  if (idx === -1) return { changed: false, happened: NOTHING_HAPPENED };
   room.lastActivityAt = now;
 
   if (room.status === 'lobby') {
     const [removed] = room.players.splice(idx, 1);
     removeSeatFromReady(room, removed.seatId);
     ensureHost(room);
-    return { changed: true, firedEvents: [] };
+    return { changed: true, happened: NOTHING_HAPPENED };
   }
 
   // During a game, keep the hero in the crew so others can finish without losing the seat.
@@ -307,8 +481,7 @@ export function leaveRoomSeat(
   seat.connected = false;
   seat.disconnectedAt = now;
   removeSeatFromReady(room, seat.seatId);
-  const res = tryFireReady(room, now);
-  return { changed: true, firedEvents: res.events };
+  return { changed: true, happened: tryFireReady(room, now).happened };
 }
 
 export function unreadySeat(
@@ -359,7 +532,7 @@ export function startRoomGame(
     return {
       ok: false,
       code: 'not_allowed',
-      message: 'The rules engine currently supports R, B and L only.',
+      message: 'That hero can’t be played yet.',
     };
   }
 
@@ -370,6 +543,7 @@ export function startRoomGame(
   room.state = newBoard(seed, crew as HeroId[]);
   room.status = 'playing';
   room.ready = [];
+  room.lantern = null;
   room.seq++;
   room.lastActivityAt = now;
   return { ok: true, state: room.state };
@@ -379,14 +553,15 @@ function checkOwnership(
   room: RoomRecord,
   playerId: string,
   action: BAction,
-): { ok: true; isShared: boolean } | LogicError {
+  now: number,
+): { ok: true } | LogicError {
   const seat = findSeat(room, playerId);
   if (!seat) {
     return { ok: false, code: 'not_seated', message: 'You are not seated in this room.' };
   }
 
-  if (SHARED_ACTIONS.has(action.type)) {
-    return { ok: true, isShared: true };
+  if (SHARED_ACTIONS.has(action.type) || (action.type === 'pay' && room.state?.phase === 'choose')) {
+    return { ok: true };
   }
 
   const state = room.state;
@@ -394,61 +569,37 @@ function checkOwnership(
     return { ok: false, code: 'not_started', message: 'The game has not started yet.' };
   }
 
-  // Blocking fight prompt: owner is the fighting hero (or Bearer for sharedBreath if present & online).
-  if (action.type === 'sharedBreath' || action.type === 'neverFull' || action.type === 'takeWounds') {
-    const fightHero = state.fight?.hero;
-    const owner =
-      action.type === 'sharedBreath'
-        ? (() => {
-            const bSeat = findSeatByHero(room, 'B');
-            if (bSeat && bSeat.connected) return bSeat;
-            return fightHero ? findSeatByHero(room, fightHero) : undefined;
-          })()
-        : fightHero
-          ? findSeatByHero(room, fightHero)
-          : undefined;
-    if (!owner || !owner.connected || owner.playerId === playerId) {
-      return { ok: true, isShared: !owner || !owner.connected };
+  const notYours: LogicError = { ok: false, code: 'not_your_hero', message: 'A friend plays that hero.' };
+  /** Whoever plays the hero answers. If they are away, anybody can, so a question never stops the game. */
+  const answers = (hero: string | undefined): { ok: true } | LogicError =>
+    !hero || seat.hero === hero || !playerOf(room, hero) ? { ok: true } : notYours;
+
+  if (action.type === 'sharedBreath' || action.type === 'takePain' || action.type === 'skipPain') return answers('B');
+  if (action.type === 'neverFull' || action.type === 'takeWounds') return answers(state.fight?.hero);
+
+  // Changing heroes goes through chooseSeat, so nobody can send a friend's hero home.
+  if (action.type === 'join' || action.type === 'stay') return notYours;
+
+  if ('hero' in action) {
+    if (state.phase === 'dive') {
+      const l = room.lantern;
+      if (l?.seatId === seat.seatId) return l.hero === action.hero ? { ok: true } : notYours;
+      if (action.hero !== seat.hero) return notYours;
+      // Nobody holds it: the first to move picks it up.
+      return lanternFor(room, seat, now).includes(seat.hero as HeroId)
+        ? { ok: true }
+        : { ok: false, code: 'not_allowed', message: 'Somebody else has the lantern.' };
     }
-    return {
-      ok: false,
-      code: 'not_your_hero',
-      message: 'Another player controls that hero.',
-    };
+    return answers(action.hero);
   }
 
-  // Blocking pain prompt: owner is Bearer (or anyone online if Bearer disconnected).
-  if (action.type === 'takePain' || action.type === 'skipPain') {
-    const owner = findSeatByHero(room, 'B');
-    if (!owner || !owner.connected || owner.playerId === playerId) {
-      return { ok: true, isShared: !owner || !owner.connected };
-    }
-    return {
-      ok: false,
-      code: 'not_your_hero',
-      message: 'Only the Bearer can answer this.',
-    };
-  }
-
-  // Standard hero-owned move: strictly enforce 1-hero-per-player ownership.
-  if ('hero' in action && typeof action.hero === 'string') {
-    if (action.hero !== seat.hero) {
-      return {
-        ok: false,
-        code: 'not_your_hero',
-        message: 'You can only move your own hero.',
-      };
-    }
-    return { ok: true, isShared: false };
-  }
-
-  return { ok: true, isShared: true };
+  return { ok: true };
 }
 
 export function applyRoomMove(
   room: RoomRecord,
   opts: { playerId: string; action: BAction; expectedSeq?: number; now?: number },
-): { ok: true; applied: boolean; events: BEvent[]; bySeatId: string | null } | LogicError {
+): { ok: true; applied: boolean; happened: Happened } | LogicError {
   const now = opts.now ?? Date.now();
   if (room.status !== 'playing' || !room.state) {
     return { ok: false, code: 'not_started', message: 'The game has not started yet.' };
@@ -457,13 +608,13 @@ export function applyRoomMove(
     return { ok: false, code: 'bad_message', message: 'Malformed move.' };
   }
 
-  const own = checkOwnership(room, opts.playerId, opts.action);
+  const own = checkOwnership(room, opts.playerId, opts.action, now);
   if (!own.ok) return own;
 
   touchSeat(room, opts.playerId, now);
 
-  // Shared actions arriving simultaneously must match the latest sequence number.
-  if (own.isShared && opts.expectedSeq !== undefined && opts.expectedSeq !== room.seq) {
+  // Two people counting the same gems must be looking at the same pile.
+  if (COUNTED.has(opts.action.type) && opts.expectedSeq !== undefined && opts.expectedSeq !== room.seq) {
     return {
       ok: false,
       code: 'stale_state',
@@ -491,6 +642,7 @@ export function applyRoomMove(
       entry = { key, action: opts.action, seats: [] };
       room.ready.push(entry);
     }
+    if (room.lantern?.seatId === seat.seatId) room.lantern = null;
     if (!entry.seats.includes(seat.seatId)) {
       entry.seats.push(seat.seatId);
     }
@@ -498,21 +650,18 @@ export function applyRoomMove(
     return {
       ok: true,
       applied: res.fired,
-      events: res.events,
-      bySeatId: seat.seatId,
+      happened: res.happened,
     };
   }
 
-  // Non-gated move changes the board, so clear any stale ready votes.
-  const { state: next, events } = play(room.state, opts.action);
-  room.state = next;
-  room.ready = [];
-  room.seq++;
-  room.lastActivityAt = now;
-  if (next.phase === 'end') {
-    room.status = 'ended';
+  if (room.state.phase === 'dive' && 'hero' in opts.action) {
+    room.lantern = { hero: opts.action.hero, seatId: seat.seatId, at: now };
   }
-  return { ok: true, applied: true, events, bySeatId: seat.seatId };
+  const happened = advance(room, opts.action, seat.seatId, now);
+  trimReady(room, opts.action, seat.seatId);
+  // Walking home, or falling, can leave nobody to wait for. Then the round ends as part of the same move.
+  const then = tryFireReady(room, now);
+  return { ok: true, applied: true, happened: then.fired ? { ...happened, events: [...happened.events, ...then.happened.events] } : happened };
 }
 
 export function sweepRoomTimeouts(
@@ -524,7 +673,7 @@ export function sweepRoomTimeouts(
   changed: boolean;
   timedOutSeats: string[];
   evictedSeats: string[];
-  firedEvents: BEvent[];
+  happened: Happened;
 } {
   const heartbeatTimeoutMs = opts.heartbeatTimeoutMs ?? HEARTBEAT_TIMEOUT_MS;
   const lobbyEvictMs = opts.lobbyEvictMs ?? LOBBY_EVICT_MS;
@@ -536,7 +685,7 @@ export function sweepRoomTimeouts(
       changed: true,
       timedOutSeats: [],
       evictedSeats: [],
-      firedEvents: [],
+      happened: NOTHING_HAPPENED,
     };
   }
 
@@ -575,14 +724,13 @@ export function sweepRoomTimeouts(
     }
   }
 
-  let firedEvents: BEvent[] = [];
+  let happened = NOTHING_HAPPENED;
   if (room.status === 'playing' && timedOutSeats.length > 0) {
     const res = tryFireReady(room, now);
-    firedEvents = res.events;
-    if (res.fired) changed = true;
+    happened = res.happened;
   }
 
-  return { expired: false, changed, timedOutSeats, evictedSeats, firedEvents };
+  return { expired: false, changed, timedOutSeats, evictedSeats, happened };
 }
 
 export function nextDeadlineForRoom(room: RoomRecord, opts: TimeoutOptions = {}): number {
@@ -601,44 +749,30 @@ export function nextDeadlineForRoom(room: RoomRecord, opts: TimeoutOptions = {})
   return next;
 }
 
+/** The board with every secret blanked out. It keeps its shape, so the same screens can draw it. */
 export function sanitizeState(state: BState): PublicBoardState {
-  const { seed: _seed, keys: _keys, omens, relicDeck, offers, chapter, kinds, ...rest } = state;
-
-  let publicChapter: PublicChapter | null = null;
-  if (chapter) {
-    const { key: _key, finds, ...chRest } = chapter;
-    publicChapter = { ...chRest };
-    if (finds) {
-      const spoonKnown = finds.known.includes('spoon');
-      publicChapter.finds = {
-        ...finds,
-        spoon: spoonKnown ? finds.spoon : null,
-        spoonHidden: !spoonKnown && finds.spoon !== null,
-      };
-    }
+  const seen = new Set(state.seen), { chapter } = state, finds = chapter?.finds;
+  const kinds: Record<string, Kind> = {};
+  for (const [spot, kind] of Object.entries(state.kinds)) if (seen.has(spot)) kinds[spot] = kind;
+  // Only tonight's gifts, in tonight's place in the list.
+  const offers = {} as Record<GodId, GiftId[]>;
+  for (const god of Object.keys(state.offers) as GodId[]) {
+    const tonight = state.offers[god][state.night - 1] ?? state.offers[god][0];
+    offers[god] = Array.from({ length: state.night }, () => tonight);
   }
-
-  const seenSet = new Set(state.seen);
-  const publicKinds: Record<string, Kind> = {};
-  for (const [spotId, kind] of Object.entries(kinds)) {
-    if (seenSet.has(spotId)) {
-      publicKinds[spotId] = kind;
-    }
-  }
-
-  const tonightOffers = {} as Record<GodId, GiftId>;
-  for (const g of Object.keys(offers) as GodId[]) {
-    const list = offers[g];
-    tonightOffers[g] = list[state.night - 1] ?? list[0];
-  }
-
   return {
-    ...rest,
-    kinds: publicKinds,
-    chapter: publicChapter,
-    omensLeft: omens.length,
-    relicsLeft: relicDeck.length,
-    tonightOffers,
+    ...state,
+    seed: 0,
+    keys: [],
+    omens: [],
+    relicDeck: state.relicDeck.map(() => 'G' as const),
+    kinds,
+    offers,
+    chapter: chapter && {
+      ...chapter,
+      key: '',
+      ...(finds ? { finds: { ...finds, spoon: finds.known.includes('spoon') ? finds.spoon : null } } : {}),
+    },
   };
 }
 
@@ -646,16 +780,18 @@ export function actionsForRecipient(
   room: RoomRecord,
   role: ClientRole,
   playerId: string | null,
+  now = Date.now(),
 ): BAction[] {
   if (role !== 'player' || !playerId || room.status !== 'playing' || !room.state) return [];
   const all = legal(room.state);
-  return all.filter((action) => checkOwnership(room, playerId, action).ok);
+  return all.filter((action) => checkOwnership(room, playerId, action, now).ok);
 }
 
 export function buildSnapshotFor(
   room: RoomRecord,
-  opts: { role: ClientRole; playerId: string | null; displayCount?: number },
+  opts: { role: ClientRole; playerId: string | null; displayCount?: number; now?: number },
 ): RoomSnapshot {
+  const now = opts.now ?? Date.now();
   const seat = opts.playerId ? findSeat(room, opts.playerId) : undefined;
   const players: PublicPlayer[] = room.players.map((p) => ({
     seatId: p.seatId,
@@ -673,16 +809,20 @@ export function buildSnapshotFor(
     maxPlayers: room.maxPlayers,
     roster: [...room.roster],
     players,
-    ready: room.ready.map((r) => ({ key: r.key, action: r.action, seats: [...r.seats] })),
+    ready: room.ready.map((r) => ({ key: r.key, action: r.action, seats: [...r.seats], needs: needsFor(room, r.action) })),
+    lantern: room.lantern ?? null,
     displayCount: opts.displayCount ?? 0,
     you: {
       role: opts.role,
       seatId: seat?.seatId ?? null,
       hero: seat?.hero ?? null,
       isHost: seat?.isHost ?? false,
+      canTake: seat && room.status === 'playing' ? lanternFor(room, seat, now) : [],
+      canPlay: seat && room.status === 'playing' ? heroesToPlay(room, seat) : [],
+      lost: !!seat && isLost(room, seat),
     },
     state: room.state ? sanitizeState(room.state) : null,
-    yourActions: actionsForRecipient(room, opts.role, opts.playerId),
+    yourActions: actionsForRecipient(room, opts.role, opts.playerId, now),
   };
 }
 

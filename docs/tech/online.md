@@ -1,0 +1,59 @@
+# Playing together: how it works
+
+*An early test, 26 December 2026. For whoever works on it next. The rules for players are in [the rules](../rules/big-board.md#playing-together).*
+
+## The short version
+
+A small server on Cloudflare runs the same rules as the game (`src/engine/board.ts`). Every phone and screen asks it before anything happens, and it tells each one only what that player may know. Nobody can change the dice, peek at the key's place, or move a friend's hero.
+
+```
+a press on a phone → src/online/client.ts → server/src/room-do.ts → room-logic.ts → the engine
+                                                                           ↓
+              every screen shows the move ← a "state" message with what happened
+```
+
+## Where things are
+
+| File | What it does |
+|---|---|
+| `src/online/protocol.ts` | Every message, and the limits. Both sides use it |
+| `src/online/client.ts` | One phone's connection. It reconnects by itself |
+| `src/online/server.ts` | The server's address. **While `LIVE` is empty, the live game shows Multiplayer as "Not open yet"** |
+| `src/ui/online-screen.ts` | "Play together": making a game, typing a code, the waiting room |
+| `src/ui/board/net.ts` | A shared game as the board sees it. It keeps changes in order until the board has shown them |
+| `src/ui/board/board.ts` | The one board for everybody. `net` is empty in a game alone |
+| `server/src/room-logic.ts` | Who may do what: the lantern, being ready, friends who are away, lost heroes. No Cloudflare code, so it is easy to test |
+| `server/src/room-do.ts` | One room on Cloudflare: connections and saving |
+| `server/src/quota-do.ts` | How many rooms one device, or one internet address, can make in an hour |
+
+## Decisions, and why
+
+| Decision | Why |
+|---|---|
+| The server plays every move | A phone can't cheat, and all screens always agree |
+| Secrets are blanked, not left out | The board keeps its shape, so the same screens can draw it. The dice seed, the key's place, coming omens, the relics' order and tomorrow's gifts never leave the server |
+| "Still here" is the plain word `ping` | Cloudflare answers it by itself. The room sleeps, nothing is saved, and the free allowance lasts longer |
+| Limits count by device and by internet address | A device code can be made up. The address is only kept as a scrambled number |
+| A wrong code stores nothing | Guessing codes can't fill the server |
+| A room lasts 7 days after the last move | Long enough to finish on another evening |
+| Shared games are not in "Your games" | They live on the server. The phone only remembers the code |
+
+## Run it
+
+| To | Run |
+|---|---|
+| Install the server's tools, once | `npm install` in `server/` |
+| Start the server | `npm run dev` in `server/`. The game finds it on port 8787 |
+| Test the rules of a room | `npm test` in `server/` |
+| Test a running server | `node server/tests/live-wrangler.mjs` |
+| Let robots play a shared game | `node tools/playtest/together-bot.mjs phone,laptop tv 2`. Add `DROP=1` and one of them loses the connection |
+| See somebody lose a hero and choose another | `node tools/playtest/lost-hero.mjs phone` |
+
+To use another port: set `ROOM_PORT` for the robots, and `localStorage['godmarket.port']` in a browser.
+
+## Put it on the internet
+
+The free plan is enough. It has to be done from a computer that is signed in to Cloudflare.
+
+1. In `server/`: `npx wrangler login`, then `npx wrangler deploy`. It prints an address that ends in `workers.dev`.
+2. Put that address in `LIVE` in `src/online/server.ts`, and save to GitHub.

@@ -1,5 +1,5 @@
-import type { BAction, BEvent, BState, Chapter, Finds } from '../engine/board.ts';
-import type { GiftId, GodId } from '../engine/types.ts';
+import type { BAction, BEvent, BState } from '../engine/board.ts';
+import type { HeroId } from '../engine/types.ts';
 
 /** 25 unambiguous characters: excludes 0/O, 1/I/L, 2/Z, 5/S, 8/B. */
 export const ROOM_CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY34679';
@@ -8,9 +8,18 @@ export const ROOM_CODE_LENGTH = 5;
 export const MAX_PRIVATE_NOTE_CHARS = 2000;
 export const HEARTBEAT_INTERVAL_MS = 10_000;
 export const HEARTBEAT_TIMEOUT_MS = 30_000;
+/** Sent and answered as plain words, so Cloudflare can answer without waking the room. */
+export const PING = 'ping';
+export const PONG = 'pong';
+/** After this long without a move, somebody else may pick up the lantern. */
+export const LANTERN_IDLE_MS = 45_000;
+/** The longest message the room will read. */
+export const MAX_MESSAGE_CHARS = 6000;
 export const LOBBY_EVICT_MS = 60_000;
 export const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_ROOMS_PER_DEVICE_PER_HOUR = 5;
+/** A whole household, or a school, can share one internet address. */
+export const MAX_ROOMS_PER_ADDRESS_PER_HOUR = 20;
 
 export const READY_GATED_ACTION_TYPES = ['endRound', 'setOut', 'nextNight', 'finish', 'stop'] as const;
 
@@ -57,27 +66,19 @@ export interface ReadyVote {
   key: string;
   action: BAction;
   seats: string[];
+  /** Everyone it is waiting for, whether or not they have said yes. */
+  needs?: string[];
 }
 
-export type PublicFinds = Omit<Finds, 'spoon'> & {
-  spoon: string | null;
-  spoonHidden: boolean;
-};
+/** Only the hero holding the lantern can act. `seatId` is the player moving them, who may be helping out a friend who is away. */
+export interface Lantern {
+  hero: HeroId;
+  seatId: string;
+  at: number;
+}
 
-export type PublicChapter = Omit<Chapter, 'key' | 'finds'> & {
-  finds?: PublicFinds;
-};
-
-/** Safe subset of BState sent to devices. Never contains seed, chapter.key, keys, unseen kinds, deck order, or future omens/offers. */
-export type PublicBoardState = Omit<
-  BState,
-  'seed' | 'keys' | 'omens' | 'relicDeck' | 'offers' | 'chapter'
-> & {
-  chapter: PublicChapter | null;
-  omensLeft: number;
-  relicsLeft: number;
-  tonightOffers: Record<GodId, GiftId>;
-};
+/** What devices are sent: the same shape the game uses alone, with every secret blanked out. The seed is 0, and the key's place, the gate keys, coming omens, the order of the relics, tomorrow's gifts, the Spoon's table and unseen places are empty. */
+export type PublicBoardState = BState;
 
 export interface PrivateMessage {
   id: string;
@@ -97,15 +98,28 @@ export interface RoomSnapshot {
   roster: string[];
   players: PublicPlayer[];
   ready: ReadyVote[];
+  lantern: Lantern | null;
   displayCount: number;
   you: {
     role: ClientRole;
     seatId: string | null;
     hero: string | null;
     isHost: boolean;
+    /** Heroes you could pick the lantern up for now: your own, or one whose player is away. */
+    canTake: HeroId[];
+    /** Heroes you could play instead, while everyone is in the Market. */
+    canPlay: HeroId[];
+    /** Your hero was lost, and you have not chosen another. */
+    lost: boolean;
   };
   state: PublicBoardState | null;
   yourActions: BAction[];
+}
+
+export interface Happened {
+  action: BAction | null;
+  events: BEvent[];
+  bySeatId: string | null;
 }
 
 export type ClientMsg =
@@ -119,14 +133,17 @@ export type ClientMsg =
   | { type: 'start' }
   | { type: 'move'; action: BAction; expectedSeq?: number }
   | { type: 'unready'; key?: string }
+  /** In the lobby: choose a hero or a name. In the Market: play another hero. */
+  | { type: 'seat'; hero?: string; nickname?: string }
+  | { type: 'lantern'; do: 'take'; hero: HeroId }
+  | { type: 'lantern'; do: 'pass'; hero: HeroId }
+  | { type: 'lantern'; do: 'free' }
   | { type: 'leave' }
-  | { type: 'private'; to: string; kind: string; payload: unknown }
-  | { type: 'ping'; t?: number };
+  | { type: 'private'; to: string; kind: string; payload: unknown };
 
 export type ServerMsg =
   | { type: 'welcome'; snapshot: RoomSnapshot; privateInbox: PrivateMessage[] }
-  | { type: 'state'; snapshot: RoomSnapshot }
-  | { type: 'events'; seq: number; events: BEvent[]; bySeatId: string | null }
+  /** `happened` is the move that led here, when there was one. */
+  | { type: 'state'; snapshot: RoomSnapshot; happened?: Happened }
   | { type: 'private'; message: PrivateMessage }
-  | { type: 'error'; code: RoomErrorCode; message: string; seq?: number }
-  | { type: 'pong'; t?: number };
+  | { type: 'error'; code: RoomErrorCode; message: string; seq?: number };

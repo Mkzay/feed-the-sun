@@ -65,6 +65,8 @@ export function press(k: Key) {
 }
 addEventListener('keydown', e => {
   if (e.metaKey || e.altKey || (e.ctrlKey && e.key !== 'Control')) return;
+  /* while somebody types a name, letters are only letters */
+  if (e.target instanceof HTMLInputElement && e.target.type === 'text' && !['Enter', 'Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
   const dir: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
   const key: Record<string, Key> = { Enter: 'ok', ' ': 'ok', Escape: 'back', Backspace: 'back', GoBack: 'back', BrowserBack: 'back', XF86Back: 'back', p: 'menu', ContextMenu: 'menu', q: 'prev', e: 'next', '[': 'prev', ']': 'next', PageUp: 'prev', PageDown: 'next', r: 'alt', i: 'info' };
   const code = e.keyCode === 461 || e.keyCode === 10009 ? 'back' : null; // LG and Samsung remotes
