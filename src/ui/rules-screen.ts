@@ -3,7 +3,7 @@ import { GEM, HEART, goBack, openLayer, promptBar } from './shell.ts';
 import { face, odds, rollDie } from './dice.ts';
 import { artUrl, faceUrl, iconUrl } from './art.ts';
 import { LONG, RULES, RELIC, HEROES, STOCK } from '../engine/rules.ts';
-import { BOARD, CHAPTER, DEALS, FINDS, MOVES, REACH, sunFrom, type Sun } from '../engine/board.ts';
+import { BOARD, HIDE, CHAPTER, DEALS, FINDS, MOVES, REACH, sunFrom, type Sun } from '../engine/board.ts';
 import { FOE, FOES, GIFTS, GOD, HERO, OMEN, RANKS, RELICS, SHARD, TEAM } from '../content/text.ts';
 import { RING, SUNS } from '../content/board-text.ts';
 import { sound } from '../audio/audio.ts';
@@ -103,6 +103,10 @@ const chapters: Chapter[] = [
     ]; said.innerHTML = WHO[0][1];
     return [p('Two or three friends can play, with <b>one hero each</b>. In one room, a TV or computer shows the board and everyone uses their own phone. Far apart, everyone has the board. You join with a code of five letters.'), h('div', { class: 'toy' }, chips('Whose turn is it?', WHO.map((w, i) => [i, w[0]] as [number, string]), 0, v => { said.innerHTML = WHO[v][1]; sound('step'); }), said),
       p('<b>The round ends when everyone is ready.</b> You can change your mind until then. In the Market, everyone chooses at once.'), p('<b>If a friend loses the connection,</b> you can move their hero for them. The dark never takes a hero whose player is away.'), p('<b>If the dark takes your hero for good,</b> choose any hero nobody plays, in the guild hall. If there are none left, you share a friend’s.')]; } },
+  { title: 'Secrets', short: 'Secrets', art: 'vessa', make() {
+    return [p('With friends, <b>everyone has something to hide.</b> Press the eye to see your own secrets. Nobody else can, and nothing tells them you looked.'), p(`<b>A hidden goal.</b> Everyone has a different one, for the whole chapter. Reach yours and you get ${HIDE.health} more health for good. Some goals are kind, so a friend who acts strangely may only be generous.`),
+      p(`<b>Keeping gems back.</b> You can keep up to ${HIDE.keep} of your gems a night. The morning’s pile is smaller, and nobody is told why. But friends can count. Pay your own debt with them, or quietly put them back.`), p(`<b>A god may whisper.</b> From the second night, one player a night gets an offer: a gift for nothing, if you do something small that costs the crew. Say no, and nothing happens. Say yes and break your word, and you owe ${HIDE.broken} more.`),
+      p('You can never attack a friend or take their gems, and no god will ask you to lose somebody. <b>When the gate opens, everybody sees everything.</b>')]; } },
   { title: 'The dark', short: 'Dark', art: 'opening-04-edge', make() {
     let round = 7, left = 3, rises = 0, sun: Sun = 'dimming', busy = false; const die = h('div', { class: 'die-well' }), said = h('p', { class: 'said', 'aria-live': 'polite' }), pic = rings(), line = h('div', { class: 'need' }), lab = h('output'); let slider: HTMLInputElement | null = null; const last = BOARD.seaRisesAt - 1;
     const draw = () => { const need = BOARD.seaRisesAt - round; lab.textContent = 'Round ' + round; slider?.style.setProperty('--v', (round - 1) / (last - 1) * 100 + '%'); pic.show(sun, left); line.replaceChildren(odds(n => n >= need && 'bad', `The dark comes in on ${need} or more`), h('span', {}, need > 6 ? 'It can’t come in yet.' : need <= 1 ? 'It will come in this round.' : `It comes in on ${need}${need < 6 ? ' or more' : ''}.`)); }, again = () => { left = 3; rises = 0; said.textContent = ''; draw(); };

@@ -18,6 +18,7 @@ import {
   buildSnapshotFor,
   chooseSeat,
   createRoomRecord,
+  heardIn,
   disconnectSeat,
   joinRoomSeat,
   leaveRoomSeat,
@@ -176,7 +177,8 @@ export class GameRoom extends DurableObject<Env> {
         playerId: m.playerId,
         displayCount,
       });
-      const told = happened && (happened.action || happened.events.length) ? { happened } : {};
+      const heard = happened && heardIn(happened, m.role === 'player' ? snapshot.you.hero : null);
+      const told = heard && (heard.action || heard.events.length) ? { happened: heard } : {};
       this.send(ws, { type: 'state', snapshot, ...told });
     }
   }

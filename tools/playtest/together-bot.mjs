@@ -32,6 +32,9 @@ if (!await press(crew[0], '[data-key=start]')) { console.log('the first player c
 const choose = (p, i, n) => p.page.evaluate((i, n) => {
   const b = [...document.querySelectorAll('.board-game:not(.leaving)')].pop(); if (!b || b.classList.contains('busy') || !b.dataset.phase || b.inert) return 'wait'; const live = s => [...b.querySelectorAll(s)].filter(e => e.offsetParent && !e.disabled && !e.closest('[inert]')), any = l => l[(i * 7 + 3 + n) % l.length], phase = b.dataset.phase, go = e => { if (!e) return 'wait'; e.scrollIntoView({ block: 'nearest' }); e.focus(); e.click(); return e.dataset.key ?? e.className; }, end = live('.bd-end')[0], ready = !!end && /You’re ready/.test(end.innerText), panel = b.querySelector('.bd-panel.open');
   if (phase === 'end') return 'over'; if (b.querySelector('.bd-omen')) return go(live('.bd-omen [data-f]')[0]);
+  if (b.querySelector('.bd-bared')) return go(live('.bd-bared [data-key=bared]')[0]);
+  if (b.querySelector('.bd-secrets')) { const l = live('.bd-secrets [data-f]'), k = s => l.find(e => e.dataset.key === s && e.getAttribute('aria-pressed') !== 'true'); return go((k('deal-yes') && (i + n) % 4 === 0 ? k('deal-no') : k('deal-yes')) ?? (i % 3 ? k('keep-2') : null) ?? k('pocket-debt') ?? k('pocket-pile') ?? k('back')); }
+  const eye = live('.bd-secret-tag')[0]; if (eye && (eye.classList.contains('new') || i % 41 === n)) return go(eye);
   if (b.querySelector('.bd-hall')) return go(any(live('.hall-card .bd-act:not(.shard)').filter(e => /Play as/.test(e.innerText))) ?? live('.bd-hall [data-key=back]')[0]);
   if (b.querySelector('.bd-pass')) return go(any(live('.bd-pass [data-f]').filter(e => e.dataset.key !== 'back')));
   if (phase === 'bargain') { if (b.querySelector('.bd-shrine')) return go(any(live('.bd-shrine [data-f]'))); const god = live('.bd-pin.stall.god:not(.sold)'); if (i % 3 === 1 && god.length && !ready) return go(any(god)); return ready ? 'wait' : go(end); }

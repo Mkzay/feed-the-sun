@@ -26,6 +26,7 @@
 | **3. Multiplayer** | Friends in one room, then far away. Built for today's three heroes, and the others join later | C |
 | **4. Gods and heroes** | Six more shrines and six more heroes, nine of each | D |
 | **5. Test it all together** | Every crew, every god, real phones and a real TV | E |
+| **Then: a phone version of its own** | Every screen designed for phones, straight after part E | E |
 | **6. Finish Ring 1's story** | The ending, hidden extras and leftover story | F |
 | **7. Rings 2 and 3** | Each one a full chapter | F |
 | **8. The graphics** | Better than still pictures, for Rings 1 to 3 | F |
@@ -85,7 +86,7 @@
 - [x] **In one room:** the TV or main screen shows the board. Friends scan a QR code or type a five-letter code, then play on their own phones. Every roll shows on the big screen
 - [x] **From far away:** join a friend's game with a code or a link
 - [x] **Coming back** after losing the connection. The crew can move that hero while you're away, and the dark never takes them
-- [ ] **Backstabbing:** secret deals from a god, hidden goals, keeping gems back, leaving someone behind · Build · big
+- [x] **Betrayal is built:** a hidden goal each, gems kept back, a god who whispers to one player a night, and one page that shows it all when the chapter ends
 - [ ] Up to nine players · Build · big, after the first shared room works
 
 | Choice | Good | Bad |
@@ -112,6 +113,21 @@
 - [ ] Every crew through the Market and Ring 1, with all nine gods and heroes, alone and with friends, and the numbers balanced again. Rings 2 and 3 get the same test when they are built · Build · medium
 - [ ] A real iPhone, a real Android phone and a real TV · small
 - [ ] Five people who have never seen it play it, and we watch · medium
+
+- [ ] **A QR code that belongs to this game.** The code and the whole joining screen, in the game's own look: carved frame, its colours, and a lantern or the sun. Any phone must still scan it easily. *You asked for this on 27 December, after the current work* · Build · small
+
+### Then: a phone version of its own
+
+*You asked for this on 27 December, with the creative direction left to me. It starts once everything above is built.*
+
+The phone gets its own layout and its own way of playing. It must never feel like the computer's screen made smaller, and nobody should feel they are missing out by not being on a computer.
+
+- [ ] A plan for the whole phone experience: where thumbs reach, what one screen shows, and how you move around · Decide, then Build · medium
+- [ ] The home page, saved games, choosing a crew, Settings and Rules · Build · medium
+- [ ] The Market, the shrines, the chest and the guild hall · Build · big
+- [ ] The map and everything you do on it: walking, searching, fighting, trading · Build · big
+- [ ] The morning, the omens, playing with friends, and the endings · Build · medium
+- [ ] Test on small, large and sideways phones, then on real ones · medium
 
 ## F. Other things to do
 
@@ -154,7 +170,6 @@
 
 ### Any time
 
-- [ ] **A new design for phones,** made from scratch. You asked for this later · Decide, then Build · big
 - [ ] **Recorded music and sound,** if you find some you like. Today's is made in code · You choose · medium
 - [ ] A more expressive narrator, and voices for the gods · medium
 - [ ] A full opening film · Paint · big

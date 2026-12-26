@@ -1,6 +1,6 @@
 # The Godmarket: the rules
 
-*Rules v7, 26 December 2026. This is the one game, for one to three heroes. Play it alone under "Single player", or with friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
+*Rules v8, 27 December 2026. This is the one game, for one to three heroes. Play it alone under "Single player", or with friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
 
 **Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
 
@@ -211,6 +211,40 @@ Two heroes can't do any of this for each other once one has sold their memory of
 **Nobody waits for a friend who has lost the connection.** The crew can move that hero for them. If the dark comes while they're away, their hero gets home with empty hands, so bad internet never loses a hero for good. Their place is kept for a week.
 
 **If the dark takes your hero for good,** you choose any hero nobody is playing, in the guild hall. If there are none left, you share a friend's.
+
+### Secrets
+
+Always on when friends play, because the game is about free will. Press the eye to see yours. Only you can.
+
+**A hidden goal.** Everyone gets a different one for the chapter. Reaching it gives 1 more health for good. Some are kind, so strange behaviour isn't always betrayal.
+
+| Goal | What it takes |
+|---|---|
+| The hunter | Win 5 fights yourself |
+| The one who knows | Find 3 clues yourself |
+| Dirty hands | Dig 4 times |
+| Open hands | Give friends 5 gems. Gems you get back don't count |
+| The bright burner | Burn 4 gems on yourself |
+| A warm bed | Be the first one home on 3 nights |
+| Better alone | End 6 rounds outside with nobody near you |
+| The last word | Land the last hit on the boss |
+| Never carried | Never fall |
+| A full pocket | Have 3 kept gems the morning after the gate opens |
+| Free of them | Owe nothing the morning after the gate opens |
+
+**Keeping gems back.** Up to 2 of your own gems a night. The morning's pile is smaller and nobody is told why, but friends can count. Kept gems pay your own debt, or go back on the pile.
+
+**A god's whisper.** From the second night, one player a night is asked, never the same one twice running. The gift is free, and it is one nobody can buy that night. Saying no costs nothing. Breaking your word costs 2 debt, but never enough for the gods to take you.
+
+| God | Asks you to | Gives you |
+|---|---|---|
+| Vessa | Keep 2 gems back | 2 more on every fight roll |
+| Ansel | End a round outside with 2 actions unused | You stay standing the first time you would fall |
+| Ilien | Be the last one home | The dark can't hurt you once |
+
+**Never allowed:** attacking a friend, taking their gems, or a deal that asks you to lose somebody.
+
+**When the gate opens,** the next morning shows everybody everything. The same happens if the game is lost.
 
 ## Ring 1's three enemies
 

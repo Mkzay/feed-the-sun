@@ -62,3 +62,13 @@ Live since 27 December 2026 at `https://godmarket-online.mkzay.workers.dev`, on 
 | Take it down | Empty `LIVE` in `src/online/server.ts` and save to GitHub. Multiplayer then says "Not open yet" |
 
 **Saving to GitHub updates the game, but not the server.** When the rules change, do both, or the phones and the server will disagree.
+
+## Secrets
+
+Hidden goals, kept gems and a god's whisper live in the game state under `hidden`. The server never sends a player anyone else's: `sanitizeState` removes them from the state, and `heardIn` removes secret moves and events from what just happened. The big screen gets none of them. When the chapter ends the engine sets `bared`, and from then on everyone gets everything.
+
+Secret moves never take the lantern or change who is ready.
+
+## Trying one moment
+
+`node tools/playtest/scene.mjs whisper phone,laptop tv pictures` opens a shared game at a chosen moment on real screens, with a small server of its own. The scenes are at the bottom of that file.

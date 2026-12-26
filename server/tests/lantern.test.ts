@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hero, legal, lit, type BAction, type BState } from '../../src/engine/board.ts';
+import { hero, isSecret, legal, lit, type BAction, type BState } from '../../src/engine/board.ts';
 import { MARKET } from '../../src/engine/board-map.ts';
 import { LANTERN_IDLE_MS } from '../../src/online/protocol.ts';
 import {
@@ -8,6 +8,7 @@ import {
   buildSnapshotFor,
   chooseSeat,
   createRoomRecord,
+  heardIn,
   disconnectSeat,
   joinRoomSeat,
   moveLantern,
@@ -36,7 +37,7 @@ test('the first hero to move picks up the lantern, and then nobody else can move
   assert.equal(act(room, 1, walkOf(room, 'R')).ok, true);
   assert.equal(holder(room), 'R');
   assert.equal(act(room, 2, walkOf(room, 'B')).ok, false);
-  assert.deepEqual(see(room, 2).yourActions.filter((a) => 'hero' in a), []);
+  assert.deepEqual(see(room, 2).yourActions.filter((a) => 'hero' in a && !isSecret(a)), []);
 });
 
 test('the lantern can be passed early, taken again later, or left for anybody', () => {
@@ -168,4 +169,26 @@ test('friends can only give, never take', () => {
   assert.ok(give.some((a) => a.hero === 'R') && give.some((a) => a.hero === 'B'));
   assert.equal(act(room, 1, give.find((a) => a.hero === 'B')!).ok, false);
   assert.equal(act(room, 1, give.find((a) => a.hero === 'R')!).ok, true);
+});
+
+test('a secret reaches its own player, and leaves no trace for anybody else', () => {
+  const room = outside(3), s = room.state!;
+  hero(s, 'R').gems = 3;
+  assert.equal(act(room, 2, walkOf(room, 'B')).ok, true);
+  const res = act(room, 1, { type: 'keep', hero: 'R', gems: 2 });
+  assert.ok(res.ok && res.applied);
+  assert.equal(holder(room), 'B', 'keeping a gem back never touches the lantern');
+  if (res.ok) {
+    assert.deepEqual(heardIn(res.happened, 'B'), { action: null, events: [], bySeatId: null });
+    assert.deepEqual(heardIn(res.happened, null).events, []);
+    assert.equal(heardIn(res.happened, 'R').events.length, 1);
+  }
+  assert.equal(act(room, 2, { type: 'keep', hero: 'R', gems: 0 }).ok, false);
+  assert.equal(see(room, 1).state!.hidden!.R!.keep, 2);
+  for (const other of [see(room, 2), see(room, 3), buildSnapshotFor(room, { role: 'display', playerId: null })]) {
+    assert.equal(other.state!.hidden!.R, undefined);
+    assert.ok(!other.yourActions.some((a) => (a.type === 'keep' || a.type === 'pocket') && a.hero === 'R'));
+  }
+  disconnectSeat(room, 'p1', 2);
+  assert.ok(!see(room, 2, 3).yourActions.some((a) => a.type === 'keep' && a.hero === 'R'), 'not even while they are away');
 });

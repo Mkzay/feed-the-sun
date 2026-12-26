@@ -1,9 +1,12 @@
 import {
+  heardBy,
+  isSecret,
   legal,
   newBoard,
   play,
   resting,
   strangers,
+  unseen,
   up,
   type BAction,
   type BEvent,
@@ -540,7 +543,7 @@ export function startRoomGame(
     typeof opts.seed === 'number' && Number.isFinite(opts.seed)
       ? opts.seed | 0
       : crypto.getRandomValues(new Int32Array(1))[0];
-  room.state = newBoard(seed, crew as HeroId[]);
+  room.state = newBoard(seed, crew as HeroId[], '', crew.length > 1);
   room.status = 'playing';
   room.ready = [];
   room.lantern = null;
@@ -567,6 +570,13 @@ function checkOwnership(
   const state = room.state;
   if (!state) {
     return { ok: false, code: 'not_started', message: 'The game has not started yet.' };
+  }
+
+  // A secret stays with whoever plays that hero, even when they are away.
+  if (isSecret(action)) {
+    return 'hero' in action && action.hero === seat.hero
+      ? { ok: true }
+      : { ok: false, code: 'not_your_hero', message: 'That is not yours to know.' };
   }
 
   const notYours: LogicError = { ok: false, code: 'not_your_hero', message: 'A friend plays that hero.' };
@@ -632,6 +642,11 @@ export function applyRoomMove(
   }
 
   const seat = findSeat(room, opts.playerId)!;
+
+  // A secret changes nothing anybody else can see: not the lantern, and not who is ready.
+  if (isSecret(opts.action)) {
+    return { ok: true, applied: true, happened: advance(room, opts.action, seat.seatId, now) };
+  }
 
   // Ready-gated actions wait until every currently connected player agrees.
   if (isReadyGatedAction(opts.action)) {
@@ -750,7 +765,7 @@ export function nextDeadlineForRoom(room: RoomRecord, opts: TimeoutOptions = {})
 }
 
 /** The board with every secret blanked out. It keeps its shape, so the same screens can draw it. */
-export function sanitizeState(state: BState): PublicBoardState {
+export function sanitizeState(state: BState, mine: HeroId | null = null): PublicBoardState {
   const seen = new Set(state.seen), { chapter } = state, finds = chapter?.finds;
   const kinds: Record<string, Kind> = {};
   for (const [spot, kind] of Object.entries(state.kinds)) if (seen.has(spot)) kinds[spot] = kind;
@@ -762,6 +777,7 @@ export function sanitizeState(state: BState): PublicBoardState {
   }
   return {
     ...state,
+    ...unseen(state, mine),
     seed: 0,
     keys: [],
     omens: [],
@@ -774,6 +790,13 @@ export function sanitizeState(state: BState): PublicBoardState {
       ...(finds ? { finds: { ...finds, spoon: finds.known.includes('spoon') ? finds.spoon : null } } : {}),
     },
   };
+}
+
+/** What just happened, as one player may hear it. A friend's secret leaves no trace. */
+export function heardIn(happened: Happened, mine: string | null): Happened {
+  const { action } = happened;
+  if (action && isSecret(action) && 'hero' in action && action.hero !== mine) return NOTHING_HAPPENED;
+  return { ...happened, events: happened.events.filter((x) => { const who = heardBy(x); return !who || who === mine; }) };
 }
 
 export function actionsForRecipient(
@@ -821,7 +844,7 @@ export function buildSnapshotFor(
       canPlay: seat && room.status === 'playing' ? heroesToPlay(room, seat) : [],
       lost: !!seat && isLost(room, seat),
     },
-    state: room.state ? sanitizeState(room.state) : null,
+    state: room.state ? sanitizeState(room.state, (opts.role === 'player' && seat?.hero as HeroId) || null) : null,
     yourActions: actionsForRecipient(room, opts.role, opts.playerId, now),
   };
 }
