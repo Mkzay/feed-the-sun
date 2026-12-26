@@ -1,5 +1,5 @@
-/** Where shared games live. Empty until the server is up on Cloudflare: then playing together shows as not open yet. */
-const LIVE = '';
+/** Where shared games live, on Cloudflare's free plan. If this is empty, playing together shows as not open yet. */
+const LIVE = 'https://godmarket-online.mkzay.workers.dev';
 /** A server on this computer or in this house, for testing. */
 const NEAR = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
 /** Only while building the game: another port, for a second test server on the same computer. */

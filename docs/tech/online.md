@@ -18,7 +18,7 @@ a press on a phone → src/online/client.ts → server/src/room-do.ts → room-l
 |---|---|
 | `src/online/protocol.ts` | Every message, and the limits. Both sides use it |
 | `src/online/client.ts` | One phone's connection. It reconnects by itself |
-| `src/online/server.ts` | The server's address. **While `LIVE` is empty, the live game shows Multiplayer as "Not open yet"** |
+| `src/online/server.ts` | The server's address. If `LIVE` is empty, the live game shows Multiplayer as "Not open yet" |
 | `src/ui/online-screen.ts` | "Play together": making a game, typing a code, the waiting room |
 | `src/ui/board/net.ts` | A shared game as the board sees it. It keeps changes in order until the board has shown them |
 | `src/ui/board/board.ts` | The one board for everybody. `net` is empty in a game alone |
@@ -51,9 +51,14 @@ a press on a phone → src/online/client.ts → server/src/room-do.ts → room-l
 
 To use another port: set `ROOM_PORT` for the robots, and `localStorage['godmarket.port']` in a browser.
 
-## Put it on the internet
+## On the internet
 
-The free plan is enough. It has to be done from a computer that is signed in to Cloudflare.
+Live since 27 December 2026 at `https://godmarket-online.mkzay.workers.dev`, on Cloudflare's **free plan**. If a day's free allowance runs out, shared games stop until the next day. Nothing is ever charged.
 
-1. In `server/`: `npx wrangler login`, then `npx wrangler deploy`. It prints an address that ends in `workers.dev`.
-2. Put that address in `LIVE` in `src/online/server.ts`, and save to GitHub.
+| To | Run, in `server/` |
+|---|---|
+| Update the server after changing its code, **or the rules in `src/engine/`** | `npx wrangler deploy` |
+| Check the live server | `ROOM_SERVER=https://godmarket-online.mkzay.workers.dev node tests/live-wrangler.mjs` |
+| Take it down | Empty `LIVE` in `src/online/server.ts` and save to GitHub. Multiplayer then says "Not open yet" |
+
+**Saving to GitHub updates the game, but not the server.** When the rules change, do both, or the phones and the server will disagree.

@@ -80,7 +80,7 @@
 - [x] **How far betrayal can go.** *You decided this, 26 December.* It is always on, with no switch, because the game is about free will. Saying yes to a deal is always a choice. Nobody can attack a friend or take their gems, and no deal asks you to lose somebody
 - [x] **The connection.** Gemini built the rooms and codes, and made seven fixes. It is now in the main game, rebuilt around the lantern
 - [x] **Safe for others to use.** The limit on new rooms counts by internet address too, wrong codes store nothing, and "still here" messages no longer use up the free allowance
-- [ ] **Put the server on your Cloudflare account,** on the free plan. Until then, Multiplayer says "Not open yet" in the live game. *You* sign in once, and the rest is two commands · small
+- [x] **The server is live on your Cloudflare account,** on the free plan, since 27 December. Multiplayer is open in the live game as an early test
 - [x] Shared rooms, joined to the real game screens. [How it works](tech/online.md)
 - [x] **In one room:** the TV or main screen shows the board. Friends scan a QR code or type a five-letter code, then play on their own phones. Every roll shows on the big screen
 - [x] **From far away:** join a friend's game with a code or a link

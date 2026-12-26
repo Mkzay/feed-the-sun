@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { MAX_PRIVATE_NOTE_CHARS, MAX_ROOMS_PER_DEVICE_PER_HOUR, createMemoryIdentity, createOnlineClient } from '../../src/online/index.ts';
 
-const SERVER = `http://localhost:${process.env.ROOM_PORT ?? 8787}`;
+const SERVER = process.env.ROOM_SERVER ?? `http://localhost:${process.env.ROOM_PORT ?? 8787}`;
 
 async function waitFor(fn, label, timeoutMs = 5000) {
   const start = Date.now();
