@@ -29,7 +29,7 @@ The screen shows one goal at a time.
   - When two thirds have gone home, it asks **"Have you anything to eat?"** Every hero there gives 1 gem, or is pushed back one place.
 - You can always walk away. **You keep the key**, and the boss **heals between nights**.
 
-**4. Go through the gate.** It stays open for good. Everyone who made it home that night can take a step on their path. When the sun lights Ring 1, a night can start at the open gate. You can go on into Ring 2, or end the story any morning.
+**4. Go through the gate.** It stays open for good. Everyone who made it home that night can climb a rank. When the sun lights Ring 1, a night can start at the open gate. You can go on into Ring 2, or end the story any morning.
 
 **Small jobs.** Ring 1 offers two different ones each night, out of six. The same job never comes two nights running, and you can skip them.
 
@@ -109,7 +109,7 @@ Each god sells one favour a night. After the first night, one god is in a good m
 - From the second night, up to three heroes can go out, and at least one must.
 - A hero who stays home heals, but still owes, and their debt grows by 1 a night like everyone's. The crew can pay it for them in the morning.
 - If they owe nothing, a night at home gives back 1 lost health, whatever the sun.
-- Somebody new starts at the bottom of their path, owing 2.
+- Somebody new starts at Rank 9, owing 2.
 - A hero who has already bought something tonight has to go.
 
 ## The rings
@@ -231,7 +231,7 @@ The game warns you a round before this can happen, and says who would be gone.
 - Each hero owes **1 more gem every night**.
 - A hero who still owes anything loses 1 health. After a bright morning, a hero who owes nothing gets 1 back. One who owes **4 or more** is taken by the gods.
 - Kept for the next night: clues, the key, open gates, the sun, debts, sold years and memories, and relics. Health, gifts, tasks and the places in each ring start fresh.
-- After you beat a boss, everyone who made it home may take a step on their path (see below).
+- After you open a gate, everyone who made it home may climb a rank (see below).
 
 ## Omens
 
@@ -246,11 +246,21 @@ The first night is always the same. Every night after that you wake up to an ome
 | **The Singing** | A 6 finds a relic on Ring 2, and a 5 or 6 on Ring 3 | Enemies move 3 places a round, not 2 |
 | **The Jealous Gods** | Each hero's new debt is 1 gem smaller tonight | Gifts can't be paid for with a year, and the sun asks for 1 more gem |
 
-## Steps on a path
+## Ranks and shards
 
-After a boss falls, everyone who made it home may take a step. It is for good, each hero has two, and nobody has to take one.
+**Ranks.** Every hero starts at Rank 9. When a ring's gate opens, everyone who made it home may climb one rank. It is for good, and nobody has to. Rank 1 is the highest. Only Ranks 8 and 7 exist so far, because only two gates can be opened.
 
-| Hero | First step | Second step |
+**Shards.** In the guild hall, a full chest of 6 gems becomes a shard inside one hero. It can never come out. A hero has room for 1 at Rank 9, and 1 more at each rank after it.
+
+| Each shard gives one of these | |
+|---|---|
+| **In the heart** | 1 more health |
+| **In the hands** | Carries 1 more gem |
+| **In the teeth** | Adds 1 to the first fight each night |
+
+In Ring 1 alone, a computer player did about as well with shards as without. They are meant to pay off over a long campaign.
+
+| Hero | Rank 8 | Rank 7 |
 |---|---|---|
 | **Ravener** | **Old Appetite:** Devour starts every night at 2, and can reach 4 | **Swallow the Wound:** the first 2 hits every night do nothing |
 | **Bearer** | **Last Kindness:** once a night, for 1 action, lay an enemy to rest, here or on the next place. It counts as a win | **Wide Shoulders:** 2 more health |

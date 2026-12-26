@@ -3,14 +3,15 @@ import type { Moves } from './moves-plan.ts';
 import { DEALS, chestOf, favourCost, goal, hero, legal, newBoard, play, quest, regains, safeSun, tomorrow, type BAction, type BState } from '../src/engine/board.ts';
 import type { GodId, HeroId } from '../src/engine/types.ts';
 /** How a computer player shares out gems. `sun` fills the sun first, `safe` only keeps Ring 1 lit, and `wise` fills it when there is plenty. `buy` is which favours it wants, `back` whether it saves up to buy back what it sold. */
-export interface MarketUse { morning: 'sun' | 'safe' | 'wise'; buy: 'never' | 'always' | 'boss' | GodId; back: boolean }
+export interface MarketUse { morning: 'sun' | 'safe' | 'wise'; buy: 'never' | 'always' | 'boss' | 'shard' | GodId; back: boolean }
 export const WISE = { finds: { spoon: 'keep', people: 'wise', ways: 'wise', jobs: 'near', call: 'wise', guard: 'wise' } as FindUse, moves: { dig: 'wise', listen: 'wise', gem: 'wise' } as Moves };
 const CARELESS = { finds: { spoon: 'never', people: 'never', ways: 'never', call: 'never', guard: 'never' } as FindUse, moves: { dig: 'never', listen: 'never', gem: 'never' } as Moves };
 export function marketPlan(s: BState, use: MarketUse, finds = WISE.finds, moves = WISE.moves): BAction {
   const all = legal(s), of = (t: BAction['type']) => all.find(a => a.type === t), base = findsPlan(s, moves, finds);
   if (s.phase === 'bargain' && s.chapter?.chest && base.type === 'setOut') {
     const owes = s.crew.flatMap(k => regains(s, k)); if (use.back && owes.length) { const a = of('regain'); if (a) return a; }
-    const wants = use.buy === 'always' || (use.buy === 'boss' && quest(s) === 'boss') || 'VAI'.includes(use.buy), keep = use.back && owes.length && use.buy !== 'always' ? DEALS.back : 0;
+    if (use.buy === 'shard') { const list = all.filter(a => a.type === 'shard' && a.what === 'health').sort((a, b) => a.type === 'shard' && b.type === 'shard' ? (hero(s, a.hero).shards?.length ?? 0) - (hero(s, b.hero).shards?.length ?? 0) : 0); if (list[0]) return list[0]; }
+    const wants = use.buy === 'always' || (use.buy === 'boss' && quest(s) === 'boss') || ['V', 'A', 'I'].includes(use.buy), keep = use.back && owes.length && use.buy !== 'always' ? DEALS.back : 0;
     if (wants && chestOf(s) - DEALS.favour >= keep) { const list = all.filter(a => a.type === 'favour' && (!'VAI'.includes(use.buy) || a.god === use.buy)).sort((a, b) => a.type === 'favour' && b.type === 'favour' ? favourCost(s, a.god) - favourCost(s, b.god) || (hero(s, a.hero).favours?.length ?? 0) - (hero(s, b.hero).favours?.length ?? 0) : 0); if (list[0]) return list[0]; }
   }
   if (s.phase === 'choose' && s.chapter?.chest) {

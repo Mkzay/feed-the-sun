@@ -40,6 +40,8 @@ export const GIFTS: Record<GiftId, { god: GodId; name: string; text: string; gre
   I2: { god: 'I', name: 'Their second look', text: 'Once a round, a search that finds nothing good is rolled again.', greet: 'You searched there already. You searched badly.' },
   I3: { god: 'I', name: 'Their lost hour', text: 'You get 1 more action every round.', greet: 'An hour is missing from your childhood. I kept it for you.' },
 };
+/** What a shard does. A hero keeps it for good. */
+export const SHARD: Record<'health' | 'carry' | 'fight', { name: string; text: string }> = { health: { name: 'In the heart', text: '1 more health' }, carry: { name: 'In the hands', text: 'Carry 1 more gem' }, fight: { name: 'In the teeth', text: 'Add 1 to the first fight each night' } };
 /** Steps on each path. Every step gives a power and quietly takes something. */
 export const RANKS: Record<HeroId, { name: string; text: string; price: string }[]> = {
   R: [{ name: 'Old Appetite', text: 'Devour starts every night at 2, and can reach 4.', price: 'Bread tastes of nothing now.' },

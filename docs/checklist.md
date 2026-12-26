@@ -69,7 +69,7 @@
   | Fallen, and a friend carries them out | Safe |
   | Fallen, and nobody carries them | **Gone for good** |
 
-- [ ] The long climb from Rank 9 to Rank 1, with shards. *Agreed: a shard is a gem you put into a hero's body for good. A hero holds 1 at Rank 9 and one more each rank, up to 9 at Rank 1. See part 5 of [the brainstorm](brainstorm.md)* · Decide, then Build · big
+- [x] **Ranks and shards.** One rank for each gate you open, starting at Rank 9. A full chest becomes a shard inside a hero, for good. Ranks 8 and 7 work today, and Ranks 6 to 1 come with the rings that open them
 
 ## C. Multiplayer
 
