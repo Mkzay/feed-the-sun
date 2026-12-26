@@ -287,6 +287,21 @@ button.danger {
   border-color: var(--amber-dim);
 }
 
+.actions-list button.ready-on {
+  background: #233827;
+  border-color: var(--good);
+  color: #cbead3;
+}
+
+.ready-bar {
+  background: #1a241b;
+  border: 1px solid #3d6348;
+  color: #cbead3;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
 .log-box, .inbox-box {
   background: #0d0e0d;
   border: 1px solid var(--line);

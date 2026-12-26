@@ -5,6 +5,15 @@ import type { GiftId, GodId } from '../engine/types.ts';
 export const ROOM_CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY34679';
 export const ROOM_CODE_LENGTH = 5;
 
+export const MAX_PRIVATE_NOTE_CHARS = 2000;
+export const HEARTBEAT_INTERVAL_MS = 10_000;
+export const HEARTBEAT_TIMEOUT_MS = 30_000;
+export const LOBBY_EVICT_MS = 60_000;
+export const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const MAX_ROOMS_PER_DEVICE_PER_HOUR = 5;
+
+export const READY_GATED_ACTION_TYPES = ['endRound', 'setOut', 'nextNight', 'finish', 'stop'] as const;
+
 export function normalizeRoomCode(raw: string): string {
   return raw.toUpperCase().replace(/[\s\-_]+/g, '').trim();
 }
@@ -26,12 +35,15 @@ export type RoomErrorCode =
   | 'room_full'
   | 'already_started'
   | 'not_started'
+  | 'not_host'
   | 'not_your_hero'
   | 'not_allowed'
   | 'stale_state'
   | 'bad_message'
   | 'not_seated'
-  | 'hero_taken';
+  | 'hero_taken'
+  | 'message_too_long'
+  | 'rate_limited';
 
 export interface PublicPlayer {
   seatId: string;
@@ -39,6 +51,12 @@ export interface PublicPlayer {
   hero: string;
   connected: boolean;
   isHost: boolean;
+}
+
+export interface ReadyVote {
+  key: string;
+  action: BAction;
+  seats: string[];
 }
 
 export type PublicFinds = Omit<Finds, 'spoon'> & {
@@ -50,7 +68,7 @@ export type PublicChapter = Omit<Chapter, 'key' | 'finds'> & {
   finds?: PublicFinds;
 };
 
-/** Safe subset of BState sent to devices. Never contains seed, chapter.key, keys, deck order, or future omens/offers. */
+/** Safe subset of BState sent to devices. Never contains seed, chapter.key, keys, unseen kinds, deck order, or future omens/offers. */
 export type PublicBoardState = Omit<
   BState,
   'seed' | 'keys' | 'omens' | 'relicDeck' | 'offers' | 'chapter'
@@ -78,6 +96,7 @@ export interface RoomSnapshot {
   maxPlayers: number;
   roster: string[];
   players: PublicPlayer[];
+  ready: ReadyVote[];
   displayCount: number;
   you: {
     role: ClientRole;
@@ -97,8 +116,9 @@ export type ClientMsg =
       nickname?: string;
       hero?: string;
     }
-  | { type: 'start'; seed?: number }
+  | { type: 'start' }
   | { type: 'move'; action: BAction; expectedSeq?: number }
+  | { type: 'unready'; key?: string }
   | { type: 'leave' }
   | { type: 'private'; to: string; kind: string; payload: unknown }
   | { type: 'ping'; t?: number };

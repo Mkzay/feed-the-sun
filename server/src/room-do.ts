@@ -1,13 +1,15 @@
 import { DurableObject } from 'cloudflare:workers';
 import type { BEvent } from '../../src/engine/board.ts';
-import type {
-  ClientMsg,
-  ClientRole,
-  PrivateMessage,
-  RoomMode,
-  ServerMsg,
+import {
+  ROOM_TTL_MS,
+  type ClientMsg,
+  type ClientRole,
+  type PrivateMessage,
+  type RoomMode,
+  type ServerMsg,
 } from '../../src/online/protocol.ts';
 import { resolveIdentity } from './auth.ts';
+import type { DeviceQuota } from './quota-do.ts';
 import {
   applyRoomMove,
   buildSnapshotFor,
@@ -15,13 +17,18 @@ import {
   disconnectSeat,
   joinRoomSeat,
   leaveRoomSeat,
+  nextDeadlineForRoom,
   recordPrivateMessage,
   startRoomGame,
+  sweepRoomTimeouts,
+  touchSeat,
+  unreadySeat,
   type RoomRecord,
 } from './room-logic.ts';
 
 export interface Env {
   ROOMS: DurableObjectNamespace<GameRoom>;
+  QUOTA: DurableObjectNamespace<DeviceQuota>;
   ASSETS: Fetcher;
 }
 
@@ -69,6 +76,26 @@ export class GameRoom extends DurableObject<Env> {
       'INSERT OR REPLACE INTO room_state (id, data) VALUES (1, ?)',
       JSON.stringify(this.room),
     );
+  }
+
+  private async scheduleNextAlarm(): Promise<void> {
+    if (!this.room) return;
+    const due = nextDeadlineForRoom(this.room);
+    await this.ctx.storage.setAlarm(Math.max(Date.now() + 250, due));
+  }
+
+  private async deleteRoomNow(): Promise<void> {
+    this.ctx.storage.sql.exec('DELETE FROM room_state');
+    this.ctx.storage.sql.exec('DELETE FROM private_inbox');
+    await this.ctx.storage.deleteAlarm();
+    this.room = null;
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        ws.close(1000, 'room_expired');
+      } catch {
+        // ignore
+      }
+    }
   }
 
   private savePrivate(toPlayerId: string, msg: PrivateMessage): void {
@@ -148,8 +175,46 @@ export class GameRoom extends DurableObject<Env> {
     }
   }
 
+  async alarm(): Promise<void> {
+    if (!this.room) return;
+    const res = sweepRoomTimeouts(this.room, Date.now());
+    if (res.expired) {
+      await this.deleteRoomNow();
+      return;
+    }
+
+    if (res.timedOutSeats.length > 0) {
+      const dead = new Set(res.timedOutSeats);
+      for (const ws of this.ctx.getWebSockets()) {
+        const m = this.metaOf(ws);
+        if (m?.seatId && dead.has(m.seatId)) {
+          ws.serializeAttachment(null);
+          try {
+            ws.close(4001, 'ping_timeout');
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }
+
+    if (res.changed) {
+      this.saveRoom();
+      if (res.firedEvents.length > 0) {
+        this.broadcastEvents(this.room.seq, res.firedEvents, null);
+      }
+      this.broadcastSnapshots();
+    }
+    await this.scheduleNextAlarm();
+  }
+
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
+    const now = Date.now();
+
+    if (this.room && now - this.room.lastActivityAt >= ROOM_TTL_MS) {
+      await this.deleteRoomNow();
+    }
 
     if (request.method === 'POST' && url.pathname === '/init') {
       const body = (await request.json().catch(() => ({}))) as {
@@ -169,14 +234,19 @@ export class GameRoom extends DurableObject<Env> {
         mode: body.mode ?? 'table',
         maxPlayers: body.maxPlayers,
         roster: body.roster,
+        now,
       });
       this.saveRoom();
-      return Response.json({
-        code: this.room.code,
-        mode: this.room.mode,
-        maxPlayers: this.room.maxPlayers,
-        roster: this.room.roster,
-      }, { status: 201 });
+      await this.scheduleNextAlarm();
+      return Response.json(
+        {
+          code: this.room.code,
+          mode: this.room.mode,
+          maxPlayers: this.room.maxPlayers,
+          roster: this.room.roster,
+        },
+        { status: 201 },
+      );
     }
 
     if (request.method === 'GET' && url.pathname === '/info') {
@@ -217,8 +287,13 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    const now = Date.now();
     if (!this.room) {
       this.send(ws, { type: 'error', code: 'room_not_found', message: 'This room no longer exists.' });
+      return;
+    }
+    if (now - this.room.lastActivityAt >= ROOM_TTL_MS) {
+      await this.deleteRoomNow();
       return;
     }
 
@@ -237,7 +312,11 @@ export class GameRoom extends DurableObject<Env> {
     }
 
     if (msg.type === 'ping') {
+      const meta = this.metaOf(ws);
+      touchSeat(this.room, meta?.role === 'player' ? meta.playerId : null, now);
+      this.saveRoom();
       this.send(ws, { type: 'pong', t: msg.t });
+      await this.scheduleNextAlarm();
       return;
     }
 
@@ -258,6 +337,7 @@ export class GameRoom extends DurableObject<Env> {
         nickname: msg.nickname,
         role,
         preferredHero: msg.hero,
+        now,
       });
       if (!joined.ok) {
         this.send(ws, { type: 'error', code: joined.code, message: joined.message, seq: this.room.seq });
@@ -280,6 +360,7 @@ export class GameRoom extends DurableObject<Env> {
       });
       this.send(ws, { type: 'welcome', snapshot, privateInbox: inbox });
       this.broadcastSnapshots(ws);
+      await this.scheduleNextAlarm();
       return;
     }
 
@@ -290,17 +371,45 @@ export class GameRoom extends DurableObject<Env> {
     }
 
     if (msg.type === 'start') {
+      // Never accept a seed from any client device; server always chooses its own seed.
+      if ('seed' in (msg as Record<string, unknown>)) {
+        this.send(ws, {
+          type: 'error',
+          code: 'bad_message',
+          message: 'The server picks the game seed.',
+          seq: this.room.seq,
+        });
+        return;
+      }
       const started = startRoomGame(this.room, {
         playerId: meta.playerId ?? '',
         isDisplay: meta.role === 'display',
-        seed: msg.seed,
+        now,
       });
       if (!started.ok) {
         this.send(ws, { type: 'error', code: started.code, message: started.message, seq: this.room.seq });
         return;
       }
+      touchSeat(this.room, meta.role === 'player' ? meta.playerId : null, now);
       this.saveRoom();
       this.broadcastSnapshots();
+      await this.scheduleNextAlarm();
+      return;
+    }
+
+    if (msg.type === 'unready') {
+      if (meta.role !== 'player' || !meta.playerId) {
+        this.send(ws, { type: 'error', code: 'not_seated', message: 'Only players can change ready status.' });
+        return;
+      }
+      const res = unreadySeat(this.room, meta.playerId, msg.key, now);
+      if (!res.ok) {
+        this.send(ws, { type: 'error', code: res.code, message: res.message, seq: this.room.seq });
+        return;
+      }
+      this.saveRoom();
+      if (res.changed) this.broadcastSnapshots();
+      await this.scheduleNextAlarm();
       return;
     }
 
@@ -313,10 +422,10 @@ export class GameRoom extends DurableObject<Env> {
         playerId: meta.playerId,
         action: msg.action,
         expectedSeq: msg.expectedSeq,
+        now,
       });
       if (!res.ok) {
         this.send(ws, { type: 'error', code: res.code, message: res.message, seq: this.room.seq });
-        // Always refresh the sender with the latest board after a conflict
         const latest = buildSnapshotFor(this.room, {
           role: meta.role,
           playerId: meta.playerId,
@@ -326,8 +435,11 @@ export class GameRoom extends DurableObject<Env> {
         return;
       }
       this.saveRoom();
-      this.broadcastEvents(this.room.seq, res.events, res.bySeatId);
+      if (res.applied) {
+        this.broadcastEvents(this.room.seq, res.events, res.bySeatId);
+      }
       this.broadcastSnapshots();
+      await this.scheduleNextAlarm();
       return;
     }
 
@@ -341,6 +453,7 @@ export class GameRoom extends DurableObject<Env> {
         toSeatId: msg.to,
         kind: msg.kind,
         payload: msg.payload,
+        now,
       });
       if (!res.ok) {
         this.send(ws, { type: 'error', code: res.code, message: res.message });
@@ -349,12 +462,15 @@ export class GameRoom extends DurableObject<Env> {
       this.saveRoom();
       this.savePrivate(res.recipientPlayerId, res.message);
       this.sendPrivateToPlayer(res.recipientPlayerId, res.message);
+      await this.scheduleNextAlarm();
       return;
     }
 
     if (msg.type === 'leave') {
+      let firedEvents: BEvent[] = [];
       if (meta.role === 'player' && meta.playerId) {
-        leaveRoomSeat(this.room, meta.playerId);
+        const left = leaveRoomSeat(this.room, meta.playerId, now);
+        firedEvents = left.firedEvents;
         this.saveRoom();
       }
       ws.serializeAttachment(null);
@@ -363,23 +479,33 @@ export class GameRoom extends DurableObject<Env> {
       } catch {
         // ignore
       }
+      if (firedEvents.length > 0) {
+        this.broadcastEvents(this.room.seq, firedEvents, meta.seatId);
+      }
       this.broadcastSnapshots();
+      await this.scheduleNextAlarm();
     }
   }
 
-  private handleDisconnect(ws: WebSocket): void {
+  private async handleDisconnect(ws: WebSocket): Promise<void> {
     const meta = this.metaOf(ws);
     if (!meta || !this.room) return;
+    let firedEvents: BEvent[] = [];
     if (meta.role === 'player' && meta.playerId) {
-      // Keep player connected if another socket for the same playerId is still active
       const stillOpen = this.ctx
         .getWebSockets()
         .some((other) => other !== ws && this.metaOf(other)?.playerId === meta.playerId);
-      if (!stillOpen && disconnectSeat(this.room, meta.playerId)) {
-        this.saveRoom();
+      if (!stillOpen) {
+        const res = disconnectSeat(this.room, meta.playerId, Date.now());
+        firedEvents = res.firedEvents;
+        if (res.changed) this.saveRoom();
       }
     }
+    if (firedEvents.length > 0) {
+      this.broadcastEvents(this.room.seq, firedEvents, meta.seatId);
+    }
     this.broadcastSnapshots(ws);
+    await this.scheduleNextAlarm();
   }
 
   async webSocketClose(ws: WebSocket, code: number, reason: string): Promise<void> {
@@ -388,10 +514,10 @@ export class GameRoom extends DurableObject<Env> {
     } catch {
       // already closed
     }
-    this.handleDisconnect(ws);
+    await this.handleDisconnect(ws);
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
-    this.handleDisconnect(ws);
+    await this.handleDisconnect(ws);
   }
 }

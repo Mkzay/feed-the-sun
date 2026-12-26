@@ -1,13 +1,15 @@
 import { isValidRoomCode, normalizeRoomCode, type RoomMode } from '../../src/online/protocol.ts';
+import { resolveIdentity } from './auth.ts';
+import { DeviceQuota } from './quota-do.ts';
 import { GameRoom, type Env } from './room-do.ts';
 import { generateRoomCode } from './room-logic.ts';
 
-export { GameRoom };
+export { GameRoom, DeviceQuota };
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Device-Token',
 };
 
 function withCors(res: Response): Response {
@@ -22,6 +24,17 @@ function withCors(res: Response): Response {
   });
 }
 
+async function resolveDeviceQuotaKey(request: Request): Promise<string> {
+  const rawToken = request.headers.get('X-Device-Token');
+  if (rawToken) {
+    const resolved = await resolveIdentity(rawToken);
+    if (resolved) return `tok:${resolved.playerId}`;
+  }
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (ip) return `ip:${ip}`;
+  return 'ip:local';
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -30,8 +43,28 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    // Create a new room with an unambiguous 5-char code
+    // Create a new room with an unambiguous 5-char code (rate-limited per device)
     if (request.method === 'POST' && url.pathname === '/api/rooms') {
+      const quotaKey = await resolveDeviceQuotaKey(request);
+      const quotaStub = env.QUOTA.getByName(quotaKey);
+      const quotaRes = await quotaStub.fetch('https://quota.internal/check', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+      if (quotaRes.status === 429) {
+        const q = (await quotaRes.json().catch(() => ({}))) as { retryAfterSec?: number };
+        return withCors(
+          Response.json(
+            {
+              error: 'Too many rooms created from this device. Please wait before making another.',
+              retryAfterSec: q.retryAfterSec ?? 60,
+            },
+            { status: 429 },
+          ),
+        );
+      }
+
       const body = (await request.json().catch(() => ({}))) as {
         mode?: RoomMode;
         maxPlayers?: number;

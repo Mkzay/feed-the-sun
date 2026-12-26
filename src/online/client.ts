@@ -1,6 +1,8 @@
 import type { BAction, BEvent } from '../engine/board.ts';
 import { defaultIdentity, type IdentityProvider } from './identity.ts';
 import {
+  HEARTBEAT_INTERVAL_MS,
+  HEARTBEAT_TIMEOUT_MS,
   normalizeRoomCode,
   type ClientMsg,
   type ClientRole,
@@ -41,6 +43,12 @@ export interface OnlineClientOptions {
   WebSocketImpl?: new (url: string) => WebSocketLike;
   /** Optional base URL for QR join links. Defaults to serverUrl. */
   joinBaseUrl?: string;
+  /** Heartbeat ping interval in ms. Set to 0 to disable pings. */
+  pingIntervalMs?: number;
+  /** Close and reconnect if no inbound frame arrives within this window. */
+  pongTimeoutMs?: number;
+  /** Base backoff delay for automatic reconnect attempts (ms). */
+  reconnectBaseDelayMs?: number;
 }
 
 export interface CreateRoomResult {
@@ -63,8 +71,9 @@ export interface OnlineClient {
     rawCode: string,
     opts?: { role?: ClientRole; nickname?: string; hero?: string },
   ): Promise<RoomSnapshot>;
-  startGame(opts?: { seed?: number }): void;
+  startGame(): void;
   sendMove(action: BAction, expectedSeq?: number): void;
+  unready(key?: string): void;
   sendPrivate(toSeatId: string, kind: string, payload: unknown): void;
   leave(): void;
   /** Drops the socket WITHOUT releasing your hero seat so reconnect() can reclaim it. */
@@ -105,6 +114,9 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
     (typeof WebSocket !== 'undefined'
       ? (WebSocket as unknown as new (url: string) => WebSocketLike)
       : undefined);
+  const pingIntervalMs = options.pingIntervalMs ?? HEARTBEAT_INTERVAL_MS;
+  const pongTimeoutMs = options.pongTimeoutMs ?? HEARTBEAT_TIMEOUT_MS;
+  const reconnectBaseDelayMs = options.reconnectBaseDelayMs ?? 400;
 
   let ws: WebSocketLike | null = null;
   let status: ConnectionState = 'idle';
@@ -114,6 +126,8 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
   let shouldReconnect = false;
   let reconnectAttempt = 0;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let pingTimer: ReturnType<typeof setInterval> | null = null;
+  let lastInboundAt = 0;
 
   const changeListeners = new Set<(s: RoomSnapshot) => void>();
   const eventListeners = new Set<(info: { seq: number; events: BEvent[]; bySeatId: string | null }) => void>();
@@ -137,23 +151,61 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
     return true;
   };
 
-  const clearTimer = () => {
+  const clearReconnectTimer = () => {
     if (reconnectTimer !== null) {
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
     }
   };
 
+  const clearPingTimer = () => {
+    if (pingTimer !== null) {
+      clearInterval(pingTimer);
+      pingTimer = null;
+    }
+  };
+
+  const startHeartbeat = (socket: WebSocketLike) => {
+    clearPingTimer();
+    if (pingIntervalMs <= 0) return;
+    lastInboundAt = Date.now();
+    pingTimer = setInterval(() => {
+      if (ws !== socket || socket.readyState !== WS_OPEN) {
+        clearPingTimer();
+        return;
+      }
+      if (Date.now() - lastInboundAt > pongTimeoutMs) {
+        clearPingTimer();
+        try {
+          socket.close(4001, 'ping_timeout');
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      try {
+        socket.send(JSON.stringify({ type: 'ping', t: Date.now() }));
+      } catch {
+        // ignore; close handler will trigger reconnect
+      }
+    }, pingIntervalMs);
+  };
+
   const scheduleReconnect = () => {
     if (!shouldReconnect || !activeJoin || reconnectTimer !== null) return;
-    const delay = Math.min(8000, 400 * Math.pow(2, reconnectAttempt));
+    const delay = Math.min(8000, reconnectBaseDelayMs * Math.pow(2, reconnectAttempt));
     reconnectAttempt = Math.min(reconnectAttempt + 1, 6);
     setStatus('reconnecting');
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null;
-      if (shouldReconnect && activeJoin) {
-        void openSocket(activeJoin, false);
-      }
+      if (!shouldReconnect || !activeJoin) return;
+      void openSocket(activeJoin, false).catch((err: unknown) => {
+        emitError({
+          code: 'network_error',
+          message: err instanceof Error ? err.message : 'Reconnect failed.',
+        });
+        if (shouldReconnect) scheduleReconnect();
+      });
     }, delay);
   };
 
@@ -162,7 +214,8 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
     isInitial: boolean,
   ): Promise<RoomSnapshot> => {
     if (!WsCtor) throw new Error('WebSocket is not available in this environment.');
-    clearTimer();
+    clearReconnectTimer();
+    clearPingTimer();
     if (ws) {
       const old = ws;
       ws = null;
@@ -183,7 +236,14 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
 
     return new Promise<RoomSnapshot>((resolve, reject) => {
       let settled = false;
-      const socket = new WsCtor(url);
+      let socket: WebSocketLike;
+      try {
+        socket = new WsCtor(url);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Could not open WebSocket.';
+        reject(new Error(`network_error: ${message}`));
+        return;
+      }
       ws = socket;
 
       const failOnce = (err: OnlineError) => {
@@ -195,7 +255,9 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
       socket.onopen = () => {
         if (ws !== socket) return;
         reconnectAttempt = 0;
+        lastInboundAt = Date.now();
         setStatus('open');
+        startHeartbeat(socket);
         const hello: ClientMsg = {
           type: 'hello',
           token,
@@ -208,6 +270,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
 
       socket.onmessage = (ev) => {
         if (ws !== socket) return;
+        lastInboundAt = Date.now();
         let msg: ServerMsg;
         try {
           msg = JSON.parse(String(ev.data)) as ServerMsg;
@@ -250,12 +313,12 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
 
       socket.onerror = () => {
         if (ws !== socket) return;
-        const err: OnlineError = { code: 'network_error', message: 'Connection error.' };
-        emitError(err);
+        emitError({ code: 'network_error', message: 'Connection error.' });
       };
 
       socket.onclose = () => {
         if (ws !== socket) return;
+        clearPingTimer();
         ws = null;
         if (!settled) {
           failOnce({ code: 'network_error', message: 'Connection closed before joining.' });
@@ -271,9 +334,13 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
 
   return {
     async createRoom(opts) {
+      const token = await identity.getToken();
       const res = await fetchFn(`${serverUrl}/api/rooms`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          'x-device-token': token,
+        },
         body: JSON.stringify({
           mode: opts.mode,
           ...(opts.maxPlayers !== undefined ? { maxPlayers: opts.maxPlayers } : {}),
@@ -282,7 +349,9 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
       });
       if (!res.ok) {
         const text = await res.text().catch(() => '');
-        throw new Error(`Could not create room (${res.status}): ${text}`);
+        const code: OnlineError['code'] = res.status === 429 ? 'rate_limited' : 'network_error';
+        emitError({ code, message: text || `Could not create room (${res.status}).` });
+        throw new Error(`${code}: Could not create room (${res.status}): ${text}`);
       }
       const data = (await res.json()) as {
         code: string;
@@ -316,11 +385,8 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
       return openSocket(activeJoin, true);
     },
 
-    startGame(opts = {}) {
-      sendRaw({
-        type: 'start',
-        ...(opts.seed !== undefined ? { seed: opts.seed } : {}),
-      });
+    startGame() {
+      sendRaw({ type: 'start' });
     },
 
     sendMove(action, expectedSeq) {
@@ -331,13 +397,21 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
       });
     },
 
+    unready(key) {
+      sendRaw({
+        type: 'unready',
+        ...(key ? { key } : {}),
+      });
+    },
+
     sendPrivate(toSeatId, kind, payload) {
       sendRaw({ type: 'private', to: toSeatId, kind, payload });
     },
 
     leave() {
       shouldReconnect = false;
-      clearTimer();
+      clearReconnectTimer();
+      clearPingTimer();
       sendRaw({ type: 'leave' });
       const old = ws;
       ws = null;
@@ -356,7 +430,8 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
 
     disconnect() {
       shouldReconnect = false;
-      clearTimer();
+      clearReconnectTimer();
+      clearPingTimer();
       const old = ws;
       ws = null;
       if (old) {
@@ -372,8 +447,12 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
     reconnect() {
       if (!activeJoin) return;
       shouldReconnect = true;
-      void openSocket(activeJoin, false).catch(() => {
-        scheduleReconnect();
+      void openSocket(activeJoin, false).catch((err: unknown) => {
+        emitError({
+          code: 'network_error',
+          message: err instanceof Error ? err.message : 'Reconnect failed.',
+        });
+        if (shouldReconnect) scheduleReconnect();
       });
     },
 

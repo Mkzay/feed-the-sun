@@ -12,13 +12,17 @@
       {
         "name": "ROOMS",
         "class_name": "GameRoom"
+      },
+      {
+        "name": "QUOTA",
+        "class_name": "DeviceQuota"
       }
     ]
   },
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["GameRoom"]
+      "new_sqlite_classes": ["GameRoom", "DeviceQuota"]
     }
   ],
   "observability": {

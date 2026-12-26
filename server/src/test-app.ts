@@ -1,5 +1,7 @@
 import type { BAction, BEvent } from '../../src/engine/board.ts';
 import {
+  MAX_PRIVATE_NOTE_CHARS,
+  READY_GATED_ACTION_TYPES,
   createMemoryIdentity,
   createOnlineClient,
   defaultIdentity,
@@ -17,6 +19,8 @@ const GOD_NAMES: Record<string, string> = { V: 'Vessa', A: 'Ansel', I: 'Ilien' }
 const heroName = (id: string | null) => (id ? HERO_NAMES[id] ?? id : '—');
 const godName = (id: string) => GOD_NAMES[id] ?? id;
 
+const READY_GATED_SET = new Set<string>(READY_GATED_ACTION_TYPES);
+
 const SHARED_TYPES = new Set([
   'setOut',
   'endRound',
@@ -29,6 +33,11 @@ const SHARED_TYPES = new Set([
   'stop',
   'restore',
 ]);
+
+function actionKey(a: BAction): string {
+  if (a.type === 'setOut' && 'far' in a) return 'setOut:far';
+  return a.type;
+}
 
 function formatAction(a: BAction): string {
   switch (a.type) {
@@ -156,6 +165,19 @@ function formatEvent(e: BEvent): string {
   }
 }
 
+function renderReadySummary(snap: RoomSnapshot): string {
+  if (!snap.ready.length) return '';
+  const connectedCount = snap.players.filter((p) => p.connected).length;
+  return snap.ready
+    .map((r) => {
+      const names = r.seats
+        .map((id) => snap.players.find((p) => p.seatId === id)?.nickname ?? id)
+        .join(', ');
+      return `${formatAction(r.action)}: ${names} (${r.seats.length}/${connectedCount})`;
+    })
+    .join(' · ');
+}
+
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attrs: Record<string, string> = {},
@@ -189,12 +211,26 @@ function mountPhonePanel(
   const statusPill = el('span', { class: 'pill' }, ['idle']);
   head.append(titleEl, statusPill);
 
-  const codeIn = el('input', { class: 'code-in', placeholder: 'CODE', maxlength: '8', value: opts.initialCode ?? '' });
-  const nickIn = el('input', { class: 'nick-in', placeholder: 'Nickname', maxlength: '20', value: opts.defaultNickname });
+  const codeIn = el('input', {
+    class: 'code-in',
+    placeholder: 'CODE',
+    maxlength: '8',
+    value: opts.initialCode ?? '',
+  });
+  const nickIn = el('input', {
+    class: 'nick-in',
+    placeholder: 'Nickname',
+    maxlength: '20',
+    value: opts.defaultNickname,
+  });
   const joinBtn = el('button', { class: 'primary', type: 'button' }, ['Join']);
-  const joinRow = el('div', { class: 'row' }, [codeIn, nickIn, joinBtn]);
+  const startBtn = el('button', { type: 'button' }, ['Start game']);
+  startBtn.hidden = true;
+  const joinRow = el('div', { class: 'row' }, [codeIn, nickIn, joinBtn, startBtn]);
 
   const infoBox = el('div', { class: 'muted' }, ['Not joined yet.']);
+  const readyBar = el('div', { class: 'ready-bar' });
+  readyBar.hidden = true;
   const errBox = el('div', { class: 'err-bar' });
   errBox.hidden = true;
 
@@ -207,20 +243,39 @@ function mountPhonePanel(
   const connRow = el('div', { class: 'row' }, [dropBtn, reconnBtn, leaveBtn]);
 
   const actionsLabel = el('p', { class: 'section-label' }, ['Your moves']);
-  const actionsList = el('div', { class: 'actions-list' }, [el('span', { class: 'muted' }, ['Waiting for game…'])]);
+  const actionsList = el('div', { class: 'actions-list' }, [
+    el('span', { class: 'muted' }, ['Waiting for game…']),
+  ]);
 
-  const privLabel = el('p', { class: 'section-label' }, ['Private notes']);
+  const privLabel = el('p', { class: 'section-label' }, [`Private notes (max ${MAX_PRIVATE_NOTE_CHARS})`]);
   const toSel = el('select');
-  const noteIn = el('input', { class: 'note-in', placeholder: 'Secret note to a friend…' });
+  const noteIn = el('input', {
+    class: 'note-in',
+    maxlength: String(MAX_PRIVATE_NOTE_CHARS),
+    placeholder: 'Secret note to a friend…',
+  });
   const sendNoteBtn = el('button', { type: 'button' }, ['Send']);
   const privRow = el('div', { class: 'row' }, [toSel, noteIn, sendNoteBtn]);
-  const inboxBox = el('div', { class: 'inbox-box' }, [el('div', { class: 'muted' }, ['Inbox empty.'])]);
+  const inboxBox = el('div', { class: 'inbox-box' }, [
+    el('div', { class: 'muted' }, ['Inbox empty.']),
+  ]);
 
-  card.append(head, joinRow, infoBox, errBox, connRow, actionsLabel, actionsList, privLabel, privRow, inboxBox);
+  card.append(
+    head,
+    joinRow,
+    infoBox,
+    readyBar,
+    errBox,
+    connRow,
+    actionsLabel,
+    actionsList,
+    privLabel,
+    privRow,
+    inboxBox,
+  );
   container.append(card);
 
   let joinedOnce = false;
-  let lastSnapshot: RoomSnapshot | null = null;
 
   const showErr = (text: string | null) => {
     if (!text) {
@@ -234,7 +289,8 @@ function mountPhonePanel(
 
   const renderStatus = (st: ConnectionState) => {
     statusPill.textContent = st;
-    statusPill.className = 'pill ' + (st === 'open' ? 'ok' : st === 'closed' ? 'bad' : st === 'reconnecting' ? 'amber' : '');
+    statusPill.className =
+      'pill ' + (st === 'open' ? 'ok' : st === 'closed' ? 'bad' : st === 'reconnecting' ? 'amber' : '');
     dropBtn.disabled = st !== 'open';
     reconnBtn.disabled = !joinedOnce || st === 'open' || st === 'connecting';
     leaveBtn.disabled = !joinedOnce;
@@ -253,14 +309,22 @@ function mountPhonePanel(
   };
 
   const renderSnapshot = (snap: RoomSnapshot) => {
-    lastSnapshot = snap;
     joinedOnce = true;
     const youHero = heroName(snap.you.hero);
     const st = snap.state;
     const heroState = snap.you.hero && st ? st.heroes[snap.you.hero as 'R' | 'B' | 'L'] : null;
+    const hostTag = snap.you.isHost ? ' · HOST' : '';
     infoBox.textContent =
-      `Room ${snap.code} · ${snap.status} · seat ${snap.you.seatId ?? '—'} · hero: ${youHero}` +
-      (heroState ? ` (HP ${heroState.hp}/${heroState.max}, ${heroState.gems} gems, at ${heroState.at}, ${heroState.actions} act)` : '');
+      `Room ${snap.code} · ${snap.status} · seat ${snap.you.seatId ?? '—'}${hostTag} · hero: ${youHero}` +
+      (heroState
+        ? ` (HP ${heroState.hp}/${heroState.max}, ${heroState.gems} gems, at ${heroState.at}, ${heroState.actions} act)`
+        : '');
+
+    startBtn.hidden = !(snap.status === 'lobby' && snap.you.isHost);
+
+    const readySummary = renderReadySummary(snap);
+    readyBar.hidden = !readySummary;
+    readyBar.textContent = readySummary ? `Ready — ${readySummary}` : '';
 
     // Update recipient dropdown for private messages
     const others = snap.players.filter((p) => p.seatId !== snap.you.seatId);
@@ -281,20 +345,42 @@ function mountPhonePanel(
     // Render legal move buttons straight from server snapshot.yourActions
     actionsList.innerHTML = '';
     if (snap.status === 'lobby') {
-      actionsList.append(el('span', { class: 'muted' }, ['In lobby — waiting for Start Game.']));
+      actionsList.append(
+        el('span', { class: 'muted' }, [
+          snap.you.isHost ? 'You are host — click Start game when ready.' : 'Waiting for host or big screen to start.',
+        ]),
+      );
     } else if (snap.status === 'ended') {
       actionsList.append(el('span', { class: 'muted' }, ['Game ended.']));
     } else if (!snap.yourActions.length) {
       actionsList.append(el('span', { class: 'muted' }, ['No moves right now.']));
     } else {
+      const connectedCount = snap.players.filter((p) => p.connected).length;
       for (const action of snap.yourActions) {
+        const gated = READY_GATED_SET.has(action.type);
+        const key = actionKey(action);
+        const vote = gated ? snap.ready.find((r) => r.key === key) : undefined;
+        const iVoted = !!(vote && snap.you.seatId && vote.seats.includes(snap.you.seatId));
+        const label = gated
+          ? iVoted
+            ? `✓ Ready: ${formatAction(action)} (${vote!.seats.length}/${connectedCount}) — tap to undo`
+            : vote
+              ? `${formatAction(action)} (${vote.seats.length}/${connectedCount} ready)`
+              : formatAction(action)
+          : formatAction(action);
         const btn = el('button', {
           type: 'button',
-          class: SHARED_TYPES.has(action.type) ? 'shared' : '',
-        }, [formatAction(action)]);
+          class: [SHARED_TYPES.has(action.type) ? 'shared' : '', iVoted ? 'ready-on' : '']
+            .filter(Boolean)
+            .join(' '),
+        }, [label]);
         btn.onclick = () => {
           showErr(null);
-          client.sendMove(action);
+          if (iVoted) {
+            client.unready(key);
+          } else {
+            client.sendMove(action);
+          }
         };
         actionsList.append(btn);
       }
@@ -317,19 +403,27 @@ function mountPhonePanel(
       return;
     }
     try {
-      await client.joinRoom(code, { role: 'player', nickname: nickIn.value.trim() || opts.defaultNickname });
+      await client.joinRoom(code, {
+        role: 'player',
+        nickname: nickIn.value.trim() || opts.defaultNickname,
+      });
     } catch (e) {
       showErr(e instanceof Error ? e.message : String(e));
     }
   };
 
   joinBtn.onclick = () => void doJoin();
+  startBtn.onclick = () => {
+    showErr(null);
+    client.startGame();
+  };
   dropBtn.onclick = () => client.disconnect();
   reconnBtn.onclick = () => client.reconnect();
   leaveBtn.onclick = () => {
     client.leave();
     joinedOnce = false;
-    lastSnapshot = null;
+    startBtn.hidden = true;
+    readyBar.hidden = true;
     infoBox.textContent = 'Left room.';
     actionsList.innerHTML = '';
     renderStatus('closed');
@@ -350,7 +444,6 @@ function mountPhonePanel(
     },
     getClient: () => client,
   };
-  void lastSnapshot;
 }
 
 function mountBigScreen(container: HTMLElement, onRoomCreated: (code: string) => void): void {
@@ -371,6 +464,8 @@ function mountBigScreen(container: HTMLElement, onRoomCreated: (code: string) =>
 
   const errBox = el('div', { class: 'err-bar' });
   errBox.hidden = true;
+  const readyBar = el('div', { class: 'ready-bar' });
+  readyBar.hidden = true;
 
   const banner = el('div', { class: 'room-banner' });
   banner.hidden = true;
@@ -390,7 +485,20 @@ function mountBigScreen(container: HTMLElement, onRoomCreated: (code: string) =>
   const logLabel = el('p', { class: 'section-label' }, ['Event log']);
   const logBox = el('div', { class: 'log-box' }, [el('div', { class: 'muted' }, ['Events appear here.'])]);
 
-  card.append(head, ctrlRow, errBox, banner, seatsLabel, seatList, boardLabel, statsGrid, heroGrid, logLabel, logBox);
+  card.append(
+    head,
+    ctrlRow,
+    errBox,
+    banner,
+    readyBar,
+    seatsLabel,
+    seatList,
+    boardLabel,
+    statsGrid,
+    heroGrid,
+    logLabel,
+    logBox,
+  );
   container.append(card);
 
   const logs: string[] = [];
@@ -421,6 +529,10 @@ function mountBigScreen(container: HTMLElement, onRoomCreated: (code: string) =>
     startBtn.disabled = !(snap.status === 'lobby' && snap.players.length >= 1);
     metaText.textContent = `Mode: ${snap.mode} · Status: ${snap.status} · Displays: ${snap.displayCount} · Seq: ${snap.seq}`;
 
+    const readySummary = renderReadySummary(snap);
+    readyBar.hidden = !readySummary;
+    readyBar.textContent = readySummary ? `Ready — ${readySummary}` : '';
+
     seatList.innerHTML = '';
     if (!snap.players.length) {
       seatList.append(el('div', { class: 'muted' }, ['Waiting for players to join…']));
@@ -429,12 +541,8 @@ function mountBigScreen(container: HTMLElement, onRoomCreated: (code: string) =>
         const badge = el('span', { class: `pill ${p.connected ? 'ok' : 'bad'}` }, [
           p.connected ? 'online' : 'away',
         ]);
-        seatList.append(
-          el('div', { class: 'seat-item' }, [
-            el('span', {}, [`${p.nickname} → ${heroName(p.hero)}`]),
-            badge,
-          ]),
-        );
+        const label = `${p.nickname}${p.isHost ? ' (host)' : ''} → ${heroName(p.hero)}`;
+        seatList.append(el('div', { class: 'seat-item' }, [el('span', {}, [label]), badge]));
       }
     }
 
