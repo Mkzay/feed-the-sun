@@ -13,6 +13,8 @@ export const sound = (name: string, delay = 0, stretch = 1) => synth?.play(name,
 /** A moment of near silence in the music. */
 export const hold = (level: number, ms: number) => synth?.duck(level, ms);
 export const music = (m: Mix) => { mix = m; synth?.scene(m); };
+/** Background soundscape for one scene of the opening (0..9), or null to fade it out. */
+export const openingScene = (index: number | null) => { synth?.opening?.(index); };
 /** A recording, ready to play, or null if it can't be had. It goes through the game's own sound, because phones block separate players that don't start on a press. */
 export const recording = (url: string): Promise<AudioBuffer | null> => { const c = ctx; return c ? fetch(url).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => c.decodeAudioData(b)).catch(() => null) : Promise.resolve(null); };
 /** Plays a recording and gives back a way to stop it, or null if there is no sound now. `ended` is only called when it is heard to the end. It waits with the rest of the sound while the player is in another app. */

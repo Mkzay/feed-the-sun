@@ -1,6 +1,6 @@
 import type { Cam, Look, Stage } from '../stage/stage.ts';
 import { INTRO } from '../content/board-text.ts';
-import { hold, music, recording, say, sound } from '../audio/audio.ts';
+import { hold, music, openingScene, recording, say, sound } from '../audio/audio.ts';
 import { dropOpening, loadOpening } from './art.ts';
 import { h, wait } from './dom.ts';
 import { openLayer, promptBar } from './shell.ts';
@@ -39,19 +39,20 @@ let forget: ReturnType<typeof setTimeout>;
 export async function playIntro(stage: Stage) {
   clearTimeout(forget);
   let next: () => void = () => {}, done = false, hush: (() => void) | null = null; const files = INTRO.map((_, i) => recording(spoken(i)));
-  const words = h('p', { class: 'story', 'aria-live': 'polite' }), step = () => { stage.hurry(); next(); }, end = () => { done = true; hush?.(); stage.hurry(); next(); };
+  const words = h('p', { class: 'story', 'aria-live': 'polite' }), step = () => { stage.hurry(); next(); }, end = () => { done = true; hush?.(); openingScene(null); stage.hurry(); next(); };
   const l = openLayer('prologue intro', [h('i', { class: 'bar top' }), h('i', { class: 'bar low' }), words, promptBar([{ key: 'ok', label: 'Next', run: step }, { key: 'back', label: 'Skip', run: end }])], { ok: step, back: end, menu: end }); l.el.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('.prompt')) step(); });
-  await loadOpening(stage); music({ deep: .45, sea: .3, depth: 2 }); stage.setLamps([]);
+  await loadOpening(stage); music({ deep: .22, sea: .14, depth: 2 }); stage.setLamps([]);
   const cam = ([x, y, zoom]: At): Cam => ({ x, y, zoom: zoom < 1 ? Math.min(1, zoom * stage.span / .26) : zoom });
   for (const [i, s] of SHOTS.entries()) {
     if (done) break; words.classList.remove('show'); const timers: ReturnType<typeof setTimeout>[] = [], [from, to] = (stage.upright ? s.tall : [s.from, s.to]).map(cam);
-    if (i === 4) music({ city: .5, deep: .2, sea: .1 }); if (i === 6) music({ deep: .5, sea: .3, depth: 3 }); if (i === 8) music({ market: .3, city: .3, sea: .1 }); if (i === 9) music({ deep: .45, theme: .3, depth: 2 });
+    openingScene(i);
+    if (i === 0) music({ deep: .2, sea: .12, depth: 1 }); if (i === 2) music({ deep: .28, sea: .18, threat: .2, depth: 2 }); if (i === 3) music({ deep: .24, sea: .16, depth: 2 }); if (i === 4) music({ city: .32, deep: .12, sea: .08 }); if (i === 5) music({ city: .38, theme: .18, deep: .08, sea: .06 }); if (i === 6) music({ deep: .26, sea: .18, depth: 3 }); if (i === 7) music({ deep: .22, sea: .16, depth: 1 }); if (i === 8) music({ market: .18, city: .22, sea: .08 }); if (i === 9) music({ deep: .2, theme: .24, depth: 1 });
     if (s.join) { await wait(s.join === 'smash' ? 120 : 350); if (done) break; if (s.join === 'smash') { stage.swap(s.art); stage.shakeBy(1.3); } }
     else await stage.travel({ art: s.art, dark: .1, warm: 1, silt: .25, embers: .25, sea: 0, ...s.look }, 'cut', { cam: from, mid: () => { if (s.flare) stage.flare(s.flare); } });
     const file = await Promise.race([files[i], wait(1500).then(() => null)]); if (done) break; const after = i === INTRO.length - 1 ? 1700 : 550; let heard: () => void = () => {}; const line = INTRO[i], said = new Promise<void>(r => { heard = r; });
-    hush = file && say(file, () => timers.push(setTimeout(heard, after))); const ms = hush ? file!.duration * 1000 + after : reading(line), pace = hush ? 1 : .68; if (!hush) timers.push(setTimeout(heard, ms)); if (s.cue) sound(s.cue); words.textContent = line; words.classList.add('show'); hold(.35, ms);
+    hush = file && say(file, () => timers.push(setTimeout(heard, after))); const ms = hush ? file!.duration * 1000 + after : reading(line), pace = hush ? 1 : .68; if (!hush) timers.push(setTimeout(heard, ms)); if (s.cue) sound(s.cue); words.textContent = line; words.classList.add('show'); hold(.28, ms);
     void stage.fly(to, ms + 1200); if (s.sun) { const [at, level] = s.sun; timers.push(setTimeout(() => { stage.look_({ sun: level }); sound('ignite'); }, at * 1000 * pace)); } for (const [at, reach] of s.light ?? []) timers.push(setTimeout(() => { stage.look_({ light: reach }); if (s.join) sound('dark'); }, at * 1000 * pace));
     await Promise.race([said, new Promise<void>(r => { next = r; })]); timers.forEach(clearTimeout); hush?.(); hush = null; stage.settle();
   }
-  try { localStorage.setItem(KEY, '1'); } catch { /* play it again next time */ } hold(1, 1); await l.close(); forget = setTimeout(() => dropOpening(stage), 1500);
+  openingScene(null); try { localStorage.setItem(KEY, '1'); } catch { /* play it again next time */ } hold(1, 1); await l.close(); forget = setTimeout(() => dropOpening(stage), 1500);
 }
