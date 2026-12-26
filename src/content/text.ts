@@ -1,0 +1,98 @@
+import type { GiftId, GodId, HeroId, OmenId, RelicId } from '../engine/types.ts';
+/** Words shared by the whole game. The parts only the parked three-night version uses (OMEN, RANKS, PROLOGUE, NIGHTS, MORNING, and `arrive`) still speak of water and terraces: rewrite them when they move over.
+ *  All words live here, ready for translation later. Never put the draft story secret in this file. */
+export const HERO: Record<HeroId, { name: string; path: string; art: string; colour: string; line: string; brief: string; powers: { name: string; text: string }[] }> = {
+  R: { name: 'The Ravener', path: 'Hunger', art: 'ravener', colour: '#c4553f', line: 'Eats what tries to eat the others.', brief: 'The fighter. Every win makes the next one easier.', powers: [
+    { name: 'Devour', text: 'Every enemy the Ravener beats adds 1 to later fight rolls, up to 2.' },
+    { name: 'Never Full', text: 'After a failed roll, eat one gem to win anyway. The city never gets that gem.' }] },
+  B: { name: 'The Bearer', path: 'Mercy', art: 'bearer', colour: '#6f9489', line: 'Pain does not leave. It only changes hands.', brief: 'The protector. Takes wounds that were meant for the others.', powers: [
+    { name: 'Shared Breath', text: 'Once a round, let a crewmate close by roll a failed fight again. If that fails too, the Bearer takes the wounds.' },
+    { name: 'Take the Pain', text: 'As a round ends, move 1 or 2 wounds from a crewmate close by to the Bearer.' }] },
+  L: { name: 'The Lacuna', path: 'Memory', art: 'lacuna', colour: '#9a7fa6', line: 'You have met before. You will not remember.', brief: 'The ghost. Enemies forget they ever saw them.', powers: [
+    { name: 'Forget Me', text: 'Twice each night, an enemy forgets the Lacuna was ever there. It leaves at once, costs no action, and drops nothing.' }] },
+};
+export const GOD: Record<GodId, { name: string; title: string; art: string; colour: string; shrine: string }> = {
+  V: { name: 'Vessa', title: 'the Open Mouth', art: 'vessa', colour: '#c4553f', shrine: 'The Open Mouth' },
+  A: { name: 'Ansel', title: 'the Soft Hand', art: 'ansel', colour: '#6f9489', shrine: 'The Soft Hand' },
+  I: { name: 'Ilien', title: 'the Empty Mask', art: 'ilien', colour: '#9a7fa6', shrine: 'The Empty Mask' },
+};
+/** Everything the gods sell. The first of each is their usual gift; the others only appear in the longer game. */
+export const GIFTS: Record<GiftId, { god: GodId; name: string; text: string; greet: string }> = {
+  V: { god: 'V', name: 'Her appetite', text: 'Add 2 to every fight roll.', greet: 'You came hungry. Good. I can work with hungry.' },
+  V2: { god: 'V', name: 'Her second stomach', text: 'Carry up to 8 gems, and every find is 1 gem bigger.', greet: 'There is always room. I have checked.' },
+  V3: { god: 'V', name: 'Her teeth', text: 'Every fight you win pays 2 more gems and heals you 1.', greet: 'Chew slowly. They were someone once.' },
+  A: { god: 'A', name: 'His gentleness', text: 'The first 2 hits you take do nothing.', greet: 'Hold still. This part never hurts.' },
+  A2: { god: 'A', name: 'His last stitch', text: 'The first time you fall, you stand up again at full health.', greet: 'If it stops, I will start it again. I always do.' },
+  A3: { god: 'A', name: 'His lantern', text: 'Your ring is always lit. Your group burns no gems for light.', greet: 'Nobody should have to be afraid of the dark.' },
+  I: { god: 'I', name: 'Their forgetting', text: 'Once, if the dark takes your ring, you wake in the Market with everything you carry.', greet: 'We have done this before. You asked me not to tell you.' },
+  I2: { god: 'I', name: 'Their second look', text: 'Once a round, a search that finds nothing good is rolled again.', greet: 'You searched there already. You searched badly.' },
+  I3: { god: 'I', name: 'Their lost hour', text: 'You get 3 actions every round, not 2.', greet: 'An hour is missing from your childhood. I kept it for you.' },
+};
+/** Steps on each path. Every step gives a power and quietly takes something. */
+export const RANKS: Record<HeroId, { name: string; text: string; price: string }[]> = {
+  R: [{ name: 'Old Appetite', text: 'Devour starts every night at +3, and can reach +5.', price: 'Bread tastes of nothing now.' },
+    { name: 'Swallow the Wound', text: 'The first 3 hits every night do nothing.', price: 'Music has stopped working, too.' }],
+  B: [{ name: 'Last Kindness', text: 'Once a night, lay an enemy on your terrace to rest, even a crewmate’s. It costs the Bearer 1 action and counts as a win.', price: 'You remember the last thing it remembered.' },
+    { name: 'Wide Shoulders', text: '1 more health, for good.', price: 'You can’t always tell healing someone from letting them go.' }],
+  L: [{ name: 'Light Fingers', text: 'Forget Me works 3 times a night, and takes the enemy’s gems too.', price: 'You found a stranger’s birthday in your head.' },
+    { name: 'Borrowed Past', text: 'Add 1 to your fight rolls, and the Ravener’s Devour as well.', price: 'You answered to someone else’s name today.' }],
+};
+/** What bends the rules on the second and third night. */
+export const OMEN: Record<OmenId, { name: string; line: string; gives: string; takes: string }> = {
+  slow: { name: 'The Slow Sea', line: 'The water is in no hurry. It knows you will come back down.', gives: 'The sea comes one round later.', takes: 'The sun burns 6 tonight, not 5.' },
+  restless: { name: 'The Restless Dead', line: 'They heard you last night. They have been waiting up.', gives: 'Every win pays 4 gems, not 3.', takes: 'Plain places hide an enemy on 1 to 3.' },
+  dark: { name: 'The Thick Dark', line: 'The first stairs are as black as the last.', gives: 'Terrace 1 holds 9 gems, not 3.', takes: 'Terrace 1 is dark too, so it needs a light.' },
+  tide: { name: 'The Generous Tide', line: 'It left presents. The dead have already been through them.', gives: 'Terrace 1 holds 6 gems and Terrace 2 holds 9.', takes: 'A win pays 2 gems, not 3.' },
+  singing: { name: 'The Singing Below', line: 'Something at the bottom is humming a tune you almost know.', gives: 'On Terrace 3, a 5 or a 6 finds a relic.', takes: 'Enemies there hit for 2 when the round ends.' },
+  jealous: { name: 'The Jealous Gods', line: 'They have been talking about you.', gives: 'Each hero owes only 1 more gem tonight, not 2.', takes: 'Gifts cost memories, not years. The sun burns 6, not 5.' },
+};
+export const NIGHTS = ['The first night', 'The second night', 'The third night'], MORNINGS = ['The first morning', 'The second morning', 'The last morning'];
+/** What the city looks like when the sun comes up. Brightest first: the lowest sun each line needs, then two ways to say it. */
+export const MORNING: [number, string, string][] = [
+  [9, 'Children are playing in the street. Nobody calls them in.', 'Someone has hung washing out. It might even dry.'],
+  [6, 'The lamps go out one by one. Nobody needs them.', 'The bells ring on time.'],
+  [4, 'The market opens late, and bread costs double.', 'People stand where the light is and don’t talk.'],
+  [1, 'Two streets didn’t wake up. People walk around them.', 'Someone you know is not at their window.'],
+  [-99, 'There is no morning.', 'There is no morning.'],
+];
+export const RELICS: Record<RelicId, { name: string; art: string; match: string; other: string }> = {
+  S: { name: 'Famine Spoon', art: 'card-famine-spoon', match: 'Heals the Ravener by 1 after every win.', other: 'Heals its finder by 1.' },
+  G: { name: "Plague Doctor's Glove", art: 'card-plague-doctors-glove', match: 'Once a round, the Bearer can give 2 wounds to an enemy. The enemy dies.', other: 'Heals its finder by 1.' },
+  P: { name: "Marrow's Blank Page", art: 'card-marrows-blank-page', match: 'If the Lacuna finds it, one hero takes back what they sold to a god.', other: 'Does nothing in the ruins, but a god will pay well for it.' },
+};
+export const FOE = [null,
+  { name: 'The Unnamed', art: 'enemy-1', line: 'It holds out a hand. It wants you to say who it was.' },
+  { name: 'The Procession', art: 'enemy-2', line: 'Five people who forgot where one ends and the next begins.' },
+  { name: 'The Empty Ruler', art: 'enemy-3', line: 'The robe still stands. Nobody remembers who wore it.' }] as const;
+
+export interface Site { name: string; look: string; x: number; y: number }
+export interface Place { name: string; short: string; sites: Site[]; up: { x: number; y: number }; down: { x: number; y: number } | null; arrive: string }
+export const PLACES: Place[] = [
+  { name: 'The Godmarket', short: 'Market', sites: [], up: { x: .5, y: .2 }, down: { x: .5, y: .86 }, arrive: 'Lanterns, brass and bargains.' },
+  { name: 'The First Terrace', short: 'Terrace 1', up: { x: .5, y: .16 }, down: { x: .6, y: .8 }, arrive: 'The streets are still dripping.', sites: [
+    { name: 'The Leaning Bell', look: 'It rings whenever the dark comes back. Nobody rings it.', x: .155, y: .36 },
+    { name: 'Fountain Square', look: 'The statues fell facing the same way: towards the stairs.', x: .35, y: .6 },
+    { name: 'The Empty Houses', look: 'Every table is laid for dinner.', x: .52, y: .37 },
+    { name: 'The Broken Bridge', look: 'Something under the arch is still holding on.', x: .7, y: .5 },
+    { name: 'The Wish Well', look: 'People threw in more than coins.', x: .86, y: .63 }] },
+  { name: 'The Second Terrace', short: 'Terrace 2', up: { x: .5, y: .14 }, down: { x: .6, y: .8 }, arrive: 'No daylight ever reached this far down.', sites: [
+    { name: 'The Open Hand', look: 'The rest of the statue has never been found.', x: .13, y: .53 },
+    { name: 'The Silent Library', look: 'The books are blank now. They were not blank before.', x: .33, y: .68 },
+    { name: 'The Empty Throne', look: 'The seat is still warm.', x: .51, y: .45 },
+    { name: 'The Stranded Ship', look: 'It sailed into a city and stopped.', x: .69, y: .3 },
+    { name: 'The Black Garden', look: 'The trees turned to stone while reaching up.', x: .82, y: .6 }] },
+  { name: 'The Third Terrace', short: 'Terrace 3', up: { x: .52, y: .16 }, down: null, arrive: 'The last ledge. After this, only sea.', sites: [
+    { name: 'The Sleeping Face', look: 'The eyes were open last time.', x: .13, y: .47 },
+    { name: 'The Rib Shrine', look: 'Someone still sweeps the floor.', x: .35, y: .52 },
+    { name: 'The Burning Crack', look: 'It glows like something looking up.', x: .53, y: .66 },
+    { name: 'The Door to Nothing', look: 'It is locked from the other side.', x: .655, y: .42 },
+    { name: 'The Waiting Chairs', look: 'All of them face the dark.', x: .845, y: .575 }] },
+];
+export const NOTHING = ['Nothing but dust.', 'Someone was here first.', 'Only cold stone.', 'A glow, then nothing. Just a reflection.'];
+export const PROLOGUE = [
+  { art: 'title', text: 'The sun is dead. One city is left, and it burns gemstones to make its own.' },
+  { art: 'city', text: 'Every day the fire needs more. Every day there is less to give it.' },
+  { art: 'terrace-1', text: 'The gems lie in the Hollows, a kingdom under the sea. Sometimes the water pulls back. People call it an Ebb.' },
+  { art: 'market', text: 'Before you go down, there is the Godmarket. The gods there will sell you anything. They never ask for money.' },
+];
+export const TIPS = ['An enemy you leave alone hits you when the round ends.', 'Every gem can feed the sun or pay a god. It can’t do both.', 'Past the sun’s light, every round burns a gem.', 'Feed the sun well, and tomorrow the dark can’t take the nearest rings.', 'A fallen hero isn’t lost yet. Someone can carry them home.', 'The dark is more likely to come in every round.', 'The third ring never runs out of gems. That should worry you.'];

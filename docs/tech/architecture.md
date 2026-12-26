@@ -1,0 +1,75 @@
+# How the game is built
+
+*For whoever works on the code next, including future you.*
+
+## The one rule
+
+**The rules of the game know nothing about the screen.** `src/engine/` takes a game state and an action, and returns the new state plus a list of what happened. The screens, sound, vibration and log all play from that list. This is what lets the game move to other technology later.
+
+```
+player presses → platform/input → ui/game → engine (state + action → new state + events)
+                                      ↓
+                    ui, stage and audio play the events in order
+```
+
+## Folders
+
+| Folder | What it does |
+|---|---|
+| `src/engine/` | Rules, numbers and dice. No browser code. Runs anywhere JavaScript runs |
+| `src/content/` | All names, story lines and explanations, and where the places sit on each map |
+| `src/platform/` | Mouse, touch, keyboard, controller and TV remote; settings; saving |
+| `src/stage/` | The living pictures: one WebGL2 shader for light, silt, embers, sea, enemies and the ink wipe |
+| `src/audio/` | Music and effects made in code |
+| `src/ui/` | Menus, Rules, Characters, Settings, and `game/` for play |
+| `src/styles/` | `base` (type, colour, shared parts), `menus`, `rules`, `play`, `board`, `nights` (mornings, omens, endings) |
+| `public/` | Finished art, the carved typeface and the logo |
+| `art/source/` | Original pictures. `full/` holds the best-quality masters |
+| `tools/` | Art preparation, typeface cutting, balance and play-testing |
+| `tests/` | Rules tests |
+| `prototypes/` | The first one-page prototype, kept for reference |
+
+## Useful commands
+
+| To | Run |
+|---|---|
+| Play | `npm run dev`, then open http://localhost:5178 |
+| Check the rules | `npm test` |
+| Make the finished version | `npm run build` (goes to `dist/`) |
+| Photograph every screen on one device | `node tools/playtest/screens.mjs <folder> phone` |
+| Let robots play and look for freezes | `node tools/playtest/bot.mjs` |
+| Compare plans, to see if one always wins | `node tools/playtest/plans.mjs` |
+| Print the paper rules again | `node tools/rules-pdf.mjs docs/rules/test-rules.pdf` |
+| Play-test by hand or with an agent | See [how to test](../playtests/how-to-test.md) |
+
+## Decisions, and why
+
+| Decision | Why |
+|---|---|
+| Web technology first | One build plays on phones, tablets, computers and TVs. Changes show at once, with no app store |
+| No interface framework | The interface is small and hand-made. Fewer parts to break or update |
+| One shader for all places | Every scene gets the same light, sea and movement, so new art only needs a flat picture |
+| Enemies are drawn by the shader | They stand in the same light and sea as the place, and can be cut apart |
+| Story waits go through `pauseFor()` | The clock stops while any other page is open, so Pause really pauses |
+| One input system | A screen says what can be pressed. Focus, controller, remote and touch follow for free |
+| Focus areas | `data-zone` marks a map or list. Arrow keys stay inside it unless `data-exit` allows that direction, so focus never jumps somewhere odd |
+| There is one game | The menu only opens `src/ui/board/`. The older one-night and three-night game (`src/ui/game/`, `src/engine/engine.ts` and its nights) is parked: nothing opens it. `src/engine/board.ts` holds the game's rules and numbers, `board-map.ts` its places and paths, `src/ui/board/` its screens. `src/content/world.ts` says where every place sits on its painting (`MAPS` for the rings, `SQUARE` for the Market, with a wide and an upright painting), so a new painting only needs new points there. It has its own save, so it can't harm the main game |
+| A place can say where a direction leads | `data-right="3:0"` and the like, for when the nearest thing is always something else |
+| Rule numbers in one file | `src/engine/rules.ts`. Tests check how often a simple plan wins, so a change that breaks the balance shows at once |
+| Old saves are repaired on loading | `src/platform/save.ts` fills in whatever an older version did not have. `tests/save.test.ts` opens real old saves to prove it |
+| Tonight's numbers come from `law(state)` | An omen changes a few numbers for one night. Ask `law()` instead of reading `RULES` directly, or the omen will be ignored |
+| Saved after every action | A closed app or dead battery never loses a game |
+| Dice come from a saved seed | Reloading can't change a bad roll, and a bug can be replayed exactly |
+| Sound made in code | Nothing to license, and it can react to play. A composer can replace it later behind the same `sound()` and `music()` calls |
+
+## Where it can go
+
+| Goal | Route | Changes needed |
+|---|---|---|
+| iPhone, iPad, Android | Wrap the finished web build with Capacitor | Icons, store pages, developer accounts |
+| Windows, Mac, Steam | Electron or Tauri | A window shell, Steam features |
+| Samsung and LG TVs | Tizen and webOS web apps | Packaging, testing on real sets. Remote buttons are already handled |
+| PlayStation, Xbox, Switch | Rebuild the screens in Godot or Unity | The rules, numbers, words, art and layout carry over; the interface is rewritten. Console makers must approve you as a developer |
+| Online multiplayer | A small server that runs the same engine | The server owns the state and sends each player only what they may know, so debts and deals stay private |
+
+The engine's actions and events are plain data, so they can already be sent over a network or saved as a replay.

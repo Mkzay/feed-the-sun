@@ -1,0 +1,528 @@
+# Art test 1: one scene, three directions
+
+*DRAFT, 25 December 2026. The scene stays the same so only the style changes. The game's title and the secret are left out on purpose.*
+
+**How to use:** paste the scene, then one direction, then the limits. Run each direction in a new chat so the styles don't bleed into each other.
+
+## Scene (same every time)
+
+Create a wide 16:9 illustration. A lone fighter in patched, salt-stained armour stands in the drowned hall of a ruined palace, just after the sea has drained away. She holds up a glowing amber gemstone, the only light in the room. Its light catches barnacled statues of nobles, wet stone and tarnished gold. At the edge of the light, the darkness seems to be leaning in.
+
+## Direction A: Ink and gem-light (the brief's current style)
+
+Bold, uneven ink outlines. Flat areas of colour with visible paper grain. Palette limited to sea-green, black and tarnished gold, with the amber gem as the single brightest point.
+
+## Direction B: Carved woodcut
+
+Looks printed from a hand-carved wood block. Chunky shapes, visible gouge marks, heavy solid blacks, very few midtones. Three ink colours only: black, deep sea-green and amber.
+
+## Direction C: Painted festival poster
+
+Hand-painted gouache poster. Simplified, exaggerated silhouettes, patterned textiles on the clothing, dramatic scale. Rich teal and black shadows against saturated amber and vermilion.
+
+## Limits (same every time)
+
+No text, no logos, no borders. Not photorealistic, not glossy 3D, not generic medieval fantasy.
+
+## How to judge them
+
+1. Would you recognise it as this game from a thumbnail?
+2. Does the gem feel precious and the dark feel dangerous?
+3. Could the style also work for a small card, an icon and a crowded market?
+4. Could an illustrator repeat it hundreds of times?
+
+# Art test 2: woodcut look, giant scale, new designs
+
+Gemini chat: https://gemini.google.com/u/1/app/2ba9079f29d3638d
+
+## First prompt
+
+Create a wide 16:9 illustration that looks printed from a hand-carved wood block. Chunky simplified shapes, visible gouge marks, large areas of solid black, very few small details. Three ink colours only: black, deep sea-green and amber. Scene: a tiny lone diver stands on the wet floor of a colossal sunken hall, just after the sea has drained away. The diver wears a smooth carved mask, layered cloth with bold geometric patterns, coiled rope and salvaged diving gear. No armour, no sword. The diver holds up a glowing amber gemstone, the only light, which bursts outward as carved rays. Two gigantic seated statues of masked rulers tower over the diver, half lost in darkness and crusted with barnacles. The architecture belongs to an invented civilisation: stepped terraces, thick rounded walls, perfectly circular doorways and huge carved sun discs. No pointed arches, no Gothic or European castle features, no classical columns. The composition must read clearly at the size of a playing card. No text, no logos, no borders.
+
+**Result:** right style and scale, but the statues came out Egyptian.
+
+## Correction (same chat)
+
+Keep this exact woodcut style, colours, scale, composition and bursting light. Change the designs so nothing looks Egyptian or like any real ancient culture. Remove the pharaoh headdresses and bare chests. The two giant rulers now wear heavy draped robes carved with wave patterns, tall crowns shaped like broken sun rays, and smooth oval masks with a single narrow eye slit and no other face. Make the two statues different from each other: one holds a cracked bowl, the other covers its own mask with one hand. Make the diver slightly larger, with a clear silhouette, a smooth mask and a patterned cloak. Fill the image to the edges with no paper border.
+
+**Result:** Egyptian look mostly gone; the masks and broken sun crowns feel like this game's own.
+
+# Art test 3: the three heroes
+
+Run in the same Gemini chat as art test 2, so the approved image acted as the style reference.
+
+## Ravener (Hunger)
+
+Use the last image as the style reference: same hand-carved woodcut look, chunky shapes, solid blacks and only black, sea-green and amber ink. Create a new vertical 3:4 character illustration, one full-body figure facing the viewer, filling most of the frame, on a plain black background with a few carved light rays. Character: a front-line fighter who grows stronger by devouring what they defeat. Silhouette: broad, heavy and hunched forward, shaped like a boulder. Mask: a smooth carved mask split by one huge horizontal mouth opening, no eyes. Clothing: thick layered wraps with a bold pattern of interlocking teeth-like triangles, coiled rope, and salvaged pots, hooks and ladles hanging from a wide belt. Weapon: an enormous iron butcher's hook. A glowing amber gem is held between the mask's teeth and is the brightest point. Not an astronaut, no modern equipment, no plate armour, nothing from a real ancient culture. No text, no logos, no borders.
+
+## Bearer (Mercy)
+
+Excellent, keep exactly this style, framing and level of detail. Create a second, very different character as a new vertical 3:4 image, one full-body figure on the same plain black background with a few carved light rays. Character: a healer who takes other people's wounds into their own body. Silhouette: tall, narrow and slightly bowed, with very long sleeves and a huge bundle carried on the back, shaped like a leaning tower. Mask: a smooth carved oval mask, calm and tilted down, with two closed eyelids and one long crack running through it, no mouth. Clothing: long hanging strips of cloth, each strip knotted once for every wound carried, with a bold pattern of flowing curved lines. Large bare hands covered in glowing amber cracks. One hand is held out, palm up, offering help. The glowing amber gem is set in the chest behind the cloth and shines through the wrappings as the brightest point. No weapon, no bird beak mask, no crosses or medical symbols, no plate armour, nothing from a real ancient culture. No text, no logos, no borders.
+
+## Lacuna (Memory)
+
+Excellent, keep exactly this style, framing and level of detail. Create a third, very different character as a new vertical 3:4 image, one full-body figure on the same plain black background with a few carved light rays. Character: a trickster who steals memories and wears other people's pasts. Silhouette: thin, sharp and off balance, mid-step and twisting, with a wide asymmetrical cloak that flares to one side like a torn page. Mask: a smooth carved mask with a large clean hole where the middle of the face should be, showing only solid black behind it. Several other small masks, each with a different expression, hang from cords inside the open cloak. Clothing: close-fitting wraps under the cloak, with a bold pattern of broken concentric circles, each circle missing a piece. Long thin fingers. One hand lifts a stolen mask away, the other pinches a glowing amber gem on a thread like a pendulum, the brightest point. No weapon, no jester hat, no hooded assassin look, no plate armour, nothing from a real ancient culture. No text, no logos, no borders.
+
+## Notes
+
+- Works: three clear silhouettes, one pattern per pathway (teeth, flowing lines, broken circles), and the gem's position tells you who each hero is (mouth, chest, hand).
+- Fix: the Ravener's mask looks like a living monster's head, and the hook could be larger.
+- Fix: the Lacuna's hanging masks look like theatre comedy and tragedy masks.
+
+# Art test 4: heroes with aura
+
+Same Gemini chat as art tests 2 and 3. These replace the art test 3 designs as the main direction.
+
+## Aura rules (use for every pathway)
+
+1. **Stillness:** the figure is calm and upright. The world moves around them.
+2. **A human face, partly hidden:** a mask covers only part of it, and at least one eye glows.
+3. **A regal silhouette:** long, tailored, sweeping shapes instead of rags and bundles.
+4. **Power written on the body:** glowing markings in the pathway's own pattern.
+5. **A presence behind them:** a giant halo that shows what the pathway is turning them into.
+6. **Low angle:** the viewer looks up at them.
+
+Take principles from *Lord of the Mysteries*, *Shadow Slave* and *The Beginning After the End*, never their characters, outfits, symbols or powers.
+
+## Lacuna (Memory)
+
+Redesign this last character with far more presence and aura, as if they are close to becoming a god. Keep the hand-carved woodcut style and the black, sea-green and amber inks, but with more elegant, heroic proportions and sharper, more refined line work. Vertical 3:4, full body, seen from a low angle so the figure towers over the viewer. Pose: standing perfectly still, upright, calm and completely in control, chin slightly raised, one hand relaxed at the side, the other lifting two fingers as a glowing amber gem floats above them. Long loose dark hair drifting as if underwater. Face: a sleek half mask with a clean circular hole over one eye showing endless black; the visible half of the face is beautiful, cold and faintly smiling, with one glowing amber eye. Clothing: a tailored floor-length high-collared coat, open and sweeping, its lining covered in broken concentric circles that glow. The hem dissolves into torn pages and black mist. Thin glowing broken-circle markings run up the neck and hands. Behind the figure, a gigantic ring of floating blank masks forms a broken halo, and inside it a vast shadow of the same figure, with many hands, leans forward out of the dark. Original character, not resembling any existing character. No theatre masks, no weapon, no text, no logos, no borders.
+
+## Ravener (Hunger)
+
+This is the right level of aura. Now redesign the first hero, the devouring front-line fighter, to match it: same refined woodcut style, inks, low angle, halo composition and near-godlike presence. New vertical 3:4 image, full body. Build: tall, broad-shouldered and powerful, but athletic and regal, not a monster. Pose: standing calm and upright like a king who has already won, one hand resting on the handle of a colossal curved butcher's hook taller than they are, planted in the ground. Face: a strong, striking human face with short wild hair, burning amber eyes and a quiet, hungry stare; a carved half mask covers only the lower face, shaped as a closed row of long interlocking teeth, with amber light leaking between them. Clothing: a heavy dark mantle with a high collar over one shoulder, fitted wraps with a bold pattern of interlocking triangular teeth, a wide belt with a few chained hooks. One forearm is bare and covered in glowing jagged markings. A glowing amber gem burns inside the chest, visible through cracks of light, with embers and sparks being pulled inward toward it from every direction. Behind the figure, a gigantic open jaw of shadow forms a halo of enormous teeth, as if the darkness itself is their mouth. Original character, not resembling any existing character. No plate armour, no text, no logos, no borders.
+
+## Bearer (Mercy)
+
+Perfect level of aura. Now redesign the second hero, the healer who takes other people's wounds into her own body, to match the last two: same refined woodcut style, inks, low angle, halo composition and near-godlike presence. New vertical 3:4 image, full body. Build: very tall, slender and graceful. Pose: floating just above the ground, serene and terrifying at once, head slightly tilted, both hands cupped in front of her holding a glowing amber gem that drips light like blood. Face: a beautiful, calm human face with half-closed glowing amber eyes and glowing cracks like repaired porcelain running down one cheek; a broken piece of a smooth pale mask still covers one side of her forehead. Hair: extremely long, pale and loose, flowing upward and outward. Clothing: an elegant layered gown-like robe with a high collar and one bare shoulder, made of long strips with a bold pattern of flowing curved lines. Dozens of the strips lift into the air around her like ribbons, each tied with a single knot. Glowing cracks run over her hands, arms and shoulder. Behind her, a gigantic halo is formed by a ring of shadowy hands all reaching toward her, each with a wound of light in its palm, joined to her by thin glowing threads. Original character, not resembling any existing character. Not a nun or monk, no wings, no crosses, no weapon, no text, no logos, no borders.
+
+# Art test 5: three fixes to the aura heroes
+
+Same Gemini chat. **Tip:** to change an older image, click **Edit** on that image. Describing it in the chat made Gemini stall twice. Edits made this way are saved inside the original image; use undo in the editor to see the version before.
+
+## Bearer: flowing lines instead of circles
+
+Edit this last image. Keep the woman, face, mask piece, hair, pose, gem, dripping light, ring of hands, threads, low angle, woodcut style and inks exactly the same. Change only the pattern on her clothing: remove every circle, spiral and concentric arc. Replace them with long, unbroken, gently waving parallel lines that run down the full length of each strip of cloth, like flowing water or veins, glowing softly in amber. Also add more loose strips of cloth lifting around her, each tied with one clear knot. No text, no logos, no borders.
+
+## Lacuna: page robe instead of the coat
+
+Keep the face, mask, hair, pose, gem, ring of masks, shadow hands, woodcut style and inks the same. Change only the clothing: replace the trench coat and trousers with an asymmetrical robe made of overlapping layers shaped like huge torn pages, wrapped diagonally and fastened at one shoulder. One arm has a long wide hanging sleeve, the other arm is bare with glowing broken-circle markings. A tall collar like an open fan of pages rises behind the neck on one side only. The robe trails into a long sweeping train that breaks apart into loose pages, with glowing broken circles on the inside. Regal and strange, not Victorian, not a modern coat.
+
+## Ravener: cracked bowl instead of teeth
+
+Keep the man, hair, glowing eyes, pose, body, clothing, giant hook, chest gem, embers, giant shadow jaw behind him, low angle, woodcut style and inks exactly the same. Change only the mask on his lower face: remove the teeth and grin completely. Replace it with a mask made from a broken, empty iron bowl, curved over his mouth and jaw from cheek to cheek, with a plain hammered surface, a chipped rim just under the nose, and one deep jagged vertical crack down the middle with bright amber light pouring out and dripping from it. No teeth, no mouth and no smile anywhere on the mask. His expression is calm, regal and starving.
+
+## Pathway signatures so far
+
+| Pathway | Pattern | Object | Halo | Gem |
+|---|---|---|---|---|
+| Hunger | Teeth-like triangles | Cracked bowl | Giant open jaw | In the chest, pulling light in |
+| Mercy | Flowing lines | Knotted cloth strips | Ring of wounded hands | In cupped hands, dripping light |
+| Memory | Broken circles | Torn pages | Broken ring of blank masks | Floating above the hand |
+
+# Art test 6: the Godmarket
+
+Same Gemini chat. Tests a crowded scene and two market-only colours: vermilion and deep violet.
+
+## Scene prompt
+
+Create a new wide 16:9 scene in the same refined hand-carved woodcut style as the last images. This place is a night market run by forgotten gods, so add two extra ink colours used only here: vermilion red and deep violet, alongside black, sea-green and amber. Scene: a crowded, winding market street seen from a low angle, inside an enormous dark cavern. Small masked human customers in patterned cloaks fill the street. Three gigantic gods sit behind their stalls like merchants, towering over the crowd, each one calm and powerful. Left god: wears a cracked iron bowl as a mask and stirs a huge steaming pot, with a vermilion stall. Right god: covered in long knotted cloth strips, with many gentle hands reaching down to customers, with a sea-green stall. Centre, furthest away and largest: an empty throne-like stall in violet, with only a blank mask floating where the god's head should be, surrounded by drifting torn pages. Hanging above the street are glowing amber gems, masks, jars of light and patterned banners. A customer in the foreground hands over a glowing thread pulled from their own head as payment. Group the crowd into big simple dark shapes so the picture stays readable, with the three gods as the clear focus. An invented civilisation with circular doorways and stepped walls: not Middle Eastern, not East Asian, not medieval European. No text, no writing on signs, no logos, no borders.
+
+## Correction (Edit button)
+
+Keep everything else exactly the same: the red god, the violet throne, the crowd, stalls, colours and woodcut style. Change only the giant god on the right, who must not look like a mummy. Remove all bandages from the head, body and arms. Give this god a smooth, pale, cracked porcelain mask with closed eyes and a gentle, sorrowful expression, with thin amber light in the cracks, long pale flowing hair, and a grand flowing sea-green robe with long wavy parallel lines glowing in amber. Loose ribbons, each tied with one knot, drift around the shoulders. Keep several long graceful hands reaching down to the customers, each with a small glowing wound of light in the palm.
+
+## Verdict
+
+- Passed: readable at a crowded scale, and each god has their own colour (Hunger vermilion, Mercy sea-green, Memory violet).
+- Works well: customers paying with a glowing thread of memory drawn from the head.
+- Watch: the stalls and awnings still look like an ordinary fantasy bazaar.
+
+# Art test 7: the first three gods
+
+Same Gemini chat.
+
+## God rules (use for every god)
+
+**Heroes are people with power. Gods are power with a little person left inside.**
+
+1. **Colossal scale:** tiny masked people at the bottom show how big they are.
+2. **An inhuman body** that shows what the Aspect has done to them.
+3. **One small human trace** from the person they used to be.
+4. **A halo that tells their tragedy.**
+5. **Their own main colour**, with amber kept for power and light.
+6. **Gentle, not evil:** each god believes they are helping.
+
+| God | Main colour | Inhuman body | Human trace | Halo |
+|---|---|---|---|---|
+| Vessa Tull (Hunger) | Vermilion | A toothed mouth in her torso with a city burning inside | A stained apron | Empty bowls, spoons and hooks |
+| Ansel Vey (Mercy) | Sea-green and bone white | A broken porcelain head full of tiny lights, many arms | A worn doctor's bag | Candles, almost all gone out |
+| Ilien Marrow (Memory) | Violet | Empty robes with an endless library inside | Reading glasses | Broken ring of pages and masks, with a gap |
+
+## Vessa Tull (Hunger)
+
+Create a new vertical 3:4 portrait of the red god from the left of this market scene, in the same refined hand-carved woodcut style. Inks: black, vermilion red and amber, with only a touch of sea-green. This is a true god, far more powerful and less human than any hero: colossal, seen from a very low angle, filling the frame, with tiny masked worshippers at the bottom to show the scale. She was once a kind cook who wanted to end a famine, and now she can never stop eating. Calm, motherly and terrifying. Head: a gigantic cracked iron bowl worn upside down like a crown and helmet, hiding her eyes; below its broken rim, only a gentle, closed, human smile. Body: vast robes of vermilion cloth with a bold pattern of interlocking triangular teeth, which open down the front from collarbone to waist like a huge vertical mouth lined with teeth, with a furnace of amber light and a whole swallowed miniature city glowing inside. Four strong arms: two cradle an enormous steaming pot, one offers a small humble bowl of soup down to the worshippers, one holds a giant ladle like a royal sceptre. Halo: a huge ring of empty bowls, spoons and hooks orbiting behind her, all being slowly pulled inward. One small human trace: a plain, worn, stained apron tied at her waist. Original character, not based on any real religion or existing character. No gore, no text, no logos, no borders.
+
+## Ansel Vey (Mercy)
+
+Excellent. Create the second god as a new vertical 3:4 portrait with the same scale, low angle and godlike power, but with rougher, more visible woodcut gouge marks and larger areas of solid black. Inks: black, deep sea-green, pale bone white and a little amber. He was once a plague doctor who could not bear to see anyone suffer; now he believes all life is suffering, and his kindest gift is a painless end. Serene, tender and deeply frightening. Build: an immensely tall, gaunt, elderly man, bending down over the viewer like a weeping willow. Head: a smooth cracked porcelain face of an old man with closed eyes and a tender, sorrowful expression; one large piece is missing, showing calm empty darkness full of tiny amber lights inside. Long white hair and a long white beard flow down and turn into hanging ribbons of cloth. Body: a vast sea-green robe patterned with long flowing wavy lines, which falls like a curtain or a waterfall around a crowd of tiny masked people sleeping peacefully in its folds, their small lights drifting up into him. Many long, elegant porcelain arms: one tucks a sleeper in like a parent, one gently closes a sleeper's eyes, one holds a tiny candle flame between two fingers, about to put it out. Halo: a huge ring of candles behind his head, almost all of them gone out, with thin smoke rising. One small human trace: an old, worn leather doctor's bag hanging from one wrist. Original character, not based on any real religion or existing character. No wounds in the palms, no crosses, no wings, no bird mask, no gore, no text, no logos, no borders.
+
+## Ilien Marrow (Memory)
+
+Excellent, keep exactly this rough woodcut quality. Create the third god as a new vertical 3:4 portrait with the same scale, low angle and godlike power. Inks: black, deep violet, pale bone white and a little amber. This god wants nothing to ever be forgotten. Now the god is missing, perhaps dead, yet their body still sits there and still trades. Silent, majestic and deeply wrong. Main idea: an enormous seated figure with nobody inside it. Head: one smooth blank oval mask with no eyes and no mouth floats above an empty collar, tilted as if listening, with a clear gap of darkness where the neck and head should be. Body: vast hollow violet robes holding the perfect shape of a seated ruler, open at the front to show there is no body, only an endless spiralling library of shelves and staircases going down into darkness, with thousands of tiny glowing amber threads stored like books. Sleeves: wide and empty, with no hands; instead, dozens of glowing memory threads come out of each sleeve and move like fingers, one gently pulling a thread from the head of a tiny masked customer below. Pattern on the robes: broken concentric circles, each missing a piece. Halo: a giant broken ring of torn pages and blank masks, with one obvious empty gap where a mask is missing. One small human trace: a pair of tiny, ordinary reading glasses resting on the arm of the throne, as if someone just put them down. Tiny masked customers wait in line at the bottom to show the scale. Original character, not based on any real religion or existing character. No hood, no grim reaper look, no skull, no writing, no text, no logos, no borders.
+
+## Notes
+
+- Ansel and Ilien have the best carved texture. Vessa looks more painted, so re-run her with the "rougher woodcut" wording.
+- The city inside Vessa has European castle towers. Change it to stepped walls and round doorways.
+- The Mercy god in the Godmarket scene needs updating to match the older, bearded Ansel.
+
+# Art test 8: Hunger redesigned as a concept
+
+**Replaces the Vessa Tull design in art test 7.** The first version looked too much like a chef.
+
+## New first rule for every god
+
+**Draw the concept, not the job.** A god is Hunger, Mercy or Memory itself. Their old mortal life survives only as one small object, never as a costume.
+
+## Vessa Tull (Hunger): current design
+
+- **Concept:** an emptiness that pulls the whole world into it.
+- **Main colour:** vermilion, with bone white.
+- **Inhuman body:** a round, toothed void in place of a torso, swallowing towers, ships, sea and moon.
+- **Face:** a serene white mask with no mouth, because her whole body is the mouth.
+- **Halo:** a black sun with a bite taken out of it.
+- **Human trace:** an ear of glowing wheat, the only thing she refuses to eat.
+
+### Prompt
+
+Excellent, this level of concept is exactly right. Now create a completely new design for the god of Hunger, replacing the red cook. Forget the cook entirely: no pots, bowls, spoons, hooks, food, apron or kitchen. New vertical 3:4 image with the same rough woodcut quality, scale, low angle and godlike power as the last image. Inks: black, vermilion red, pale bone white and a little amber. This god is the concept of hunger itself: an emptiness that pulls the whole world into it. Silent, regal, beautiful and terrifying. Main idea: a colossal seated goddess whose body is a hole. Where her chest and belly should be there is one immense, perfectly round, bottomless black void, ringed by many circles of long pale teeth, circle inside circle, like an eclipse or an endless throat. Everything is being pulled into it: broken towers with round doorways, ships, waves of the sea, the moon in pieces, and long streams of amber light, all bending and spiralling inward. Head: a long, elegant bone-white mask with closed eyes and no mouth at all, serene, because the mouth is her whole body. Hair: enormous black hair flowing forward and down into the void, being swallowed too. Arms: six very long, thin, graceful arms open wide in a welcoming embrace. Robes: vast vermilion robes with a pattern of interlocking triangular teeth, flowing down and across the ground like a long red road, on which hundreds of tiny masked people calmly walk up into the void. Halo: a huge black sun with a thin burning red edge, with a bite taken out of it. One small human trace: between two fingertips she holds a single tiny glowing grain of wheat, the only thing she refuses to eat. Original character, not based on any real religion or existing character. No gore, no blood, no text, no logos, no borders.
+
+### To adjust
+
+- Six arms, a seated pose and a halo can recall Hindu and Buddhist deities. Change the arms or pose to keep her fully invented.
+- Her throne is almost the same as Ilien's. Give her a different seat, or none.
+- The Godmarket scene still shows the old bowl-headed cook.
+
+# Art test 9: Vessa's arms and throne
+
+**This is the current Vessa design.** Made with two edits to the image from art test 8 (Edit button).
+
+- **Silhouette:** floating upright in black air, no throne.
+- **Arms:** none on her shoulders; her sleeves hang empty. Long, many-jointed arms spill from the void and beckon people up the red road.
+- **One hand** holds the glowing wheat back from the void.
+
+**God silhouettes:** Ansel bends, Ilien sits, Vessa floats. Give every new god a different one.
+
+**Lesson:** never fan extra arms out evenly around a god. It immediately looks like a real deity.
+
+## Edit 1
+
+Keep her white mask face with closed eyes and no mouth, the black hair flowing into the void, the vermilion robes with triangle pattern, the bitten black sun, the red road with tiny masked people, the woodcut style and the inks. Make two changes. First, remove the throne and steps completely: she is no longer seated, she hangs upright and weightless in the black air high above the ground like an eclipse, her long robes streaming down and becoming the red road far below. Second, remove all six arms from her shoulders and sides; her shoulders and sleeves are now empty, smooth and armless. Instead, many long, thin, bone-white arms of different lengths reach out from inside the toothed void in her torso, spreading in every direction like the rays of a dark sun, grasping at the towers, ships, moon and waves around her and pulling them in. One single arm, apart from the rest, reaches gently downward holding the small glowing ear of wheat. Make the void larger, so it is the centre of the picture. She must not resemble any real deity. No gore, no text, no borders.
+
+## Edit 2
+
+Keep the face, hair, bitten black sun, floating pose, red road, tiny people, style and inks the same. Fix only the arms and the void. Remove every arm that comes from behind her body, her shoulders or her sleeves, and remove the symmetrical fan of arms completely. Her sleeves hang long, empty and closed. Make the toothed void twice as large, filling her whole torso from collarbone to hips. From deep inside the void, only seven extremely long, thin, bone-white arms spill out over the lower teeth and hang downward, uneven and asymmetrical, like roots or trailing ribbons, each with too many elbows. They reach far down along the red road to the tiny people, gently beckoning them and guiding them upward. One of these hands holds the small glowing ear of wheat, held back away from the void. Around the void, broken towers, ships and pieces of the moon spiral inward through the black air. No arms raised, no arms spread to the sides, nothing resembling a real deity.
+
+**Not followed:** Gemini kept the void the same size.
+
+# Art test 10: the Godmarket with the final gods
+
+**This is the current Godmarket image.** Four edits to the image from the first Godmarket test (Edit button). Ilien was left as he was.
+
+## Edit 1: replace both gods
+
+Keep the central violet throne with the floating blank mask and pages, the cavern, circular doorways, crowd, foreground customers with the glowing thread, hanging gems and masks, colours and woodcut style exactly the same. Replace the two giant gods at the sides. LEFT: remove the red cook, the bowl, the spoon, the cooking pot and the fire completely. In that place, a colossal goddess of hunger floats upright and weightless in the air above the red stalls: a serene bone-white mask face with closed eyes and no mouth, long black hair, vermilion robes with a triangle pattern and long empty hanging sleeves, and behind her head a black sun with a thin red burning edge and a bite taken out of it. Her torso is one huge round black void ringed with long pale teeth, swallowing tiny towers and ships. A few very long, thin, bone-white arms with too many elbows spill out of the void and hang down unevenly to beckon customers, and one holds a small glowing ear of wheat. Her robe becomes a red road that small customers walk up. RIGHT: replace the pale-haired figure with a colossal, gaunt old man bending low over the green stalls like a weeping willow: a cracked porcelain face with closed eyes, a large missing piece showing darkness full of tiny amber lights, very long white hair and beard turning into cloth ribbons, a sea-green robe with long wavy lines, and behind his head a ring of candles, almost all gone out. His long porcelain hands gently close the eyes of a sleeping customer and hold one tiny flame. No wounds in the hands, no gore, no text, no borders.
+
+## Edit 2: Vessa's face and robe
+
+Keep everything the same except the red goddess on the left. Correct her so she does not look Japanese or like a ghost story character. Face: a smooth, blank, bone-white carved mask with two closed eyes and nothing below the nose, no lips and no mouth at all. Clothing: remove the kimono, its crossed collar and sash; she wears a heavy open vermilion mantle with broad shoulders, bold bands of interlocking triangles along its edges and wide empty sleeves. Torso: remove the monster mouth, gums and tongue; in its place put one large, perfectly round, flat black hole like an eclipse, edged by a neat ring of long pale teeth all pointing inward, with a tiny tower, a ship and a broken moon spiralling into the darkness inside, and her long black hair flowing into it. The thin jointed white arms come out of the lower edge of this round hole. Keep the bitten black sun, the glowing wheat, the red road and the customers.
+
+## Edit 3: the void
+
+Change only the torso and collar of the red goddess on the left; keep everything else identical. Erase the jaws, gums, tongue and fangs on her body, and erase the crossed white collar. Her red mantle now hangs wide open at the front, with no collar and no overlap. In the opening, covering her whole chest and belly, draw one large perfect circle: a solid black disc like a porthole into the night sky, with a ring of small, even, pale triangular teeth around its rim, all pointing to the centre. Inside the black disc, a spiral of stars, a tiny tower, a tiny ship and a broken moon. Strands of her long black hair flow down into the disc. The long white jointed arms come out over the bottom rim of the disc.
+
+## Edit 4: the collar
+
+One small change only: on the red goddess, cover the V-shaped white and red kimono collar at her neck completely with thick, long black hair that falls from both sides of her face, across her throat and chest, and flows down into the round black hole. No collar, neckline or white cloth visible. Everything else stays identical.
+
+## Notes
+
+- **Lesson:** one short change per edit works better than a long list.
+- **Lesson:** a red robe with long black hair and a white face drifts towards a kimono. Always ask for an open mantle and hair over the throat.
+- Vessa's void is smaller and more crowded here than in her portrait. The portrait is the reference.
+- More of Ansel's candles are lit here than in his portrait.
+- The stalls still look like an ordinary bazaar: pots and jars, nothing that says memories or abilities are for sale.
+
+# Art test 11: the Hush
+
+Same Gemini chat. The hidden market, the Witness and six goods.
+
+## The Hush: scene
+
+Create a new wide 16:9 scene in the same refined hand-carved woodcut style, with rough visible gouge marks and at least half of the image in solid black. Inks: black, sea-green, bone white and amber, with only tiny touches of vermilion and violet. This is the secret market hidden behind the noisy market street: silent, tense and almost empty. Scene: a vast, dark, round underground chamber with thick curved walls, stepped terraces and one perfectly circular black doorway at the back, through which the warm lantern light of the busy street is just visible, far away. A few small round stone tables stand far apart in the darkness. Each table is lit only by one small glowing amber gem at its centre, like islands of light. At each table two or three people sit in long plain cloaks, all wearing identical smooth blank bone-white oval masks with only two narrow eye slits, so nobody can tell who is who. They lean in, whispering. On the nearest table, large and clear in the foreground: a glowing amber thread wound on a bone spool, a small carved wooden printing block, a few thin rings cut from a tree trunk, and a small chained object under black cloth. Standing beside this table, taller than everyone, is the Witness: a thin, still, bare-headed figure with a shaved head, a calm empty face and pale blank eyes, wearing a long heavy apron-like robe covered in rows of small carved wooden blocks, carving a new block with a small knife while curls of wood fall. High above in the darkness, barely visible, the giant faces of gods are listening. Original design. No pots, no jars, no market awnings, no hoods, no candles, no Gothic arches, no Victorian clothing, no text, no letters, no logos, no borders.
+
+## Scene edit 1: darkness and gods
+
+Keep the people, tables, goods, masks, doorway and composition identical. Change only the light and the faces above. Light: sink the walls, stairs, side doorways and floor into solid black, so that only a small circle around each glowing gem is lit and the tables look like islands of light in total darkness; only a few faint carved lines hint at the walls. Faces: remove the human stone faces at the top. In their place, barely visible in the black, three huge pale shapes looking down: on the left a smooth white mask with closed eyes and no mouth, in the centre a blank white oval with no features at all, on the right a cracked porcelain face of a bearded old man with closed eyes.
+
+## Scene edit 2: carved faces
+
+One change only: redraw the three giant faces at the top in the same rough hand-carved woodcut style as the rest, using hard black shadows and coarse gouged lines with no smooth shading or soft gradients. Let more than half of each face dissolve into solid black, so they are only just noticed. Everything else stays identical.
+
+## Scene edit 3: blank masks
+
+Two small changes only. The giant face at the top centre: erase its eyes, nose and mouth completely so it is a plain, empty, egg-shaped blank mask with no features, only a few carved hatching lines along its lit edge. The giant face at the top left: erase its lips and mouth completely, leaving smooth blank mask below the nose. Everything else stays identical.
+
+## Scene edit 4: the final Witness
+
+Change only the standing figure with the knife; everything else stays identical. Remove the brown apron, sleeves and bag. The figure now wears a huge heavy floor-length cloak made of hundreds of small pale wooden blocks tied together with cord, over a plain sea-green robe. The top of the shaved head is open and hollow like an empty carved wooden bowl, clean and dark inside, with one thin glowing amber thread drifting up from it. Plain white eyes without pupils. The hands are ink-black, still carving a small wooden block. No blood.
+
+## The Witness
+
+Excellent. Now create a new vertical 3:4 full-body portrait of the Witness from this scene, in the same rough hand-carved woodcut style, seen from a slightly low angle on a plain solid black background. Inks: black, sea-green, bone white and a little amber. The Witness is a human, not a god: a person who sold every memory they ever had, so they have no reason to lie, and now they record every bargain. Idea: an emptied person wearing everyone else's promises. Head: shaved, ageless, neither clearly male nor female, serene and unreadable, with plain white eyes without pupils; the top and back of the head are open and hollow like an empty carved wooden bowl, clean and dark inside, with one last thin amber thread drifting out of it. No blood. Body: tall, thin and perfectly still, almost buried under an enormous floor-length mantle made of hundreds of small carved wooden printing blocks tied together with cord, heavy like armour, spreading and trailing across the floor. Many blocks have simple abstract carved marks, and some have been scraped completely blank. Hands: long, ink-black up to the elbows; one holds a tiny carving knife, the other holds out one fresh block toward the viewer, as if asking them to agree. Pale wood shavings fall like snow around the feet. No halo, no gem, no mask, no apron, no hood, no readable letters, no real writing system, no text, no logos, no borders.
+
+## The goods
+
+Excellent, keep exactly this rough woodcut quality. Create a new wide 16:9 sheet showing six separate objects sold in this secret market, arranged in two rows of three with wide empty space between them, each one large, centred and easy to recognise, on a plain solid black background. Inks: black, bone white, sea-green and amber; amber only for glowing magic. Top row, left to right: 1) A memory: a glowing amber thread wound around a spool made of bone, the loose end floating up and forming the faint outline of two people holding hands. 2) A name: a small carved wooden printing block seen from the front, half of its carved pattern intact and the other half scraped smooth and blank, with fresh shavings beside it. 3) A year of life: one thin ring cut from a tree trunk, a complete circle with bark on the outside and an empty centre, a single small green leaf still growing from it. Bottom row, left to right: 4) An ability: a pale mask lying on its back, seen from the inside, the hollow of the face lined with glowing amber veins. 5) A secret: a folded blank page sewn tightly shut with thick thread, one stitch broken and a thin line of amber light escaping. 6) A relic: an unknown object completely hidden under heavy black cloth, wrapped in chains and pulling against them as if it is alive, with amber light leaking from below. No hands, no table, no labels, no numbers, no text, no letters, no frames, no card borders, no logos.
+
+## Goods edit: thread and secret
+
+Two changes only. First, in the glowing thread at the top left, replace the modern couple with a loose, hand-drawn single-line outline of a parent in a long cloak bending down to hold a small child's hand. Second, replace the book in the bottom middle with one single sheet of thick paper folded into a small flat packet like a sealed letter, stitched shut all around its edges with coarse black thread; one stitch has snapped and a thin line of amber light escapes from the gap. It must not look like a book. Everything else stays identical.
+
+## Notes
+
+- **Works:** islands of light in black, identical masks, and goods you can name without labels.
+- **Happy accident:** one last thread drifts upward. Keep it.
+- **Lesson:** asking for "carved faces" gave Ilien a face and Vessa a mouth. Always restate that Ilien has no features and Vessa has no mouth.
+- **Lesson:** if an edited image looks old, reload the page before redoing anything. The edit is usually still there.
+- **To fix:** the goods on the scene's front table are simpler than the final goods sheet.
+- **To fix:** a few marks on the Witness's blocks look a little like runes.
+
+# Art test 12: the three relic cards
+
+Same Gemini chat. A card frame based on the Witness's carved blocks, and one relic for each pathway.
+
+## Card frame and Famine Spoon
+
+Excellent, keep this rough hand-carved woodcut quality. Now design a playing card for a board game, shown flat, straight from the front, filling a vertical 3:4 image edge to edge on solid black. The whole card is one carved wooden printing block, like the blocks on the Witness's cloak: pale bone-coloured wood with visible grain, knife marks, chipped edges and slightly uneven corners. Layout from top to bottom: 1) a narrow, smooth, empty strip across the top for a title; 2) a large square window, deeply carved and filled with solid black, holding the picture, taking up a little more than half of the card; 3) a smooth, empty panel below it for rules text; 4) along the bottom edge, a row of four small round drilled holes, with only the first one filled by a small glowing amber gem and the other three empty and dark. Around the picture window runs a narrow carved border of interlocking triangles like teeth, rubbed with vermilion ink. Picture inside the window: a relic of hunger, a single strange old spoon standing upright and floating in blackness. It is not kitchenware: its long handle is made of thin twisted bone, and its bowl is a perfectly round bottomless black hole ringed with small pale teeth, pulling in dust, crumbs of light and thin streams of amber glow from all around. Inks: black, bone white, vermilion and amber. No text, no letters, no numbers, no symbols, no logos, no hands.
+
+## Spoon edit 1: flat print, more room for rules
+
+Keep the card's design, border, spoon handle, inks and four holes. Three changes. 1) Layout: make the black picture window shorter so it takes up just under half of the card, and make the empty rules panel below it twice as tall. 2) Wood: redraw all the wood as a flat black and bone-white woodcut print, with bold black carved grain lines and gouge marks, no photographic wood texture, no soft shading. 3) Spoon: make its bowl a perfect circle filled with pure flat black nothingness, with only one ring of small pale teeth around the rim, no gums, no red, no throat. No text.
+
+## Spoon edit 2: a spoon, not a mirror
+
+Change only the picture inside the black window; the card frame, border, panels and holes stay identical. The object must clearly be a spoon, not a mirror: tilted diagonally across the window, larger, with a long thin twisted bone handle and a deep egg-shaped spoon bowl seen at an angle so its thick curved rim and rounded underside are visible. The hollow of the bowl is pure flat black with one ring of small pale teeth along the rim. Many flowing streams of glowing amber light, crumbs and dust are being sucked into the bowl from all sides. Same carved woodcut style.
+
+## Plague Doctor's Glove
+
+Excellent. Now make the second card in this set, using exactly the same card frame as the edited spoon card: a bone-white and black flat woodcut print of a chipped wooden block on solid black, a narrow empty title strip on top, a wide black picture window just under half of the card, a tall empty rules panel below it, and four round holes along the bottom. Same size, same positions, same proportions, no photographic wood. Differences: the narrow carved border around the picture window is now made of long parallel flowing wavy lines, inked in deep sea-green instead of red triangles. The first two holes from the left each hold a small glowing amber gem, and the last two holes are empty and black. Picture inside the window: a relic of mercy, one single long empty glove standing upright by itself in blackness as if an invisible gentle hand were wearing it. It is made of cracked pale porcelain plates sewn onto old sea-green leather, with long flowing wavy lines running down the arm. Its fingers are carefully closed around a glowing amber wound of light, like someone holding a small injured bird, and the light drips slowly between the fingers. Tender and unsettling. No person, no arm, no wound in the glove itself, no cross, no bird mask, no text, no letters, no numbers, no logos.
+
+## Glove edit: old and handmade
+
+Change only the picture inside the black window; the card frame, border, panels and holes stay identical. Make the glove much larger, filling most of the window, and clearly old, handmade and empty: long, thin, elegant fingers, worn wrinkled leather with visible hand stitching, and small irregular shards of cracked white porcelain sewn on like a broken teacup mended with thread. It must not look robotic or armoured. The wide open cuff at the bottom shows there is no arm inside, only darkness. The fingers curl gently around the glowing amber light as if protecting an injured bird, and thick light drips slowly between them. Rough carved woodcut lines, hard black shadows, no smooth shading.
+
+## Marrow's Blank Page
+
+Excellent. Now make the third card in this set, using exactly the same card frame as the last two: a bone-white and black flat woodcut print of a chipped wooden block on solid black, a narrow empty title strip on top, a wide black picture window just under half of the card, a tall empty rules panel below it, and four round holes along the bottom. Same size, same positions, same proportions. Differences: the narrow carved border around the picture window is now made of rows of broken, incomplete circles, inked in deep muted violet. All four holes each hold a small glowing amber gem. Picture inside the window: a relic of memory, the most powerful of the three. One single large torn sheet of old bone-white paper hangs upright in blackness, filling most of the window. The paper is completely blank, but it is not empty: something behind it is pressing through from the other side, like a face and two open hands pushing softly against thin cloth, seen only as raised folds and hard carved shadows in the paper. The face has no details, only the shape of a brow, nose and open mouth. The torn edges glow with thin amber light, and many tiny scraps of paper drift from the edges back towards the sheet, as if it is slowly remembering itself. Violet shadows. Rough carved woodcut lines, hard black shadows, no smooth shading. Haunting and sad, not gory. No text, no letters, no numbers, no symbols, no logos.
+
+## Page edit 1: harder carving
+
+Change only the picture inside the black window; the card frame, border, panels and holes stay identical. Keep the same torn page with the face and hands pressing through. Redraw it as a hard, rough woodcut print: bold black gouge lines and large solid black shadows with flat violet, no smooth shading, no soft gradients, no grey tones. Let about half of the page fall into solid black shadow, so the face and hands are only partly caught by the light. The face and hands must look covered by the paper, with folds of paper stretched tightly over them and between the fingers.
+
+## Page edit 2: bring back the glow
+
+One small change only: make the torn edges of the page burn with a thin line of glowing amber light, and let a few thin amber threads connect the page to the drifting scraps. Everything else stays identical.
+
+## Notes
+
+- **Works:** repeating the full frame description each time kept all three frames matching.
+- **Works:** asking for "a flat black and bone-white woodcut print" removes photo-like wood.
+- **Lesson:** a round spoon bowl seen from the front looks like a hand mirror. Show it at an angle.
+- **Lesson:** never ask Gemini for lettering. Leave panels empty and add text afterwards.
+- **To choose:** the lettering. Rockwell and Bookman are only placeholders from this computer.
+
+# Art test 13: the board
+
+Same Gemini chat. One picture of the whole board, with no detailed rules yet.
+
+## The whole board
+
+Excellent. Now create a new wide 16:9 image: the complete game board for this board game, seen straight from above, perfectly flat like a map, not in perspective. Same rough hand-carved black and bone-white woodcut print style as the cards, flat inks, no photographic wood, no smooth shading. Inks: black, bone white, sea-green and amber, with small touches of vermilion and violet. The board is one huge circular slice of a tree trunk, carved like a printing block, filling the full height of the image, with rough bark around the edge, on solid black. It is made of clear concentric rings, bright in the centre and darker with every ring outwards. CENTRE: a small blazing amber artificial sun, a round furnace of gems, with a dense crowded city of tall narrow rooftops packed in a tight circle around it, casting long hard black shadows outwards. MIDDLE RING: a night market, a narrow circular street of patterned awnings and tiny lanterns, with three large carved shrines spaced evenly around it: one with red triangles and a toothed black mouth, one with sea-green flowing wavy lines and an open gentle hand, one with violet broken circles and a blank oval mask. OUTER RINGS: three wide stepped terraces of drowned ruins going down like a giant stone bowl, with thick curved walls, broken stairs, circular black doorways and fallen giant statues, each terrace darker than the last, sea-green and black, with a few tiny glowing gems hidden in them. EDGE: a ring of black sea with carved swirling waves, creeping over the outermost terrace in places. PLAYING SPACES: about forty clear round drilled holes, all the same size, like the gem holes on the cards, joined by simple carved pale lines, forming easy to follow branching paths from the city, through the market, down the terraces to the sea. The spaces must be large, simple and easy to see. No people, no pieces, no cards, no dice, no text, no letters, no numbers, no compass, no logos.
+
+## Edit 1: full circle, darker edges, bigger sea
+
+Keep the same board design, rings, city, market, shrines, spaces and carved style. Two changes. 1) Zoom out so the whole round board is visible as a complete circle, including all of its bark edge at the top and bottom, with a small black margin around it. 2) Light and sea: the light comes only from the sun in the centre. The city and market stay bright, the first terrace is dim sea-green, the second terrace is mostly solid black with a few carved sea-green lines, and the outermost terrace is almost completely black. Make the ring of black sea at the edge twice as wide, with bold bone-white carved waves breaking inwards over parts of the outer terrace. The pale round spaces and paths stay clearly visible everywhere. No text.
+
+## Edit 2: winding paths, blank mask, new city
+
+Keep the same round board, rings, light, sea, market, bark edge, colours and carved style. Three changes. 1) Paths: make the routes across the outer dark terraces irregular and interesting instead of a perfect spider web. Remove about half of the curved connecting lines and several straight ones, bend some paths, and leave gaps, so there are a few long winding routes, a few dead ends that finish beside a glowing amber gem, and only a few ways back to the market. All spaces stay the same size and clearly visible. 2) Violet shrine: replace the face with a completely blank smooth oval, no eyes, no nose, no mouth. 3) City: replace the medieval houses with tightly packed tall round towers and flat stepped roofs, like a crowded beehive of drums and chimneys pressed against the sun. No text.
+
+## Notes
+
+- **Works:** rings that get darker outwards explain danger without any rules.
+- **Lesson:** Gemini can't draw a logical route map. Some spaces connect to nothing. Use its art as the background and let the game draw the spaces and paths.
+- **Lesson:** ask for the "complete circle with a black margin", or the top and bottom get cut off.
+- **Mock-up:** pieces, cards and the returning sea in `board-in-play.jpg` were added afterwards, not drawn by Gemini.
+
+---
+
+# Art test 14: the enemies
+
+Same Gemini chat. One enemy for each terrace.
+
+## The three enemies
+
+Excellent. Now create a new wide 16:9 image showing three separate full-body enemies for this game, side by side with wide empty gaps between them, each standing alone on plain solid black, each one clearly inside its own third of the image. Same rough hand-carved woodcut print style, hard black shadows, more than half of each figure dissolving into black, no smooth shading. Inks: black, bone white and sea-green, with only a tiny touch of amber. Idea: these are the drowned dead whom nobody remembers any more. They are not zombies: they are people being forgotten, and they get larger, stranger and less human from left to right. LEFT, small: one drowned person, thin and stooped, seen from the front, in wet old patterned clothes, whose face has been worn almost smooth by water like an old coin, with only a trace of a mouth trying to say its own name. One hand reaches out, asking. Water runs from the sleeves. MIDDLE, larger: a slow procession of five drowned people who have forgotten where one ends and the next begins, melted into one long body sharing a single heavy cloak crusted with barnacles, many pale hands holding each other, their worn faces overlapping. RIGHT, huge, filling the full height: a towering figure of a forgotten ruler, a colossal empty ceremonial robe made of carved stone, broken statues and barnacles, standing up with nobody inside; where the head should be there is only a tall broken circular crown floating above black emptiness, and one tiny amber gem glowing deep inside the empty chest. Haunting, sad and threatening. No blood, no gore, no skulls, no skeletons, no weapons, no plain white oval masks, no text, no letters, no numbers, no logos, no borders.
+
+## Edit 1: less zombie, no medieval crown
+
+Two changes only; the middle figure, the robe, the gem, positions, sizes and carved style stay identical. 1) Left figure: not a zombie. Make it a sad, dignified drowned person standing almost upright in a heavy soaked coat with a bold carved geometric pattern, long wet hair floating upwards as if still under water. The face is worn smooth like an old coin, with only shallow traces of closed eyes and a slightly open mouth. One hand is held out, palm up, asking for something. No rags, no bald head, no torn skin. 2) Right figure: replace the medieval crown with a tall floating broken ring of carved stone, like a cracked circular doorway or halo with pieces missing and barnacles on it, hovering above the empty collar. No text.
+
+## Notes
+
+- **Works:** describing what each person has lost gives stranger designs than describing a monster.
+- **Lesson:** "stooped", "thin" and "worn face" together make a zombie. Ask for sad and dignified.
+- **Lesson:** "crown" always comes out medieval. Describe the shape instead.
+
+---
+
+# Art test 15: the map scenes
+
+Same Gemini chat. These six wide scenes are the whole world of the game: title, city, market and three terraces. They were captured at full size and joined, so the masters in `art/source/full/` are sharper than Gemini's own preview.
+
+## Map 0: the night market
+
+Superb. Create map 0, THE NIGHT MARKET, above the terraces: exactly the same style, viewpoint and scale as the other maps, wide 16:9, but this one is alive with warm light and colour. A crowded night market built on a curved stone ledge, tall round towers of the crowded city behind it at the top edge with a blazing amber artificial sun glowing between them. Many small patterned awnings, hanging paper lanterns, crates and winding lanes, tiny simple crowds of cloaked shoppers only as small black silhouettes. Three huge shrines stand clearly apart from each other, much taller than the stalls: LEFT, a red-orange vermilion shrine covered in carved triangles whose doorway is a gigantic open toothed mouth, black inside; CENTRE, a sea-green shrine covered in flowing wavy lines whose front is a gigantic open gentle stone hand; RIGHT, a dusty violet shrine covered in broken circles whose front is a gigantic completely blank smooth oval with no face. At the bottom centre edge, a wide stone gate with stairs leading down into total darkness. Inks: black, bone white, vermilion, sea-green, dusty violet, amber light. Hard black shadows, at least one third solid black. No text, no letters, no numbers, no logos, no border, no frame.
+
+## Map 1: the First Terrace
+
+Excellent. Now a new series: wide 16:9 game map scenes, one for each depth of the drowned ruins. Same rough hand-carved black and bone-white woodcut print style as the round game board, hard black shadows, at least half solid black, no smooth shading. Create map 1, THE FIRST TERRACE: a steep bird's-eye three-quarter view, like looking down at a carved wooden diorama of one curved stone terrace of a drowned town just after the sea has pulled away. Five clearly separate landmarks spread evenly across the picture with dark empty ground between them, joined by one winding pale path: far left, a leaning bell tower; left of centre, a dry fountain square with fallen statues; centre, a row of small arched houses with open black doorways; right of centre, a collapsed bridge over a dark canal; far right, a round well with a chain. Wide stairs go up at the top edge towards a warm amber glow far above. Wide stairs go down into darkness at the bottom edge. Puddles, seaweed and stranded boats. Inks: black, bone white and sea-green, with warm amber light only from the top and a few tiny glowing amber gems. No people, no creatures, no text, no letters, no numbers, no logos, no border, no frame.
+
+## Map 2: the Second Terrace
+
+Perfect. Create map 2, THE SECOND TERRACE, deeper down: exactly the same style, viewpoint, scale and level of detail as map 1, wide 16:9, but darker and grander, about two thirds solid black. A drowned royal district inside a huge cavern: five clearly separate landmarks spread evenly across the picture with dark empty ground between them, joined by one winding pale path: far left, a giant fallen statue's open stone hand lying palm up; left of centre, a library with collapsed shelves open to the sky; centre, a round throne hall with broken pillars and an empty throne; right of centre, a stranded warship lying on its side; far right, a garden of petrified black trees. Stairs go up at the top edge towards a small, far away, dim amber glow. Wide stairs go down into total darkness at the bottom edge. Barnacles, kelp, still black water. Inks: black, bone white and cold sea-green, only a few tiny glowing amber gems. No people, no creatures, no text, no letters, no numbers, no logos, no border, no frame.
+
+## Map 3: the Third Terrace
+
+Perfect. Create map 3, THE THIRD TERRACE, the deepest and strangest place: exactly the same style, viewpoint and scale as maps 1 and 2, wide 16:9, but about three quarters solid black. The last ledge of the drowned kingdom at the edge of the black sea. Five clearly separate landmarks spread evenly with darkness between them, joined by one winding pale path: far left, a giant half-buried stone face lying on its side with closed eyes; left of centre, a shrine made of whale ribs; centre, a deep crack in the ground with a rich vein of glowing amber gems inside, the brightest thing in the picture; right of centre, a closed colossal stone door standing alone with nothing behind it; far right, rows of stone chairs facing the sea. One narrow stair goes up at the top edge towards a tiny distant amber point of light like a star. NO stairs going down: the whole bottom edge is black sea water with bold carved bone-white waves pressing in. Inks: black, bone white, very dark sea-green, amber only in the gems and the tiny star. No people, no creatures, no text, no letters, no numbers, no logos, no border, no frame.
+
+## Title image
+
+Breathtaking. Now the opening image for the title screen of the game, wide 16:9, same carved woodcut style and inks, epic and cinematic, not a map. Seen from low down inside a colossal black drowned bowl of stepped stone terraces. On the RIGHT half, far above, the tiny crowded round city of towers sits on its rock with the blazing amber artificial sun in its centre, the only light in the world, throwing long hard carved rays down over the wet terraces. In the lower right foreground, three small cloaked figures stand together on a ledge with their backs to us, looking up at the city, each holding one tiny glowing amber gem. Behind and around them, a gigantic wall of black sea with bold carved bone-white wave lines is held back like a cliff, curling over the top. The whole LEFT half of the picture is almost entirely empty solid black with only a few faint carved wave lines, left clear for a menu. No text, no letters, no title, no numbers, no logos, no border, no frame.
+
+## The city
+
+Spectacular. One last scene in exactly the same carved woodcut style and inks, wide 16:9: inside the round city, standing on a high balcony at the centre. On the RIGHT half, the great artificial sun hangs in a huge ring-shaped iron and stone cradle above a deep furnace bowl, blazing amber with long carved rays; a stone stair climbs to the lip of the bowl where people drop glowing gems in to feed the fire. Crowded rooftops and round towers ring it, their windows lit amber on the side facing the sun and solid black on the side facing away. The LEFT half is almost entirely solid black: only the dark silhouettes of unlit rooftops along the bottom and a few faint carved lines, left clear for a menu. No large figures, no faces, no text, no letters, no numbers, no border, no frame.
+
+## Notes
+
+- **Works:** five named landmarks per map, "spread evenly with dark empty ground between them". Each landmark becomes a place the player can search.
+- **Works:** asking for the next map as "exactly the same style, viewpoint and scale as map 1, but darker".
+- **Works:** asking for an almost empty black half. The menu sits there without a box behind it.
+- **Lesson:** put the light where the way home is. Players look for it without being told.
+- The spots you can press are set in `src/content/text.ts` as fractions of the picture. If a scene is redrawn, check them again.
+
+---
+
+# Art test 16: the new Market and Ring 1
+
+*26 December 2026. Approved by the creator and in the game. Originals: [Market, wide](../../art/source/full/map-market.png), [Market, phone](../../art/source/full/map-market-tall.png), [Ring 1](../../art/source/full/map-ring-1.png). `tools/art-prep/levels.py` turns them into the game's maps.*
+
+## The Market, wide
+
+Create an image: redraw the night market map from scratch as one much bigger place, wide 16:9, in exactly the same rough hand-carved black and bone-white woodcut style, line weight and detail as our earlier maps. High bird's-eye three-quarter view of ONE complete round walled city in the OPEN AIR under a black night sky, seen from far enough away that the whole round wall fits inside the picture with generous dark empty space on every side. NOT underground: no cave, no cliffs, no rock ceiling. In the very middle, a small cluster of round towers with one blazing amber artificial sun above it, the brightest thing in the picture. Around them runs one very wide ring-shaped market street with small tents, lantern strings and tiny cloaked figures. NINE huge shrines stand on that ring street, evenly spaced all the way around like the hours on a clock, each much taller than the houses, clearly separate, each a different shape and colour: vermilion with carved triangles and a giant toothed open mouth; sea-green with a giant open gentle stone hand; dusty violet with a giant blank smooth oval; cerulean blue, a tall glass lighthouse lens with straight carved rays; dark moss-olive, one enormous shut bolted door; dusty rose-coral, a ship's prow with a torn sail; oxblood burgundy, giant hanging scales; weathered grey, a broken clock face with no numbers, unlit; deep indigo, a stepped tower with a cracked stone crown, unlit. At the bottom centre, one big open stone gate in the round wall with a road leading out. Outside the wall on every side lie the dim flooded rooftops of a drowned town, sea-green and black, fading to solid black at all four edges. No text, no letters, no numbers, no logos, no border, no frame.
+
+## The Market, for phones
+
+Asked for the same place "recomposed as a TALL VERTICAL 9:16 picture for a phone held upright", naming where each shrine stands, with extra black at the top and bottom.
+
+## Ring 1
+
+First prompt: the drowned town just outside the round city wall, "a very wide curved band ... like a rainbow around the wall", the city gate and sun at the top centre, a bigger broken sea wall with a shut iron gate at the bottom, and about twenty five named landmarks between them. Then two edits: darker and wetter, with the light falling away from the city gate; and back to the wide band that runs off both sides.
+
+## Notes
+
+- **Works:** "seen from far enough away that the whole round wall fits inside the picture with generous dark empty space on every side". This is what stops a map looking zoomed in.
+- **Works:** a second, tall painting of the same place for phones, asked for right after the wide one.
+- **Lesson:** an edit can borrow shapes from an earlier picture. The first dark Ring 1 closed into a round city like the Market. Naming the picture to go back to fixed it.
+- **Lesson:** if Gemini keeps thinking for more than two minutes, reload the page. If the request is gone, send it again.
+
+---
+
+# Art test 17: the title screen and the opening, with the sea of darkness
+
+*26 December 2026. **Approved by the creator, and in the game.** See them together: [title screen](previews/title-screen.jpg), [opening](previews/opening-pictures.jpg). The numbers match the lines in [the opening story](../world/opening-story.md). Lines 5 and 9 use the city and Market paintings the game already has.*
+
+## Title screen, wide
+
+[Original](../../art/source/full/title-dark.png)
+
+Create an image: a new opening poster scene, wide 16:9, in exactly the same rough hand-carved black, bone-white and sea-green woodcut style as our round walled city maps. The idea: a SEA MADE OF DARKNESS, not water. On the RIGHT two thirds, far away and seen from a little above, one small round walled city stands alone, with a blazing amber artificial sun above its towers. Its light spreads in a clear circle over the nearest curved streets and ring walls around the city. Where the light ends, a colossal wall of living solid black darkness rears up around it on all sides like a tidal wave about to fall, hundreds of times taller than the houses, its curling edge carved with only a few thin bone-white gouge lines; the crest breaks into long black fingers and scraps of torn night. Rooftops, towers and ring walls sink into the foot of it and simply stop existing, half erased. NO water, no foam, no spray, no waves of water, no ocean anywhere. In the lower right foreground, on a broken piece of ring wall, three small cloaked travellers seen from behind, each holding one tiny glowing amber gem, looking at the darkness between them and home. The LEFT third is almost pure flat black, empty, kept clear for a title. At least two thirds of the picture is solid black. Amber only for the sun, its light and the three gems. Epic, frightening, beautiful. No text, no letters, no numbers, no logos, no border, no frame.
+
+Then this change:
+
+Superb composition. Keep the layout, the city, the sun, the light and the three travellers exactly where they are. Change three things. 1) The wave must not look like water at all: remove every drop, all foam, the water horizon line, the ripples and the reflection under the gate. Make it a towering wall of night: solid flat black with ragged torn edges like burnt paper and long reaching black hands and fingers along its crest, only faintly outlined with a few dry bone-white gouge scratches. In its foot, half-erased rooftops, towers and lamp posts are dissolving into black scratches. 2) Around the city add three more huge curved ring walls with ruined streets and rooftops between them, one outside the other like the rings of a tree, going outward from the city: the nearest ring is softly lit amber by the sun, the next is dim sea-green, the farthest are only broken bone-white lines vanishing into the black. Dry stone ground everywhere, no water. 3) The darkness also closes in from the right side, so the city is surrounded. The left third stays pure flat black and empty. Same rough hand-carved woodcut style, wide 16:9. No text, no letters, no numbers, no border, no frame.
+
+## Title screen, for phones
+
+[Original](../../art/source/full/title-dark-tall.png)
+
+Perfect, keep that one. Now make the same scene recomposed as a TALL VERTICAL 9:16 picture for a phone held upright. Same style, same darkness with long reaching hands, same sun, same rings, same three travellers. Layout from top to bottom: the top quarter is pure flat black and empty, kept clear for a title; below it the crest of the darkness with its clawed fingers curls over the blazing amber sun; in the middle the round walled city with its ring walls, seen whole; below, the three cloaked travellers with their tiny amber gems on the broken wall, seen from behind; the bottom fifth fades to solid black. The darkness closes in from both sides. No water anywhere. No text, no letters, no numbers, no border, no frame.
+
+## 1. The bread queue
+
+[Original](../../art/source/full/opening-01-bread.png)
+
+Create an image, wide 16:9, a new scene in exactly the same rough hand-carved woodcut style, inks and plain stone houses. THE BREAD QUEUE: an ordinary morning in a small town square, at the moment the sun goes out. Eight townspeople in plain cloaks, headscarves and caps stand in a line outside a baker's window with round loaves on the sill; a warm amber oven glow comes from inside the window. Every one of them has stopped and is looking up at the sky, faces calm and puzzled, seen from the side; a child points upwards; one loaf has fallen and lies on the cobbles. High in the sky hangs the sun, now a plain dead black disc with only a thin, fading bone-white ring around it, and the last pale daylight is draining away: the right side of the sky and square is already sinking into solid black. Still, quiet, uncanny. Black, bone white, sea-green, a little muted red on the roofs, amber only for the oven glow in the window. No timber-framed houses. No text, no letters, no numbers, no signs, no border, no frame.
+
+## 2. The walls go up
+
+[Original](../../art/source/full/opening-02-walls.png)
+
+Create an image, wide 16:9, in exactly the same rough hand-carved woodcut style and inks as the walled city with the reaching darkness. THE BUILDING OF THE WALLS: a stone town seen from high above at night. Colossal carved stone hands, each bigger than a street, reach down out of the black sky and set huge blocks into a giant curved ring wall around the town. Two ring walls are already finished, one outside the other; the outermost is half built. Only the hands and forearms are visible, no faces, no bodies; each sleeve has a different simple carved pattern: one with triangles, one with long flowing lines, one with broken circles, one with straight rays. Beyond the unfinished wall a tide of solid black darkness with long thin reaching fingers creeps over dry fields towards the gap. It is darkness, not water. Tiny people with small amber lanterns stand on the wall looking up. At least half the picture solid black. Black, bone white and sea-green, amber only for the tiny lanterns. No text, no letters, no numbers, no border, no frame.
+
+## 3. The walls break
+
+[Original](../../art/source/full/opening-03-war.png)
+
+Create an image, wide 16:9, in exactly the same rough hand-carved woodcut style and inks as the building of the walls. THE WALLS BREAK: the same ring-walled stone town from high above at night. In the black sky two of the colossal carved stone arms are locked together, one with the triangle sleeve and one with the straight-ray sleeve, and a third has cracked the outer ring wall wide open so that huge blocks tumble down. Hands and forearms only, no faces, no bodies. Through the great gap a towering tide of solid black darkness with long thin reaching fingers pours in over the streets between the walls, covering rooftops. It is darkness, not water. On the inner walls tiny people with small amber lanterns hurry towards the town in the middle, and many lanterns are already dark. More than half the picture solid black. Black, bone white and sea-green, amber only for the last tiny lanterns. No text, no letters, no numbers, no border, no frame.
+
+## 4. The edge of the light
+
+[Original](../../art/source/full/opening-04-edge.png)
+
+Create an image, wide 16:9, in exactly the same rough hand-carved woodcut style and inks as the last two pictures. THE EDGE OF THE LIGHT: eye level, a narrow cobbled street between old stone houses at night. In the left half a woman in a plain cloak and headscarf stands seen from behind, holding up a small amber lantern; its light makes one clean circle on the cobbles. In the right half, exactly where the circle of light ends, a figure is stepping out of solid black darkness: it wears the same cloak and the same headscarf and has the same simple carved face as a neighbour, calm and almost smiling, but the back half of it is unfinished, still trailing away into long black threads and thin reaching fingers of darkness, and its eyes are plain empty bone-white. It holds out one open hand. Sad and quiet, eerie, not gory, no blood, no teeth. Two thirds of the picture solid black. Black, bone white and sea-green, amber only for the lantern and its light. No text, no letters, no numbers, no signs, no border, no frame.
+
+## 6 and 7. The rings from above
+
+[Original](../../art/source/full/opening-06-rings.png)
+
+Create an image, wide 16:9, in exactly the same rough hand-carved woodcut style and inks as the last pictures. TEN RINGS FROM THE SKY: a very high view looking almost straight down on a whole round land made of concentric stone walls, like the rings of a cut tree. In the exact centre of the picture is a tiny walled city with a blazing amber artificial sun hanging above it. Around it lie TEN separate ring walls, one outside the other, evenly spaced, with narrow bands of tiny rooftops, streets, bridges and ruins between them, and every band has a slightly different texture. The sun's light spreads out in a clear round pool that covers the first FOUR rings: they are warm, detailed and readable. Exactly at the fourth wall the light stops with a hard ragged edge. Beyond it the other six rings are only faint broken bone-white and sea-green scratches, sinking into solid black darkness, and the outermost can hardly be seen. Long thin black fingers of darkness reach inwards over the fourth wall. It is darkness, not water. The whole land fits inside the picture with black all around it. Black, bone white, sea-green, amber only for the sun and its light. No text, no letters, no numbers, no border, no frame.
+
+Then this change:
+
+Beautiful. Keep the same picture, the same city, sun, rings, light and style, and change only two things. 1) Remove all the black tree-like shapes inside the lit area. Instead the darkness itself presses in from outside: the edge of the light at the fourth wall is ragged, and long thin black fingers come from the dark outer rings and just curl over the top of that wall, pointing inwards. 2) Step back a little so the whole round land fits inside the picture, with solid black above and below the outermost ring as well as left and right. The six outer rings get fainter and more broken the farther out they are. Wide 16:9. No text, no letters, no numbers, no border, no frame.
+
+## 8. The gate opens
+
+[Original](../../art/source/full/opening-08-gate.png)
+
+Create an image, wide 16:9, a new scene in exactly the same rough hand-carved woodcut style, inks and plain stone houses. THE GATE OPENS: seen from just inside a huge arched city gate, looking out. The dark stone arch and two heavy open wooden doors frame the picture. In the middle three small cloaked travellers, seen from behind, walk out along a worn stone road, each holding up one tiny glowing amber gem. Warm amber light from behind us falls through the gate, and the travellers' long shadows fall forward, away from us, along the road. Outside is a silent abandoned street of plain old stone houses, some with broken roofs, doors hanging open, windows empty. Above the street the darkness is pulling back like a tide: a towering solid black mass fills the sky, its long thin fingers dragging away over the rooftops into the distance. It is darkness, not water. Lonely, brave, quiet. Two thirds of the picture solid black. Amber only for the gems and the light through the gate. No timber-framed houses. No text, no letters, no numbers, no signs, no border, no frame.
+
+## 10. The lit doorway
+
+[Original](../../art/source/full/opening-10-home.png)
+
+Create an image, wide 16:9, a new scene in exactly the same rough hand-carved woodcut style, inks and stone houses as the attached picture. THE LIT DOORWAY: a narrow cobbled street of plain old stone houses at night, all dark and shuttered. On the right, one small wooden door stands open and warm amber light pours out of it across the cobbles; in the doorway a child and an old person stand waiting, seen only as dark simple shapes against the light. On the left, a single cloaked traveller with a small bag hurries home towards the door, seen from behind, one hand reaching out to the light. At the far end of the street the darkness is rising behind the houses: a towering wall of solid black with long thin fingers already curling over the rooftops. It is darkness, not water. Tender, urgent, hopeful. Two thirds of the picture solid black. Black, bone white, sea-green, a little muted red on the roofs, amber only for the light of the doorway. No text, no letters, no numbers, no signs, no border, no frame.
+
+## Notes
+
+- **Works:** "It is darkness, not water", with long thin reaching fingers. Without it, the first title painting came out as an ordinary sea wave.
+- **Works:** a fresh chat with one finished picture attached as the style. The long chat failed again and again; the fresh one painted three scenes in a row.
+- **Works:** each god's sleeve has that god's own pattern, so the hands can be told apart without a face.
+- **Works:** the walls go up and break from the same viewpoint, so the film can cut straight between them.
+- **Checked:** the light in the rings picture covers rings 1 to 4 and stops at the fourth wall. The rings share one centre, so the game can shrink the light for line 7.
+- **Lesson:** say "no timber-framed houses", or the streets turn into ordinary fantasy.
+- **Lesson:** the Market and Ring 1 paintings still show water around the houses. They were made before the sea became darkness.

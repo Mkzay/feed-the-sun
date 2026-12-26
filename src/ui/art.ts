@@ -1,0 +1,24 @@
+import type { Stage } from '../stage/stage.ts';
+const url = (name: string) => `${import.meta.env.BASE_URL}art/${name}.webp`;
+export const artUrl = url;
+/** Close-up of a hero, god or enemy. */
+export const faceUrl = (name: string) => url('face-' + name);
+export const iconUrl = (card: string) => url(card.replace('card-', 'icon-'));
+export const SCENES = ['title', 'title-tall', 'market', 'terrace-1', 'terrace-2', 'terrace-3', 'city', 'map-0', 'map-0-sea', 'map-0-tall', 'map-0-tall-sea', 'map-1', 'map-1-sea', 'map-2', 'map-2-sea', 'map-3', 'map-3-sea'];
+const FIGURES = ['ravener', 'bearer', 'lacuna', 'vessa', 'ansel', 'ilien', 'enemy-1', 'enemy-2', 'enemy-3', 'card-famine-spoon', 'card-plague-doctors-glove', 'card-marrows-blank-page', 'board', 'face-ravener', 'face-bearer', 'face-lacuna', 'face-vessa', 'face-ansel', 'face-ilien', 'face-enemy-1', 'face-enemy-2', 'face-enemy-3', 'icon-famine-spoon', 'icon-plague-doctors-glove', 'icon-marrows-blank-page'];
+const OPENING = ['opening-01-bread', 'opening-02-walls', 'opening-03-war', 'opening-04-edge', 'opening-06-rings', 'opening-08-gate', 'opening-10-home'];
+let opening: Promise<unknown> | null = null;
+/** The pictures of the opening are only fetched when someone is going to watch it, and forgotten afterwards. */
+export const loadOpening = (stage: Stage) => opening ??= Promise.all(OPENING.map(async name => { const img = new Image(); img.src = url(name); try { await img.decode(); stage.addImage(name, img); } catch { console.error('Missing picture: ' + name); } }));
+export const dropOpening = (stage: Stage) => { opening = null; stage.drop(OPENING); };
+const kept: HTMLImageElement[] = [];
+/** Loads every picture before play starts, so nothing pops in later. */
+export async function loadArt(stage: Stage, progress: (share: number) => void) {
+  const all = [...SCENES, ...FIGURES]; let done = 0;
+  await Promise.all(all.map(async name => {
+    const img = new Image(); img.src = url(name); kept.push(img);
+    try { await img.decode(); if (SCENES.includes(name) || /^enemy-/.test(name)) stage.addImage(name, img); } catch { console.error('Missing picture: ' + name); }
+    progress(++done / all.length);
+  }));
+  await stage.warm();
+}

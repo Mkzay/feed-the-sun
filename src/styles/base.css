@@ -1,0 +1,56 @@
+/* Ink, bone and amber. Amber always means power: focus, gems, the sun. */
+@font-face { font-family: Carved; src: url('./fonts/godmarket-carved.woff2') format('woff2'); font-display: block; }
+:root {
+  --ink: #050505; --ink2: #0c0d0c; --sea: #415953; --sea2: #6f9489; --bone: #e2d9bf; --dim: #b3aa92; --amber: #d29b55; --core: #fcdcab; --red: #d0604a; --violet: #9a7fa6;
+  --head: Carved, 'Alegreya Sans', sans-serif; --body: 'Alegreya Sans', 'Segoe UI', sans-serif;
+  --ui: 1; --edge: 2vmin;
+  --pad-t: calc(max(var(--edge), .7rem) + env(safe-area-inset-top)); --pad-b: calc(max(var(--edge), .7rem) + env(safe-area-inset-bottom)); --pad-l: calc(max(var(--edge), .8rem) + env(safe-area-inset-left)); --pad-r: calc(max(var(--edge), .8rem) + env(safe-area-inset-right));
+  --snap: cubic-bezier(.2, .8, .2, 1);
+  font-size: calc(clamp(16px, min(1.24vw, 2.2vh), 52px) * var(--ui));
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) { :root { font-size: calc(21px * var(--ui)); } }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--ink); color: var(--bone); }
+body { font: 500 1.05rem/1.38 var(--body); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+.sheet:focus { outline: none; box-shadow: inset .2rem 0 0 var(--amber); }
+html:is([data-device=keys], [data-device=xbox], [data-device=playstation]) { cursor: none; }
+h1, h2, h3, h4 { font: 400 1em/1.02 var(--head); letter-spacing: .015em; text-wrap: balance; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; touch-action: manipulation; }
+button:focus { outline: none; }
+b { font-weight: 800; } small { font-size: .84em; color: var(--dim); } img { display: block; max-width: 100%; } ol, ul { padding: 0; list-style: none; }
+.stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.no-gl .stage { background: #111 center/cover; }
+.glyph { display: inline-block; height: 1.35em; vertical-align: middle; } .glyph svg { height: 100%; display: block; } .glyph text { font-family: var(--body); }
+.gem { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; } .gem svg, .heart svg, .mark svg, .lock svg { width: 100%; height: 100%; display: block; }
+.heart { display: inline-block; width: .82em; height: .82em; color: var(--red); } .heart.gone { color: #37312a; }
+.mark { display: inline-block; width: 1em; height: 1em; }
+
+.layer { position: absolute; inset: 0; padding: var(--pad-t) var(--pad-r) var(--pad-b) var(--pad-l); animation: come .32s var(--snap) both; }
+.layer.leaving { animation: leave .26s ease-in both; pointer-events: none; }
+@keyframes come { from { opacity: 0; } }
+/* pages and panels are cut into the picture, like strokes of a gouge */
+@keyframes carve { from { -webkit-mask: url('/carve.svg') 100% 0 / 250% 100% no-repeat; mask: url('/carve.svg') 100% 0 / 250% 100% no-repeat; } to { -webkit-mask: url('/carve.svg') 0 0 / 250% 100% no-repeat; mask: url('/carve.svg') 0 0 / 250% 100% no-repeat; } }
+@keyframes cutin { from { opacity: 0; transform: translateX(-1.4rem); clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 110% 0, 110% 100%, 0 100%); } }
+.layer.page, .layer.pause-menu { animation: carve .42s cubic-bezier(.3, .1, .3, 1) both; } .layer.page.leaving, .layer.pause-menu.leaving { animation: leave .2s ease-in both; }
+.layer.page > header, .layer.pause-menu > h2 { animation: cutin .34s .1s var(--snap) backwards; } .pause-menu .item { animation: cutin .3s var(--snap) backwards; } .pause-menu .item:nth-child(1) { animation-delay: .16s; } .pause-menu .item:nth-child(2) { animation-delay: .2s; } .pause-menu .item:nth-child(3) { animation-delay: .24s; } .pause-menu .item:nth-child(4) { animation-delay: .28s; } .pause-menu .item:nth-child(5) { animation-delay: .32s; } @keyframes leave { to { opacity: 0; } }
+.still *, .still *::before, .still *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
+
+/* button hints: only for people holding a controller, keyboard or remote */
+.prompts { position: absolute; left: var(--pad-l); right: var(--pad-r); bottom: var(--pad-b); display: flex; gap: 1.4rem; justify-content: flex-end; font-size: .95rem; color: var(--dim); }
+.prompt { display: inline-flex; align-items: center; gap: .45rem; } .prompt:empty { display: none; } button.prompt:hover { color: var(--bone); }
+[data-device=touch] .prompts { justify-content: flex-start; } [data-device=touch] span.prompt, [data-device=touch] .prompt .glyph { display: none; }
+[data-device=touch] button.prompt { min-height: 2.75rem; padding: 0 1.1rem; color: var(--bone); font: 1.1rem/1 var(--head); background: #1b1f1ce6; clip-path: polygon(0 6%, 98.5% 0, 100% 95%, 1.5% 100%); } [data-device=touch] button.prompt:active { background: var(--amber); color: var(--ink); }
+
+/* dice */
+.die { --s: 3.6em; width: var(--s); height: var(--s); perspective: 16em; } .cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.side { position: absolute; inset: 0; backface-visibility: hidden; transition: filter .14s; } .landed .side:not(.up) { filter: brightness(.55) sepia(.2); } .landed .cube { }
+.die { position: relative; } .die::before { content: ''; position: absolute; left: -45%; right: -45%; bottom: -34%; height: 62%; border-radius: 50%; background: radial-gradient(closest-side, transparent 52%, #b3aa9288 62%, transparent 78%); opacity: 0; } .die.landed::before { animation: dust .55s ease-out; } @keyframes dust { from { opacity: .9; transform: scale(.45); } to { opacity: 0; transform: scale(1.35); } } .die.landed { animation: thud .22s ease-out; } @keyframes thud { 30% { transform: translateY(.16em) scale(1.05, .93); } } .side svg { width: 100%; height: 100%; display: block; } .side::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 .5em #0006; }
+.s1 { transform: translateZ(1.8em); } .s2 { transform: rotateY(90deg) translateZ(1.8em); } .s3 { transform: rotateX(90deg) translateZ(1.8em); } .s4 { transform: rotateX(-90deg) translateZ(1.8em); } .s5 { transform: rotateY(-90deg) translateZ(1.8em); } .s6 { transform: rotateY(180deg) translateZ(1.8em); }
+.odds { display: inline-flex; gap: .22em; } .odds i { width: 1.35em; height: 1.35em; opacity: .26; } .odds svg { width: 100%; height: 100%; display: block; } .odds .on { opacity: 1; } .odds .good { filter: drop-shadow(0 0 .3em var(--amber)); box-shadow: 0 .2em 0 var(--amber); } .odds .bad { box-shadow: 0 .2em 0 var(--red); }
+.good { color: var(--amber); font-style: normal; font-weight: 800; } .bad { color: #e2806b; font-style: normal; font-weight: 800; }
+
+/* relic cards */
+.relic-card { --w: 15rem; width: var(--w); aspect-ratio: 970/1292; position: relative; background: center/100% 100%; color: #14100c; font-size: calc(var(--w) / 15); }
+.relic-card { clip-path: inset(4.5% 8.3%); } .relic-card b { position: absolute; left: 14.5%; right: 14.5%; top: 8.9%; height: 5.2%; display: grid; place-items: center; font: 400 1.02em/1 var(--head); white-space: nowrap; }
+.relic-card figcaption { position: absolute; left: 18.5%; right: 18.5%; top: 64.5%; height: 19.5%; display: flex; flex-direction: column; justify-content: center; gap: .3em; font: 700 .74em/1.12 var(--body); } .relic-card figcaption { font-size: .68em; text-wrap: balance; } .relic-card small { color: #51483a; font-weight: 500; font-size: .94em; }
