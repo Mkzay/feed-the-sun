@@ -21,8 +21,8 @@
 
 | Step | What | Where |
 |---|---|---|
-| **1. Ring 1** *(now, nearly done)* | Finds, small jobs, teamwork, a guided first night, less on a phone | A |
-| **2. The Market and campaigns** | Saved games, what gems are for, the guild hall, losing heroes for good | B |
+| **1. Ring 1** *(built. You play it next)* | Finds, small jobs, teamwork, a guided first night, less on a phone | A |
+| **2. The Market and campaigns** *(next)* | Saved games, what gems are for, the guild hall, losing heroes for good | B |
 | **3. Multiplayer** | Friends in one room, then far away. Built for today's three heroes, and the others join later | E |
 | **4. Gods and heroes** | Six more shrines and six more heroes, nine of each | C |
 | **5. Test it all together** | Every crew, every god, real phones and a real TV | D |
@@ -105,7 +105,7 @@
 
 ## D. Test it all together
 
-- [ ] Every crew through Rings 1, 2 and 3, with every god and hero, and the numbers balanced again · Build · medium
+- [ ] Every crew through the Market and Ring 1, with all nine gods and heroes, alone and with friends, and the numbers balanced again. Rings 2 and 3 get the same test when they are built · Build · medium
 - [ ] A real iPhone, a real Android phone and a real TV · small
 - [ ] Five people who have never seen it play it, and we watch · medium
 
