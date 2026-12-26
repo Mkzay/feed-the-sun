@@ -62,7 +62,7 @@ export const MORNING: [number, string, string][] = [
   [-99, 'There is no morning.', 'There is no morning.'],
 ];
 export const RELICS: Record<RelicId, { name: string; art: string; match: string; other: string }> = {
-  S: { name: 'Famine Spoon', art: 'card-famine-spoon', match: 'Heals the Ravener by 1 after every win.', other: 'Heals its finder by 1.' },
+  S: { name: 'Famine Spoon', art: 'card-famine-spoon', match: 'Heals the Ravener by 1 after every win.', other: 'Heals anyone else by 1 after their first win each night.' },
   G: { name: "Plague Doctor's Glove", art: 'card-plague-doctors-glove', match: 'Once a round, the Bearer can give 2 wounds to an enemy. The enemy dies.', other: 'Heals its finder by 1.' },
   P: { name: "Marrow's Blank Page", art: 'card-marrows-blank-page', match: 'If the Lacuna finds it, one hero takes back what they sold to a god.', other: 'Does nothing in the ruins, but a god will pay well for it.' },
 };

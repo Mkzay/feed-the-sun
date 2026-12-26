@@ -28,6 +28,12 @@ export const LINKS: Link[] = [
   ...walk(3, [[0, 1], [1, 2], [2, 3], [3, 4]]),
 ];
 export const NEXT: Record<string, string[]> = Object.fromEntries(SPOTS.map(s => [s.id, LINKS.flatMap(l => l.a === s.id ? [l.b] : l.b === s.id ? [l.a] : [])]));
+/** Ring 1's shortcuts. Each is opened once, from its far side, and then stays open for that game. Clues about how far the key is never count them. */
+export type WayId = 'canal' | 'stage' | 'watch';
+export const WAYS: Record<WayId, { near: string; far: string }> = { canal: { near: '1:5', far: '1:9' }, stage: { near: '1:22', far: '1:11' }, watch: { near: MARKET, far: '1:24' } };
+export const WAY_IDS = Object.keys(WAYS) as WayId[];
+/** Every place one step away, counting the shortcuts that are open. */
+export const nextTo = (id: string, ways: readonly WayId[] = []): string[] => ways.length ? [...NEXT[id], ...ways.flatMap(w => WAYS[w].near === id ? [WAYS[w].far] : WAYS[w].far === id ? [WAYS[w].near] : [])] : NEXT[id];
 export const ringOf = (id: string): Ring => SPOT[id].ring;
 export const inRing = (depth: number) => SPOTS.filter(s => s.ring === depth);
 
@@ -40,32 +46,33 @@ export const LENGTH: Record<string, number> = {
   '1:16>1:12': 115, '1:14>1:12': 102, '1:24>1:25': 132, '1:12>1:15': 116, '1:12>1:7': 92, '1:15>1:7': 112, '1:15>1:25': 67, '1:15>1:11': 112, '1:7>1:11': 132,
   '1:21>1:25': 254, '1:16>1:15': 170, '2:0>2:1': 103, '2:1>2:2': 158, '2:2>2:3': 185, '2:2>2:4': 366, '2:3>2:4': 237, '3:0>3:1': 112, '3:1>3:2': 191,
   '3:2>3:3': 121, '3:3>3:4': 144,
+  '1:5>1:9': 290, '1:22>1:11': 281, 'M>1:24': 297,
 };
 const long = (a: string, b: string) => LENGTH[`${a}>${b}`] ?? LENGTH[`${b}>${a}`] ?? 100;
 /**
  * The best walk from one place to another: fewest actions first, then the shortest road. One action walks `stride` places.
  * `shut` places can be the end of a walk but never the middle.
  */
-export function pathTo(from: string, to: string, shut: (id: string) => boolean = () => false, open: (id: string) => boolean = () => true, stride = 1): string[] | null {
+export function pathTo(from: string, to: string, shut: (id: string) => boolean = () => false, open: (id: string) => boolean = () => true, stride = 1, ways: readonly WayId[] = []): string[] | null {
   if (from === to) return [];
   type Way = { len: number; path: string[] }; let line = new Map<string, Way>([[from, { len: 0, path: [] }]]), best: Way | null = null, last = SPOTS.length;
   const seen = new Set([from]);
   for (let n = 1; n <= last && line.size; n++) {
     const then = new Map<string, Way>(); let fresh = false;
-    for (const [at, way] of line) { if (at === to || (at !== from && shut(at))) continue; for (const x of NEXT[at]) { if (!open(x) || x === from) continue; const len = way.len + long(at, x), had = then.get(x); if (!had || len < had.len) then.set(x, { len, path: [...way.path, x] }); if (!seen.has(x)) { seen.add(x); fresh = true; } } }
+    for (const [at, way] of line) { if (at === to || (at !== from && shut(at))) continue; for (const x of nextTo(at, ways)) { if (!open(x) || x === from) continue; const len = way.len + long(at, x), had = then.get(x); if (!had || len < had.len) then.set(x, { len, path: [...way.path, x] }); if (!seen.has(x)) { seen.add(x); fresh = true; } } }
     const here = then.get(to); if (here && (!best || here.len < best.len)) { if (!best) last = Math.ceil(n / stride) * stride; best = here; }
     if (!best && !fresh) return null; line = then;
   }
   return best && best.path;
 }
 /** Everywhere within this many steps. */
-export function reach(from: string, max: number, shut: (id: string) => boolean, open: (id: string) => boolean): string[] {
+export function reach(from: string, max: number, shut: (id: string) => boolean, open: (id: string) => boolean, ways: readonly WayId[] = []): string[] {
   const seen = new Set([from]); let line = [from];
-  for (let n = 0; n < max && line.length; n++) line = line.flatMap(at => at !== from && shut(at) ? [] : NEXT[at].filter(x => !seen.has(x) && open(x) && seen.add(x)));
+  for (let n = 0; n < max && line.length; n++) line = line.flatMap(at => at !== from && shut(at) ? [] : nextTo(at, ways).filter(x => !seen.has(x) && open(x) && seen.add(x)));
   seen.delete(from); return [...seen];
 }
 const far: Record<string, number> = {};
 /** How many steps apart two places are. */
-export const steps = (a: string, b: string) => far[a + b] ??= pathTo(a, b)?.length ?? 99;
+export const steps = (a: string, b: string, ways: readonly WayId[] = []) => far[a + b + ways.join()] ??= pathTo(a, b, undefined, undefined, 1, ways)?.length ?? 99;
 /** Where the sea throws a hero: the closest place on the terrace above. */
 export function inward(id: string): string { const r = ringOf(id); return r <= 1 ? MARKET : inRing(r - 1).sort((a, b) => steps(id, a.id) - steps(id, b.id))[0].id; }

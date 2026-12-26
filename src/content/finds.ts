@@ -1,0 +1,15 @@
+import { FINDS, type PersonId } from '../engine/board.ts';
+import type { WayId } from '../engine/board-map.ts';
+/** The people who never left Ring 1. `home` is what you see from afar, `says` is how they greet you, `offer` is the trade, `done` is what they say once it is made, and `after` is what the Baker says when the line at the gate has gone home. */
+export const PERSON: Record<PersonId, { name: string; home: string; says: string; offer: string; done: string; after?: string }> = {
+  lamplighter: { name: 'The Lamplighter', home: 'One lantern is lit. Somebody is out here tonight.', says: '“I light them every evening. Somebody might be walking home.”', offer: 'They know every street. They have time for one question.', done: '“Mind the step. I’ll leave this one lit.”' },
+  baker: { name: 'The Baker', home: 'The oven is lit. Somebody is baking.', says: '“I still bake for the queue. They were always so polite about waiting.”', offer: `Eat a warm loaf to heal ${FINDS.loaf.heals}. Or save it: something at the gate has been hungry for years, and one loaf answers for everyone.`, done: '“Eat it while it’s warm. Or give it to somebody who needs it more.”', after: '“I put the bread out this morning, and nobody was waiting. I think that’s good news.”' },
+  porter: { name: 'The Porter', home: 'A lamp swings on the dock. Somebody is waiting for travellers.', says: '“Bags, traveller? I’ve carried heavier, and farther.”', offer: `Hand over up to ${FINDS.porter.most} gems. They keep ${FINDS.porter.keeps}, and take the rest home now. Those are safe, even if you fall.`, done: '“They’ll be home before you are.”' },
+};
+/** The three shortcuts. `name` follows "Open", `shut` is what you see before it is open, and `joins` is what it changes. */
+export const WAY: Record<WayId, { name: string; shut: string; tells: string; opens: string; joins: string }> = {
+  canal: { name: 'the canal steps', shut: 'A rusted gate hides some steps, down to the old canal path.', tells: '“There are steps by the canal. The gate only opens from the Leaning Bell.”', opens: 'The rust gives, and the steps are clear.', joins: 'The Leaning Bell and the Broken Bridge are 1 place apart now.' },
+  stage: { name: 'the way under the stage', shut: 'A trapdoor in the flowerbeds. It is bolted on this side.', tells: '“The actors had their own way out. It comes up in the Dry Garden.”', opens: 'The bolt slides back. There is still music at the other end.', joins: 'The Dry Garden and the Theatre are 1 place apart now.' },
+  watch: { name: 'the watch door', shut: 'A small door in the wall, with a bar across it.', tells: '“The night watch had a door behind the Clockmaker’s. It goes straight to the city wall.”', opens: 'You lift the bar. The door swings open without a sound.', joins: 'The Clockmaker’s and the city are 1 place apart now.' },
+};
+export const SPOON = { shut: 'A spoon with teeth lies beside a clean plate.', tells: (place: string) => `“A spoon with teeth? Somebody laid a place with it, at ${place}. They haven’t come back.”`, takes: 'You pick up the spoon. A chair scrapes back.', back: 'The Famine Spoon is back on a table, somewhere in Ring 1.' };

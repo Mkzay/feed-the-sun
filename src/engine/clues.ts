@@ -34,6 +34,14 @@ export const CLUES: Record<string, string[]> = {
 export const HIDING = inRing(1).map(s => s.id).filter(id => id !== '1:1' && id !== '1:4');
 /** Small jobs that take somebody's belongings from one place to another. What they are is in content/clues.ts. */
 export const ERRANDS: [from: string, to: string][] = [['1:6', '1:2'], ['1:26', '1:18'], ['1:3', '1:8'], ['1:16', '1:15'], ['1:24', '1:12'], ['1:22', '1:23'], ['1:9', '1:0'], ['1:25', '1:7']];
+/** Somebody hiding, who has to be led back to the city's wall. */
+export const RESCUES = on(14, 13, 20, 16, 22);
+/** A trail to follow. Each stop shows where the next one is. */
+export const TRAILS = [on(0, 13, 17), on(23, 25, 11), on(5, 20, 22), on(3, 8, 19), on(24, 15, 14)];
+/** Two people calling for help at once, far apart. There is only time for one. */
+export const CALLS = [on(13, 23), on(21, 9), on(15, 18), on(7, 2)];
 /** Which places wake which enemy. Every other place in Ring 1 wakes the Unnamed. People ate or gathered at the first list, and worked or waited at the second. */
 export const GUESTS = on(2, 5, 10, 13, 18, 19, 20, 22, 23, 25, 26);
+/** Tables still laid for dinner. The Famine Spoon lies on one of them. */
+export const TABLES = on(10, 18, 2);
 export const TURNED = on(3, 6, 7, 8, 12, 14, 16, 24);

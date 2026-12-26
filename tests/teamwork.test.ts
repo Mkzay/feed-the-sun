@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BOARD, bonus, callable, coming, enemyAt, givable, hero, legal, mend, threeNights, oddsAt, partners, play, prize, watcher, type BAction, type BState } from '../src/engine/board.ts';
+import { BOARD, bonus, callable, coming, enemyAt, givable, hero, legal, mend, moment, opening, threeNights, oddsAt, partners, play, prize, watcher, type BAction, type BState } from '../src/engine/board.ts';
 import { MARKET, SPOTS, ringOf, steps } from '../src/engine/board-map.ts';
 import type { HeroId } from '../src/engine/types.ts';
 /** Everyone out on Ring 1, each at a chosen place. */
@@ -30,6 +30,12 @@ test('a miss sets up the next friend, and it is over when the round ends', () =>
 });
 test('a guard takes the hit for the others, and it hurts less', () => {
   for (const [k, ring, lost] of [['R', 1, 0], ['R', 2, 1], ['B', 2, 0], ['B', 3, 1]] as [HeroId, number, number][]) { const at = `${ring}:1`, s = out({ [k]: at, L: at }); s.open = 3; s.awake = [at]; for (const q of s.crew) hero(s, q).gems = 3; hero(s, k).hp = 4; const g = play(s, { type: 'guard', hero: k }).state, said = coming(g).find(x => x.type === 'strike'); assert.ok(said?.type === 'strike' && said.hero === k && said.wounds === lost, k + ring); let e = play(g, { type: 'endRound' }).state; if (e.phase === 'pain') e = play(e, { type: 'skipPain' }).state; assert.equal(hero(e, 'L').hp, 6); assert.equal(hero(e, k).hp, 4 - lost); assert.equal(hero(e, k).guard, false); }
+});
+test('a hit on a guard leaves the enemy off balance for the next round, but not for the guard', () => { const s = out({ R: '1:5', B: '1:5' }); s.awake = ['1:5']; const n = play(play(s, { type: 'guard', hero: 'B' }).state, { type: 'endRound' }).state; assert.ok(enemyAt(n, '1:5')); assert.equal(opening(n, 'R'), BOARD.team.offBest); assert.equal(opening(n, 'B'), 0); const plain = play(s, { type: 'endRound' }).state; assert.equal(opening(plain, 'R'), 0); });
+test('the game points out a good moment to call or to guard, and only then', () => {
+  const s = out({ R: '1:5', B: '1:5' }); s.awake = []; assert.equal(moment(s, 'R'), null); s.awake = ['1:4']; const m = moment(s, 'R'); assert.ok(m?.move === 'call' && m.why === 'pair' && m.friend === 'B'); assert.ok(has(s, { type: 'call', hero: 'R', spot: m.spot })); hero(s, 'B').actions = 0; assert.equal(moment(s, 'R'), null);
+  const g = out({ R: '1:5', B: '1:5' }); g.awake = ['1:5']; assert.equal(moment(g, 'B'), null); hero(g, 'R').actions = 0; Object.assign(hero(g, 'R'), { hp: 1, max: 9 }); Object.assign(hero(g, 'B'), { actions: 1, hp: 1 }); assert.equal(moment(g, 'B'), null);
+  const alone_ = out({ R: '1:5' }); alone_.awake = ['1:4']; assert.equal(moment(alone_, 'R'), null);
 });
 test('walking away ends the guard, and nobody guards an empty place', () => { const s = out({ R: '1:5', B: '1:5' }); assert.ok(!has(s, { type: 'guard' })); s.awake = ['1:5']; const g = play(s, { type: 'guard', hero: 'R' }).state; assert.equal(hero(play(g, { type: 'walk', hero: 'R', to: away('1:5', 1) }).state, 'R').guard, false); });
 test('a friend here or on the next place keeps watch', () => { const at = '1:5', s = out({ R: at, L: away(at, 1) }); s.kinds[at] = 'risky'; assert.equal(watcher(s, 'R'), 'L'); assert.equal(oddsAt(s, at, 'R').enemy, 2); hero(s, 'L').at = away(at, 2); assert.equal(oddsAt(s, at, 'R').enemy, 3); hero(s, 'L').at = at; hero(s, 'R').sold.push('L'); assert.equal(oddsAt(s, at, 'R').enemy, 3, 'not a friend you sold'); });

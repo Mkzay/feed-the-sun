@@ -75,6 +75,11 @@ export const HINT = {
   key: { text: 'You know what the key looks like now. Search the places that glow. It is in one of them.', glow: '.bd-pin.maybe' },
   boss: { text: 'You have the key, and something is waiting at the gate. Go tonight, or rest and go when everyone is strong.', glow: '.bd-quest' },
   jobs: { text: 'These are small jobs. You can skip them, but each one pays.', glow: '.bd-tasks ul' },
+  folk: { text: 'A window is lit. Somebody still lives out here, and tonight they are home. Visit them if you like.', glow: '.bd-pin:has([data-kind=person])' },
+  meet: { text: 'You found somebody. Talking to them is free.', glow: '[data-key=meet]' },
+  glint: { text: 'You saw something out there. It is marked with a star, and it will wait for you.', glow: '.bd-pin:has([data-kind=glint])' },
+  open: { text: 'This shortcut only opens from here. It costs 1 action, and stays open for good. Enemies can use it too.', glow: '[data-key=open]' },
+  spoon: { text: 'You can take the spoon, but somebody will want it back. Be ready to fight, or walk on.', glow: '[data-key=take]' },
   gate: { text: 'The gate is open. More gems wait out there, and worse things too. It tells you if you are strong enough.', glow: '.bd-pin.gate' },
   sea: { text: 'The dark can come in from now on. It takes the outermost ring first, and every gem carried there. It can’t take a ring the sun is lighting.', glow: '.bd-round' },
   dig: { text: 'You can dig here once for more gems. It wakes things more easily, and what you wake carries nothing.', glow: '[data-key=dig]' },
@@ -82,13 +87,16 @@ export const HINT = {
   gem: { text: 'Out of actions? Once a round, each hero can burn a gem they carry for 1 more. The sun won’t get that gem.', glow: '[data-key=spend]' },
   help: { text: `Each friend standing beside you adds ${BOARD.help} to your fight roll. If one of you misses, the next one hits harder.`, glow: '' },
   call: { text: 'A friend is in trouble. Call the enemy over to you, and it leaves them alone.', glow: '[data-key=call]' },
+  lure: { text: 'Your friend is ready. Call that enemy over, and fight it together. It arrives off balance, so they hit it harder.', glow: '[data-key=call]' },
+  taunt: { text: 'You’re hurt, but you can still help. Call out from here, and the next friend to fight hits harder.', glow: '[data-key=call]' },
+  guard: { text: 'One of you is about to be hit. Stand guard with your last action. It hurts less, and next round a friend hits it harder.', glow: '[data-key=guard]' },
   trade: { text: 'You’re standing together, so you can pass gems and relics for free.', glow: '[data-key=trade]' },
 } as const;
 /** What a hero gives up when they forget their own past. */
 export const POWER: Record<'R' | 'B' | 'L', string> = { R: 'Lose Never Full: eating a gem to win a lost fight', B: 'Lose Shared Breath: rolling a lost fight again', L: 'Lose Forget Me: slipping away from an enemy' };
 export type HintId = keyof typeof HINT;
 /** How each task reads in the list. `n` is how many are needed. */
-export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', errand: () => 'Bring someone’s belongings home', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places` };
+export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', errand: () => 'Bring someone’s belongings home', rescue: () => 'Lead somebody home', trail: () => 'Follow a trail', choose: () => 'Help one of two people', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places` };
 /** What a place sounds like when you point at it. */
 export const VOICE: Record<string, string> = Object.fromEntries(['water', 'creak', 'creak', 'creak', 'fire', 'stone', 'tick', 'creak', 'water', 'toll', 'creak', 'wind', 'stone', 'wind', 'glass', 'water', 'page', 'gull', 'gull', 'water', 'creak', 'creak', 'wind', 'water', 'tick', 'glass', 'fire'].map((v, i) => [`1:${i}`, v]).concat(['stone', 'page', 'wind', 'creak', 'wind'].map((v, i) => [`2:${i}`, v]), ['wind', 'stone', 'fire', 'creak', 'wind'].map((v, i) => [`3:${i}`, v])));
 /** The narrator's opening, one line for each picture. Not recorded yet. */

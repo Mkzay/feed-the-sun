@@ -19,7 +19,7 @@ The screen shows one goal at a time.
 | | One hero | Two | Three |
 |---|---|---|---|
 | Roll needed for a hit | 4 | 6 | 6 |
-| Hits needed, in one night | 4 | 6 | 13 |
+| Hits needed, in one night | 4 | 7 | 14 |
 | Health it takes from one hero beside it, every round | 1 | 1 | 2 |
 
 - Every hit sends somebody in the queue home, and the picture shows it.
@@ -31,13 +31,32 @@ The screen shows one goal at a time.
 
 **4. Go through the gate.** It stays open for good. Everyone who made it home that night can take a step on their path. When the sun lights Ring 1, a night can start at the open gate. You can go on into Ring 2, or end the story any morning.
 
-**Small jobs.** Ring 1 offers two each night, and you can skip them.
+**Small jobs.** Ring 1 offers two different ones each night, out of six. The same job never comes two nights running, and you can skip them.
 
 | Job | What it pays |
 |---|---|
 | Light the Great Lighthouse with a gem | Enemies wake 1 less often in Ring 1 tonight |
 | Beat 1 or 2 enemies | Everyone adds 1 to fight rolls tonight |
 | Carry somebody's belongings home | A clue, or 2 gems once the key is found |
+| **Lead somebody home.** They walk with you, 1 place for each action. If you fall, they run back and hide | 2 gems, straight to the city |
+| **Follow a trail.** Each stop shows you the next | 2 gems at the last stop |
+| **Choose who to help.** Two people call, and there is time for one | One knows a clue. The other heals everyone 2. Whoever you leave is Turned Away when you next find them |
+
+### What else is out there
+
+You can skip all of this too.
+
+**The Famine Spoon** lies on one of three tables, a new one each game. When you stand close, it glints. Taking it always wakes a Hollow Guest. Keep it to heal 1 after a win (the Ravener after every win, anyone else once a night), give it to Vessa for one gift with no other price, or pay 1 debt with it.
+
+**One person is out each night,** at a lit window. When the sun doesn't light Ring 1, nobody is.
+
+| Who | What they offer |
+|---|---|
+| **The Lamplighter**, always on the first night | 1 action: they mark a shortcut or the Spoon on your map |
+| **The Baker** | 1 gem for a warm loaf. Eat it to heal 2, or save it for the boss: it answers for everyone, and sends one more home |
+| **The Porter** | Takes up to 4 gems home and keeps 1. The rest are safe even if you fall, and count towards tonight's goal |
+
+**Three shortcuts:** the canal steps, under the stage, and the watch door. Each opens from its far side for 1 action, and stays open for good. Enemies can use them too.
 
 ## The sun
 
@@ -140,9 +159,11 @@ A crew faces tougher enemies than a lone hero: hard to beat alone, fair with a f
 | **Fight side by side** | Free | Each friend on your place adds 2 to your fight roll | |
 | **Call it here** | 1 action | An awake enemy up to 3 places away comes to you, off a friend, and is **off balance** | **Lacuna:** up to 6 places away |
 | **Off balance** | Free | After a call or a miss, the next friend to fight that enemy this round adds 1 | **Ravener:** adds 2 |
-| **Stand guard** | 1 action | When the round ends, the enemy here hits you and nobody else, for 1 less. Walking away ends it | **Bearer:** 2 less |
+| **Stand guard** | 1 action | When the round ends, the enemy here hits you and nobody else, for 1 less. That leaves it off balance for the next round. Walking away ends it | **Bearer:** 2 less |
 | **Keep watch** | Free | With a friend here or on the next place, your search wakes an enemy 1 less often | |
 | **Trade** | Free | On the same place, pass gems and relics. You can also empty a fallen friend's bag | |
+
+When it is a good moment to call or guard, the button turns gold and says why.
 
 **One enemy at a time.** If a search would wake an enemy within 3 places of one that is already awake, it is the same one, and it comes to you. This is also true for a lone hero.
 
@@ -218,41 +239,27 @@ The price is a year, every memory of a crewmate, or, for a hero alone, one of th
 
 ## Fairness
 
-A careful computer player, 120 games for each crew, without buying any gifts. People will take longer. It doesn't avoid the Hollow Guest or go back for its gems.
+A computer player, 150 games for each crew. The number is how often it opens the gate.
 
-| Crew | Beats the boss on the first try | Opens the gate in the end | Nights it takes |
-|---|---|---|---|
-| Ravener alone | 52% | 78% | 2.3 to 2.8, for every crew |
-| Bearer alone | 57% | 77% | |
-| Lacuna alone | 37% | 73% | |
-| Ravener and Bearer | 48% | 71% | |
-| Ravener and Lacuna | 50% | 78% | |
-| Bearer and Lacuna | 73% | 88% | |
-| All three | 64% | 78% | |
-
-It has the key by the end of night 2 in 99 to 100% of games.
-
-Check again with `node tools/playtest/chapter-odds.ts RB 120 none`.
-
-**With the three hard choices,** 200 games for each crew:
-
-| Crew | Never uses them | Uses them sensibly |
+| Crew | Ignores jobs, finds, calls, guards and hard choices | Uses them well |
 |---|---|---|
-| Ravener alone | 79% | 88% |
-| Bearer alone | 81% | 93% |
-| Lacuna alone | 72% | 80% |
-| Ravener and Bearer | 73% | 78% |
-| Ravener and Lacuna | 78% | 89% |
-| Bearer and Lacuna | 89% | 89% |
-| All three | 82% | 83% |
+| Ravener alone | 87% | 87% |
+| Bearer alone | 85% | 91% |
+| Lacuna alone | 80% | 95% |
+| Ravener and Bearer | 71% | 99% |
+| Ravener and Lacuna | 77% | 99% |
+| Bearer and Lacuna | 75% | 99% |
+| All three | 73% | 97% |
 
-A gap of up to about 8 can be luck. Doing the same thing every time is much worse: burning a gem every round opens the gate in only 40% of games for the Ravener alone, and 8% for all three. Listening every time gives the Ravener 53%.
+It takes 2.3 to 3 nights. A gap of up to about 8 can be luck.
 
-Check again with `node tools/playtest/moves-odds.ts 200 "RB never never never" "RB wise wise wise"`. The three words are how to use digging, listening and burning gems.
+Check again with `node tools/playtest/finds-odds.ts 150 "RB keep wise wise jobs=near,call=wise,guard=wise" "RB never never never call=never,guard=never"`.
 
 **Known limits**
-- The Bearer and the Lacuna are the easiest pair.
-- The computer uses clues perfectly, so a person will need more nights to find the key.
+- The computer uses clues perfectly and never forgets a move, so a person will do worse and need more nights.
+- The Ravener alone gains nothing from the new things.
+- If people find a crew too easy, make the boss tougher first: `CHAPTER.boss` in `src/engine/board.ts`.
+- Doing the same thing every time is much worse. Burning a gem every round opened the gate in only 40% of games for the Ravener alone, and 8% for all three (measured before the finds were added).
 
 ## Older saved games
 
