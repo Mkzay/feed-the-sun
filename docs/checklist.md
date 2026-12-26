@@ -26,15 +26,16 @@
 
 *26 December. Someone new could not see how many moves they had, when they ran out, or what to do next.*
 
-- [ ] **Show the moves left, in words and large.** Today they are three small diamonds with no label · Build · small
-- [ ] **Say it when a hero runs out**, and point at the one thing to do next: choose the next hero, or end the round · Build · small
-- [ ] **Always answer "what now?"** One clear goal on screen, never a list to work out · Build · medium
+- [x] **Show the moves left, in words and large.** "2 actions left" now sits just above the buttons
+- [x] **Say it when a hero runs out**, and point at the one thing to do next: choose the next hero, or end the round
+- [x] **Always answer "what now?"** One line under the actions left says what this hero can do
+- [ ] One clear goal for the whole night, not a list to work out. Goes with the new gates in 0.5 · Build · medium
 - [ ] Watch someone new play without helping them, then fix what stops them · small
 
 ### Walking looks wrong
 
-- [ ] **Heroes take the long way round.** The game picks the road with the fewest stops, not the shortest one. On Ring 1, 47 of the 351 possible walks are longer than they need to be. Toymaker's to the Leaning Bell is almost three times too long · Build · small
-- [ ] **Close places with no road between them.** The Stranded Boat and the Old Docks are almost neighbours, but the walk is four stops. Add the missing roads, then check every pair · Build · medium
+- [x] **Heroes take the long way round.** They now take the shortest road that costs no extra actions, in one smooth line, at one steady pace
+- [x] **Close places with no road between them.** Five new roads: down the main street, over the docks bridge, and behind the Cistern. Every pair on Ring 1 was checked. Some close places still need a bridge, because there is a canal between them
 
 ## 0.5 Exploring, and earning each gate
 
@@ -48,7 +49,7 @@
 - [ ] **Once open, a gate stays open for good** · Build · small
 - [ ] **The dark still comes.** It can cover any ring outside the light, even one whose gate you have opened · Build · small
 - [ ] **Each ring is bigger, and its secret is harder to find** · Paint and Build · big, with the maps in section 6
-- [ ] **Never tell people to go home.** A full bag means no more gems, not the end of the night. Keep exploring, searching for clues and fighting · Build · small
+- [x] **Never tell people to go home.** The tip and the glowing sign are gone, and a full bag no longer stops you searching
 - [ ] **Tasks that make sense**, and belong to the story of the ring · Decide, then Build · medium
 - [ ] **Reasons to look around** besides gems: clues, relics, people, shortcuts, small stories · Paint and Build · big
 
@@ -59,7 +60,6 @@
 | The key doesn't seem to matter | Any two of the three tasks open the gate, so the key can be skipped. Gems don't open it at all, and the game never says so |
 | The key is too easy | It is always in one of three marked places |
 | The gate isn't really yours | It shuts again the next night, unless the sun lights that ring |
-| "Go home" | The tip appears as soon as you have enough gems. With a full bag you also can't search, except for a task |
 
 **One way it could work** *(my suggestion, not decided)*
 
@@ -186,9 +186,8 @@
 
 ## A good order
 
-1. **Small fixes (0):** walking, moves left, and no more "go home".
-2. **Earning each gate (0.5)**, because it changes what a night is about.
-3. **Friends and campaigns (2)**, once exploring is fun.
-4. **New heroes, gods and monsters (3, 4, 5)**, one complete set at a time.
+1. **Earning each gate (0.5)**, because it changes what a night is about.
+2. **Friends and campaigns (2)**, once exploring is fun.
+3. **New heroes, gods and monsters (3, 4, 5)**, one complete set at a time.
 
 Pictures can be made at any point, alongside the rest.

@@ -17,11 +17,11 @@ const stairs = (a: string, b: string): Link => ({ a, b, kind: 'stairs' });
 export const LINKS: Link[] = [
   stairs(MARKET, '1:4'),
   // the road from the city gate to the outer gate, and what stands beside it
-  ...walk(1, [[4, 0], [4, 5], [4, 23], [0, 5], [5, 3], [3, 20], [3, 21], [20, 21], [20, 1], [21, 1], [21, 22], [22, 1]]),
+  ...walk(1, [[4, 0], [4, 5], [4, 23], [0, 5], [5, 3], [3, 20], [3, 21], [20, 21], [20, 1], [21, 1], [21, 22], [22, 1], [4, 3], [23, 3]]),
   // west, over the canal
-  ...walk(1, [[0, 2], [2, 13], [2, 9], [13, 9], [2, 18], [9, 17], [9, 19], [17, 6], [19, 6], [19, 18], [19, 26], [6, 26], [26, 10], [10, 18], [18, 8], [8, 10], [10, 1]]),
+  ...walk(1, [[0, 2], [2, 13], [2, 9], [13, 9], [2, 18], [9, 17], [9, 19], [17, 6], [19, 6], [19, 18], [19, 26], [6, 26], [26, 10], [10, 18], [18, 8], [8, 10], [10, 1], [8, 1], [8, 20]]),
   // east, over the canal
-  ...walk(1, [[23, 24], [24, 16], [16, 14], [16, 12], [14, 12], [24, 25], [12, 15], [12, 7], [15, 7], [15, 25], [15, 11], [7, 11], [21, 25]]),
+  ...walk(1, [[23, 24], [24, 16], [16, 14], [16, 12], [14, 12], [24, 25], [12, 15], [12, 7], [15, 7], [15, 25], [15, 11], [7, 11], [21, 25], [16, 15]]),
   stairs('1:1', '2:0'),
   ...walk(2, [[0, 1], [1, 2], [2, 3], [2, 4], [3, 4]]),
   stairs('2:4', '3:0'),
@@ -31,16 +31,32 @@ export const NEXT: Record<string, string[]> = Object.fromEntries(SPOTS.map(s => 
 export const ringOf = (id: string): Ring => SPOT[id].ring;
 export const inRing = (depth: number) => SPOTS.filter(s => s.ring === depth);
 
-/** Shortest walk from one place to another. `shut` places can be the end of a walk but never the middle. */
-export function pathTo(from: string, to: string, shut: (id: string) => boolean = () => false, open: (id: string) => boolean = () => true): string[] | null {
+/** How long each painted road is, in thousandths of the map's width. The test checks these against the picture. */
+export const LENGTH: Record<string, number> = {
+  '1:4>1:0': 77, '1:4>1:5': 98, '1:4>1:23': 122, '1:0>1:5': 40, '1:5>1:3': 135, '1:3>1:20': 71, '1:3>1:21': 63, '1:20>1:21': 38, '1:20>1:1': 39,
+  '1:21>1:1': 84, '1:21>1:22': 104, '1:22>1:1': 137, '1:4>1:3': 162, '1:23>1:3': 129, '1:0>1:2': 59, '1:2>1:13': 167, '1:2>1:9': 191, '1:13>1:9': 119,
+  '1:2>1:18': 110, '1:9>1:17': 140, '1:9>1:19': 68, '1:17>1:6': 208, '1:19>1:6': 70, '1:19>1:18': 121, '1:19>1:26': 161, '1:6>1:26': 118, '1:26>1:10': 117,
+  '1:10>1:18': 48, '1:18>1:8': 63, '1:8>1:10': 68, '1:10>1:1': 161, '1:8>1:1': 192, '1:8>1:20': 232, '1:23>1:24': 119, '1:24>1:16': 91, '1:16>1:14': 56,
+  '1:16>1:12': 115, '1:14>1:12': 102, '1:24>1:25': 132, '1:12>1:15': 116, '1:12>1:7': 92, '1:15>1:7': 112, '1:15>1:25': 67, '1:15>1:11': 112, '1:7>1:11': 132,
+  '1:21>1:25': 254, '1:16>1:15': 170, '2:0>2:1': 103, '2:1>2:2': 158, '2:2>2:3': 185, '2:2>2:4': 366, '2:3>2:4': 237, '3:0>3:1': 112, '3:1>3:2': 191,
+  '3:2>3:3': 121, '3:3>3:4': 144,
+};
+const long = (a: string, b: string) => LENGTH[`${a}>${b}`] ?? LENGTH[`${b}>${a}`] ?? 100;
+/**
+ * The best walk from one place to another: fewest actions first, then the shortest road. One action walks `stride` places.
+ * `shut` places can be the end of a walk but never the middle.
+ */
+export function pathTo(from: string, to: string, shut: (id: string) => boolean = () => false, open: (id: string) => boolean = () => true, stride = 1): string[] | null {
   if (from === to) return [];
-  const came: Record<string, string> = { [from]: '' }; let line = [from];
-  while (line.length) {
-    const then: string[] = [];
-    for (const at of line) { if (at !== from && shut(at)) continue; for (const n of NEXT[at]) if (!(n in came) && open(n)) { came[n] = at; if (n === to) { const out = [n]; for (let p = at; p !== from; p = came[p]) out.unshift(p); return out; } then.push(n); } }
-    line = then;
+  type Way = { len: number; path: string[] }; let line = new Map<string, Way>([[from, { len: 0, path: [] }]]), best: Way | null = null, last = SPOTS.length;
+  const seen = new Set([from]);
+  for (let n = 1; n <= last && line.size; n++) {
+    const then = new Map<string, Way>(); let fresh = false;
+    for (const [at, way] of line) { if (at === to || (at !== from && shut(at))) continue; for (const x of NEXT[at]) { if (!open(x) || x === from) continue; const len = way.len + long(at, x), had = then.get(x); if (!had || len < had.len) then.set(x, { len, path: [...way.path, x] }); if (!seen.has(x)) { seen.add(x); fresh = true; } } }
+    const here = then.get(to); if (here && (!best || here.len < best.len)) { if (!best) last = Math.ceil(n / stride) * stride; best = here; }
+    if (!best && !fresh) return null; line = then;
   }
-  return null;
+  return best && best.path;
 }
 /** Everywhere within this many steps. */
 export function reach(from: string, max: number, shut: (id: string) => boolean, open: (id: string) => boolean): string[] {

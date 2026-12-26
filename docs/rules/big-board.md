@@ -69,7 +69,7 @@ The numbers are set in `src/engine/board.ts`.
 
 ## What one action does
 
-- **Walk** up to 2 places. You can't walk past an awake enemy. Carrying a fallen friend, you walk 1.
+- **Walk** up to 2 places. You can't walk past an awake enemy. Carrying a fallen friend, you walk 1. Heroes always take the way that costs the fewest actions, and the shortest road for that price.
 - **Search.** Roll a die:
 
 | Place | Wakes an enemy | Finds gems |
@@ -79,6 +79,7 @@ The numbers are set in `src/engine/board.ts`.
 | Risky | 1 to 3 | 4 or more, and 1 more gem |
 
   You find as many gems as the ring's number. On Ring 3, a 6 finds a relic.
+  **A full bag never stops you.** You can still search, for tasks, relics or just to look. Any gems you find stay there for later.
 - **Fight.** You need 3, 4 or 5, by ring, and 1 more in a crew. A miss costs 1, 2 or 3 health.
 - **Rest**, once, at the few places that allow it. It heals 2.
 
@@ -158,11 +159,13 @@ A careful computer player, 80 to 150 games for each crew. A person will win less
 
 | Crew | Every hero for themself | Working together | Working together, with a year sold for a gift every night |
 |---|---|---|---|
-| One hero | 66 to 72% | | 71 to 75% |
-| Ravener and Bearer | 58% | 69% | 70% |
-| Ravener and Lacuna | 74% | 82% | 85% |
-| Bearer and Lacuna | 49% | 76% | 64% |
-| All three | 48% | 70% | 68% |
+| One hero | 66 to 77% | | 76 to 83% |
+| Ravener and Bearer | 54% | 65% | 75% |
+| Ravener and Lacuna | 76% | 78% | 88% |
+| Bearer and Lacuna | 60% | 79% | 63% |
+| All three | 47% | 70% | 69% |
+
+*Measured again on 26 December, after the new roads on Ring 1.*
 
 Working together helps every crew. Before rules v5, buying gifts every night cost a crew 18 to 25 points. Now it is about even, except for the Bearer and the Lacuna.
 

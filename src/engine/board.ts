@@ -187,9 +187,11 @@ export const seaNeeds = (s: BState) => Math.max(1, law(s).darkAt - s.round);
 export const oddsAt = (s: BState, id: string, k?: HeroId) => { const kind = s.kinds[id] ?? 'plain', x = BOARD.site[kind], gift = k && hero(s, k).gift, left = s.gems[ringOf(id)] ?? 0, finds = ringOf(id) + x.extra + (gift === 'V2' ? GIFT.find : 0), wakes = kind === 'plain' ? law(s).plain : x.enemy; return { relic: s.relicDeck.length ? law(s).relic[ringOf(id) - 2] ?? 7 : 7, enemy: Math.max(0, wakes - sizeOf(s).hush - (gift === 'A3' ? GIFT.hush : 0) - (k && watcher(s, k, id) ? BOARD.team.watch : 0)), gems: x.gems, finds: left < 0 ? finds : Math.min(left, finds) }; };
 /** A walk within this round: the places on the way, and what it costs. Nobody walks past an enemy. */
 export function route(s: BState, k: HeroId, to: string): { path: string[]; cost: number } | null {
-  const h = hero(s, k), path = to === h.at ? null : pathTo(h.at, to, id => enemyAt(s, id) || id === MARKET, id => ringOf(id) <= floor(s));
+  const h = hero(s, k), path = to === h.at ? null : pathTo(h.at, to, id => enemyAt(s, id) || id === MARKET, id => ringOf(id) <= floor(s), stride(h));
   return path ? { path, cost: Math.ceil(path.length / stride(h)) } : null;
 }
+/** An awake enemy stands on the short way, so this walk goes round it. */
+export function blocked(s: BState, k: HeroId, to: string): boolean { if (!s.awake.length) return false; const h = hero(s, k), r = route(s, k, to), free = pathTo(h.at, to, id => id === MARKET, id => ringOf(id) <= floor(s), stride(h)); return !!free && (!r || r.path.length > free.length); }
 /** An unfinished task that a search here could move on. */
 const sought = (s: BState, id: string) => s.tasks.some(t => t.ring === ringOf(id) && !taskDone(t) && (t.id === 'key' ? t.at.includes(id) : t.id === 'search' && !s.searched.includes(id)));
 export const searchable = (s: BState, id: string) => id !== MARKET && ringOf(id) <= floor(s) && ((s.gems[ringOf(id)] !== 0 && !s.empty.includes(id)) || sought(s, id));
@@ -246,7 +248,7 @@ export function legal(s: BState): BAction[] {
       if (!h.actions) continue;
       if (k === 'B' && h.kindness && !h.back && kindTo(s)) a.push({ type: 'kindness', hero: k });
       if (foe) { a.push({ type: 'fight', hero: k }); if (k === 'B' && h.relics.includes('G') && !s.gloveUsed && h.max - h.hp >= 2) a.push({ type: 'glove', hero: k }); }
-      else if (!h.back && searchable(s, h.at) && (h.gems < carry(s, k) || sought(s, h.at) || oddsAt(s, h.at).relic < 7)) a.push({ type: 'search', hero: k });
+      else if (!h.back && searchable(s, h.at)) a.push({ type: 'search', hero: k });
       if (!foe && !h.back && h.gems && lampHere(s, h.at)) a.push({ type: 'light', hero: k });
       if (!foe && !h.back && h.hp < h.max && s.rests.includes(h.at)) a.push({ type: 'rest', hero: k });
       if (!h.back && h.at !== MARKET) for (const q of s.crew) if (q !== k && down(s, q) && hero(s, q).at === h.at && know(s, k, q) && !s.crew.some(c => hero(s, c).back === q)) a.push({ type: 'lift', hero: k, friend: q });

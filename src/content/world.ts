@@ -38,7 +38,9 @@ export const SQUARE: Record<'wide' | 'tall', Square> = {
 };
 /** The turns each road takes, in the painting's own pixels, so heroes walk along the painted roads and over the bridges. */
 const TURNS: Record<string, [number, number][]> = {
-  '1:4>1:0': [[712, 412], [680, 440]], '1:4>1:5': [[705, 405], [676, 435], [670, 460]], '1:4>1:23': [[830, 420], [880, 446], [925, 466]], '1:0>1:5': [[672, 464]], '1:5>1:3': [[760, 492], [824, 512], [832, 548], [852, 580], [828, 605]],
+  '1:4>1:0': [[712, 412], [680, 440]], '1:4>1:5': [[705, 405], [676, 435], [670, 460]], '1:4>1:23': [[830, 420], [880, 446], [925, 466]], '1:0>1:5': [[672, 464]], '1:5>1:3': [[766, 483], [810, 505], [818, 545], [800, 585]],
+  '1:4>1:3': [[809, 408], [808, 496], [812, 555], [795, 588]], '1:23>1:3': [[913, 498], [850, 520], [815, 560], [795, 588]], '1:8>1:1': [[545, 600], [524, 620], [565, 632], [612, 658], [650, 688], [700, 702]], '1:8>1:20': [[545, 600], [524, 620], [565, 632], [612, 658], [650, 690], [715, 708], [775, 706]],
+  '1:16>1:15': [[1300, 386], [1320, 378], [1352, 379], [1386, 398], [1392, 440], [1385, 490], [1364, 518]],
   '1:3>1:20': [[806, 614], [814, 650]], '1:3>1:21': [[835, 614]], '1:20>1:21': [[826, 674]], '1:20>1:1': [[775, 706]], '1:21>1:1': [[826, 694], [780, 714]], '1:21>1:22': [[854, 704], [900, 728]], '1:22>1:1': [[905, 735], [840, 728], [785, 718]],
   '1:0>1:2': [[602, 455], [576, 440]], '1:2>1:13': [[505, 433], [450, 413], [405, 392], [370, 380], [362, 352], [384, 335]], '1:2>1:9': [[505, 433], [450, 413], [405, 394], [368, 388], [335, 400], [308, 410], [280, 418]], '1:13>1:9': [[384, 335], [362, 352], [370, 380], [350, 392], [330, 402], [292, 414]],
   '1:2>1:18': [[565, 440], [545, 458], [515, 470], [490, 495], [484, 535]], '1:9>1:17': [[215, 425], [168, 402], [172, 350], [215, 322]], '1:17>1:6': [[215, 322], [172, 350], [162, 405], [130, 460], [126, 505], [155, 540]], '1:9>1:19': [[248, 438], [244, 465], [268, 486]], '1:19>1:6': [[264, 508], [232, 545]],
@@ -61,6 +63,27 @@ export function gateRoad(x: string, y: string): { leave: Point[]; arrive: Point[
 export function smooth(p: Point[]): Point[] {
   if (p.length < 3) { const [m, n] = p; return Array.from({ length: 9 }, (_, i) => [m[0] + (n[0] - m[0]) * i / 8, m[1] + (n[1] - m[1]) * i / 8]); }
   const out: Point[] = []; for (let i = 0; i < p.length - 1; i++) { const q0 = p[Math.max(0, i - 1)], q1 = p[i], q2 = p[i + 1], q3 = p[Math.min(p.length - 1, i + 2)]; for (let j = 0; j < 8; j++) { const t = j / 8, f = (k: 0 | 1) => .5 * (2 * q1[k] + (q2[k] - q0[k]) * t + (2 * q0[k] - 5 * q1[k] + 4 * q2[k] - q3[k]) * t * t + (3 * q1[k] - q0[k] - 3 * q2[k] + q3[k]) * t * t * t); out.push([f(0), f(1)]); } } out.push(p[p.length - 1]); return out;
+}
+/** How long a line looks on a wide screen. */
+export const span = (p: Point, q: Point) => Math.hypot(p[0] - q[0], (p[1] - q[1]) * .5625);
+export const lengthOf = (pts: Point[]) => pts.slice(1).reduce((n, p, i) => n + span(p, pts[i]), 0);
+/** The same line with its points evenly spaced, so a hero keeps one steady pace. */
+function even(pts: Point[], gap = .004): Point[] {
+  const all = lengthOf(pts), n = Math.max(2, Math.ceil(all / gap)), out: Point[] = [pts[0]]; let i = 0, gone = 0;
+  for (let k = 1; k < n; k++) { const want = all * k / n; while (i < pts.length - 2 && gone + span(pts[i], pts[i + 1]) < want) gone += span(pts[i], pts[++i]); const u = Math.min(1, (want - gone) / (span(pts[i], pts[i + 1]) || 1)); out.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u]); }
+  out.push(pts[pts.length - 1]); return out;
+}
+/** Nobody walks up to every door they pass. Wherever the line comes back close to itself, the loop is cut out. Narrower than any canal. */
+function direct(pts: Point[], close = .013): Point[] {
+  const p = even(pts), out: Point[] = []; for (let i = 0; i < p.length; i++) { out.push(p[i]); for (let j = p.length - 1; j > i + 4; j--) if (span(p[i], p[j]) < close && (j - i) * .004 > close * 2) { i = j - 1; break; } }
+  let q = even(out); for (let n = 0; n < 4; n++) q = q.map((c, i) => i && i < q.length - 1 ? [(q[i - 1][0] + 2 * c[0] + q[i + 1][0]) / 4, (q[i - 1][1] + 2 * c[1] + q[i + 1][1]) / 4] : c); return q;
+}
+/** A whole walk as one smooth line on each map it crosses. */
+export function journey(from: string, path: string[]): { on: Ring; pts: Point[] }[] {
+  const on = (id: string) => Math.max(1, ringOf(id)) as Ring, out: { on: Ring; pts: Point[] }[] = []; let at = from;
+  const add = (ring: Ring, pts: Point[]) => { const last = out[out.length - 1]; if (last?.on === ring) last.pts.push(...pts.slice(1)); else out.push({ on: ring, pts: [...pts] }); };
+  for (const to of path) { if (on(at) === on(to)) add(on(at), road(at, to)); else { const g = gateRoad(at, to); add(on(at), g.leave); add(on(to), g.arrive); } at = to; }
+  return out.map(x => ({ on: x.on, pts: direct(x.pts) }));
 }
 /** The gate each ring's place opens on to, if it has one. */
 export const GATE = Object.fromEntries(LINKS.filter(l => l.kind === 'stairs' && l.a !== MARKET).map(l => [ringOf(l.a), { from: l.a, to: l.b }])) as Record<number, { from: string; to: string }>;
