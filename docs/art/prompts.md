@@ -546,3 +546,30 @@ Create an image, tall 3:4 portrait, one new figure in exactly the same rough han
 [Original](../../art/source/full/key-1.png)
 
 Beautiful, keep that style exactly. Create a new image, square 1:1. THE GATE KEY: one very large old iron and bone key lying diagonally across an open weathered hand that reaches up from the bottom of the picture, seen close. The round bow of the key is carved like a tiny walled city seen from above, a small sun in the middle with ring walls around it, and one thin line of warm amber light glows inside the little sun, the only amber in the picture, falling softly on the palm. A scrap of baker's string is tied through the bow. The same rough hand-carved woodcut lines, bone white, sea-green and solid black. The hand and key fill most of the picture, with solid black all around. Quiet, precious, a little sad. No blood, no text, no letters, no numbers, no border, no frame.
+
+---
+
+# Art test 19: Ring 1's three enemies
+
+*26 December 2026. All three worked on the first try, in the same chat as the boss, with [the enemies](../../art/source/full/enemies.png) attached as the style. Each picture holds several figures on black, and `tools/prepare-art.py` cuts them apart.*
+
+## The Hollow Guest
+
+[Original](../../art/source/full/guests.png). Three figures: an empty dinner suit at a small table, an empty evening dress with a bowl, and an empty fur-collared travelling coat on a crate. Nobody is inside the clothes, thin smoke rises from the collar, and the amber gems on the plate are the only warm colour.
+
+## The Turned Away
+
+[Original](../../art/source/full/turned-away.png)
+
+Perfect, keep that style exactly. Create a new image, wide 16:9, with THREE SEPARATE figures side by side, well apart, with plain solid black between them, all the same height and each one whole from head to toe. All three are the same kind of creature: THE TURNED AWAY. It is somebody who was sent away from a bread queue, and has stood facing a wall in shame ever since. We only ever see them FROM BEHIND: the back of the head, the back of the coat. The face is never visible, not even a cheek. Each one stands pressed close against its own narrow broken piece of wall, just a little wider than the figure, forehead leaning on it, with the edges of the wall crumbling away into black. LEFT: a very tall, unnaturally long thin figure in a long worn coat, hair hanging limp, one long arm hanging down and holding an empty cloth bread bag that nearly touches the ground, against a piece of old brick wall. MIDDLE: a stooped figure under a big heavy shawl and headscarf, both palms pressed flat against a piece of wooden boarded wall at head height, an empty bread bag hanging from one elbow. RIGHT: a tall thin figure in a school caretaker's coat and flat cap, arms wrapped round itself so that long bony fingers show on its own back, an empty bread bag lying at its feet, against a piece of stone wall. Coat hems and feet melt into long thin black fingers of darkness on the ground, and there is a faint sea-green glow where each forehead touches the wall. Sad, ashamed, silent and eerie, not gory, no blood, no teeth, no faces. Only black, bone white and sea-green, no amber. No room, no background, no text, no letters, no numbers, no border, no frame.
+
+## Two more of the Unnamed
+
+[Original](../../art/source/full/unnamed-more.png)
+
+Wonderful, keep that style exactly. Create a new image, wide 16:9, with TWO SEPARATE figures side by side, far apart, with plain solid black between them, both the same height and each one whole from head to toe. Both are more of the same kind of creature as the figure on the LEFT of the picture I attached at the very start: the tall pale one with long drifting hair and a patterned cloak, holding out a hand. It is somebody whose name was sold, asking you to say who they were. Their skin is bone white and their features are worn soft and smooth like an old coin, eyes closed, patient and sad, and their hair and clothes drift as if they were under still water. LEFT: an old, thin, bearded man, long white hair and beard floating upward, in a long sea-green hooded robe with the same bone-coloured triangle border, standing three-quarters turned to the right, one hand held out open and low, the other pressed to his own chest as if trying to remember. RIGHT: a young woman with short cropped floating hair, in a long sea-green cape with the same triangle border over a plain dress, facing us, both hands held out together, cupped and empty, head tilted to one side. Hems melt into long thin black fingers of darkness on the ground. Sad, gentle and eerie, not gory, no blood, no teeth, not zombies, no crowns. Only black, bone white and sea-green, no amber. No water, no room, no background, no text, no letters, no numbers, no border, no frame.
+
+## Notes
+
+- **Works:** several figures in one wide picture, "well apart, with plain solid black between them". They match each other, and take one request instead of three.
+- **Works:** giving each figure its own scrap of wall. It explains the pose without painting a room.

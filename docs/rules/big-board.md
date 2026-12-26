@@ -19,11 +19,14 @@ The screen shows one goal at a time.
 | | One hero | Two | Three |
 |---|---|---|---|
 | Roll needed for a hit | 4 | 6 | 6 |
-| Hits needed, in one night | 4 | 6 | 14 |
+| Hits needed, in one night | 4 | 6 | 13 |
 | Health it takes from one hero beside it, every round | 1 | 1 | 2 |
 
 - Every hit sends somebody in the queue home, and the picture shows it.
 - Friends beside you, calls, guards and gifts all help. The Ravener's Never Full doesn't work here.
+- **As the line gets shorter, it does two new things.** Each happens once a night, and the boss's card marks both in red.
+  - When a third have gone home, **somebody steps out of the line**: an Unnamed wakes on the side road by the gate.
+  - When two thirds have gone home, it asks **"Have you anything to eat?"** Every hero there gives 1 gem, or is pushed back one place.
 - You can always walk away. **You keep the key**, and the boss **heals between nights**.
 
 **4. Go through the gate.** It stays open for good. Everyone who made it home that night can take a step on their path. When the sun lights Ring 1, a night can start at the open gate. You can go on into Ring 2, or end the story any morning.
@@ -131,13 +134,29 @@ A crew faces tougher enemies than a lone hero: hard to beat alone, fair with a f
 
 Two heroes can't do any of this for each other once one has sold their memory of the other.
 
+## Ring 1's three enemies
+
+Each place always wakes the same kind, and says which before you search. The roll to beat them and the prize are the same for all three.
+
+| | The Unnamed | The Hollow Guest | The Turned Away |
+|---|---|---|---|
+| **Places** | 8, such as Lantern Row and the Wish Well | 11, where people ate or gathered | 8, where people worked or waited |
+| **What it does** | Follows you, and hits you if it is beside you when the round ends | Every round, takes 1 gem from the richest hero within 2 places | Heroes within 1 place have 1 less action next round |
+| **Does it move?** | Yes | No | No |
+| **If you lose a fight** | 1 health | 1 health | 1 health |
+
+- **Beat a Guest, or send it away with a power, and you get back every gem it took.** What doesn't fit in your bag goes back to the ring.
+- The Guest and the Turned Away can't be called over. You have to go to them.
+- While one of them is awake, a bad roll within 3 places wakes nothing new.
+
 ## When the round ends
 
-1. An awake enemy beside a hero hits for 1, 2 or 3, by ring.
-2. Enemies near a hero move up to 2 places towards them.
-3. Each ring **beyond the sun's light** with heroes on it burns 1 gem they carry. With no gem, they lose 2 health.
-4. The dark rolls a die and adds the round number. On 12 or more, it comes in and takes the outermost ring. Anyone there loses 2 health, drops everything and is swept back one ring. If the sun lights that ring, the light holds instead.
-5. **The third time the dark comes in, the night is over.** Everyone standing in the light walks home with what they carry. A hero who fell in the light is found, with empty hands. A hero who fell beyond it is lost.
+1. The Hollow Guest takes its gem, and the Turned Away slows whoever is close.
+2. An awake enemy beside a hero hits for 1, 2 or 3, by ring.
+3. Enemies near a hero move up to 2 places towards them.
+4. Each ring **beyond the sun's light** with heroes on it burns 1 gem they carry. With no gem, they lose 2 health.
+5. The dark rolls a die and adds the round number. On 12 or more, it comes in and takes the outermost ring. Anyone there loses 2 health, drops everything and is swept back one ring. If the sun lights that ring, the light holds instead.
+6. **The third time the dark comes in, the night is over.** Everyone standing in the light walks home with what they carry. A hero who fell in the light is found, with empty hands. A hero who fell beyond it is lost.
 
 ## The morning
 
@@ -185,21 +204,21 @@ The price is a year, every memory of a crewmate, or, for a hero alone, one of th
 
 ## Fairness
 
-A careful computer player, 60 games for each crew, without buying any gifts. People will take longer.
+A careful computer player, 120 games for each crew, without buying any gifts. People will take longer. It doesn't avoid the Hollow Guest or go back for its gems.
 
 | Crew | Beats the boss on the first try | Opens the gate in the end | Nights it takes |
 |---|---|---|---|
-| Ravener alone | 41% | 63% | 2.5 to 3.2, for every crew |
-| Bearer alone | 53% | 82% | |
-| Lacuna alone | 40% | 75% | |
-| Ravener and Bearer | 40% | 73% | |
-| Ravener and Lacuna | 43% | 75% | |
-| Bearer and Lacuna | 72% | 87% | |
-| All three | 58% | 77% | |
+| Ravener alone | 52% | 78% | 2.3 to 2.8, for every crew |
+| Bearer alone | 57% | 77% | |
+| Lacuna alone | 37% | 73% | |
+| Ravener and Bearer | 48% | 71% | |
+| Ravener and Lacuna | 50% | 78% | |
+| Bearer and Lacuna | 73% | 88% | |
+| All three | 64% | 78% | |
 
-It has the key by the end of night 2 in 97 to 100% of games.
+It has the key by the end of night 2 in 99 to 100% of games.
 
-Check again with `node tools/playtest/chapter-odds.ts RB 60 none`.
+Check again with `node tools/playtest/chapter-odds.ts RB 120 none`.
 
 **Known limits**
 - The Bearer and the Lacuna are the easiest pair.

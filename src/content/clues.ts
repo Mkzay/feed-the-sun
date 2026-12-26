@@ -40,5 +40,6 @@ export const ERRAND: { what: string; take: string; done: string }[] = [
 export const BOSS = {
   name: 'The Last in Line', art: 'boss-1', line: 'The bread queue never went home. It has been waiting at the gate since the morning the sun went out.',
   wakes: 'Something at the gate has heard you. The queue is moving.', hit: ['Someone at the back goes home.', 'A woman with a basket goes home.', 'Two children let go of each other’s hands, and go.', 'An old neighbour nods to you, and goes.', 'Somebody says “excuse me”, and steps out of the line.', 'One of them remembers their own front door.'],
+  /** Its two moves. */ steps: 'Somebody steps out of the line, and turns to look at you.', asks: '“Have you anything to eat?”',
   falls: 'The last one in the line looks at the empty street, says “thank you”, and goes home.',
 };

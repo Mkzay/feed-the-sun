@@ -66,6 +66,12 @@ export const RELICS: Record<RelicId, { name: string; art: string; match: string;
   G: { name: "Plague Doctor's Glove", art: 'card-plague-doctors-glove', match: 'Once a round, the Bearer can give 2 wounds to an enemy. The enemy dies.', other: 'Heals its finder by 1.' },
   P: { name: "Marrow's Blank Page", art: 'card-marrows-blank-page', match: 'If the Lacuna finds it, one hero takes back what they sold to a god.', other: 'Does nothing in the ruins, but a god will pay well for it.' },
 };
+/** The enemies of Ring 1. Each has three pictures. `wakes` follows the hero's name, `falls` is what you see when it is beaten, and `here` is what it does, said in one line. */
+export const FOES: Record<'unnamed' | 'guest' | 'turned', { name: string; art: string[]; line: string; wakes: (who: string) => string; falls: string; does: string }> = {
+  unnamed: { name: 'The Unnamed', art: ['enemy-1', 'enemy-1b', 'enemy-1c'], line: 'It holds out a hand. It wants you to say who it was.', wakes: who => `The Unnamed wakes up beside ${who}.`, falls: 'It falls.', does: 'It follows you, and hits you if it is beside you when the round ends.' },
+  guest: { name: 'The Hollow Guest', art: ['guest-1', 'guest-2', 'guest-3'], line: 'It was invited to dinner. Nobody else came.', wakes: who => `The Hollow Guest sits up beside ${who}. It never moves or hits. It takes your gems.`, falls: 'It folds its napkin, and goes.', does: 'It never moves or hits. Every round it takes 1 gem from somebody within 2 places. Beat it to get them back.' },
+  turned: { name: 'The Turned Away', art: ['turned-1', 'turned-2', 'turned-3'], line: 'It was sent away from the bread queue. It is too ashamed to turn round.', wakes: who => `The Turned Away is standing beside ${who}, facing the wall. Staying close costs actions.`, falls: 'It walks away, and doesn’t look back.', does: 'It never moves or hits. Heroes within 1 place have 1 less action next round.' },
+};
 export const FOE = [null,
   { name: 'The Unnamed', art: 'enemy-1', line: 'It holds out a hand. It wants you to say who it was.' },
   { name: 'The Procession', art: 'enemy-2', line: 'Five people who forgot where one ends and the next begins.' },

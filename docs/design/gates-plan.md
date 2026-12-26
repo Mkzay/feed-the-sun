@@ -15,7 +15,7 @@
 - **You need three clues before you can find the key.** The plan let you find it by luck. In tests that happened on the first night almost every time, so there was no hunt. Now three clues tell you what it looks like.
 - **At most two clues a night** from searching. Carrying somebody's belongings home can add one more.
 - **24 clues, not 12 to 16,** so every place can be worked out and two games feel different.
-- **Three heroes need 14 hits** to beat the boss.
+- **Three heroes need 13 hits** to beat the boss. It was 14 until the boss got [its two new moves](enemies-plan.md).
 - **Health lost to debts comes back,** 1 at a time, after a bright morning with nothing owed.
 - **Your four decisions:** you keep the key, the tasks stay as small jobs, the boss heals between nights, and Ring 1's boss is the Last in Line.
 

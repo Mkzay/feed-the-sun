@@ -60,6 +60,8 @@ export const HINT = {
   search: { text: 'Search here. The glowing dice find gems. The red ones wake something.', glow: '[data-key=search]' },
   enemy: { text: 'Fight it, or walk away. If you stay beside it, it hits you when the round ends.', glow: '[data-key=fight]' },
   follow: { text: 'That enemy is awake. Every round, it comes closer to anyone near it.', glow: '.bd-foe' },
+  guest: { text: 'The Hollow Guest takes a gem every round from somebody within 2 places. Beat it to get them back, or move away.', glow: '.bd-foe.guest' },
+  turned: { text: 'The Turned Away slows you down. End the round within 1 place of it, and you have 1 less action.', glow: '.bd-foe.turned' },
   next: { text: 'This hero has no actions left. Choose another one.', glow: '.bd-hero:not(.chosen)' },
   end: { text: 'Nobody has actions left. End the round to get them all back. Then the dark takes its turn.', glow: '.bd-end' },
   dark: { text: 'The sun can’t reach this far. Every round burns gems for light. Without enough, you lose 2 health.', glow: '' },

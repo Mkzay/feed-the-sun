@@ -27,13 +27,20 @@
 | **4. Multiplayer** | Friends in one room, then far away | E |
 | **5. More rings** | Everything about other rings waits here | F |
 
+### How we work through it
+
+*Your rule, 26 December 2026.*
+
+1. **Go through A, B, C, D and E in order,** one item at a time.
+2. **Anything new we find goes to the bottom,** in part G. That means bugs, problems and ideas.
+3. **The only exception is when you say it must be fixed now.**
+4. After E, we go through what's left, and the fixes in part G.
+
 ## A. Ring 1
 
 **Making it fun to play again and again**
 
-- [ ] **Play it.** You first, then someone new, without helping them. Fix what stops them · small
-- [ ] **More kinds of enemy.** Ring 1 has one. At least three, and they should act differently: one that follows, one that copies you, one you mustn't look at · Paint and Build · big
-- [ ] **A boss with more than one move.** *New.* The Last in Line only stands and hits. It should do something different as the queue gets shorter · Decide, then Build · medium
+- [ ] **Play it.** You first, then someone new, without helping them. Whatever you find goes in part G, unless you say it must be fixed now · small
 - [ ] **More real choices each round**, most of all for one hero · Build · medium
 - [ ] **More things to find than gems and clues.** *New.* Ring 1 has no relics, people to meet or shortcuts to unlock · Paint and Build · big
 - [ ] **More small jobs.** There are three kinds. Add rescuing someone, following a trail, and choosing who to help · Build · medium
@@ -53,7 +60,7 @@
 ## B. The Market, and your campaigns
 
 - [ ] **More than one saved game.** Today a new game replaces the old one. Keep a list, each with its own crew, night and story · Build · medium
-- [ ] **A reason to visit besides gifts.** *New.* Gems only feed the sun and pay debts, so there is nothing to save up for · Decide, then Build · medium
+- [ ] **A reason to visit besides gifts.** *New.* Gems only feed the sun and pay debts, so there is nothing to save up for. *We agreed the answer at the very start, and it was never built: every gem can feed the city, strengthen a hero, or be sold to a god, but not all three. See [the brief](world/brief.md)* · Decide the prices, then Build · medium
 - [ ] **The guild hall,** where heroes rest, eat and show their scars between nights · Paint and Build · big
 - [ ] **Change your heroes** between nights, and what it costs. Today only on the first night · Decide, then Build · small
 - [ ] **Paint out the water** around the Market · Paint · small
@@ -71,7 +78,7 @@
 - [ ] Their powers, tested one at a time · Build · big
 - [ ] Six new relics, one for each new hero · Paint and Build · medium
 - [ ] How each hero's look changes as they grow stronger · Paint · big
-- [ ] The long climb from Rank 9 to Rank 1, with shards · Decide, then Build · big
+- [ ] The long climb from Rank 9 to Rank 1, with shards. *Agreed: a shard is a gem you put into a hero's body for good. A hero holds 1 at Rank 9 and one more each rank, up to 9 at Rank 1. See part 5 of [the brainstorm](brainstorm.md)* · Decide, then Build · big
 
 ## D. Test it all together
 
@@ -137,8 +144,17 @@
 
 *The mood for every monster comes from the Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tibetan spirits. They are our own creatures, never copies.*
 
+## G. Found along the way
+
+*New bugs, problems and ideas go here as we find them, newest last. We come to these after E, unless you say one must be fixed now.*
+
+- [ ] **Heroes cross the board too fast,** and setting the pace to Calm doesn't slow them down. Either the pace setting controls walking too *(my pick: one setting to understand)*, or walking gets its own speed setting · *You found this, 26 December* · small
+- [ ] **Let me go back out.** After you pay your debts and feed the sun, the only button is to sleep until the next night. You should be able to choose to go out again · *You found this, 26 December* · Decide, then Build · medium
+
 ## Done
 
+- [x] **Three kinds of enemy in Ring 1:** one follows, one steals your gems, one slows you down. Nine paintings, and each place tells you which it might wake. [The plan](design/enemies-plan.md)
+- [x] **A boss with new moves.** Somebody steps out of the line, and then it asks you for food
 - [x] **A gate must be earned.** Find a hidden key, then beat a boss. Once open, it stays open for good
 - [x] **The key moves every game,** and is never near where it was last time
 - [x] **Clues,** each with a small story, that cross places off the map for you

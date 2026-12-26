@@ -13,6 +13,14 @@ t = pic['title-dark-tall'].convert('RGB'); w, h = t.size; edge = Image.new('L', 
 for n in sorted(pic):
     if n.startswith('opening-'): save(pic[n], n)
 for i, (a, b) in enumerate([(50, 580), (590, 1100), (1085, 1670)]): save(pic['enemies'].crop((a, 20, b, 940)), f'enemy-{i + 1}')
+# Ring 1's other enemies: the left and right edge of each figure, then its close-up (centre x, centre y, width). Each stands in the middle of the same tall black shape.
+for sheet, figures in {'unnamed-more': {'enemy-1b': (60, 535, 325, 135, 240), 'enemy-1c': (816, 1281, 1053, 130, 230)},
+                       'guests': {'guest-1': (55, 480, 235, 245, 270), 'guest-2': (490, 890, 657, 260, 270), 'guest-3': (911, 1291, 1125, 250, 290)},
+                       'turned-away': {'turned-1': (65, 415, 245, 190, 250), 'turned-2': (485, 856, 690, 215, 270), 'turned-3': (896, 1295, 1135, 190, 260)}}.items():
+    s = pic[sheet].convert('RGB')
+    for n, (a, b, x, y, w) in figures.items():
+        h = max(s.height, round((b - a) / .59)); tall = Image.new('RGB', (round(h * .59), h)); tall.paste(s.crop((a, 0, b, s.height)), ((tall.width - (b - a)) // 2, (h - s.height) // 2)); save(tall.resize((543, 920), Image.LANCZOS), n)
+        save(s.crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), 'face-' + n, 90)
 # Ring 1's boss, with fewer people in the queue each time, and the gate key
 for i in range(4): save(pic[f'boss-1-{i}'].resize((824, 900), Image.LANCZOS), 'boss-1' + (f'-{i}' if i else ''))
 save(pic['boss-1'].crop((130, 280, 460, 610)).resize((256, 256), Image.LANCZOS), 'face-boss-1', 90); save(pic['key-1'], 'key-1', 90)
