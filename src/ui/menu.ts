@@ -32,10 +32,10 @@ async function title(stage: Stage) {
 }
 export function mainMenu(stage: Stage) {
   music({ city: .35, sea: .2, theme: .6 }); stage.look_({ ...TITLE, warm: .6 }); stage.aim(stage.upright ? { x: .5, y: .66, zoom: 1 } : stage.narrow ? { x: .74, y: .42, zoom: 1 } : { x: .54, y: .46, zoom: 1.05 });
-  let layer: Layer; const about = h('p', { class: 'about', 'aria-live': 'polite' }); const save = boardSave(), where = save ? `night ${save.night} of ${BOARD.nights}` : '';
+  let layer: Layer; const about = h('p', { class: 'about', 'aria-live': 'polite' }); const save = boardSave(), where = save ? `night ${save.night}${save.chapter ? '' : ` of ${BOARD.nights}`}` : '';
   const items: { label: string; about: string; run: () => void; locked?: boolean; look: { x: number; y: number; zoom: number } }[] = [
     ...(save ? [{ label: 'Continue', about: save.phase === 'bargain' ? `Back to the Market, on ${where}.` : save.phase === 'choose' || save.phase === 'dawn' ? `Back to the morning after ${where}.` : `Back to round ${save.round}, on ${where}.`, look: { x: .56, y: .5, zoom: 1.12 }, run: () => void begin() }] : []),
-    { label: 'Single player', about: save ? 'Start a new game. This replaces your saved one.' : 'Three nights, and one to three heroes. Find gems, feed the sun, and bring everyone home.', look: { x: .6, y: .56, zoom: 1.2 }, run: () => save ? askNew() : void begin(true) },
+    { label: 'Single player', about: save ? 'Start a new game. This replaces your saved one.' : 'One to three heroes. Find the key to the next ring, feed the sun, and bring everyone home.', look: { x: .6, y: .56, zoom: 1.2 }, run: () => save ? askNew() : void begin(true) },
     { label: 'Multiplayer', about: 'Not open yet. One crew, private debts, and secret deals from the gods.', locked: true, look: { x: .5, y: .62, zoom: 1.25 }, run: () => {} },
     { label: 'Rules', about: 'Learn by trying. Roll the dice, fight, and hold back the dark.', look: { x: .52, y: .4, zoom: 1.2 }, run: () => { stage.aim({ x: .5, y: .4, zoom: 1.35 }); openRules(); } },
     { label: 'Characters', about: 'Heroes, gods and the forgotten dead.', look: { x: .62, y: .5, zoom: 1.28 }, run: () => openCharacters() },

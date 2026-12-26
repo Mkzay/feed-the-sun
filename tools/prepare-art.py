@@ -13,6 +13,9 @@ t = pic['title-dark-tall'].convert('RGB'); w, h = t.size; edge = Image.new('L', 
 for n in sorted(pic):
     if n.startswith('opening-'): save(pic[n], n)
 for i, (a, b) in enumerate([(50, 580), (590, 1100), (1085, 1670)]): save(pic['enemies'].crop((a, 20, b, 940)), f'enemy-{i + 1}')
+# Ring 1's boss, with fewer people in the queue each time, and the gate key
+for i in range(4): save(pic[f'boss-1-{i}'].resize((824, 900), Image.LANCZOS), 'boss-1' + (f'-{i}' if i else ''))
+save(pic['boss-1'].crop((130, 280, 460, 610)).resize((256, 256), Image.LANCZOS), 'face-boss-1', 90); save(pic['key-1'], 'key-1', 90)
 # close-ups for board pieces, portraits and small buttons: centre x, centre y, width
 for n, (x, y, w) in {'ravener': (492, 300, 330), 'bearer': (488, 290, 330), 'lacuna': (490, 370, 330), 'vessa': (485, 290, 330), 'ansel': (540, 330, 380), 'ilien': (508, 280, 330)}.items(): save(pic[n].crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), 'face-' + n, 90)
 for n, (x, y, w) in {'enemy-1': (310, 330, 330), 'enemy-2': (840, 340, 400), 'enemy-3': (1373, 220, 420)}.items(): save(pic['enemies'].crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), 'face-' + n, 90)

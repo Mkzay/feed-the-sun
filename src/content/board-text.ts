@@ -66,9 +66,13 @@ export const HINT = {
   lit: { text: 'The sun is well fed, so its light reaches here. You burn no gems for light, and the dark can’t take this ring.', glow: '.bd-ring.lit' },
   deeper: { text: 'Ring 1 has no gems left. More wait through the gate.', glow: '' },
   enough: { text: 'That’s enough for tonight’s sun and debts. Keep exploring for as long as you dare.', glow: '' },
-  full: { text: 'Your bag is full, so new gems stay where they are. You can still explore, fight and finish tasks.', glow: '' },
+  full: { text: 'Your bag is full, so new gems stay where they are. You can still explore, fight and look for clues.', glow: '' },
   fallen: { text: 'A hero has fallen. Walk to them and carry them home.', glow: '.bd-token.down' },
   tasks: { text: 'Two of these tasks open the gate to the next ring. All three make everyone stronger.', glow: '.bd-tasks' },
+  clues: { text: 'The gate to Ring 2 is locked, and its key is hidden out here. Every 4 places you search leave a clue. Press this to read them.', glow: '.bd-quest' },
+  key: { text: 'You know what the key looks like now. Search the places that glow. It is in one of them.', glow: '.bd-pin.maybe' },
+  boss: { text: 'You have the key, and something is waiting at the gate. Go tonight, or rest and go when everyone is strong.', glow: '.bd-quest' },
+  jobs: { text: 'These are small jobs. You can skip them, but each one pays.', glow: '.bd-tasks ul' },
   gate: { text: 'The gate is open. More gems wait out there, and worse things too. It tells you if you are strong enough.', glow: '.bd-pin.gate' },
   sea: { text: 'The dark can come in from now on. It takes the outermost ring first, and every gem carried there. It can’t take a ring the sun is lighting.', glow: '.bd-round' },
   help: { text: `Each friend standing beside you adds ${BOARD.help} to your fight roll. If one of you misses, the next one hits harder.`, glow: '' },
@@ -79,7 +83,7 @@ export const HINT = {
 export const POWER: Record<'R' | 'B' | 'L', string> = { R: 'Lose Never Full: eating a gem to win a lost fight', B: 'Lose Shared Breath: rolling a lost fight again', L: 'Lose Forget Me: slipping away from an enemy' };
 export type HintId = keyof typeof HINT;
 /** How each task reads in the list. `n` is how many are needed. */
-export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places` };
+export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', errand: () => 'Bring someone’s belongings home', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places` };
 /** What a place sounds like when you point at it. */
 export const VOICE: Record<string, string> = Object.fromEntries(['water', 'creak', 'creak', 'creak', 'fire', 'stone', 'tick', 'creak', 'water', 'toll', 'creak', 'wind', 'stone', 'wind', 'glass', 'water', 'page', 'gull', 'gull', 'water', 'creak', 'creak', 'wind', 'water', 'tick', 'glass', 'fire'].map((v, i) => [`1:${i}`, v]).concat(['stone', 'page', 'wind', 'creak', 'wind'].map((v, i) => [`2:${i}`, v]), ['wind', 'stone', 'fire', 'creak', 'wind'].map((v, i) => [`3:${i}`, v])));
 /** The narrator's opening, one line for each picture. Not recorded yet. */

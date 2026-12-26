@@ -84,7 +84,7 @@ export class Stage {
   show(name: string, box: () => { x: number; y: number; w: number; h: number }, fresh = true) { const f = this.figure; if (f && f.name === name && !f.falling && f.goal) { f.box = box; return; } this.figure = { name, box, here: fresh ? 0 : .8, goal: 1, blow: 0, apart: 0, falling: false, lunge: 0 }; }
   leaveFigure() { if (this.figure) this.figure.goal = 0; }
   /** They hit you, you hit them, or they come apart. Time stops for a blink, so it lands. */
-  blow(what: 'strike' | 'slain') { const f = this.figure; if (!f) return; if (what === 'slain') { f.blow = 1; f.falling = true; } else { f.blow = -1; f.lunge = 1; } if (settings.motion) this.held = performance.now() + 95; }
+  blow(what: 'strike' | 'slain' | 'hit') { const f = this.figure; if (!f) return; if (what === 'hit') f.blow = 1; else if (what === 'slain') { f.blow = 1; f.falling = true; } else { f.blow = -1; f.lunge = 1; } if (settings.motion) this.held = performance.now() + 95; }
   figureAt() { const b = this.figure?.box(); return b ? { x: b.x + b.w / 2, y: b.y + b.h * .5 } : null; }
   /** Fresh fuel: the sun leaps up. */
   flare(n = 1) { this.flareNow = n; }

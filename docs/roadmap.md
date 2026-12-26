@@ -2,16 +2,16 @@
 
 ## Now
 - A full single-player game that feels at home on a phone, tablet, computer and TV.
-- **One game**, under "Single player": three nights, one to three heroes, a Market you explore and full-screen ring maps. How well you feed the sun decides which rings are safe the next night. See [the rules](rules/big-board.md).
-- **No two nights alike:** omens change nights two and three, heroes grow stronger after bright mornings, and each god sells something new every night.
+- **One game**, under "Single player": one to three heroes, a Market you explore and full-screen ring maps. Ring 1 is a full chapter: follow clues to a hidden key, beat the boss, and open the gate for good, in as many nights as you need. How well you feed the sun decides which rings are safe the next night. See [the rules](rules/big-board.md).
+- **No two nights alike:** every night after the first has an omen, heroes grow stronger when a boss falls, and each god sells something new every night.
 - **Teamwork:** call an enemy off a friend, stand guard, keep watch, set up each other's hits, and trade. Crews that work together win more often.
 - **A spoken opening:** ten lines, read by the narrator over moving pictures. See [the story](world/opening-story.md).
 
 ## Next
-Everything left to do is on [the checklist](checklist.md), in one place.
+Ring 1 and the Market first, then the other gods and heroes, then multiplayer. New rings come last. Everything left to do is on [the checklist](checklist.md), in one place.
 
 ## Ideas from testers, waiting for a decision
-Three nights came from this list. These are still open:
+These are still open:
 
 - **The dark gives something back.** When the dark takes a ring, it leaves 2 gems in the one before it. More reason to stay near the edge.
 

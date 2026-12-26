@@ -526,3 +526,23 @@ Create an image, wide 16:9, a new scene in exactly the same rough hand-carved wo
 - **Checked:** the light in the rings picture covers rings 1 to 4 and stops at the fourth wall. The rings share one centre, so the game can shrink the light for line 7.
 - **Lesson:** say "no timber-framed houses", or the streets turn into ordinary fantasy.
 - **Lesson:** the Market and Ring 1 paintings still show water around the houses. They were made before the sea became darkness.
+
+---
+
+# Art test 18: Ring 1's boss and the gate key
+
+*26 December 2026. Both worked on the first try, in one chat with [the enemies](../../art/source/full/enemies.png) attached as the style.*
+
+## The Last in Line
+
+[Original](../../art/source/full/boss-1.png)
+
+Create an image, tall 3:4 portrait, one new figure in exactly the same rough hand-carved woodcut style, inks and solid black background as the attached picture. THE BREAD QUEUE: a line of townspeople who have been waiting at a gate for years, seen from the front and slightly from the left, so the queue curves away behind the first person into the dark. At the front, tall and close, stands one gaunt old person in a long patched winter coat and headscarf, holding a big EMPTY wicker bread basket out in front of them with both hands, head tilted, eyes plain empty bone white, patient and terribly polite. Close behind them, one behind the other, stand seven or eight more people, each a little smaller, thinner and fainter than the one in front: a woman with a basket, two children holding hands, an old man with a cap, a stooped neighbour. Each has one hand resting on the shoulder of the person in front. Their legs and coat hems melt into long thin black fingers of darkness on the ground, and the last ones are only a few broken bone-white scratches. Sad, quiet, eerie, not gory, no blood, no teeth. The whole group fits inside the picture with solid black all around it. Black, bone white and sea-green only, no amber. No background, no buildings, no text, no letters, no numbers, no border, no frame.
+
+**Four lengths of the queue.** The same painting is cut along each person's outline, so the queue gets shorter as you land hits: `boss-1-0.png` (everyone), then `-1`, `-2`, and `-3` (only the first person).
+
+## The gate key
+
+[Original](../../art/source/full/key-1.png)
+
+Beautiful, keep that style exactly. Create a new image, square 1:1. THE GATE KEY: one very large old iron and bone key lying diagonally across an open weathered hand that reaches up from the bottom of the picture, seen close. The round bow of the key is carved like a tiny walled city seen from above, a small sun in the middle with ring walls around it, and one thin line of warm amber light glows inside the little sun, the only amber in the picture, falling softly on the palm. A scrap of baker's string is tied through the bow. The same rough hand-carved woodcut lines, bone white, sea-green and solid black. The hand and key fill most of the picture, with solid black all around. Quiet, precious, a little sad. No blood, no text, no letters, no numbers, no border, no frame.

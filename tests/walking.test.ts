@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LENGTH, LINKS, MARKET, inRing, pathTo, steps } from '../src/engine/board-map.ts';
 import { ground, journey, lengthOf, road, span } from '../src/content/world.ts';
-import { BOARD, blocked, legal, newBoard, play, route } from '../src/engine/board.ts';
+import { BOARD, blocked, legal, threeNights, play, route } from '../src/engine/board.ts';
 
 const ids = inRing(1).map(s => s.id), trip = (from: string, path: string[]) => { let n = 0, at = from; for (const to of path) { n += LENGTH[`${at}>${to}`] ?? LENGTH[`${to}>${at}`]; at = to; } return n; };
-const out = (crew: ('R' | 'B' | 'L')[] = ['R']) => { const s = play(newBoard(7, crew), { type: 'setOut' }).state; s.edge = 3; s.awake = []; return s; };
+const out = (crew: ('R' | 'B' | 'L')[] = ['R']) => { const s = play(threeNights(7, crew), { type: 'setOut' }).state; s.edge = 3; s.awake = []; return s; };
 
 test('the rules know how long every painted road is', () => {
   for (const l of LINKS) if (l.kind === 'path') { const real = lengthOf(road(l.a, l.b)) * 1000, said = LENGTH[`${l.a}>${l.b}`]; assert.ok(said && Math.abs(said - real) <= 1, `${l.a}>${l.b} is ${Math.round(real)}, not ${said}`); }
@@ -26,7 +26,7 @@ test('an enemy on the short way sends you round it, and the game says so', () =>
 });
 test('a full bag never stops you exploring, and the gems wait', () => {
   let tried = 0; for (let seed = 1; seed < 40; seed++) {
-    const s = newBoard(seed, ['R', 'B']); s.phase = 'dive'; const h = s.heroes.R!; h.at = '1:8'; h.gems = BOARD.size[2].carry; s.tasks = []; s.awake = []; s.kinds['1:8'] = 'quiet'; assert.ok(legal(s).some(a => a.type === 'search' && a.hero === 'R'));
+    const s = threeNights(seed, ['R', 'B']); s.phase = 'dive'; const h = s.heroes.R!; h.at = '1:8'; h.gems = BOARD.size[2].carry; s.tasks = []; s.awake = []; s.kinds['1:8'] = 'quiet'; assert.ok(legal(s).some(a => a.type === 'search' && a.hero === 'R'));
     const r = play(s, { type: 'search', hero: 'R' }), full = r.events.find(e => e.type === 'gems'); if (!full) continue; tried++; assert.equal(full.type === 'gems' && full.reason, 'hands-full'); assert.ok(!r.state.empty.includes('1:8')); assert.equal(r.state.gems[1], s.gems[1]);
   } assert.ok(tried > 5);
 });

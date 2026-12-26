@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BOARD, bonus, callable, coming, enemyAt, givable, hero, legal, mend, newBoard, oddsAt, partners, play, prize, watcher, type BAction, type BState } from '../src/engine/board.ts';
+import { BOARD, bonus, callable, coming, enemyAt, givable, hero, legal, mend, threeNights, oddsAt, partners, play, prize, watcher, type BAction, type BState } from '../src/engine/board.ts';
 import { MARKET, SPOTS, ringOf, steps } from '../src/engine/board-map.ts';
 import type { HeroId } from '../src/engine/types.ts';
 /** Everyone out on Ring 1, each at a chosen place. */
-const out = (at: Partial<Record<HeroId, string>>, seed = 5) => { const crew = (['R', 'B', 'L'] as HeroId[]).filter(k => at[k]); let s = newBoard(seed, crew); s = play(s, { type: 'setOut' }).state; for (const k of crew) Object.assign(hero(s, k), { at: at[k], actions: 3 }); s.awake = []; return s; };
+const out = (at: Partial<Record<HeroId, string>>, seed = 5) => { const crew = (['R', 'B', 'L'] as HeroId[]).filter(k => at[k]); let s = threeNights(seed, crew); s = play(s, { type: 'setOut' }).state; for (const k of crew) Object.assign(hero(s, k), { at: at[k], actions: 3 }); s.awake = []; return s; };
 const has = (s: BState, a: Partial<BAction>) => legal(s).some(b => Object.entries(a).every(([k, v]) => (b as Record<string, unknown>)[k] === v));
 /** Places on Ring 1 exactly this many steps from another. */
 const away = (from: string, n: number) => SPOTS.find(x => ringOf(x.id) === 1 && steps(from, x.id) === n)!.id;
@@ -39,9 +39,9 @@ test('gems and relics change hands for free, and never more than fit', () => {
 });
 test('a fallen friend’s gems can be taken, but a forgotten friend trades nothing', () => { const s = out({ R: '1:5', L: '1:5' }); Object.assign(hero(s, 'L'), { hp: 0, gems: 4 }); assert.ok(has(s, { type: 'give', hero: 'L', to: 'R', gems: 4 })); assert.ok(!has(s, { type: 'give', hero: 'R' })); hero(s, 'R').sold.push('L'); assert.deepEqual(partners(s, 'R'), []); });
 test('friends share the price of a year, so the health comes back in the morning', () => {
-  const morning = (crew: HeroId[], sold = false) => { let s = newBoard(3, crew); if (sold) hero(s, 'L').sold.push('R'); s = play(s, { type: 'buy', hero: 'R', god: 'A', pay: 'year' }).state; assert.equal(hero(s, 'R').max, 5); s.phase = 'choose'; for (const k of crew) hero(s, k).debt = 0; s.choosing = { pool: 0, credit: 0, relics: [], sold: [], start: { pool: 0, relics: [], debt: {} } }; s.fed = 4; return hero(play(s, { type: 'finish' }).state, 'R').max; };
+  const morning = (crew: HeroId[], sold = false) => { let s = threeNights(3, crew); if (sold) hero(s, 'L').sold.push('R'); s = play(s, { type: 'buy', hero: 'R', god: 'A', pay: 'year' }).state; assert.equal(hero(s, 'R').max, 5); s.phase = 'choose'; for (const k of crew) hero(s, k).debt = 0; s.choosing = { pool: 0, credit: 0, relics: [], sold: [], start: { pool: 0, relics: [], debt: {} } }; s.fed = 4; return hero(play(s, { type: 'finish' }).state, 'R').max; };
   assert.equal(morning(['R', 'L']), 6); assert.equal(morning(['R']), 5, 'alone, it is for good'); assert.equal(morning(['R', 'L'], true), 5, 'so is it with a friend who forgot you');
 });
 test('only the Lacuna can use Forget Me', () => { const s = out({ R: '1:5', B: '1:5', L: '1:5' }); s.awake = ['1:5']; assert.deepEqual(legal(s).filter(a => a.type === 'forgetMe'), [{ type: 'forgetMe', hero: 'L' }]); });
-test('a game saved before teamwork still opens', () => { const s = out({ R: '1:5', B: '1:5' }) as unknown as Record<string, unknown>; s.version = 4; delete s.off; for (const h of Object.values(s.heroes as Record<string, Record<string, unknown>>)) { delete h.guard; delete h.lent; } const m = mend(s)!; assert.equal(m.version, 5); assert.deepEqual(m.off, []); assert.equal(hero(m, 'R').guard, false); assert.equal(hero(m, 'R').at, '1:5'); assert.ok(legal(m).length); });
+test('a game saved before teamwork still opens', () => { const s = out({ R: '1:5', B: '1:5' }) as unknown as Record<string, unknown>; s.version = 4; delete s.off; for (const h of Object.values(s.heroes as Record<string, Record<string, unknown>>)) { delete h.guard; delete h.lent; } const m = mend(s)!; assert.equal(m.version, 6); assert.deepEqual(m.off, []); assert.equal(hero(m, 'R').guard, false); assert.equal(hero(m, 'R').at, '1:5'); assert.ok(legal(m).length); });
 void prize; void MARKET;

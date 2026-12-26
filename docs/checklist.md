@@ -7,96 +7,88 @@
 
 ## Working today
 
-- [x] One single-player game: three nights, one to three heroes, three rings
+- [x] One single-player game: one to three heroes, three rings, as many nights as it takes
+- [x] Ring 1's chapter: clues, a hidden key, a boss, and a gate that stays open
 - [x] Omens, steps on a path, and three gifts from each of three gods
 - [x] The sun decides which rings are safe
 - [x] The new opening, with pictures and a voice
 - [x] Phone, tablet, computer and TV, with touch, mouse, keyboard or controller
 - [x] The code on GitHub, private
 
-## 0. Found while playing on a phone
+## The order we're working in
 
-*26 December, from the first live version.*
+*Decided 26 December 2026: get Ring 1 and the Market right first. Whatever works there carries over to every other ring. No new rings until the game itself is solid.*
 
-- [ ] **Too much on a small screen.** Tasks, rings, place details and dice odds all show at once. Show only what this moment needs, and keep the rest one tap away · Build · medium
-- [ ] **A new design for phones.** The best experience is on a computer or tablet. Phones should get a layout of their own, designed from scratch, not the big-screen one squeezed to fit. For later · Decide, then Build · big
-- [x] **The hero's face is missing** from the piece that moves on the map. It broke only in the live version
+| Step | What | Sections |
+|---|---|---|
+| **1. Ring 1 and the Market** *(now)* | Movement, choices, enemies, the boss, gems, campaigns | A, B |
+| **2. Gods and heroes** | The six closed shrines and the six new heroes | C |
+| **3. Test it all** | Rings 1, 2 and 3 as they are, with everyone in them | D |
+| **4. Multiplayer** | Friends in one room, then far away | E |
+| **5. More rings** | Everything about other rings waits here | F |
 
-### Clear for a first-time player
+## A. Ring 1
 
-*26 December. Someone new could not see how many moves they had, when they ran out, or what to do next.*
+**Making it fun to play again and again**
 
-- [x] **Show the moves left, in words and large.** "2 actions left" now sits just above the buttons
-- [x] **Say it when a hero runs out**, and point at the one thing to do next: choose the next hero, or end the round
-- [x] **Always answer "what now?"** One line under the actions left says what this hero can do
-- [ ] One clear goal for the whole night, not a list to work out. Goes with the new gates in 0.5 · Build · medium
-- [ ] Watch someone new play without helping them, then fix what stops them · small
+- [ ] **Play it.** You first, then someone new, without helping them. Fix what stops them · small
+- [ ] **More kinds of enemy.** Ring 1 has one. At least three, and they should act differently: one that follows, one that copies you, one you mustn't look at · Paint and Build · big
+- [ ] **A boss with more than one move.** *New.* The Last in Line only stands and hits. It should do something different as the queue gets shorter · Decide, then Build · medium
+- [ ] **More real choices each round**, most of all for one hero · Build · medium
+- [ ] **More things to find than gems and clues.** *New.* Ring 1 has no relics, people to meet or shortcuts to unlock · Paint and Build · big
+- [ ] **More small jobs.** There are three kinds. Add rescuing someone, following a trail, and choosing who to help · Build · medium
+- [ ] **Use the other two teamwork moves more.** Watch two people play as a pair: do they call and guard? · small
 
-### Walking looks wrong
+**Easier to follow**
 
-- [x] **Heroes take the long way round.** They now take the shortest road that costs no extra actions, in one smooth line, at one steady pace
-- [x] **Close places with no road between them.** Five new roads: down the main street, over the docks bridge, and behind the Cistern. Every pair on Ring 1 was checked. Some close places still need a bridge, because there is a canal between them
+- [ ] **A guided first night.** *New.* Today there are short tips. A new player should learn by doing, one thing at a time · Build · medium
+- [ ] **Less on a small screen.** Goals and small jobs are now one short line on a phone. Place details and dice odds are next · Build · medium
 
-## 0.5 Exploring, and earning each gate
+**Story and looks**
 
-*26 December. The big one: the first ring gives no reason to explore, and the next gate opens too easily. Think of a role-playing game: find the way, beat what guards it, and the gate is yours for good.*
+- [ ] **A proper end to the chapter.** *New.* A short painted scene when the gate opens, not only a card · Paint and Build · medium
+- [ ] **Paint out the water** around Ring 1. The story says darkness · Paint · medium
+- [ ] **Sounds for the boss, the clues and the key.** *New.* They borrow other sounds today · small
 
-**What you asked for**
+## B. The Market, and your campaigns
 
-- [ ] **A gate must be earned.** Until you work out how to open Ring 2, you stay in Ring 1 and keep exploring. The same goes for every ring after it · Build · big
-- [ ] **Find a key, then beat a boss.** Both are needed · Paint and Build · big
-- [ ] **The key is hidden**, somewhere different from last time, and never close to where you found the last one · Build · medium
-- [ ] **Once open, a gate stays open for good** · Build · small
-- [ ] **The dark still comes.** It can cover any ring outside the light, even one whose gate you have opened · Build · small
-- [ ] **Each ring is bigger, and its secret is harder to find** · Paint and Build · big, with the maps in section 6
-- [x] **Never tell people to go home.** The tip and the glowing sign are gone, and a full bag no longer stops you searching
-- [ ] **Tasks that make sense**, and belong to the story of the ring · Decide, then Build · medium
-- [ ] **Reasons to look around** besides gems: clues, relics, people, shortcuts, small stories · Paint and Build · big
+- [ ] **More than one saved game.** Today a new game replaces the old one. Keep a list, each with its own crew, night and story · Build · medium
+- [ ] **A reason to visit besides gifts.** *New.* Gems only feed the sun and pay debts, so there is nothing to save up for · Decide, then Build · medium
+- [ ] **The guild hall,** where heroes rest, eat and show their scars between nights · Paint and Build · big
+- [ ] **Change your heroes** between nights, and what it costs. Today only on the first night · Decide, then Build · small
+- [ ] **Paint out the water** around the Market · Paint · small
+- [ ] **Decide:** is a lost hero gone for good, or can they be bought back?
 
-**Why it feels wrong today**
+## C. Gods and heroes
 
-| What you noticed | What the game does now |
-|---|---|
-| The key doesn't seem to matter | Any two of the three tasks open the gate, so the key can be skipped. Gems don't open it at all, and the game never says so |
-| The key is too easy | It is always in one of three marked places |
-| The gate isn't really yours | It shuts again the next night, unless the sun lights that ring |
+- [ ] **Maren Keld** (Verity): painted. One optional touch-up to the lamp in her chest · Paint · small
+- [ ] **Bram Holst** (Dread) and **Tamsin Orlo** (Venture): the prompts are ready to run · Paint · small
+- [ ] **Oswin Rell** (Oath), **Nora Senn** (Stillness) and **Simeon Varr** (Pride): design them, then paint them · Paint · medium
+- [ ] What the six new gods sell, and what they ask for · Decide, then Build · medium
+- [ ] Open their shrines a few each night, so nine never feels like too many · Build · medium
+- [ ] **Decide:** which gods hate each other, and what does that change?
+- [ ] Six more heroes: **the Prism, the Warden, the Gambit, the Surety, the Lull, the Heir** · Paint · big
+- [ ] Their powers, tested one at a time · Build · big
+- [ ] Six new relics, one for each new hero · Paint and Build · medium
+- [ ] How each hero's look changes as they grow stronger · Paint · big
+- [ ] The long climb from Rank 9 to Rank 1, with shards · Decide, then Build · big
 
-**One way it could work** *(my suggestion, not decided)*
+## D. Test it all together
 
-1. Searching finds **clues** as well as gems. Each clue rules out some places, or names one.
-2. Enough clues show where the **key** is. Another hero can look somewhere else at the same time.
-3. Taking the key wakes the ring's **boss** at the gate. Teamwork moves matter most here.
-4. Beat it, and the gate is **open for good**. Clues you found are kept between nights, so no night is wasted.
+- [ ] Every crew through Rings 1, 2 and 3, with every god and hero, and the numbers balanced again · Build · medium
+- [ ] A real iPhone, a real Android phone and a real TV · small
+- [ ] Five people who have never seen it play it, and we watch · medium
 
-- [ ] **Decide:** is three nights still long enough? Earning gates suits a longer campaign, where one ring can take several nights
-- [ ] **Decide:** if you lose to a boss, do you keep the key?
-- [ ] **Decide:** do the three tasks go away, or become small side jobs with their own rewards?
-
-## 1. Teamwork and strategy
-
-*The game has to be interesting with one hero, two, or a full crew.*
-
-- [ ] **One hero:** more real choices each round, not only "search or walk" · Build · medium
-- [x] **Two or three heroes:** call an enemy off a friend, stand guard, keep watch, and set up each other's hits
-- [x] **One enemy, not two:** noise near an awake enemy brings that one
-- [x] **Give and trade:** pass gems and relics to a hero beside you
-- [x] **Fix gifts for crews.** Friends share the price, so the health comes back in the morning
-- [ ] Watch two people play as a pair: do they call and guard? · small
-- [ ] **Backstabbing:** secret deals from a god, hidden goals, keeping gems back, leaving someone behind · Decide, then Build · big
-- [ ] **Decide:** how far can betrayal go? The brainstorm says it is always a choice, never removes a player, and can be turned off
-- [ ] **Decide:** does everyone act at the same time, or take turns?
-- [ ] New ring tasks: rescue someone, follow a trail, choose who to help · Build · medium
-
-## 2. Playing with friends, and many campaigns
-
-*One campaign with two friends, another with three others, both kept safe.*
+## E. Multiplayer
 
 - [ ] **Decide:** how does the game know who you are? See the choices below
-- [ ] A list of your campaigns, each with its own crew, night and story · Build · medium
-- [ ] Shared rooms on Cloudflare, for playing from far away · Build · big
-- [ ] **In one room:** the TV or main screen shows the board. Friends scan a QR code or type a short code, then make their choices and roll their dice on their own phones. Every roll shows on the big screen · Build · big
+- [ ] **Decide:** does everyone act at the same time, or take turns?
+- [ ] **Decide:** how far can betrayal go? The brainstorm says it is always a choice, never removes a player, and can be turned off
+- [ ] Shared rooms on Cloudflare · Build · big
+- [ ] **In one room:** the TV or main screen shows the board. Friends scan a QR code or type a short code, then choose and roll on their own phones. Every roll shows on the big screen · Build · big
 - [ ] **From far away:** join a friend's game with a code · Build · big
 - [ ] Coming back after losing the connection, and what happens when a friend is away · Build · medium
+- [ ] **Backstabbing:** secret deals from a god, hidden goals, keeping gems back, leaving someone behind · Build · big
 - [ ] Up to nine players · Build · big, after the first shared room works
 
 | Choice | Good | Bad |
@@ -107,42 +99,14 @@
 
 *26 December: you are leaning towards accounts, because they may matter later on. Still to be settled before anything is built.*
 
-## 3. Heroes
+## Any time, alongside the rest
 
-- [ ] Designs for six more: **the Prism, the Warden, the Gambit, the Surety, the Lull, the Heir** · Paint · big
-- [ ] Their powers in the game, tested one at a time · Build · big
-- [ ] How each hero's look changes as they rise · Paint · big
-- [ ] The long climb from Rank 9 to Rank 1, with shards · Decide, then Build · big
-- [ ] **Decide:** is a lost hero gone for good, or can they be bought back?
-- [ ] **Decide:** can you switch heroes during a campaign, and what does it cost?
-
-## 4. Gods
-
-- [ ] **Maren Keld** (Verity): painted. One optional touch-up to the lamp in her chest · Paint · small
-- [ ] **Bram Holst** (Dread) and **Tamsin Orlo** (Venture): the prompts are ready to run · Paint · small
-- [ ] **Oswin Rell** (Oath), **Nora Senn** (Stillness) and **Simeon Varr** (Pride): design them, then paint them · Paint · medium
-- [ ] What the six new gods sell, and what they ask for · Decide, then Build · medium
-- [ ] Open their shrines, a few each night, so nine never feels like too many · Build · medium
-- [ ] **Decide:** which gods hate each other, and what does that change?
-
-## 5. Enemies and monsters
-
-*Far more kinds, and several drawings of each. The mood comes from the Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tibetan spirits. They are our own creatures, never copies.*
-
-- [ ] A design guide: what makes something ours, and how it frightens you without gore · Decide · small
-- [ ] Rings 1 to 3: at least three kinds in each ring. Today there is one · Paint and Build · big
-- [ ] Rings 4 to 10: one idea each is already written, such as the Bailiff-Husk and the Knocking. Add more · Paint and Build · big
-- [ ] Different behaviour, not only different pictures: one that follows, one that copies you, one you must not look at · Build · big
-- [ ] Rare, huge things you can't fight, only avoid · Paint and Build · medium
-
-## 6. Maps
-
-- [ ] Paint out the water around the Market and Ring 1. The story now says darkness · Paint · medium
-- [ ] Bigger maps for Rings 2 and 3 · Paint and Build · big
-- [ ] Rings 4, 5 and 6, each with its own shape and look · Paint and Build · big
-- [ ] The **blazing** sun, which lights as far as Ring 4 · Build · small, after Ring 4
-- [ ] Rings 7 to 10 · Paint and Build · big
-- [ ] The view of the whole world, with all ten rings · Paint and Build · medium
+- [ ] **A new design for phones,** made from scratch. You asked for this later · Decide, then Build · big
+- [ ] Real music. Today's repeats every 47 seconds · medium
+- [ ] Several versions of the sounds you hear most · small
+- [ ] A more expressive narrator, and voices for the gods · medium
+- [ ] A full opening film · Paint · big
+- [ ] **Decide:** is *The Godmarket* the final name?
 
 ### Better visuals than still pictures
 
@@ -158,36 +122,35 @@
 
 - [ ] A small test first: one ring in layers, with one animated hero, before choosing · Paint and Build · medium
 
-## 7. The Market and home
+## F. Waiting: other rings and the long story
 
-- [ ] The guild hall: heroes rest, eat and show their scars between nights · Paint and Build · big
-- [ ] Six new relics, one for each new hero · Paint and Build · medium
+*Nothing here starts until steps 1 to 4 are done.*
 
-## 8. Story
-
-- [ ] The campaign: one story across many nights · Decide, then Build · big
-- [ ] Short scenes for big moments: a first relic, a hero lost, a new ring · Paint and Build · medium
+- [ ] Rings 2 and 3 as full chapters, each with a bigger map, its own clues, key and boss · Paint and Build · big
+- [ ] Rings 4 to 10: maps, enemies and bosses · Paint and Build · big
+- [ ] At least three kinds of enemy in Rings 2 and 3 · Paint and Build · big
+- [ ] Rare, huge things you can't fight, only avoid · Paint and Build · medium
+- [ ] The **blazing** sun, which lights as far as Ring 4 · Build · small, after Ring 4
+- [ ] The view of the whole world, with all ten rings · Paint and Build · medium
+- [ ] The campaign: one story across all the rings · Decide, then Build · big
 - [ ] The endings of the story · Build · big
-- [ ] A full opening film · Paint · big
-- [ ] **Decide:** is *The Godmarket* the final name?
 
-## 9. Sound
+*The mood for every monster comes from the Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tibetan spirits. They are our own creatures, never copies.*
 
-- [ ] Real music. Today's repeats every 47 seconds · medium
-- [ ] Several versions of the sounds you hear most · small
-- [ ] A more expressive narrator, and voices for the gods · medium
+## Done
 
-## 10. Putting it online
-
-- [x] First version on Cloudflare, put there by Gemini
-- [x] The link added to ShipYard
-- [ ] Test on a real iPhone, a real Android phone and a real TV · small
-- [ ] Five people who have never seen it play it, and we watch · medium
-
-## A good order
-
-1. **Earning each gate (0.5)**, because it changes what a night is about.
-2. **Friends and campaigns (2)**, once exploring is fun.
-3. **New heroes, gods and monsters (3, 4, 5)**, one complete set at a time.
-
-Pictures can be made at any point, alongside the rest.
+- [x] **A gate must be earned.** Find a hidden key, then beat a boss. Once open, it stays open for good
+- [x] **The key moves every game,** and is never near where it was last time
+- [x] **Clues,** each with a small story, that cross places off the map for you
+- [x] **One clear goal at a time,** instead of a list of tasks
+- [x] **Small jobs you can skip,** with the reward shown first
+- [x] **No limit on nights.** Each ring is a chapter
+- [x] **Never tell people to go home.** A full bag no longer stops you searching
+- [x] **The moves left, in words and large,** and one line that always says what to do next
+- [x] **Say it when a hero runs out** of actions
+- [x] **Heroes take the shortest road,** at one steady pace. Five new roads join close places
+- [x] **The hero's face** shows on the piece that moves on the map
+- [x] **Teamwork:** call an enemy off a friend, stand guard, keep watch, set up each other's hits, and trade
+- [x] **One enemy, not two:** noise near an awake enemy brings that one
+- [x] **Fix gifts for crews.** Friends share the price, so the health comes back in the morning
+- [x] First version online, and the link added to ShipYard

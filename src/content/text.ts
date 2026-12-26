@@ -50,7 +50,7 @@ export const OMEN: Record<OmenId, { name: string; line: string; gives: string; t
   dark: { name: 'The Thick Dark', line: 'Your lamp works. There is just less of the world for it to reach.', gives: 'Ring 1 holds 4 more gems.', takes: 'Beyond the sun, light costs 2 gems a round, not 1.' },
   tide: { name: 'The Generous Dark', line: 'It left presents. The dead have already been through them.', gives: 'Rings 1 and 2 hold 3 more gems each.', takes: 'Every win pays 1 gem less.' },
   singing: { name: 'The Singing', line: 'Something far out is humming a tune you almost know.', gives: 'Relics are easier to find, and Ring 2 hides them too.', takes: 'Enemies move 1 place farther every round.' },
-  jealous: { name: 'The Jealous Gods', line: 'They have been talking about you.', gives: 'Each hero owes 1 more gem tonight, not 2.', takes: 'The gods won’t take years for their gifts, and the sun asks for 1 more gem.' },
+  jealous: { name: 'The Jealous Gods', line: 'They have been talking about you.', gives: 'Each hero’s new debt is 1 gem smaller tonight.', takes: 'The gods won’t take years for their gifts, and the sun asks for 1 more gem.' },
 };
 export const NIGHTS = ['The first night', 'The second night', 'The third night'], MORNINGS = ['The first morning', 'The second morning', 'The last morning'];
 /** What the city looks like when the sun comes up. Brightest first: the lowest sun each line needs, then two ways to say it. */

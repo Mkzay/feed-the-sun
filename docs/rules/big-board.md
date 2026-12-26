@@ -1,8 +1,40 @@
 # The Godmarket: the rules
 
-*Rules v5, 26 December 2026. This is the one game, under "Single player" on the main menu: three nights, for one to three heroes. Rings 2 and 3 still use their older, smaller maps.*
+*Rules v6, 26 December 2026. This is the one game, under "Single player" on the main menu, for one to three heroes. Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
 
-**Goal:** after three nights, have **everyone home**, **a bright sun** and **every debt paid**. All three is a full win.
+**Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
+
+**You lose** if the sun goes out, or if nobody is left to go out.
+
+## Ring 1's chapter
+
+The screen shows one goal at a time.
+
+**1. Find 3 clues.** Every 4 places searched in one night leave a clue, whatever the dice say, and there are at most 2 a night this way. Each clue rules out places, and the map crosses them off. There are 24 different clues. Pressing the goal shows every clue so far.
+
+**2. Find the key.** Three clues tell you what the key looks like. Before that you can walk right past it, so searching its place doesn't find it. After that, the places it could be glow, and searching the right one always finds it. It is never beside the city gate, and a new game hides it at least 3 places from last time.
+
+**3. Beat the Last in Line.** Finding the key wakes the boss at the Gate Houses. It never leaves, so you choose when to face it.
+
+| | One hero | Two | Three |
+|---|---|---|---|
+| Roll needed for a hit | 4 | 6 | 6 |
+| Hits needed, in one night | 4 | 6 | 14 |
+| Health it takes from one hero beside it, every round | 1 | 1 | 2 |
+
+- Every hit sends somebody in the queue home, and the picture shows it.
+- Friends beside you, calls, guards and gifts all help. The Ravener's Never Full doesn't work here.
+- You can always walk away. **You keep the key**, and the boss **heals between nights**.
+
+**4. Go through the gate.** It stays open for good. Everyone who made it home that night can take a step on their path. When the sun lights Ring 1, a night can start at the open gate. You can go on into Ring 2, or end the story any morning.
+
+**Small jobs.** Ring 1 offers two each night, and you can skip them.
+
+| Job | What it pays |
+|---|---|
+| Light the Great Lighthouse with a gem | Enemies wake 1 less often in Ring 1 tonight |
+| Beat 1 or 2 enemies | Everyone adds 1 to fight rolls tonight |
+| Carry somebody's belongings home | A clue, or 2 gems once the key is found |
 
 ## The sun
 
@@ -18,9 +50,8 @@ Each morning you share out the gems. What the sun gets decides how far it shines
 A ring in the light:
 - burns no gems for light
 - can't be taken by the dark
-- keeps its gate open for the next night
 
-The first night starts with a **dimming** sun. It asks for **7 gems**, or 8 for a crew of three, and 1 more every night. A stronger, **blazing** sun that lights four rings is planned, once there are rings far enough out to hold the gems for it.
+The first night starts with a **dimming** sun. It asks for **7 gems**, or 8 for a crew of three, and 1 more once a chapter takes over 3 nights. A stronger, **blazing** sun that lights four rings is planned, once there are rings far enough out to hold the gems for it.
 
 ## The Market
 
@@ -48,8 +79,8 @@ Quiet places never wake an enemy. Risky places pay 1 more gem and wake more. Bot
 
 ## Tasks, gates and danger
 
-- Each ring sets **three tasks**, different each night: light the great lamp, find the gate key, beat enemies, or search four places.
-- **Two tasks open the gate** to the next ring. **All three** give everyone +1 in fights for the night.
+- **Ring 1** works as described above. **Ring 2** still sets three tasks each night: light the great lamp, find the gate key, beat enemies, or search four places.
+- **Two tasks open the gate** to Ring 3, and it stays open. **All three** give everyone +1 in fights for the night.
 - At an open gate, the game works out your real chances and says **ready**, **dangerous** or **deadly**. Staying is always the first choice, and going is always allowed.
 
 ## How many heroes
@@ -58,7 +89,7 @@ Quiet places never wake an enemy. Risky places pay 1 more gem and wake more. Bot
 |---|---|---|---|
 | Actions each round, per hero | 4 | 3 | 2 |
 | Gems a hero can carry | 11 | 8 | 7 |
-| Gems in Ring 1 | 7 | 8 | 10 |
+| Gems in Ring 1 | 9 | 10 | 12 |
 | Gems in Ring 2 | 6 | 7 | 8 |
 | Gems in Ring 3 | No limit | No limit | No limit |
 | Gems for a bright sun, first night | 7 | 7 | 8 |
@@ -110,15 +141,14 @@ Two heroes can't do any of this for each other once one has sold their memory of
 
 ## The morning
 
-- Each hero owes **2 more gems every night**.
-- A hero who still owes anything loses 1 health for good. One who owes **4 or more** is taken by the gods.
-- Kept for the next night: the sun, debts, sold years and memories, relics, and open gates inside the light. Health, gifts, tasks and the places in each ring start fresh.
-
-- After a **bright** morning, one hero may take a step on their path (see below).
+- Each hero owes **1 more gem every night**.
+- A hero who still owes anything loses 1 health. After a bright morning, a hero who owes nothing gets 1 back. One who owes **4 or more** is taken by the gods.
+- Kept for the next night: clues, the key, open gates, the sun, debts, sold years and memories, and relics. Health, gifts, tasks and the places in each ring start fresh.
+- After you beat a boss, everyone who made it home may take a step on their path (see below).
 
 ## Omens
 
-The first night is always the same. On the second and third nights you wake up to an omen, never the same one twice. Its name stays in the corner of the screen, and pressing it shows what it does. **No omen can make a lit ring unsafe.**
+The first night is always the same. Every night after that you wake up to an omen, never the same one two nights in a row. Its name stays in the corner of the screen, and pressing it shows what it does. **No omen can make a lit ring unsafe.**
 
 | Omen | Gives | Takes |
 |---|---|---|
@@ -127,11 +157,11 @@ The first night is always the same. On the second and third nights you wake up t
 | **The Thick Dark** | Ring 1 holds 4 more gems | Beyond the sun, light costs 2 gems a round. Without enough, everyone there loses 2 health |
 | **The Generous Dark** | Rings 1 and 2 hold 3 more gems each | Every win pays 1 gem less |
 | **The Singing** | A 6 finds a relic on Ring 2, and a 5 or 6 on Ring 3 | Enemies move 3 places a round, not 2 |
-| **The Jealous Gods** | Each hero owes 1 more tonight, not 2 | Gifts can't be paid for with a year, and the sun asks for 1 more gem |
+| **The Jealous Gods** | Each hero's new debt is 1 gem smaller tonight | Gifts can't be paid for with a year, and the sun asks for 1 more gem |
 
 ## Steps on a path
 
-After a bright morning, one hero may take a step. It is for good, each hero has two, and nobody has to take one.
+After a boss falls, everyone who made it home may take a step. It is for good, each hero has two, and nobody has to take one.
 
 | Hero | First step | Second step |
 |---|---|---|
@@ -155,22 +185,26 @@ The price is a year, every memory of a crewmate, or, for a hero alone, one of th
 
 ## Fairness
 
-A careful computer player, 80 to 150 games for each crew. A person will win less often. The number is how often everything is saved.
+A careful computer player, 60 games for each crew, without buying any gifts. People will take longer.
 
-| Crew | Every hero for themself | Working together | Working together, with a year sold for a gift every night |
+| Crew | Beats the boss on the first try | Opens the gate in the end | Nights it takes |
 |---|---|---|---|
-| One hero | 66 to 77% | | 76 to 83% |
-| Ravener and Bearer | 54% | 65% | 75% |
-| Ravener and Lacuna | 76% | 78% | 88% |
-| Bearer and Lacuna | 60% | 79% | 63% |
-| All three | 47% | 70% | 69% |
+| Ravener alone | 41% | 63% | 2.5 to 3.2, for every crew |
+| Bearer alone | 53% | 82% | |
+| Lacuna alone | 40% | 75% | |
+| Ravener and Bearer | 40% | 73% | |
+| Ravener and Lacuna | 43% | 75% | |
+| Bearer and Lacuna | 72% | 87% | |
+| All three | 58% | 77% | |
 
-*Measured again on 26 December, after the new roads on Ring 1.*
+It has the key by the end of night 2 in 97 to 100% of games.
 
-Working together helps every crew. Before rules v5, buying gifts every night cost a crew 18 to 25 points. Now it is about even, except for the Bearer and the Lacuna.
+Check again with `node tools/playtest/chapter-odds.ts RB 60 none`.
 
 **Known limits**
-- The computer player rarely calls or guards with only two heroes. People should find better uses for both.
-- The Ravener and the Lacuna are the easiest pair.
+- The Bearer and the Lacuna are the easiest pair.
+- The computer uses clues perfectly, so a person will need more nights to find the key.
 
-Check again with `node tools/playtest/board-odds.ts`. Put `APART=1` in front to see a crew that never helps each other.
+## Older saved games
+
+A game started before rules v6 still plays and ends as three nights, with its old tasks and gates.
