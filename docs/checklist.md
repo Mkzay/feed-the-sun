@@ -23,9 +23,9 @@
 |---|---|---|
 | **1. Ring 1** *(built. You play it next)* | Finds, small jobs, teamwork, a guided first night, less on a phone | A |
 | **2. The Market and campaigns** *(next)* | Saved games, what gems are for, the guild hall, losing heroes for good | B |
-| **3. Multiplayer** | Friends in one room, then far away. Built for today's three heroes, and the others join later | E |
-| **4. Gods and heroes** | Six more shrines and six more heroes, nine of each | C |
-| **5. Test it all together** | Every crew, every god, real phones and a real TV | D |
+| **3. Multiplayer** | Friends in one room, then far away. Built for today's three heroes, and the others join later | C |
+| **4. Gods and heroes** | Six more shrines and six more heroes, nine of each | D |
+| **5. Test it all together** | Every crew, every god, real phones and a real TV | E |
 | **6. Finish Ring 1's story** | The ending, hidden extras and leftover story | F |
 | **7. Rings 2 and 3** | Each one a full chapter | F |
 | **8. The graphics** | Better than still pictures, for Rings 1 to 3 | F |
@@ -33,7 +33,7 @@
 
 ### How we work through it
 
-1. **Go in this order: A, B, E, C, D,** one item at a time. The parts keep their letters, so they are listed below in the order we do them.
+1. **Go in this order: A, B, C, D, E, then F,** one item at a time.
 2. **Anything new we find goes to the bottom of F.** That means bugs, problems and ideas.
 3. **The only exception is when you say it must be fixed now.**
 
@@ -53,7 +53,7 @@
 
 ## B. The Market, and your campaigns
 
-- [ ] **More than one saved game.** Today a new game replaces the old one. Keep a list, each with its own crew, night and story · Build · medium
+- [x] **More than one saved game.** "Single player" now opens a list. Each game shows its heroes, night, story so far and when you last played. There is no limit, and deleting one asks first
 - [ ] **A reason to visit besides gifts.** *New.* Gems only feed the sun and pay debts, so there is nothing to save up for. *We agreed the answer at the very start, and it was never built: every gem can feed the city, strengthen a hero, or be sold to a god, but not all three. See [the brief](world/brief.md)* · Decide the prices, then Build · medium
 - [ ] **The guild hall,** where heroes rest, eat and show their scars between nights · Paint and Build · big
 - [ ] **Change your heroes** between nights, and what it costs. Today only on the first night · Decide, then Build · small
@@ -69,7 +69,7 @@
 
 - [ ] The long climb from Rank 9 to Rank 1, with shards. *Agreed: a shard is a gem you put into a hero's body for good. A hero holds 1 at Rank 9 and one more each rank, up to 9 at Rank 1. See part 5 of [the brainstorm](brainstorm.md)* · Decide, then Build · big
 
-## E. Multiplayer
+## C. Multiplayer
 
 - [ ] **Decide:** how does the game know who you are? See the choices below
 - [ ] **One hero for each player.** *You decided this, 26 December.* Playing two or three heroes is only for a campaign alone. Leave room for the other six heroes from the start · Build · small
@@ -90,7 +90,7 @@
 
 *26 December: you are leaning towards accounts, because they may matter later on. Still to be settled before anything is built.*
 
-## C. Gods and heroes
+## D. Gods and heroes
 
 - [ ] **Maren Keld** (Verity): painted. One optional touch-up to the lamp in her chest · Paint · small
 - [ ] **Bram Holst** (Dread) and **Tamsin Orlo** (Venture): the prompts are ready to run · Paint · small
@@ -103,7 +103,7 @@
 - [ ] Six new relics, one for each new hero · Paint and Build · medium
 - [ ] How each hero's look changes as they grow stronger · Paint · big
 
-## D. Test it all together
+## E. Test it all together
 
 - [ ] Every crew through the Market and Ring 1, with all nine gods and heroes, alone and with friends, and the numbers balanced again. Rings 2 and 3 get the same test when they are built · Build · medium
 - [ ] A real iPhone, a real Android phone and a real TV · small
@@ -113,7 +113,7 @@
 
 *Everything that isn't in A, B, C, D or E. The first four groups are in the order we'll do them.*
 
-### After D: finish Ring 1's story
+### After E: finish Ring 1's story
 
 - [ ] **A proper end to the chapter.** *New.* The gate painting is on the card now. Next: a short moving scene before it · Build · medium
 - [ ] **Hidden extras and leftover story in Ring 1** · Decide, then Build · medium
@@ -164,6 +164,7 @@
 - [ ] **Let me go back out.** After you pay your debts and feed the sun, the only button is to sleep until the next night. You should be able to choose to go out again · *You found this, 26 December* · Decide, then Build · medium
 - [ ] **Waking an enemy is often good news.** Alone in Ring 1, an action spent fighting brings about 1.3 gems, and one spent searching brings 0.5 to 1. The story says you should dread them · *Found in testing, 26 December* · Decide, then Build · small
 - [ ] **Six paintings for Ring 1's finds:** the Lamplighter, the Baker, the Porter and the three shortcuts. Signs on the map stand in for them today · Paint · medium
+- [ ] **A beaten Hollow Guest stays on screen.** You beat it, but its picture was still showing. A simple win clears it properly on a phone and a laptop, so something else must happen first, perhaps another enemy moving on the same turn · *You found this, 26 December* · Build · small
 
 ## Done
 

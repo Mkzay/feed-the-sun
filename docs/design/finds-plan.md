@@ -40,7 +40,7 @@ Ring 1 is Hunger's ring, and the Spoon is Hunger's relic. Its painting already e
 
 **The choice:** a little help every night, or one free gift on the night you face the boss?
 
-The Glove and the Blank Page stay on Ring 3. New relics for the new heroes are in part C.
+The Glove and the Blank Page stay on Ring 3. New relics for the new heroes are in part D.
 
 ## 3. The people
 

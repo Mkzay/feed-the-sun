@@ -60,6 +60,7 @@ player presses → platform/input → ui/game → engine (state + action → new
 | The game knows a good moment | `moment()` in `src/engine/board.ts` says when calling or guarding is wise, and why. The gold button and the test players both ask it, so they never disagree |
 | Lessons end by doing | `src/content/lessons.ts` holds the six. Each says what finishes it, and `data-lesson` hides whatever hasn't been taught yet. They only start in the Market on a first night, so they can never appear in the middle of a saved game |
 | Small screens get a short card | `briefly()` in `src/ui/board/board.ts`. It is used at 560 wide or 480 high and below, and "More" shows the full card |
+| Each saved game has its own place | `src/platform/games.ts`. The first is `godmarket.board`, the name from when there was only one, and the rest are `godmarket.board.2`, `.3` and so on. A finished game removes itself. A save that can't be read is left alone, never written over. Lessons, tips and settings belong to the player, not to one game. Check it with `node tools/playtest/games.mjs phone,laptop` |
 | A place can say where a direction leads | `data-right="3:0"` and the like, for when the nearest thing is always something else |
 | Rule numbers in one file | `src/engine/rules.ts`. Tests check how often a simple plan wins, so a change that breaks the balance shows at once |
 | Old saves are repaired on loading | `src/platform/save.ts` fills in whatever an older version did not have. `tests/save.test.ts` opens real old saves to prove it |

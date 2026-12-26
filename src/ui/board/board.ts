@@ -1,4 +1,4 @@
-import { BOARD, CHAPTER, MOVES, digOdds, diggable, foeAt as kindAt, marks, stirs, wakesAt, type Foe, bossAt, bossOf, foeNeeds, knows, maybe, nextClue, promising, quest, blocked, callable, moment, givable, guards, opening, partners, shares, watcher, actionsOf, alone, bonus, carry, kindTo, law, offer, prize, risers, coming, danger, down, enemyAt, goal, helpers, hero, legal, lit, mend, newBoard, FINDS, PEOPLE, glintAt, personAt, spoonWith, waysOf, type PersonId, oddsAt, play, possible, result, route, seaNeeds, searchable, strands, strength, sunNeeds, taskDone, tasksOn, tomorrow, up, type Task, type BAction, type BEvent, type BState, type Sun } from '../../engine/board.ts';
+import { BOARD, CHAPTER, MOVES, digOdds, diggable, foeAt as kindAt, marks, stirs, wakesAt, type Foe, bossAt, bossOf, foeNeeds, knows, maybe, nextClue, promising, quest, blocked, callable, moment, givable, guards, opening, partners, shares, watcher, actionsOf, alone, bonus, carry, kindTo, law, offer, prize, risers, coming, danger, down, enemyAt, goal, helpers, hero, legal, lit, newBoard, FINDS, PEOPLE, glintAt, personAt, spoonWith, waysOf, type PersonId, oddsAt, play, possible, result, route, seaNeeds, searchable, strands, strength, sunNeeds, taskDone, tasksOn, tomorrow, up, type Task, type BAction, type BEvent, type BState, type Sun } from '../../engine/board.ts';
 import { MARKET, SPOTS, WAYS, ringOf, type Ring } from '../../engine/board-map.ts';
 import { HEROES, RELIC, RULES } from '../../engine/rules.ts';
 import type { GodId, HeroId, RelicId } from '../../engine/types.ts';
@@ -21,52 +21,51 @@ import { GEM, HEART, LOCK, MARK, goBack, openLayer, promptBar, type Layer } from
 import { openSettings } from '../settings-screen.ts';
 import { openRules } from '../rules-screen.ts';
 import { loadBest, writeBest } from '../../platform/save.ts';
+import { freeSlot, loadGame, saveGame, savedGames } from '../../platform/games.ts';
 import { introSeen, playIntro } from '../intro.ts';
 import { makeLife } from './life.ts';
 import { OMEN_ART, omenSign } from './omens.ts';
 
-const KEY = 'godmarket.board', SEEN = 'godmarket.board.hints', LAST = 'godmarket.board.crew', HID = 'godmarket.board.hid', LESSON = 'godmarket.board.lesson';
+const SEEN = 'godmarket.board.hints', LAST = 'godmarket.board.crew', HID = 'godmarket.board.hid', LESSON = 'godmarket.board.lesson';
 const read = <T>(key: string, or: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T ?? or; } catch { return or; } };
 const write = (key: string, v: unknown) => { try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage is full or off: play on without saving */ } };
-export const boardSave = (): BState | null => mend(read<unknown>(KEY, null));
 const gems = (n: number | string) => h('span', { class: 'bd-gems' }, svg(GEM, 'gem'), String(n)), hearts = (hp: number, max: number) => h('span', { class: 'hearts', role: 'img', 'aria-label': `${hp} of ${max} health` }, Array.from({ length: max }, (_, i) => svg(HEART, 'heart' + (i < hp ? '' : ' gone'))));
 /** The sun, and the dark: a black disc with a thin cold rim. */
 const SUN = '<svg viewBox="0 0 40 40"><g fill="currentColor">' + Array.from({ length: 12 }, (_, i) => `<path d="M20 1l2.500 8h-5z" transform="rotate(${i * 30} 20 20)"/>`).join('') + '<circle cx="20" cy="20" r="9.500"/></g></svg>', DARK = '<svg viewBox="0 0 40 40"><path d="M20 3 24 8l6-2 1 6 6 2-2 6 3 5-6 3v6l-6-1-4 5-5-4-6 2-1-6-6-3 3-5-3-6 6-2 1-6 6 2z" fill="#020303" stroke="#8fa8a0" stroke-width="1.500"/><path d="M12 20q8-7 16 0-8 7-16 0z" fill="none" stroke="#8fa8a0" stroke-width="1.500"/></svg>';
 const name = (k: HeroId) => HERO[k].name, short = (k: HeroId) => HERO[k].name.replace('The ', '');
 const needs = (n: number) => BOARD.size[n].burns + CHAPTER.debt * n;
 
-/** Straight into the Market: the opening and the choice of heroes only come first the very first time. */
-/** `anew` leaves any saved game behind. */
-export async function openGame(stage: Stage, back: () => void, anew = false) {
-  if (anew) write(KEY, null); if (!introSeen()) await playIntro(stage); const save = boardSave(), last = read<HeroId[] | null>(LAST, null);
-  if (save) return startBoard(stage, save, back); if (last?.length) return startBoard(stage, fresh(last), back); openCrew(stage, back, back);
+/** Plays the saved game in `slot`, or starts a new one. With nothing saved, a returning player goes straight into the Market. With other games in the list, the heroes are chosen first, and `cancel` is where Back goes from there. */
+export async function openGame(stage: Stage, back: () => void, slot: number | null = null, cancel = back) {
+  if (!introSeen()) await playIntro(stage); const save = slot ? loadGame(slot) : null, last = read<HeroId[] | null>(LAST, null);
+  if (save) return startBoard(stage, save.slot, save.state, back); if (last?.length && !savedGames().length) return startBoard(stage, freeSlot(), fresh(last), back); openCrew(stage, null, back, cancel, last?.length ? last : undefined);
 }
 /** A new game, with the key hidden well away from where it was last time. */
 const fresh = (crew: HeroId[]) => { const s = newBoard(Date.now() & 0x7fffffff, crew, read<string>(HID, '')); write(HID, s.chapter!.key); return s; };
 /** Choose one, two or three heroes. The words change with the choice, so the difference is clear before you start. */
-/** `back` leaves the game; `cancel` is where Back goes from here. */
-export function openCrew(stage: Stage, back: () => void, cancel: () => void, last: HeroId[] = ['R', 'B']) {
+/** `slot` is the game being changed, or null for a new one. `back` leaves the game; `cancel` is where Back goes from here. */
+export function openCrew(stage: Stage, slot: number | null, back: () => void, cancel: () => void, last: HeroId[] = ['R', 'B']) {
   void stage.travel({ art: 'title', dark: .1, warm: .5, silt: .3, embers: .5, sea: 0 }, 'cut'); stage.setLamps([]); music({ city: .35, sea: .2, theme: .6 });
   let crew: HeroId[] = [...last]; let layer: Layer; const crewTitle = h('span', {}, 'Choose your main heroes'), crewNote = h('small', {}, 'One, two or three. Each choice plays differently.');
   const about = h('div', { class: 'crew-about', 'aria-live': 'polite' });
   const cards = HEROES.map(k => h('button', { class: 'crew-card', 'data-f': true, 'data-key': k, style: `--c:${HERO[k].colour}`, onclick: () => { if (crew.includes(k)) { if (crew.length === 1) { sound('locked'); return; } crew = crew.filter(x => x !== k); } else crew = HEROES.filter(x => x === k || crew.includes(x)); sound('step'); draw(); } },
     h('i', { class: 'view', style: `background-image:url(${artUrl(HERO[k].art)})` }), h('span', { class: 'tick' }), h('span', { class: 'say' }, h('b', {}, name(k)), h('small', {}, HERO[k].brief))));
-  const go = h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'go', onclick: () => { sound('descend'); void layer.close(); write(LAST, crew); void startBoard(stage, fresh(crew), back); } });
+  const go = h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'go', onclick: () => { sound('descend'); void layer.close(); write(LAST, crew); void startBoard(stage, slot ?? freeSlot(), fresh(crew), back); } });
   function draw() {
     const c = CREW[crew.length]; cards.forEach((el, i) => { const on = crew.includes(HEROES[i]); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); });
     about.replaceChildren(h('h3', {}, c.title), h('ul', {}, c.good.map(t => h('li', { class: 'plus' }, t)), c.bad.map(t => h('li', { class: 'minus' }, t))), h('p', {}, 'On the first night, bring home ', gems(needs(crew.length)), `: ${needs(crew.length) - CHAPTER.debt * crew.length} for a bright sun, ${CHAPTER.debt} for ${crew.length === 1 ? 'your debt' : 'each hero’s debt'}`));
     go.replaceChildren(crew.length === 1 ? `Play as ${name(crew[0]).replace('The', 'the')}` : `Play with ${crew.length} heroes`);
   }
-  const again = () => { void layer.close(); void playIntro(stage).then(() => openCrew(stage, back, cancel, crew)); };
+  const again = () => { void layer.close(); void playIntro(stage).then(() => openCrew(stage, slot, back, cancel, crew)); };
   draw(); const leave = goBack(() => { void layer.close(); cancel(); });
   layer = openLayer('page crew-page', [h('header', {}, h('h2', {}, crewTitle), crewNote), h('div', { class: 'crew-cards' }, cards), h('div', { class: 'crew-foot' }, about, h('div', { class: 'crew-go' }, go)), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'info', label: 'Watch the opening', run: () => again() }, { key: 'back', label: 'Back', run: leave }])], { back: leave, info: () => again() }, () => go);
 }
 
-/** `waking` is the start of a new night: tonight's omen is shown before anything else. */
-export async function startBoard(stage: Stage, first: BState, leave: () => void, waking = false) {
+/** `slot` is where this game is saved. `waking` is the start of a new night: tonight's omen is shown before anything else. */
+export async function startBoard(stage: Stage, slot: number, first: BState, leave: () => void, waking = false) {
   let G = first, sel: HeroId = G.crew.find(k => up(G, k) && hero(G, k).actions) ?? G.crew[0], aim: string | null = null, busy = true, gone = false, hurry: (() => void) | null = null, sure = '', turnOf = '', ready = false, sureEnd = false, warned = false, ring: Ring = 0;
   const market = () => G.phase === 'bargain', over_ = () => G.phase === 'choose' || G.phase === 'dawn' || G.phase === 'end'; let stood: StallId | null = null, inside: GodId | null = null;
-  const told = new Set<string>(read<string[]>(SEEN, [])); let hintNow: HintId | null = null, /** Which lesson of the first night is on. Past the last one, there are only tips. */ lesson = read<number | null>(LESSON, null) ?? (told.size || !G.chapter || G.night > 1 || G.phase !== 'bargain' ? LESSONS.length : 0);
+  const told = new Set<string>(read<string[]>(SEEN, [])); let hintNow: HintId | null = null, /** Which lesson of the first night is on. Past the last one, there are only tips. */ lesson = first.night > 1 ? LESSONS.length : read<number | null>(LESSON, null) ?? (told.size || !G.chapter || G.night > 1 || G.phase !== 'bargain' ? LESSONS.length : 0);
   const ringFor = (k: HeroId) => Math.max(1, ringOf(hero(G, k).at)) as Ring, wanted = (): Ring => G.phase === 'bargain' || over_() ? 0 : ringFor(sel);
 
   /* the pieces of the screen */
@@ -301,7 +300,7 @@ export async function startBoard(stage: Stage, first: BState, leave: () => void,
     for (const k of G.crew) { const x = hero(G, k); token[k].classList.toggle('chosen', k === sel && (dive || market()) && up(G, k)); token[k].classList.toggle('down', down(G, k)); token[k].classList.toggle('lost', x.lost); token[k].classList.toggle('home', x.home); token[k].classList.toggle('guard', x.guard); where[k] = x.at; } boss = bossAt(G); sent = G.chapter?.landed ?? 0; awake = [...G.awake, ...(boss ? [boss] : [])]; dress(); place(); stage.look_({ tide: lookOf(ring).tide });
     const c = dive ? coming(G) : [], hits = c.filter(x => x.type === 'strike' && x.wounds), held = c.some(x => x.type === 'strike' && !x.wounds && hero(G, x.hero).guard), light = c.reduce((n, x) => n + (x.type === 'light' ? x.cost : 0), 0), dark = c.some(x => x.type === 'dark' && x.heroes.length), idle = G.crew.some(k => up(G, k) && hero(G, k).actions), low = G.crew.filter(k => { const x = hero(G, k); return !x.lost && !x.home && !x.mask && x.at !== MARKET && ringOf(x.at) === G.edge; }), wet = dive && !safe && sea <= 6 && low.length > 0, took = c.filter(x => x.type === 'steal'), slow = c.filter(x => x.type === 'slow'), prey = c.find(x => x.type === 'hunt' && x.to === hero(G, x.hero).at), warn = [wet ? `${sea <= 1 ? 'The dark hits' : `On ${sea}${sea < 6 ? ' or more' : ''}, the dark hits`} ${low.map(short).join(' and ')}: 2 health${low.some(k => hero(G, k).gems || hero(G, k).relics.length) ? ' and everything they carry' : ''}` : '', hits.length ? hits.map(x => x.type === 'strike' ? `${short(x.hero)} loses ${x.wounds} health` : '').join('. ') : '', prey?.type === 'hunt' ? `An enemy reaches ${short(prey.hero)}` : '', took.length ? `The Guest takes ${plural(took.length, 'gem')} from ${[...new Set(took.map(x => x.type === 'steal' ? short(x.hero) : ''))].join(' and ')}` : '', slow.length ? `${slow.map(x => x.type === 'slow' ? short(x.hero) : '').join(' and ')}: 1 less action next round` : '', dark ? 'No light: 2 health lost' : '', light ? `Burns ${plural(light, 'gem')} for light` : '', held && !hits.length ? 'The guard holds' : ''].filter(Boolean);
     endBtn.hidden = !dive && !market(); endBtn.classList.toggle('ready', !idle && dive); if (market()) endBtn.replaceChildren(h('b', {}, 'Set out'), h('small', {}, legal(G).some(a => 'far' in a) ? 'From either gate' : 'Through the gate, to Ring 1')); else endBtn.replaceChildren(h('b', {}, sureEnd ? 'Press again to end' : 'End round'), h('small', { class: hits.length || dark || wet ? 'bad' : '' }, warn.join('. ') || (sea > 6 ? 'The dark can’t come in yet' : safe && G.rises >= BOARD.rises - 1 ? 'The light holds. Morning is close' : 'Then the dark rolls a die')));
-    look(aim && aim !== here() ? aim : null); drawHint(); write(KEY, G.phase === 'end' ? null : G);
+    look(aim && aim !== here() ? aim : null); drawHint(); saveGame(slot, G.phase === 'end' ? null : G);
     room(); if (dive && !busy) announce();
   }
   function drawPins() {
@@ -524,7 +523,7 @@ export async function startBoard(stage: Stage, first: BState, leave: () => void,
     zoom(null);
   }
   async function act(a: BAction) {
-    if (busy) return; learned(); sureEnd = false; busy = true; layer.el.classList.add('busy'); says.classList.remove('on'); hint.classList.remove('on'); aim = null; drawWay(); panel.className = 'bd-panel'; const before = G, r = play(G, a); G = r.state; write(KEY, G.phase === 'end' ? null : G); if (a.type !== 'burn' && a.type !== 'pay' && a.type !== 'sell') await show(r.events, before); else sound(a.type === 'burn' ? 'gem' : 'pay');
+    if (busy) return; learned(); sureEnd = false; busy = true; layer.el.classList.add('busy'); says.classList.remove('on'); hint.classList.remove('on'); aim = null; drawWay(); panel.className = 'bd-panel'; const before = G, r = play(G, a); G = r.state; saveGame(slot, G.phase === 'end' ? null : G); if (a.type !== 'burn' && a.type !== 'pay' && a.type !== 'sell') await show(r.events, before); else sound(a.type === 'burn' ? 'gem' : 'pay');
     if (gone) return; taught(a); const was = hero(G, sel); /* move on to the next hero who can still act */ if (G.phase === 'dive' && (!up(G, sel) || (!was.actions && !(enemyAt(G, was.at) && legal(G).some(q => q.type === 'forgetMe'))))) { const free = G.crew.find(k => up(G, k) && hero(G, k).actions); if (free) { if (free !== sel) settled = performance.now() + 650; sel = free; } else if (!up(G, sel)) sel = G.crew.find(k => up(G, k)) ?? sel; }
     if (a.type === 'setOut') { for (const k of G.crew) where[k] = hero(G, k).at; sel = up(G, sel) ? sel : G.crew[0]; const p0 = square().stall.out.ground, gate_ = square().stall.out.sign; void stage.fly({ x: p0[0], y: p0[1], zoom: 2 }, beat(900)); await Promise.all(G.crew.map(k => run([token[k]], [stand.get(token[k])!.p, p0, gate_], beat(1000), false))); } if (wanted() !== ring) await view(wanted(), a.type !== 'setOut' && (ring === 0 || wanted() === 0)); if (gone) return; busy = false; layer.el.classList.remove('busy'); step();
   }
@@ -553,7 +552,7 @@ export async function startBoard(stage: Stage, first: BState, leave: () => void,
   }
   const giftOf = (g: GodId) => GIFTS[offer(G, g)].text;
   function enter(g: StallId) {
-    if (busy || !market()) return; if (g === 'out') { sound('step'); if (legal(G).some(a => 'far' in a)) whereFrom(); else void act({ type: 'setOut' }); return; } if (g === 'home') { sound('step'); quit(leave); return; } if (g === 'crew' && G.night > 1) { sound('locked'); lookStall(g); return; } if (g === 'crew') { sound('step'); const now = G; quit(() => openCrew(stage, leave, () => void startBoard(stage, now, leave), G.crew)); return; } if (g === 'sun') { sound('toll'); stage.flash(); lookStall(g); return; }
+    if (busy || !market()) return; if (g === 'out') { sound('step'); if (legal(G).some(a => 'far' in a)) whereFrom(); else void act({ type: 'setOut' }); return; } if (g === 'home') { sound('step'); quit(leave); return; } if (g === 'crew' && G.night > 1) { sound('locked'); lookStall(g); return; } if (g === 'crew') { sound('step'); const now = G; quit(() => openCrew(stage, slot, leave, () => void startBoard(stage, slot, now, leave), G.crew)); return; } if (g === 'sun') { sound('toll'); stage.flash(); lookStall(g); return; }
     if (shutUp(g) || G.crew.some(q => hero(G, q).god === g)) { sound('locked'); lookStall(g); return; } visit(g as GodId);
   }
   /** Walk up to one god. The heroes stay at the bottom, so anyone can step forward, and leaving is always there. */
@@ -572,7 +571,7 @@ export async function startBoard(stage: Stage, first: BState, leave: () => void,
   /** Two heroes side by side. Everything passes for free, and nothing is final until you walk away. */
   function trade(q: HeroId) {
     const k = sel, others = partners(G, k), done = () => { backTo = null; sound('back'); shut(); draw(); refocus(start()); }; backTo = done;
-    const give = (a: BAction, key: string) => { const x = play(G, a); G = x.state; write(KEY, G); sound(a.type === 'pass' ? 'pay' : 'gem'); draw(); if (partners(G, k).includes(q)) trade(q); else return done(); refocus(panel.querySelector<HTMLElement>(`[data-key="${key}"]:not([disabled])`) ?? panel.querySelector<HTMLElement>('[data-key=trade-done]')); };
+    const give = (a: BAction, key: string) => { const x = play(G, a); G = x.state; saveGame(slot, G); sound(a.type === 'pass' ? 'pay' : 'gem'); draw(); if (partners(G, k).includes(q)) trade(q); else return done(); refocus(panel.querySelector<HTMLElement>(`[data-key="${key}"]:not([disabled])`) ?? panel.querySelector<HTMLElement>('[data-key=trade-done]')); };
     const side_ = (from: HeroId, to: HeroId) => { const x = hero(G, from), n = givable(G, from, to), way_ = from === k ? 'right' : 'left', able = (a: BAction) => can(a);
       const b = (key: string, label: string, a: BAction) => h('button', { class: 'bd-act', 'data-f': able(a) || undefined, disabled: !able(a), 'data-key': key, onclick: () => { if (!busy) give(a, key); } }, h('b', {}, label));
       return h('div', { class: 'trade-side ' + way_, style: `--c:${HERO[from].colour}` }, h('i', { class: 'face', style: `background-image:url(${faceUrl(HERO[from].art)})` }), h('b', {}, short(from)), gems(`${x.gems}/${carry(G, from)}`), h('div', { class: 'bd-list' }, x.gems ? [b(`one-${from}`, 'Give 1', { type: 'give', hero: from, to, gems: 1 }), n > 1 ? b(`all-${from}`, n < x.gems ? `Give ${n}` : `Give all ${n}`, { type: 'give', hero: from, to, gems: n }) : null] : [h('small', {}, x.relics.length ? '' : 'Nothing to give')], x.relics.map(id => b(`relic-${id}`, `Give ${RELICS[id].name}`, { type: 'pass', hero: from, to, relic: id })))); };
@@ -596,7 +595,7 @@ export async function startBoard(stage: Stage, first: BState, leave: () => void,
     const s = SUNS[G.sun], list = tolls(), rose = G.dawn?.rose, up_ = risers(G).length > 0; if (rose) list.push(h('li', { class: 'plus' }, `${name(rose)} took a step: ${RANKS[rose][hero(G, rose).rank - 1].name}.`));
     open('bd-over bd-dawn ' + G.sun, h('p', { class: 'kicker' }, G.chapter?.opened === G.night ? 'Chapter one is finished' : `Morning ${G.night}${G.chapter ? '' : ` of ${BOARD.nights}`}`), h('h2', {}, s.title), h('p', { class: 'city-says' }, s.says), h('p', { class: 'lights' }, s.next), list.length ? h('ul', { class: 'bd-marks' }, list) : null, h('div', { class: 'bd-row' }, up_ ? pick('rising', 'Go on', G.chapter ? risers(G).length > 2 ? 'Everyone can grow stronger' : `${risers(G).map(short).join(' and ')} can grow stronger` : 'One hero can grow stronger', rising, true) : sleep(true), !up_ && legal(G).some(a => a.type === 'stop') ? pick('stop', 'End the story here', 'See how the city did', () => void act({ type: 'stop' })) : null));
   }
-  const sleep = (first: boolean, note = 'The gods will want paying again') => pick('night', G.chapter || BOARD.nights - G.night > 1 ? 'Sleep until night' : 'Sleep until the last night', note, () => { const n = play(G, { type: 'nextNight' }).state; write(KEY, n); sound('calm'); quit(() => void startBoard(stage, n, leave, true)); }, first);
+  const sleep = (first: boolean, note = 'The gods will want paying again') => pick('night', G.chapter || BOARD.nights - G.night > 1 ? 'Sleep until night' : 'Sleep until the last night', note, () => { const n = play(G, { type: 'nextNight' }).state; saveGame(slot, n); sound('calm'); quit(() => void startBoard(stage, slot, n, leave, true)); }, first);
   /** After a bright morning, one hero may take a step on their path. Every step costs something small, and nobody has to take one. */
   function rising() {
     sound('toll'); backTo = () => { backTo = null; sound('back'); daybreak(); };
@@ -610,7 +609,7 @@ export async function startBoard(stage: Stage, first: BState, leave: () => void,
   function finish() {
     const r = result(G), best = loadBest(), marks: [boolean, string, string][] = [[r.home, 'Everyone came home', `${r.lost.map(name).join(' and ')} did not make it`], [r.sun, 'The sun is bright', SUNS[G.sun].title], [r.debts, 'Every debt is paid', r.owing.length ? `${r.owing.map(name).join(' and ')} still ${r.owing.length > 1 ? 'owe' : 'owes'} the gods` : 'The gods keep the ones who are lost']]; sound(r.won ? 'victory' : r.through ? 'toll' : 'defeat'); const better = writeBest({ marks: r.marks, nights: r.through ? BOARD.nights : Math.min(BOARD.nights - 1, G.night - 1) });
     const title_ = r.through && G.chapter && !r.won ? 'The gate is open' : r.won ? 'The city wakes up' : r.through ? 'The city lives, for now' : G.sun === 'out' ? 'The sun is out' : 'Nobody is left to go out', says_ = r.through ? r.won ? SUNS.bright.says : SUNS[G.sun].says : G.sun === 'out' ? SUNS.out.says : 'There is no one to carry gems home.';
-    open('bd-over bd-dawn ' + G.sun + (r.won ? ' won' : ''), h('p', { class: 'kicker' }, r.through ? G.chapter ? `You opened the gate to Ring 2 on night ${G.chapter.opened}` : 'You lived through all three nights' : `The city fell after night ${G.night}`), h('h2', {}, title_), h('p', { class: 'city-says' }, says_), h('ul', { class: 'bd-marks' }, r.through ? marks.map(([ok, yes, no]) => h('li', { class: ok ? 'plus' : 'minus' }, ok ? yes : no)) : []), better && best ? h('p', { class: 'lights' }, 'Your best game yet.') : null, h('div', { class: 'bd-row' }, pick('again', 'Play again', '', () => quit(() => void startBoard(stage, fresh(read<HeroId[] | null>(LAST, null) ?? G.crew), leave)), true), pick('leave', 'Main menu', '', () => quit(leave))));
+    open('bd-over bd-dawn ' + G.sun + (r.won ? ' won' : ''), h('p', { class: 'kicker' }, r.through ? G.chapter ? `You opened the gate to Ring 2 on night ${G.chapter.opened}` : 'You lived through all three nights' : `The city fell after night ${G.night}`), h('h2', {}, title_), h('p', { class: 'city-says' }, says_), h('ul', { class: 'bd-marks' }, r.through ? marks.map(([ok, yes, no]) => h('li', { class: ok ? 'plus' : 'minus' }, ok ? yes : no)) : []), better && best ? h('p', { class: 'lights' }, 'Your best game yet.') : null, h('div', { class: 'bd-row' }, pick('again', 'Play again', '', () => quit(() => void startBoard(stage, freeSlot(), fresh(read<HeroId[] | null>(LAST, null) ?? G.crew), leave)), true), pick('leave', 'Main menu', '', () => quit(leave))));
   }
   function quit(then: () => void) { gone = true; stage.onFrame = null; stage.cover = { top: 0, bottom: 0 }; stage.leaveFigure(); leanFromStick.fn = null; removeEventListener('pointermove', drag); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); removeEventListener('resize', turned); clearTimeout(turnGone); void layer.close(); then(); }
   function pause() {
