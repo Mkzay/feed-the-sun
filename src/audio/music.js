@@ -8,6 +8,8 @@
  * The sea of darkness is NOT water: no waves, surf, or splashes anywhere.
  */
 
+const THREAT_BOOST = 3.2;
+
 export function createMusic(eng) {
   const { c, isOffline, L, side, tone, noise, plucked, cello, viola, horn, bell, gemChime, wood, frameDrum, deepDrum, breath, note, pink } = eng;
 
@@ -368,7 +370,7 @@ export function createMusic(eng) {
     // 4. Threat / Danger (10 evolving tension chapters, ~208s = 3:28)
     while (trTime < t1) {
       const ch = THREAT_CHAPTERS[trCh % THREAT_CHAPTERS.length];
-      const level = isOffline ? 0.75 : Math.min(1, L.threat.gain.value * 1.8);
+      const level = isOffline ? 0.75 : Math.min(1, L.threat.gain.value / THREAT_BOOST * 1.8);
       const hit = ch.pattern[trSub % ch.pattern.length];
       if (active('threat')) {
         if (hit) {
@@ -379,8 +381,8 @@ export function createMusic(eng) {
           noise(L.threat, trTime, { f: 380, q: 1.8, d: 0.09, v: 0.24 });
         }
         if (trSub === 0 && ch.horn > 0) {
-          horn(side(L.threat, -0.35), trTime + 0.15, note(ch % 2 ? 1 : 0, 0), 0.11 * ch.horn, 2.2);
-          horn(side(L.threat, 0.35), trTime + 0.22, note(ch % 2 ? 0 : 1, 0), 0.09 * ch.horn, 2.2);
+          horn(side(L.threat, -0.35), trTime + 0.15, note(trCh % 2 ? 1 : 0, 0), 0.11 * ch.horn, 2.2);
+          horn(side(L.threat, 0.35), trTime + 0.22, note(trCh % 2 ? 0 : 1, 0), 0.09 * ch.horn, 2.2);
         }
         if (trSub % 3 === 2 && ch.scrape > 0) {
           viola(side(L.threat, trSub % 2 ? 0.55 : -0.55), trTime, note(7 + (trSub % 2), 1), 0.068 * ch.scrape, 1.8, { attack: 0.75, rosin: 0.09 });
@@ -413,7 +415,8 @@ export function createMusic(eng) {
     set('city', s.city);
     set('sea', s.sea);
     set('theme', s.theme);
-    set('threat', s.threat);
+    // Danger has to be heard over the ring's own music.
+    set('threat', (s.threat || 0) * THREAT_BOOST);
   }
 
   function status() {

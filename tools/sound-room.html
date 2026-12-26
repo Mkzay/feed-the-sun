@@ -245,7 +245,7 @@ const MOODS = [
   { id: 'ring1', label: 'Ring 1', sub: 'Abandoned streets (~4:12)', mix: { deep: 0.42, theme: 0.3, sea: 0.24, depth: 1 } },
   { id: 'ring2', label: 'Ring 2', sub: 'Farther out (~4:12)', mix: { deep: 0.55, sea: 0.34, depth: 2 } },
   { id: 'ring3', label: 'Ring 3', sub: 'Deepest dark (~4:12)', mix: { deep: 0.6, sea: 0.4, depth: 3 } },
-  { id: 'danger', label: 'Danger', sub: '10 tension chapters (~3:28)', mix: { threat: 0.6, deep: 0.32, sea: 0.3, depth: 2 } },
+  { id: 'danger', label: 'Danger', sub: '10 tension chapters (~3:28)', mix: { threat: 0.35, deep: 0.32, sea: 0.3, depth: 2 } },
   { id: 'city', label: 'City Sun', sub: 'Warm harmonic bed', mix: { city: 0.65, sea: 0.1 } },
   { id: 'silence', label: 'Silence', sub: 'Fade all music out', mix: {} },
 ];
@@ -296,7 +296,7 @@ async function playOpening(index, withVoice) {
   const sceneMix = [
     { deep: 0.2, sea: 0.12, depth: 1 },
     { deep: 0.22, sea: 0.14, depth: 2 },
-    { deep: 0.28, sea: 0.18, threat: 0.2, depth: 2 },
+    { deep: 0.28, sea: 0.18, threat: 0.06, depth: 2 },
     { deep: 0.24, sea: 0.16, depth: 2 },
     { city: 0.32, deep: 0.12, sea: 0.08 },
     { city: 0.38, theme: 0.18, deep: 0.08, sea: 0.06 },

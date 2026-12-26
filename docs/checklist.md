@@ -54,7 +54,6 @@
 
 - [ ] **A proper end to the chapter.** *New.* A short painted scene when the gate opens, not only a card · Paint and Build · medium
 - [ ] **Paint out the water** around Ring 1. The story says darkness · Paint · medium
-- [ ] **Sounds for the boss, the clues and the key.** *New.* They borrow other sounds today · small
 
 ## B. The Market, and your campaigns
 
@@ -108,8 +107,7 @@
 ## Any time, alongside the rest
 
 - [ ] **A new design for phones,** made from scratch. You asked for this later · Decide, then Build · big
-- [ ] Real music. Today's repeats every 47 seconds · medium
-- [ ] Several versions of the sounds you hear most · small
+- [ ] **Recorded music and sound,** if you find some you like. Today's is made in code · You choose · medium
 - [ ] A more expressive narrator, and voices for the gods · medium
 - [ ] A full opening film · Paint · big
 - [ ] **Decide:** is *The Godmarket* the final name?
@@ -153,6 +151,7 @@
 
 ## Done
 
+- [x] **New music and sound, made by Gemini:** every tune now runs more than 3 minutes before it repeats, the opening has its own background sound, and the sounds you hear most have several versions. The boss, clues, key, gate and the three hard choices each have their own sound. [Its report](../antigravity/reports/sound.md)
 - [x] **Three hard choices:** dig deeper where you found gems, listen to an enemy instead of fighting it, or burn a gem for 1 more action or a harder hit. Nine short enemy stories. [The plan](design/choices-plan.md)
 - [x] **Three kinds of enemy in Ring 1:** one follows, one steals your gems, one slows you down. Nine paintings, and each place tells you which it might wake. [The plan](design/enemies-plan.md)
 - [x] **A boss with new moves.** Somebody steps out of the line, and then it asks you for food

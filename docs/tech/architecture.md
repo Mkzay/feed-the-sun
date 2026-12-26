@@ -20,7 +20,7 @@ player presses → platform/input → ui/game → engine (state + action → new
 | `src/content/` | All names, story lines and explanations, and where the places sit on each map |
 | `src/platform/` | Mouse, touch, keyboard, controller and TV remote; settings; saving |
 | `src/stage/` | The living pictures: one WebGL2 shader for light, silt, embers, sea, enemies and the ink wipe |
-| `src/audio/` | Music and effects made in code |
+| `src/audio/` | Music and effects made in code. Hear every sound on its own at `/tools/sound-room.html` while `npm run dev` is running |
 | `src/ui/` | Menus, Rules, Characters, Settings, and `game/` for play |
 | `src/styles/` | `base` (type, colour, shared parts), `menus`, `rules`, `play`, `board`, `nights` (mornings, omens, endings) |
 | `public/` | Finished art, the carved typeface and the logo |
