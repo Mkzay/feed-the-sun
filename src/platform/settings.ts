@@ -8,5 +8,7 @@ const listeners = new Set<() => void>();
 export const onSettings = (f: () => void) => { listeners.add(f); f(); };
 export function change<K extends keyof Settings>(k: K, v: Settings[K]) { settings[k] = v; try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* not saved */ } listeners.forEach(f => f()); }
 export function resetSettings() { for (const k of Object.keys(base) as (keyof Settings)[]) change(k, base[k] as never); }
+/** How long a walk takes. Calm is clearly slower, so a hero can be followed across the board. */
+export const stroll = (ms: number) => ms * ({ calm: 2.3, normal: 1.4, quick: .55 })[settings.speed];
 /** Length of a story beat, adjusted by the speed setting. */
 export const beat = (ms: number) => ms * ({ calm: 1.4, normal: 1, quick: .5 })[settings.speed];

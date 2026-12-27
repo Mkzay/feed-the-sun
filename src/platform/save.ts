@@ -1,4 +1,4 @@
-import type { HeroId, State } from '../engine/types.ts';
+import type { FirstHero as HeroId, State } from '../engine/types.ts';
 import { LONG, RULES, SITES } from '../engine/rules.ts';
 export interface Save { state: State; log: string[]; spots: Record<string, number>; /** the night whose omen has been read */ read?: number }
 const KEY = 'godmarket.save', BEST = 'godmarket.best';

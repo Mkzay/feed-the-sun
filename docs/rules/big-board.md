@@ -1,6 +1,6 @@
 # The Godmarket: the rules
 
-*Rules v9, 27 December 2026. This is the one game, for one to three heroes. Play it alone under "Single player", or with friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
+*Rules v10, 27 December 2026. This is the one game. Play it alone with one to three heroes under "Single player", or with one to eight friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
 
 **Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
 
@@ -119,6 +119,35 @@ Each open shrine sells one favour a night. After the first night, one of them is
 - Somebody new starts at Rank 9, owing 2.
 - A hero who has already bought something tonight has to go.
 
+## The nine heroes
+
+All nine can be chosen from the start. The Ravener, the Bearer and the Lacuna play as they always have. These are the other six.
+
+| Hero | First power | Second power | With friends |
+|---|---|---|---|
+| **The Prism** | **Bare Light.** Beyond the sun, nobody on their place or the next one needs a gem for light | **See the Crack.** Once a round, look at a place before searching it, or make an enemy close by 1 easier to beat | Keeping watch makes a friend's search safer by 2, not 1 |
+| **The Warden** | **Shut the Way.** Once a round, shut out an enemy up to 3 places away. It can't hit or follow when the round ends. Once a night, that can be a boss | **Not Tonight.** Once a round, push an enemy that has just woken 1 place back. It is 2 easier to beat until the round ends | What they push back is off balance for the next friend |
+| **The Gambit** | **Cut the Line.** Walks 1 place farther with every action, and uses all three shortcuts, open or not | **Double or Nothing.** Once a round, bet before a roll. Win, and get 2 more gems. Search badly, and something always wakes. Lose a fight, and it hurts 1 more | Trades with friends one place away |
+| **The Surety** | **Sworn Bond.** Choose a friend each night. They owe together, and an enemy that hits that friend is 2 easier to beat next round. Alone, owing 1 costs nothing | **Seal the Debt.** Once a night, mark an enemy. Whoever beats it gets 1 more gem and owes 1 less | A friend who beats the marked enemy heals 1 |
+| **The Lull** | **Hold the Breath.** Keeps 1 unused action for the next round | **Hold Still.** Once a night, nothing moves when the round ends. No enemy hits or follows, and the dark doesn't come in | A friend on their place can keep 1 action too |
+| **The Heir** | **Stand Tall.** Friends on their place add 1 to fight rolls. Alone, the Heir adds it | **Claim the Work.** Once a night, finish a small job at once, for 1 action | Carrying a friend doesn't slow them down |
+
+### Relics
+
+Each hero has one relic made for them. **A game hides the relics of the heroes in your crew, and one that belongs to a stranger.** Anyone can carry any of them. They last from night to night, and in the morning you can sell one to clear as much debt as the space it takes.
+
+| Relic | Owner | Size | For its owner | For anyone else |
+|---|---|---|---|---|
+| **Famine Spoon** | Ravener | 1 | Heals 1 after every win | Heals 1 after the first win each night |
+| **Plague Doctor's Glove** | Bearer | 2 | Once a round, give 2 wounds to an enemy, and it dies | Heals its finder by 1 |
+| **Marrow's Blank Page** | Lacuna | 4 | One hero takes back what they sold | Only worth selling |
+| **Keld's Cold Lens** | Prism | 1 | Shows what waits in 3 places near the city each night | Shows 1 place |
+| **Holst's Master Key** | Warden | 2 | The whole crew can use all three shortcuts | Only its holder can |
+| **Orlo's Six-Sided Bone** | Gambit | 1 | The first 1 each night counts as a 6 | The same, but they owe 1 more |
+| **Rell's Split Tally** | Surety | 1 | Pays 1 debt for somebody every morning | Only if its holder comes home with 3 gems |
+| **Senn's Stopped Watch** | Lull | 2 | The first failed search and the first failed fight each night are rolled again | Only the search |
+| **Varr's Plumb-Crown** | Heir | 3 | Every relic they carry works as if it was made for them, and 1 more on the first fight each night | 1 more on the first fight each night |
+
 ## The rings
 
 Each ring is its own full-screen map. The sea of darkness is outside them all. It takes the outermost ring first, and stops where the sun's light begins.
@@ -149,6 +178,22 @@ Quiet places never wake an enemy. Risky places pay 1 more gem and wake more. Bot
 | Roll needed to win a fight, by ring | 3, 4, 5 | 4, 5, 6 | 4, 5, 6 |
 | Special | Enemies wake 1 less often | Teamwork | Teamwork |
 
+**Four to nine heroes** *(only with friends, one hero each)*
+
+| | Four | Five | Six | Seven | Eight | Nine |
+|---|---|---|---|---|---|---|
+| Actions each round, per hero | 2 | 2 | 2 | 2 | 2 | 2 |
+| Gems in Ring 1 | 15 | 18 | 21 | 24 | 27 | 30 |
+| Gems for a bright sun, first night | 9 | 10 | 10 | 11 | 12 | 13 |
+| Roll needed to win a fight, by ring | 4, 5, 6 | 4, 5, 6 | 5, 6, 7 | 5, 6, 7 | 5, 6, 7 | 5, 6, 7 |
+| The dark comes sooner by | 1 round | 2 | 2 | 3 | 3 | 3 |
+| Roll needed to hit the boss | 7 | 7 | 7 | 7 | 7 | 7 |
+| Hits the boss needs, in one night | 28 | 36 | 46 | 54 | 68 | 82 |
+| Heroes the boss hits every round | 2 | 2 | 2 | 3 | 3 | 3 |
+
+- A big crew does more in each round, so the dark comes sooner. That keeps a night from getting long when nine people take turns.
+- **Only two friends can help in one fight,** so a crowd is not a sure win.
+
 The numbers are set in `src/engine/board.ts`.
 
 ## What one action does
@@ -164,8 +209,22 @@ The numbers are set in `src/engine/board.ts`.
 
   You find as many gems as the ring's number. On Ring 3, a 6 finds a relic.
   **A full bag never stops you.** You can still search, for tasks, relics or just to look. Any gems you find stay there for later.
-- **Fight.** You need 3, 4 or 5, by ring, and 1 more in a crew. A miss costs 1, 2 or 3 health.
+- **Fight.** You need 3, 4 or 5, by ring, and 1 more in a crew. A miss costs 1, 2 or 3 health. In a chapter, a win pays **1 gem**, so nobody wakes an enemy for profit.
 - **Rest**, once, at the few places that allow it. It heals 2.
+
+## Ambushes and traps
+
+From the second night, some streets in Ring 1 hide something. You always see the streets right beside you, so walking 1 place is always safe. Walking farther in one go is a gamble, and the game says "You can't see all the way" before you choose it. The walk stops where the surprise is.
+
+| What | What happens |
+|---|---|
+| **An ambush** | An enemy jumps out, wide awake, and costs you 1 health |
+| **A hole** | It costs 1 action to climb out. With none left, you have 1 less next round |
+| **Nails** | 1 less health |
+| **A bell** | An enemy that is awake comes to you. If none is close, one wakes beside you |
+| **A dropped purse** | 2 gems |
+
+There are 2 ambushes, 2 traps and 1 purse each night, and 1 more ambush and trap for every 3 heroes after the first. A place somebody has already walked through hides nothing.
 
 ## Three hard choices
 
@@ -187,7 +246,7 @@ A crew faces tougher enemies than a lone hero: hard to beat alone, fair with a f
 
 | Move | Cost | What it does | Best at it |
 |---|---|---|---|
-| **Fight side by side** | Free | Each friend on your place adds 2 to your fight roll | |
+| **Fight side by side** | Free | Each friend on your place adds 2 to your fight roll, for up to two friends | |
 | **Call it here** | 1 action | An awake enemy up to 3 places away comes to you, off a friend, and is **off balance** | **Lacuna:** up to 6 places away |
 | **Off balance** | Free | After a call or a miss, the next friend to fight that enemy this round adds 1 | **Ravener:** adds 2 |
 | **Stand guard** | 1 action | When the round ends, the enemy here hits you and nobody else, for 1 less. That leaves it off balance for the next round. Walking away ends it | **Bearer:** 2 less |
@@ -202,7 +261,7 @@ Two heroes can't do any of this for each other once one has sold their memory of
 
 ## Playing together
 
-*An early test, for two or three friends.* The rules are the same. These are the only differences.
+*An early test, for two to nine friends.* The rules are the same. These are the only differences.
 
 **One hero each.** In one room, a TV or computer shows the board and everyone plays on their own phone. Far apart, everyone has the whole board on their own screen. Either way, friends join with a code of five letters.
 
@@ -217,7 +276,7 @@ Two heroes can't do any of this for each other once one has sold their memory of
 
 **Nobody waits for a friend who has lost the connection.** The crew can move that hero for them. If the dark comes while they're away, their hero gets home with empty hands, so bad internet never loses a hero for good. Their place is kept for a week.
 
-**If the dark takes your hero for good,** you choose any hero nobody is playing, in the guild hall. If there are none left, you share a friend's.
+**If the dark takes your hero for good,** you choose any hero nobody is playing, in the guild hall. If there are none left, you share the hero that has the fewest players.
 
 ### Secrets
 
@@ -274,7 +333,7 @@ Each place always wakes the same kind, and says which before you search. The rol
 2. An awake enemy beside a hero hits for 1, 2 or 3, by ring.
 3. Enemies near a hero move up to 2 places towards them.
 4. Each ring **beyond the sun's light** with heroes on it burns 1 gem they carry. With no gem, they lose 2 health.
-5. The dark rolls a die and adds the round number. On 12 or more, it comes in and takes the outermost ring. What happens to a hero there is in the table below. If the sun lights that ring, the light holds instead.
+5. The dark rolls a die and adds the round number. On 12 or more (sooner for a crew of four or more), it comes in and takes the outermost ring. What happens to a hero there is in the table below. If the sun lights that ring, the light holds instead.
 6. **The third time the dark comes in, the night is over.** Everyone standing in the light walks home with what they carry. A hero who fell in the light is found, with empty hands. A hero who fell beyond it is lost.
 
 | When the dark takes a ring | What happens to a hero there |
@@ -290,6 +349,7 @@ The game warns you a round before this can happen, and says who would be gone.
 
 - Each hero owes **1 more gem every night**.
 - A hero who still owes anything loses 1 health. After a bright morning, a hero who owes nothing gets 1 back. One who owes **4 or more** is taken by the gods.
+- **You can go back out.** After you pay, you may go out again for the last 2 rounds of the same night, once. Nobody heals first, and the ruins are as you left them. With friends, everyone has to agree.
 - Kept for the next night: clues, the key, open gates, the sun, debts, sold years and memories, and relics. Health, gifts, tasks and the places in each ring start fresh.
 - After you open a gate, everyone who made it home may climb a rank (see below).
 
@@ -325,6 +385,12 @@ In Ring 1 alone, a computer player did about as well with shards as without. The
 | **Ravener** | **Old Appetite:** Devour starts every night at 2, and can reach 4 | **Swallow the Wound:** the first 2 hits every night do nothing |
 | **Bearer** | **Last Kindness:** once a night, for 1 action, lay an enemy to rest, here or on the next place. It counts as a win | **Wide Shoulders:** 2 more health |
 | **Lacuna** | **Light Fingers:** Forget Me works 3 times a night, and takes the enemy's gems | **Borrowed Past:** adds 2 to every fight roll |
+| **Prism** | **Wide Eye:** See the Crack works twice a round | **Nothing Hidden:** an enemy you look at is 2 easier to beat |
+| **Warden** | **Cold Stare:** push back any enemy, not only one that has just woken | **Nobody Home:** no enemy ever follows you |
+| **Gambit** | **Lucky Streak:** once a night, a bet that goes wrong is rolled again | **Nothing to Lose:** add 1 to every fight roll, or 2 on a bet |
+| **Surety** | **Fair Price:** mark 2 enemies a night | **Paid in Full:** owe nothing new each night |
+| **Lull** | **Deep Breath:** keep 2 unused actions | **Dead Calm:** Hold Still works twice a night |
+| **Heir** | **Born to It:** carry 2 more gems | **Tall as a Tower:** Stand Tall adds 2 |
 
 ## Gifts
 
@@ -384,6 +450,23 @@ A computer player, 100 games for each crew. The number is how often it opens the
 - These games never changed heroes. The gem that lights the way out was added after they were measured.
 
 Check again with `CORES=5 node tools/playtest/market-odds.ts 100 "RB sun never" "RB safe always" "RB sun never careless"`.
+
+**Every hero, alone,** 200 games each, with no gifts or favours bought. How often the gate opens:
+
+| Ravener | Bearer | Lacuna | Prism | Warden | Gambit | Surety | Lull | Heir |
+|---|---|---|---|---|---|---|---|---|
+| 71% | 93% | 66% | 67% | 69% | 62% | 77% | 83% | 86% |
+
+With the Ravener beside them, every one of them opens it 91% to 98% of the time.
+
+**Big crews,** 80 games each, in the order the heroes are listed:
+
+| Heroes | Four | Five | Six | Seven | Eight | Nine |
+|---|---|---|---|---|---|---|
+| Gate opened | 86% | 93% | 96% | 93% | 99% | 98% |
+| Moves in a night, for everyone together | 58 | 70 | 84 | 91 | 111 | 121 |
+
+Check again with `node tools/playtest/heroes-odds.ts 200`, or `CREWS=RBLP,RBLPW node tools/playtest/heroes-odds.ts 80`.
 
 **Known limits**
 - The computer uses clues perfectly and never forgets a move, so a person will do worse and need more nights.

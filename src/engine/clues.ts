@@ -42,6 +42,6 @@ export const TRAILS = [on(0, 13, 17), on(23, 25, 11), on(5, 20, 22), on(3, 8, 19
 export const CALLS = [on(13, 23), on(21, 9), on(15, 18), on(7, 2)];
 /** Which places wake which enemy. Every other place in Ring 1 wakes the Unnamed. People ate or gathered at the first list, and worked or waited at the second. */
 export const GUESTS = on(2, 5, 10, 13, 18, 19, 20, 22, 23, 25, 26);
-/** Tables still laid for dinner. The Famine Spoon lies on one of them. */
-export const TABLES = on(10, 18, 2);
+/** Tables still laid for dinner. Relics lie on them, one on each. */
+export const TABLES = on(10, 18, 2, 20);
 export const TURNED = on(3, 6, 7, 8, 12, 14, 16, 24);

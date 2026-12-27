@@ -1,6 +1,6 @@
 /** Friends playing one shared game through the real screens, pressing only what a person could press.
  *  Usage: node tools/playtest/together-bot.mjs [player screens, like phone,phone] [big screen, like tv, or none] [nights]
- *  Needs the game (GAME_URL) and the server (ROOM_PORT) running. DROP=1 also closes one player's page for a while. SHOTS=folder keeps pictures. */
+ *  Needs the game (GAME_URL) and the server (ROOM_PORT) running. DROP=1 also closes one player's page for a while. OUT=1 goes back out whenever that is offered. SHOTS=folder keeps pictures. */
 import puppeteer from 'puppeteer-core';
 import { CHROME, SCREENS, layout, wait } from './browser.mjs';
 const [players = 'phone,phone', big = 'tv', nights = '2'] = process.argv.slice(2), url = process.env.GAME_URL ?? 'http://localhost:5178/', port = process.env.ROOM_PORT ?? '8787', shots = process.env.SHOTS, NAMES = ['Ada', 'Bo', 'Cleo', 'Dev', 'Esi', 'Finn', 'Gia', 'Hal', 'Ivo'];
@@ -16,34 +16,34 @@ async function begin(p, at) { await p.page.goto(at, { waitUntil: 'load' }); awai
 const press = (p, sel) => p.page.evaluate(s => { const e = [...document.querySelectorAll('.layer:not(.leaving) ' + s)].pop(); if (!e || e.disabled) return false; e.focus(); e.click(); return true; }, sel);
 const text = (p, sel) => p.page.evaluate(s => document.querySelector('.layer:not(.leaving) ' + s)?.innerText ?? '', sel);
 async function photo(p, name) { for (const f of await layout(p.page)) { const k = `${p.screen}: ${f}`; if (!faults.has(k)) faults.set(k, name); } if (shots && !seenShots.has(p.name + name)) { seenShots.add(p.name + name); await p.page.screenshot({ path: `${shots}/${p.name}-${name}.jpg`, type: 'jpeg', quality: 80 }); } }
-async function menu(p, key) { await p.page.evaluate(() => [...document.querySelectorAll('.menu .item')].find(b => /Multiplayer/.test(b.innerText)).click()); await p.page.waitForSelector('.together-pick'); await wait(300); if (key) await press(p, `.together-pick[data-key=${key}]`); }
+async function menu(p, key) { await p.page.evaluate(() => [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(b => /Multiplayer/.test(b.dataset.menu ?? b.innerText)).click()); await p.page.waitForSelector('.together-pick'); await wait(300); if (key) await press(p, `.together-pick[data-key=${key}]`); }
 
 // everyone gathers
 const list = players.split(','), host = await person(big === 'none' ? NAMES[0] : 'big', big === 'none' ? list[0] : big); await menu(host); await photo(host, 'start'); await press(host, `.together-pick[data-key=${big === 'none' ? 'remote' : 'table'}]`); await host.page.waitForSelector('.lobby-page', { timeout: 10000 });
-const code = (await text(host, '.lobby-code > b')).trim(), crew = big === 'none' ? [host] : []; await wait(400); await photo(host, 'lobby-empty');
+const code = (await text(host, '.lobby-code > b')).replace(/\s/g, ''), crew = big === 'none' ? [host] : []; await wait(400); await photo(host, 'lobby-empty');
 for (let i = crew.length; i < list.length; i++) {
   if (i === 1) { const p = await person(NAMES[i], list[i]); await menu(p, 'join'); await p.page.waitForSelector('.code-page'); for (const c of code) await press(p, `.code-key[data-key=k${c}]`); await photo(p, 'code'); await press(p, '[data-key=play]'); crew.push(p); }
   else crew.push(await person(NAMES[i], list[i], `${url}?join=${code}`)); await crew.at(-1).page.waitForSelector('.lobby-page', { timeout: 10000 });
 }
-await wait(500); const all = big === 'none' ? crew : [host, ...crew]; for (const p of all) await photo(p, 'lobby'); console.log('gathered in', code, '|', (await text(crew.at(-1), '.lobby-heroes')).replace(/\n+/g, ' '));
+/* HEROES=PWU chooses who plays whom */ for (const [i, k] of [...(process.env.HEROES ?? '')].entries()) if (crew[i]) { await crew[i].page.evaluate(k => document.querySelector(`.lobby-hero[data-key=pick-${k}]`)?.click(), k); await wait(400); } await wait(500); const all = big === 'none' ? crew : [host, ...crew]; for (const p of all) await photo(p, 'lobby'); console.log('gathered in', code, '|', (await text(crew.at(-1), '.lobby-heroes')).replace(/\n+/g, ' '));
 if (!await press(crew[0], '[data-key=start]')) { console.log('the first player could not start'); stuck++; } for (const p of all) await p.page.waitForSelector('.board-game', { timeout: 15000 });
 
 /** One look at one screen: what a person there would press next. */
-const choose = (p, i, n) => p.page.evaluate((i, n) => {
+const choose = (p, i, n) => p.page.evaluate((i, n, out_) => {
   const b = [...document.querySelectorAll('.board-game:not(.leaving)')].pop(); if (!b || b.classList.contains('busy') || !b.dataset.phase || b.inert) return 'wait'; const live = s => [...b.querySelectorAll(s)].filter(e => e.offsetParent && !e.disabled && !e.closest('[inert]')), any = l => l[(i * 7 + 3 + n) % l.length], phase = b.dataset.phase, go = e => { if (!e) return 'wait'; e.scrollIntoView({ block: 'nearest' }); e.focus(); e.click(); return e.dataset.key ?? e.className; }, end = live('.bd-end')[0], ready = !!end && /You’re ready/.test(end.innerText), panel = b.querySelector('.bd-panel.open');
   if (phase === 'end') return 'over'; if (b.querySelector('.bd-omen')) return go(live('.bd-omen [data-f]')[0]);
   if (b.querySelector('.bd-bared')) return go(live('.bd-bared [data-key=bared]')[0]);
   if (b.querySelector('.bd-secrets')) { const l = live('.bd-secrets [data-f]'), k = s => l.find(e => e.dataset.key === s && e.getAttribute('aria-pressed') !== 'true'); return go((k('deal-yes') && (i + n) % 4 === 0 ? k('deal-no') : k('deal-yes')) ?? (i % 3 ? k('keep-2') : null) ?? k('pocket-debt') ?? k('pocket-pile') ?? k('back')); }
   const eye = live('.bd-secret-tag')[0]; if (eye && (eye.classList.contains('new') || i % 41 === n)) return go(eye);
-  if (b.querySelector('.bd-hall')) return go(any(live('.hall-card .bd-act:not(.shard)').filter(e => /Play as/.test(e.innerText))) ?? live('.bd-hall [data-key=back]')[0]);
+  if (b.querySelector('.bd-hall')) return go(any(live('.hall-card .bd-act:not(.shard)').filter(e => /Play as/.test(e.innerText))) ?? (Math.random() < .7 ? any(live('.hall-tile:not(.on):not(.gone)')) : null) ?? live('.bd-hall [data-key=back]')[0]);
   if (b.querySelector('.bd-pass')) return go(any(live('.bd-pass [data-f]').filter(e => e.dataset.key !== 'back')));
   if (phase === 'bargain') { if (b.querySelector('.bd-shrine')) return go(any(live('.bd-shrine [data-f]'))); const god = live('.bd-pin.stall.god:not(.sold, .shut)'); if (i % 3 === 1 && god.length && !ready) return go(any(god)); return ready ? 'wait' : go(end); }
-  if (panel) { const l = live('.bd-panel [data-f]'); if (b.querySelector('.bd-trade')) return go(any(l)); if (phase === 'choose' && n === 0) return go(l.find(e => e.dataset.key === 'all') ?? l.find(e => /^(burn|sell|pay)/.test(e.dataset.key)) ?? (/take it back/.test(panel.innerText) ? null : l.find(e => e.dataset.key === 'finish'))); const last = l.find(e => /^(finish|night)$/.test(e.dataset.key)); if (last) return /take it back/.test(panel.innerText) ? 'wait' : go(any(l.filter(e => /^rise-/.test(e.dataset.key))) ?? last); return go(l.find(e => /^(goAnyway|stop|sharedBreath)$/.test(e.dataset.key)) ?? any(l.filter(e => e.dataset.key !== 'back')) ?? l[0]); }
+  if (panel) { const l = live('.bd-panel [data-f]'); if (b.querySelector('.bd-trade')) return go(any(l)); if (phase === 'choose' && n === 0) return go(l.find(e => e.dataset.key === 'all') ?? l.find(e => /^(burn|sell|pay)/.test(e.dataset.key)) ?? (/take it back/.test(panel.innerText) ? null : l.find(e => e.dataset.key === 'finish'))); const out = out_ && l.find(e => e.dataset.key === 'backout'); if (out) return go(out); const last = l.find(e => /^(finish|night)$/.test(e.dataset.key)); if (last) return /take it back/.test(panel.innerText) ? 'wait' : go(any(l.filter(e => /^rise-/.test(e.dataset.key))) ?? last); return go(l.find(e => /^(goAnyway|stop|sharedBreath)$/.test(e.dataset.key)) ?? any(l.filter(e => e.dataset.key !== 'back')) ?? l[0]); }
   const acts = live('.bd-acts [data-f]'), take = acts.find(e => /^take-[A-Z]$/.test(e.dataset.key)); const near = live('.bd-pin.near:not(.here)'), mine = acts.some(e => !/^(pass|take-)/.test(e.dataset.key)) || near.length;
   if (ready) return 'wait'; if (take && !mine) return go(take); const pass = acts.find(e => e.dataset.key === 'pass'); if (pass && (i % 9 === 5 || acts.length === 1)) return go(pass); if (take && i % 4 === 0) return go(take);
   const round = +(b.dataset.round ?? 0), home = near.find(e => e.matches('.market')); if (home && b.classList.contains('rich')) return go(home); const job = acts.find(e => (/^trade/.test(e.dataset.key) ? i % 12 === 0 : /search|fight|forgetMe|kindness|lift|light|pick|deliver|^(take|open|person|talk|call|guard)/.test(e.dataset.key)) && !/^take-/.test(e.dataset.key) && !/Bag full/.test(e.innerText)); if (job && i % 6) return go(job);
   if (near.length && i % 13) return go(any(near)); if (/has the lantern/.test(b.querySelector('.bd-now')?.innerText ?? '') && !/^You/.test(b.querySelector('.bd-now').innerText)) return 'wait'; return go(end);
-}, i, n);
+}, i, n, !!process.env.OUT);
 const stateOf = p => p.page.evaluate(() => { const b = [...document.querySelectorAll('.board-game:not(.leaving)')].pop(); return b ? `${b.dataset.phase} | ${(b.querySelector('.bd-top')?.innerText ?? '').replace(/\s+/g, ' ')} | ${(b.querySelector('.bd-now')?.innerText ?? '').replace(/\s+/g, ' ')} | ${[...b.querySelectorAll('.bd-hero')].map(e => e.innerText.replace(/\s+/g, ' ')).join('; ')} | ${b.querySelector('.bd-panel.open h2')?.innerText ?? ''}` : 'none'; });
 
 let last = '', lastAt = Date.now(), night = 1, phase = '', dropped = null, i = 0, over = false;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { forgets, legal, play } from '../src/engine/engine.ts';
-import { HEROES } from '../src/engine/rules.ts';
+import { FIRST_HEROES as HEROES } from '../src/engine/rules.ts';
 const box: Record<string, string> = {};
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => box[k] ?? null, setItem: (k: string, v: string) => { box[k] = v; }, removeItem: (k: string) => { delete box[k]; } };
 const { loadSave, writeBest, loadBest } = await import('../src/platform/save.ts');

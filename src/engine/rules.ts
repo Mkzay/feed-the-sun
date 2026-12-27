@@ -1,6 +1,7 @@
-import type { Depth, FirstGod, GiftId, GodId, HeroId, OmenId, RelicId } from './types.ts';
+import type { Depth, FirstGod, FirstHero, GiftId, GodId, HeroId, OmenId, RelicId } from './types.ts';
 /** Every number in the game lives here. The Rules page reads them too, so it can never be out of date. */
-export const HEROES: HeroId[] = ['R', 'B', 'L'];
+export const FIRST_HEROES: FirstHero[] = ['R', 'B', 'L'];
+export const HEROES: HeroId[] = [...FIRST_HEROES, 'P', 'W', 'D', 'U', 'Q', 'H'];
 export const GODS: FirstGod[] = ['V', 'A', 'I'];
 export const ALL_GODS: GodId[] = [...GODS, 'G', 'K', 'T', 'O', 'N', 'S'];
 export const RULES = {
@@ -36,7 +37,8 @@ export const SITE = { plain: { enemy: 2, gems: 4, extra: 0 }, quiet: { enemy: 0,
 export type SiteKind = keyof typeof SITE;
 /** One quiet and one risky place on each terrace, in the order of the places on the map. In the longer game they move every night. */
 export const SITES: SiteKind[][] = [[], ['quiet', 'plain', 'plain', 'risky', 'plain'], ['plain', 'quiet', 'plain', 'plain', 'risky'], ['plain', 'quiet', 'risky', 'plain', 'plain']];
-export const RELIC: Record<RelicId, { size: number; match: HeroId }> = { S: { size: 1, match: 'R' }, G: { size: 2, match: 'B' }, P: { size: 4, match: 'L' } };
+export const RELIC: Record<RelicId, { size: number; match: HeroId }> = { S: { size: 1, match: 'R' }, G: { size: 2, match: 'B' }, P: { size: 4, match: 'L' }, E: { size: 1, match: 'P' }, K: { size: 2, match: 'W' }, B: { size: 1, match: 'D' }, T: { size: 1, match: 'U' }, W: { size: 2, match: 'Q' }, C: { size: 3, match: 'H' } };
+export const RELIC_IDS = Object.keys(RELIC) as RelicId[];
 export const up = (d: Depth): Depth => (d - 1) as Depth;
 /** Each god's stock. The first is what they sell on the first night, and in the one-night game. */
 export const STOCK = Object.fromEntries(ALL_GODS.map(g => [g, [g, `${g}2`, `${g}3`]])) as Record<GodId, GiftId[]>;

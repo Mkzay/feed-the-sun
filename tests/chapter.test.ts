@@ -86,7 +86,7 @@ test('each place in Ring 1 always wakes the same kind of enemy', () => {
 test('the Hollow Guest takes one gem a round from the richest hero in reach, never moves, never hits, and gives it all back', () => {
   let s = still('guest', '1:2', { R: '1:0', B: '1:5' }); hero(s, 'B').gems = 5; assert.deepEqual(coming(s).filter(x => x.type !== 'light'), [{ type: 'steal', hero: 'B', spot: '1:2' }]);
   s = play(s, { type: 'endRound' }).state; assert.equal(hero(s, 'B').gems, 4); assert.equal(hero(s, 'B').hp, hero(s, 'B').max); assert.deepEqual(s.awake, ['1:2']); assert.equal(s.still!['1:2'].took, 1);
-  hero(s, 'R').at = '1:2'; hero(s, 'R').devour = 9; hero(s, 'R').gems = 0; const won = play(s, { type: 'fight', hero: 'R' }); assert.ok(won.events.some(e => e.type === 'returned' && e.count === 1)); assert.equal(hero(won.state, 'R').gems, 1 + BOARD.prize); assert.ok(!won.state.still!['1:2'] && !won.state.awake.length);
+  hero(s, 'R').at = '1:2'; hero(s, 'R').devour = 9; hero(s, 'R').gems = 0; const won = play(s, { type: 'fight', hero: 'R' }); assert.ok(won.events.some(e => e.type === 'returned' && e.count === 1)); assert.equal(hero(won.state, 'R').gems, 1 + CHAPTER.prize); assert.ok(!won.state.still!['1:2'] && !won.state.awake.length);
   const far = still('guest', '1:2', { R: '1:21' }); assert.ok(!coming(far).some(x => x.type === 'steal'));
   const l = still('guest', '1:2', { L: '1:2' }); l.still!['1:2'].took = 2; assert.equal(hero(play(l, { type: 'forgetMe', hero: 'L' }).state, 'L').gems, 5, 'sending it away gives the gems back too');
 });

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hero, isSecret, legal, lit, type BAction, type BState } from '../../src/engine/board.ts';
 import { MARKET } from '../../src/engine/board-map.ts';
+import type { HeroId } from '../../src/engine/types.ts';
+import { HEROES } from '../../src/engine/rules.ts';
 import { LANTERN_IDLE_MS } from '../../src/online/protocol.ts';
 import {
   applyRoomMove,
@@ -125,9 +127,10 @@ test('the dark never takes a hero whose player is away', () => {
 });
 
 /** The next evening, with heroes lost on the way. */
-function evening(players: number, lost: ('R' | 'B' | 'L')[]): RoomRecord {
+function evening(players: number, lost: HeroId[], gone: HeroId[] = []): RoomRecord {
   const room = outside(players), s = room.state!;
   for (const k of s.crew) Object.assign(hero(s, k), lost.includes(k) ? { lost: true, hp: 0 } : { home: true, at: MARKET });
+  s.gone.push(...gone);
   Object.assign(s, { phase: 'dawn', sun: 'dimming', dawn: { toll: [], taken: [], rose: null } });
   for (let i = 1; i <= players; i++) act(room, i, { type: 'nextNight' });
   assert.equal(room.state!.phase, 'bargain');
@@ -138,7 +141,7 @@ test('a player whose hero is lost picks any hero nobody plays', () => {
   const room = evening(2, ['B']);
   const you = see(room, 2).you;
   assert.equal(you.lost, true);
-  assert.deepEqual(you.canPlay, ['L']);
+  assert.deepEqual(you.canPlay, HEROES.filter((k) => k !== 'R' && k !== 'B'));
   assert.equal(chooseSeat(room, 'p2', { hero: 'R' }).ok, false, 'never a friend’s hero');
   assert.equal(chooseSeat(room, 'p2', { hero: 'L' }).ok, true);
   assert.deepEqual(room.state!.crew, ['R', 'L']);
@@ -146,7 +149,7 @@ test('a player whose hero is lost picks any hero nobody plays', () => {
 });
 
 test('with no heroes left, two friends share one', () => {
-  const room = evening(3, ['L']);
+  const room = evening(3, ['L'], ['P', 'W', 'D', 'U', 'Q', 'H']);
   assert.equal(room.players[2].hero, 'R');
   for (let i = 1; i <= 3; i++) act(room, i, { type: 'setOut' });
   assert.equal(act(room, 3, walkOf(room, 'R')).ok, true);
@@ -154,7 +157,7 @@ test('with no heroes left, two friends share one', () => {
 
 test('heroes can be changed in the Market, but not after buying something', () => {
   const room = evening(2, []);
-  assert.deepEqual(see(room, 1).you.canPlay, ['L']);
+  assert.deepEqual(see(room, 1).you.canPlay, HEROES.filter((k) => k !== 'R' && k !== 'B'));
   assert.equal(act(room, 1, { type: 'stay', hero: 'B' }).ok, false, 'nobody sends a friend home');
   assert.equal(chooseSeat(room, 'p1', { hero: 'L' }).ok, true);
   assert.deepEqual([room.state!.crew, room.state!.bench], [['B', 'L'], ['R']]);
@@ -191,4 +194,19 @@ test('a secret reaches its own player, and leaves no trace for anybody else', ()
   }
   disconnectSeat(room, 'p1', 2);
   assert.ok(!see(room, 2, 3).yourActions.some((a) => a.type === 'keep' && a.hero === 'R'), 'not even while they are away');
+});
+
+test('going back out needs everybody, and the same night goes on for the whole crew', () => {
+  const room = outside(), s = room.state!; s.round = 3;
+  for (const k of ['R', 'B'] as HeroId[]) { const h = hero(s, k); h.at = '1:0'; h.gems = 2; h.actions = 2; }
+  assert.equal(act(room, 1, { type: 'walk', hero: 'R', to: MARKET }).ok, true);
+  moveLantern(room, 'p1', { do: 'free' }, 1);
+  assert.equal(act(room, 2, { type: 'walk', hero: 'B', to: MARKET }).ok, true);
+  assert.equal(room.state!.phase, 'choose');
+  const night = room.state!.night, round = room.state!.round;
+  assert.equal(act(room, 1, { type: 'backOut' }).ok, true);
+  assert.equal(room.state!.phase, 'choose', 'one voice is not enough');
+  assert.equal(act(room, 2, { type: 'backOut' }).ok, true);
+  assert.equal(room.state!.phase, 'dive'); assert.equal(room.state!.night, night); assert.ok(room.state!.round > round);
+  assert.ok(see(room, 1).yourActions.some((a) => a.type === 'walk') && see(room, 2).yourActions.some((a) => a.type === 'walk'));
 });

@@ -3,7 +3,7 @@
 import { open, wait, idle } from './browser.mjs'; import { MOMENTS } from './moments.mjs';
 const [out, screen, moment, ...steps] = process.argv.slice(2);
 const g = await open(screen, { settings: { ...(screen === 'tv' ? { text: 'tv', edge: 5 } : {}) }, save: MOMENTS[moment] ?? null });
-const P = g.page, start = () => g.touch ? P.touchscreen.tap(60, 40) : P.keyboard.press('Enter'); await start(); await wait(1300); if (MOMENTS[moment]) { if (g.touch) await P.evaluate(() => document.querySelector('.menu .item').click()); else await start(); await idle(P).catch(() => {}); await wait(700); }
+const P = g.page, start = () => g.touch ? P.touchscreen.tap(60, 40) : P.keyboard.press('Enter'); await start(); await wait(1300); if (MOMENTS[moment]) { if (g.touch) await P.evaluate(() => document.querySelector('.menu .item, .menu [data-menu]').click()); else await start(); await idle(P).catch(() => {}); await wait(700); }
 for (const s of steps) { const [k, v = ''] = s.split(/:(.*)/);
   if (k === 'wait') await wait(+v); else if (k === 'idle') await idle(P).catch(() => {}); else if (k === 'shot') await P.screenshot({ path: `${out}/${v}.jpg`, type: 'jpeg', quality: 82 });
   else if (k === 'film') { const [n, c, gap] = v.split(','); const t = Date.now(); for (let i = 0; i < +c; i++) { await P.screenshot({ path: `${out}/${n}-${String(i).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 70 }); const left = t + (i + 1) * +gap - Date.now(); if (left > 0) await wait(left); } }

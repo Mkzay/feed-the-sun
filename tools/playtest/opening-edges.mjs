@@ -1,7 +1,7 @@
 /** The awkward cases of the opening: skipping it, watching it again, turning the phone in the middle, and a picture that fails to load. */
 import { open, wait } from './browser.mjs';
 let bad = 0; const ok = (name, yes) => { if (!yes) bad++; console.log(`${yes ? '  ok ' : ' BAD '} ${name}`); };
-const line = p => p.evaluate(() => document.querySelector('.intro .story.show')?.textContent ?? ''), start = async (g, seen) => { const { page, touch } = g; touch ? await page.touchscreen.tap(150, 300) : await page.keyboard.press('Enter'); await wait(1000); await page.evaluate(s => { if (!s) localStorage.removeItem('godmarket.intro.3'); [...document.querySelectorAll('.menu .item')].find(b => /Continue|Single/.test(b.innerText)).click(); }, seen); };
+const line = p => p.evaluate(() => document.querySelector('.intro .story.show')?.textContent ?? ''), start = async (g, seen) => { const { page, touch } = g; touch ? await page.touchscreen.tap(150, 300) : await page.keyboard.press('Enter'); await wait(1000); await page.evaluate(s => { if (!s) localStorage.removeItem('godmarket.intro.3'); [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(b => /Continue|Single/.test(b.dataset.menu ?? b.innerText)).click(); }, seen); };
 const said = (p, t = 12000) => p.waitForFunction(() => document.querySelector('.intro .story.show'), { timeout: t }).then(() => true, () => false), crew = p => p.waitForSelector('.crew-page', { timeout: 9000 }).then(() => true, () => false);
 const skipping = async () => {
   const g = await open('laptop'), { page } = g; await start(g); ok('the opening starts', await said(page)); await page.keyboard.press('Escape'); ok('Escape skips it', await crew(page)); await wait(2500);

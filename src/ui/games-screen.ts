@@ -23,13 +23,15 @@ export function agoOf(saved: number, now = new Date()) {
   return n <= 0 ? 'Played today' : n === 1 ? 'Played yesterday' : n < 30 ? `Played ${plural(n, 'day')} ago` : `Played on ${new Date(saved).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}`;
 }
 
+/** The faces of a crew, with anyone who was lost greyed out. */
+export const facesOf = (s: BState) => h('span', { class: 'faces' }, [...s.crew, ...s.gone].map(k => h('i', { class: s.gone.includes(k) ? 'gone' : '', style: `--c:${HERO[k].colour};background-image:url(${faceUrl(HERO[k].art)})` })));
 /** The list of saved games. `closed` is told whether anything was deleted. */
 export function openGames(play: (slot: number) => void, anew: () => void, closed: (changed: boolean) => void) {
   let changed = false; const list = h('ul', { class: 'games-list' }), count = h('small', {});
   const leave = goBack(() => { void layer.close(); closed(changed); });
   const card = (g: Game) => { const s = g.state; return h('li', { class: 'game-row' },
     h('button', { class: 'game-card', 'data-f': true, 'data-key': 'game-' + g.slot, onclick: () => { sound('step'); void layer.close(); play(g.slot); } },
-      h('span', { class: 'faces' }, [...s.crew, ...s.gone].map(k => h('i', { class: s.gone.includes(k) ? 'gone' : '', style: `--c:${HERO[k].colour};background-image:url(${faceUrl(HERO[k].art)})` }))),
+      facesOf(s),
       h('span', { class: 'say' }, h('b', {}, crewOf(s)), h('span', { class: 'when' }, `${nightOf(s)}, ${whereOf(s)}`), h('span', {}, storyOf(s)), s.gone.length ? h('span', { class: 'lost' }, `Lost: ${s.gone.map(k => HERO[k].name.replace('The', 'the')).join(' and ')}`) : null, g.saved ? h('small', {}, agoOf(g.saved)) : null)),
     h('button', { class: 'chip bin', 'data-f': true, 'data-key': 'bin-' + g.slot, 'aria-label': `Delete the game with ${crewOf(s)}, ${nightOf(s)}`, onclick: () => ask(g) }, 'Delete')); };
   function draw() { const all = savedGames(); count.textContent = plural(all.length, 'saved game'); list.replaceChildren(...all.map(card)); return all.length; }

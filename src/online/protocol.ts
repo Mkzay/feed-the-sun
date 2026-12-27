@@ -21,7 +21,7 @@ export const MAX_ROOMS_PER_DEVICE_PER_HOUR = 5;
 /** A whole household, or a school, can share one internet address. */
 export const MAX_ROOMS_PER_ADDRESS_PER_HOUR = 20;
 
-export const READY_GATED_ACTION_TYPES = ['endRound', 'setOut', 'nextNight', 'finish', 'stop'] as const;
+export const READY_GATED_ACTION_TYPES = ['endRound', 'setOut', 'nextNight', 'backOut', 'finish', 'stop'] as const;
 
 export function normalizeRoomCode(raw: string): string {
   return raw.toUpperCase().replace(/[\s\-_]+/g, '').trim();
@@ -77,7 +77,7 @@ export interface Lantern {
   at: number;
 }
 
-/** What devices are sent: the same shape the game uses alone, with every secret blanked out. The seed is 0, and the key's place, the gate keys, coming omens, the order of the relics, tomorrow's gifts, the Spoon's table and unseen places are empty. */
+/** What devices are sent: the same shape the game uses alone, with every secret blanked out. The seed is 0, and the key's place, the gate keys, coming omens, the order of the relics, tomorrow's gifts, the tables with relics on them and unseen places are empty. */
 export type PublicBoardState = BState;
 
 export interface PrivateMessage {

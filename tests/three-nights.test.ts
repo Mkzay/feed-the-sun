@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { active, actionsOf, strands, burnsTonight, capacityUsed, carries, coming, goal, law, legal, newGame, offer, play, result } from '../src/engine/engine.ts';
-import { GODS, HEROES, LONG, OMENS, RULES, STOCK } from '../src/engine/rules.ts';
-import type { Action, HeroId, OmenId, State } from '../src/engine/types.ts';
+import { GODS, FIRST_HEROES as HEROES, LONG, OMENS, RULES, STOCK } from '../src/engine/rules.ts';
+import type { Action, FirstHero as HeroId, OmenId, State } from '../src/engine/types.ts';
 
 const rng = (n: number) => () => ((n = (Math.imul(n, 1664525) + 1013904223) | 0) >>> 0) / 4294967296;
 /** Jumps to the choosing at the end of a night. */

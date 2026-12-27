@@ -6,7 +6,7 @@ from PIL import Image
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); src = os.path.join(here, 'art/source/full'); out = os.path.join(here, 'public/art'); os.makedirs(out, exist_ok=True)
 save = lambda im, name, q=88: im.convert('RGB').save(os.path.join(out, name + '.webp'), quality=q, method=6)
 pic = {os.path.basename(f)[:-4]: Image.open(f) for f in glob.glob(src + '/*.png')}
-for n in ['city', 'market', 'terrace-1', 'terrace-2', 'terrace-3', 'ravener', 'bearer', 'lacuna', 'vessa', 'ansel', 'ilien', 'maren', 'bram', 'tamsin', 'oswin', 'nora', 'simeon', 'prism', 'warden', 'gambit', 'board', 'card-famine-spoon', 'card-plague-doctors-glove', 'card-marrows-blank-page']: save(pic[n], n)
+for n in ['city', 'market', 'terrace-1', 'terrace-2', 'terrace-3', 'ravener', 'bearer', 'lacuna', 'vessa', 'ansel', 'ilien', 'maren', 'bram', 'tamsin', 'oswin', 'nora', 'simeon', 'prism', 'warden', 'gambit', 'surety', 'lull', 'heir', 'board', 'card-famine-spoon', 'card-plague-doctors-glove', 'card-marrows-blank-page']: save(pic[n], n)
 # The title screen, wide and tall, and the opening. The tall one stands in the middle of a wide black picture, and its sides melt into the dark.
 save(pic['title-dark'], 'title')
 t = pic['title-dark-tall'].convert('RGB'); w, h = t.size; edge = Image.new('L', (w, 1)); edge.putdata([min(255, 5 * min(x, w - 1 - x)) for x in range(w)]); W = round(h * 16 / 9); wide = Image.new('RGB', (W, h)); wide.paste(t, ((W - w) // 2, 0), edge.resize((w, h))); save(wide, 'title-tall')
@@ -28,7 +28,13 @@ for i in range(4): save(pic[f'boss-1-{i}'].resize((824, 900), Image.LANCZOS), 'b
 save(pic['boss-1'].crop((130, 280, 460, 610)).resize((256, 256), Image.LANCZOS), 'face-boss-1', 90); save(pic['key-1'], 'key-1', 90)
 # close-ups for board pieces, portraits and small buttons: centre x, centre y, width
 for n, (x, y, w) in {'ravener': (492, 300, 330), 'bearer': (488, 290, 330), 'lacuna': (490, 370, 330), 'vessa': (485, 290, 330), 'ansel': (540, 330, 380), 'ilien': (508, 280, 330),
-             'maren': (432, 250, 300), 'bram': (520, 345, 350), 'tamsin': (610, 285, 330), 'oswin': (455, 305, 330), 'nora': (385, 305, 330), 'simeon': (455, 285, 320), 'prism': (455, 265, 290), 'warden': (452, 300, 290), 'gambit': (440, 275, 290)}.items(): save(pic[n].crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), 'face-' + n, 90)
+             'maren': (432, 250, 300), 'bram': (520, 345, 350), 'tamsin': (610, 285, 330), 'oswin': (455, 305, 330), 'nora': (385, 305, 330), 'simeon': (455, 285, 320), 'prism': (432, 285, 250), 'warden': (436, 315, 230), 'gambit': (456, 265, 230), 'surety': (435, 305, 220), 'lull': (432, 280, 230), 'heir': (448, 295, 250)}.items(): save(pic[n].crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), 'face-' + n, 90)
 for n, (x, y, w) in {'enemy-1': (310, 330, 330), 'enemy-2': (840, 340, 400), 'enemy-3': (1373, 220, 420)}.items(): save(pic['enemies'].crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), 'face-' + n, 90)
 for n in ['famine-spoon', 'plague-doctors-glove', 'marrows-blank-page']: save(pic['card-' + n].crop((245, 262, 721, 738)).resize((256, 256), Image.LANCZOS), 'icon-' + n, 90)
+# The newer relic cards are a little larger than the first three
+for n in ['cold-lens', 'master-key', 'six-sided-bone', 'brass-tally', 'stopped-watch', 'plumb-crown']:
+    if 'card-' + n in pic: save(pic['card-' + n], 'card-' + n); save(pic['card-' + n].crop((258, 276, 759, 777)).resize((256, 256), Image.LANCZOS), 'icon-' + n, 90)
+# Heroes after the first gate, and their close-ups
+for n, (x, y, w) in {'ravener': (512, 325, 320), 'bearer': (478, 385, 350), 'lacuna': (505, 390, 340), 'prism': (508, 325, 300), 'gambit': (455, 290, 250)}.items():
+    save(pic[n + '-grown'], n + '-grown'); save(pic[n + '-grown'].crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), f'face-{n}-grown', 90)
 print(len(os.listdir(out)), 'pictures,', sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) // 1024, 'KB')

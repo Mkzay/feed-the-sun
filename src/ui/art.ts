@@ -4,9 +4,12 @@ const url = (name: string) => new URL(`${import.meta.env.BASE_URL}art/${name}.we
 export const artUrl = url;
 /** Close-up of a hero, god or enemy. */
 export const faceUrl = (name: string) => url('face-' + name);
+/** Climbing a rank changes a hero for good, and their picture with them. */
+export const grownArt = (art: string, rank: number) => rank && GROWN.includes(art) ? art + '-grown' : art;
 export const iconUrl = (card: string) => url(card.replace('card-', 'icon-'));
 export const SCENES = ['title', 'title-tall', 'market', 'terrace-1', 'terrace-2', 'terrace-3', 'city', 'map-0', 'map-0-sea', 'map-0-tall', 'map-0-tall-sea', 'map-1', 'map-1-sea', 'map-2', 'map-2-sea', 'map-3', 'map-3-sea'];
-const FIGURES = ['ravener', 'bearer', 'lacuna', 'vessa', 'ansel', 'ilien', 'enemy-1', 'enemy-2', 'enemy-3', 'enemy-1b', 'enemy-1c', 'guest-1', 'guest-2', 'guest-3', 'turned-1', 'turned-2', 'turned-3', 'boss-1', 'boss-1-1', 'boss-1-2', 'boss-1-3', 'key-1', 'card-famine-spoon', 'card-plague-doctors-glove', 'card-marrows-blank-page', 'board', 'face-ravener', 'face-bearer', 'face-lacuna', 'face-vessa', 'face-ansel', 'face-ilien', 'face-enemy-1', 'face-enemy-2', 'face-enemy-3', 'face-enemy-1b', 'face-enemy-1c', 'face-guest-1', 'face-guest-2', 'face-guest-3', 'face-turned-1', 'face-turned-2', 'face-turned-3', 'face-boss-1', 'icon-famine-spoon', 'icon-plague-doctors-glove', 'icon-marrows-blank-page'];
+const FIGURES = ['ravener', 'bearer', 'lacuna', 'vessa', 'ansel', 'ilien', 'enemy-1', 'enemy-2', 'enemy-3', 'enemy-1b', 'enemy-1c', 'guest-1', 'guest-2', 'guest-3', 'turned-1', 'turned-2', 'turned-3', 'boss-1', 'boss-1-1', 'boss-1-2', 'boss-1-3', 'key-1', 'card-famine-spoon', 'card-plague-doctors-glove', 'card-marrows-blank-page', ...['cold-lens', 'master-key', 'six-sided-bone', 'brass-tally', 'stopped-watch', 'plumb-crown'].flatMap(n => ['card-' + n, 'icon-' + n]), 'board', 'face-ravener', 'face-bearer', 'face-lacuna', 'prism', 'warden', 'gambit', 'surety', 'lull', 'heir', 'face-prism', 'face-warden', 'face-gambit', 'face-surety', 'face-lull', 'face-heir', 'face-vessa', 'face-ansel', 'face-ilien', 'face-enemy-1', 'face-enemy-2', 'face-enemy-3', 'face-enemy-1b', 'face-enemy-1c', 'face-guest-1', 'face-guest-2', 'face-guest-3', 'face-turned-1', 'face-turned-2', 'face-turned-3', 'face-boss-1', 'icon-famine-spoon', 'icon-plague-doctors-glove', 'icon-marrows-blank-page'];
+const GROWN = ['ravener', 'bearer', 'lacuna', 'prism', 'gambit'];
 const OPENING = ['opening-01-bread', 'opening-02-walls', 'opening-03-war', 'opening-04-edge', 'opening-06-rings', 'opening-08-gate', 'opening-10-home'];
 let opening: Promise<unknown> | null = null;
 /** The pictures of the opening are only fetched when someone is going to watch it, and forgotten afterwards. */
@@ -15,7 +18,7 @@ export const dropOpening = (stage: Stage) => { opening = null; stage.drop(OPENIN
 const kept: HTMLImageElement[] = [];
 /** Loads every picture before play starts, so nothing pops in later. */
 export async function loadArt(stage: Stage, progress: (share: number) => void) {
-  const all = [...SCENES, ...FIGURES]; let done = 0;
+  const all = [...SCENES, ...FIGURES, ...GROWN.flatMap(n => [n + '-grown', `face-${n}-grown`])]; let done = 0;
   await Promise.all(all.map(async name => {
     const img = new Image(); img.src = url(name); kept.push(img);
     try { await img.decode(); if (SCENES.includes(name) || /^(enemy|guest|turned|boss)-/.test(name)) stage.addImage(name, img); } catch { console.error('Missing picture: ' + name); }

@@ -91,6 +91,8 @@ export class Stage {
 
   /** The part of the picture on screen. The picture always covers the screen; tall phones see a slice and pan. */
   private viewOf(c: Cam) { const s = this.size.w / this.size.h, base = s > ASPECT ? { w: 1, h: ASPECT / s } : { w: s / ASPECT, h: 1 }; return { w: base.w / c.zoom, h: base.h / c.zoom }; }
+  /** How far down to look so that a place sits in the middle of the part the controls leave free. */
+  lift(zoom: number) { return this.viewOf({ x: 0, y: 0, zoom }).h * (this.cover.bottom - this.cover.top) / 2; }
   get wide() { return isWide(this.look.art); }
   private get chart() { return CHART[this.look.art] ?? PLAIN; }
   private get pixels() { return this.chart.pixels; }

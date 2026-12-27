@@ -1,5 +1,5 @@
-import { HEROES, GODS, LAW, LONG, OMENS, RELIC, RULES, SITE, SITES, STOCK, type Law } from './rules.ts';
-import type { Action, Depth, Event, GiftId, FirstGod as GodId, Hero, HeroId, Mode, OmenId, RelicId, Result, State } from './types.ts';
+import { FIRST_HEROES as HEROES, GODS, LAW, LONG, OMENS, RELIC, RULES, SITE, SITES, STOCK, type Law } from './rules.ts';
+import type { Action, Depth, Event, GiftId, FirstGod as GodId, Hero, FirstHero as HeroId, Mode, OmenId, FirstRelic as RelicId, Result, State } from './types.ts';
 
 /** Seeded dice: the same seed and choices always replay the same game. Needed for saves, bug reports and, later, online play. */
 function random(s: { seed: number }): number {
@@ -165,12 +165,12 @@ export function play(old: State, action: Action): { state: State; events: Event[
     e.push({ type: 'dawns', sun: s.sun });
     for (const k of HEROES) { const h = H[k]; h.relics = h.relics.filter(r => c.relics.includes(r)); if (h.lost || !h.debt) continue; h.max--; h.hp = Math.min(h.hp, h.max); if (h.debt >= LONG.takenAt || h.max < 1) { d.taken.push(k); lose(k, 'taken'); } else { d.toll.push(k); e.push({ type: 'toll', hero: k }); } }
     /* a relic you kept goes to the hero it fits, if they are still here */
-    for (const r of Object.keys(RELIC) as RelicId[]) { const has = HEROES.find(k => H[k].relics.includes(r)), right = RELIC[r].match; if (has && has !== right && !H[right].lost && capacityUsed(H[right]) + RELIC[r].size <= RULES.capacity) { H[has].relics.splice(H[has].relics.indexOf(r), 1); H[right].relics.push(r); } }
+    for (const r of (['S', 'G', 'P'] as RelicId[])) { const has = HEROES.find(k => H[k].relics.includes(r)), right = RELIC[r].match as HeroId; if (has && has !== right && !H[right].lost && capacityUsed(H[right]) + RELIC[r].size <= RULES.capacity) { H[has].relics.splice(H[has].relics.indexOf(r), 1); H[right].relics.push(r); } }
     s.phase = s.sun <= 0 || s.night >= LONG.nights || HEROES.every(k => H[k].lost) ? 'end' : 'dawn'; if (s.phase === 'end') e.push({ type: 'finished' });
   };
   const nightfall = () => {
     s.night++; s.omen = s.omens[s.night - 2] ?? null; const now = law(s), owe = s.sun < RULES.sunNeeds ? Math.min(now.debt, LONG.dimDebt) : now.debt; s.phase = 'bargain'; s.round = 1; s.edge = 3; s.gems = [...now.terraceGems]; s.left = s.breathUsed = s.gloveUsed = false; s.fight = s.choosing = s.dawn = null; s.searched = []; s.empty = [];
-    s.sites = SITES.map(x => shuffle(s, [...x])); s.relicDeck = shuffle(s, (Object.keys(RELIC) as RelicId[]).filter(r => !HEROES.some(k => H[k].relics.includes(r))));
+    s.sites = SITES.map(x => shuffle(s, [...x])); s.relicDeck = shuffle(s, ((['S', 'G', 'P'] as RelicId[])).filter(r => !HEROES.some(k => H[k].relics.includes(r))));
     for (const k of HEROES) { const h = H[k]; if (h.lost) continue; Object.assign(h, { hp: h.max, at: 0, gems: 0, debt: h.debt + owe, actions: RULES.actions, enemy: false, god: null, gift: null, shield: 0, mask: false, stand: false, reread: false, home: false, forgetMe: RULES.forgetMe + (k === 'L' && h.rank >= 1 ? LONG.extraForget : 0), devour: k === 'R' && h.rank >= 1 ? LONG.oldAppetite : 0, swallow: k === 'R' && h.rank >= 2 ? LONG.swallow : 0, kindness: k === 'B' && h.rank >= 1 ? LONG.kindness : 0 } satisfies Partial<Hero>); }
     s.bargainIndex = HEROES.findIndex(k => !H[k].lost); e.push({ type: 'nightfall', night: s.night });
   };

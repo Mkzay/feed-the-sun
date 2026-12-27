@@ -1,3 +1,4 @@
+import type { HeroId } from '../engine/types.ts';
 import { BOARD, LAMP, type Sun, type TaskId } from '../engine/board.ts';
 import { placeIcon } from '../ui/place-icons.ts';
 import { PLACES } from './text.ts';
@@ -51,7 +52,7 @@ export const SUNS: Record<Sun, { name: string; short: string; lights: string; no
 export const CREW: Record<number, { title: string; good: string[]; bad: string[] }> = {
   1: { title: 'Alone', good: ['4 actions a round', `You carry up to ${BOARD.size[1].carry} gems`, 'Enemies notice you less'], bad: ['Nobody can help you or carry you home'] },
   2: { title: 'Two of you', good: ['3 actions each, every round', 'Fight side by side, and carry each other home'], bad: ['Enemies are harder to beat alone', 'Two debts to pay'] },
-  3: { title: 'All three', good: ['Every power, working together', 'Someone is always near enough to help'], bad: ['Enemies are harder to beat alone', '2 actions each, and three debts to pay'] },
+  3: { title: 'Three of you', good: ['Six powers, working together', 'Someone is always near enough to help'], bad: ['Enemies are harder to beat alone', '2 actions each, and three debts to pay'] },
 };
 /** One line at the moment it first matters. Each is shown once. `glow` is what it points at. */
 export const HINT = {
@@ -78,13 +79,13 @@ export const HINT = {
   meet: { text: 'You found somebody. Talking to them is free.', glow: '[data-key=meet]' },
   glint: { text: 'You saw something out there. It is marked with a star, and it will wait for you.', glow: '.bd-pin:has([data-kind=glint])' },
   open: { text: 'This shortcut only opens from here. It costs 1 action, and stays open for good. Enemies can use it too.', glow: '[data-key=open]' },
-  spoon: { text: 'You can take the spoon, but somebody will want it back. Be ready to fight, or walk on.', glow: '[data-key=take]' },
+  spoon: { text: 'You can take what is on the table, but somebody will want it back. Be ready to fight, or walk on.', glow: '[data-key=take]' },
   gate: { text: 'The gate is open. More gems wait out there, and worse things too. It tells you if you are strong enough.', glow: '.bd-pin.gate' },
   sea: { text: 'The dark can come in from now on. It takes the outermost ring first, and every gem carried there. It can’t take a ring the sun is lighting.', glow: '.bd-round' },
   dig: { text: 'You can dig here once for more gems. It wakes things more easily, and what you wake carries nothing.', glow: '[data-key=dig]' },
   listen: { text: 'You don’t have to fight. Listen to it, and it leaves in peace. It costs 2 actions, and you win no gems, but it helps you find a clue.', glow: '[data-key=listen]' },
   gem: { text: 'Out of actions? Once a round, each hero can burn a gem they carry for 1 more. The sun won’t get that gem.', glow: '[data-key=spend]' },
-  help: { text: `Each friend standing beside you adds ${BOARD.help} to your fight roll. If one of you misses, the next one hits harder.`, glow: '' },
+  help: { text: `Each friend standing beside you adds ${BOARD.help} to your fight roll, up to ${BOARD.help * BOARD.helpers}. If one of you misses, the next one hits harder.`, glow: '' },
   call: { text: 'A friend is in trouble. Call the enemy over to you, and it leaves them alone.', glow: '[data-key=call]' },
   lure: { text: 'Your friend is ready. Call that enemy over, and fight it together. It arrives off balance, so they hit it harder.', glow: '[data-key=call]' },
   taunt: { text: 'You’re hurt, but you can still help. Call out from here, and the next friend to fight hits harder.', glow: '[data-key=call]' },
@@ -92,7 +93,7 @@ export const HINT = {
   trade: { text: 'You’re standing together, so you can pass gems and relics for free.', glow: '[data-key=trade]' },
 } as const;
 /** What a hero gives up when they forget their own past. */
-export const POWER: Record<'R' | 'B' | 'L', string> = { R: 'Lose Never Full: eating a gem to win a lost fight', B: 'Lose Shared Breath: rolling a lost fight again', L: 'Lose Forget Me: slipping away from an enemy' };
+export const POWER: Record<HeroId, string> = { P: 'Lose See the Crack: looking ahead, and finding weak spots', W: 'Lose Not Tonight: pushing enemies back', D: 'Lose Double or Nothing: betting on a roll', U: 'Lose Seal the Debt: marking an enemy', Q: 'Lose Hold Still: stopping the dark for a round', H: 'Lose Claim the Work: finishing a job at once', R: 'Lose Never Full: eating a gem to win a lost fight', B: 'Lose Shared Breath: rolling a lost fight again', L: 'Lose Forget Me: slipping away from an enemy' };
 export type HintId = keyof typeof HINT;
 /** How each task reads in the list. `n` is how many are needed. */
 export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', errand: () => 'Bring someone’s belongings home', rescue: () => 'Lead somebody home', trail: () => 'Follow a trail', choose: () => 'Help one of two people', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places` };

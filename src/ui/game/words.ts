@@ -1,6 +1,6 @@
 import { HERO, GOD, GIFTS, FOE, NOTHING, PLACES, RANKS, RELICS } from '../../content/text.ts';
 import { plural } from '../dom.ts';
-import type { Event, HeroId } from '../../engine/types.ts';
+import type { Event, FirstHero as HeroId } from '../../engine/types.ts';
 import type { Coming } from '../../engine/engine.ts';
 export const name = (k: HeroId) => HERO[k].name; export const inline = (k: HeroId) => HERO[k].name.replace('The ', 'the ');
 /** What the sea did to one hero, in one sentence. */

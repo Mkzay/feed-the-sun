@@ -28,7 +28,7 @@ export async function serve(scene, count) {
 /** One screen, already back in the game. */
 export async function enter(screen, token) {
   const p = await open(screen, { settings: { speed: 'quick', motion: false } }); await p.page.evaluate((t, c, port) => { if (t) localStorage.setItem('godmarket.playerToken', t); localStorage.setItem('godmarket.port', port); localStorage.setItem('godmarket.room', JSON.stringify({ code: c, role: t ? 'player' : 'display', at: Date.now() })); }, token ?? '', CODE, String(PORT)); await p.page.reload({ waitUntil: 'load' }); await p.page.waitForSelector('.title');
-  if (p.touch) await p.page.touchscreen.tap(150, 300); else await p.page.keyboard.press('Enter'); await p.page.waitForSelector('.menu'); await wait(500); await p.page.evaluate(() => [...document.querySelectorAll('.menu .item')].find(x => /Multiplayer/.test(x.innerText)).click()); await wait(500); await p.page.evaluate(() => document.querySelector('[data-key=again]').click()); await p.page.waitForSelector('.board-game:not(.busy)', { timeout: 20000 }); await wait(900); return p;
+  if (p.touch) await p.page.touchscreen.tap(150, 300); else await p.page.keyboard.press('Enter'); await p.page.waitForSelector('.menu'); await wait(500); await p.page.evaluate(() => [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(x => /Multiplayer/.test(x.dataset.menu ?? x.innerText)).click()); await wait(500); await p.page.evaluate(() => document.querySelector('[data-key=again]').click()); await p.page.waitForSelector('.board-game:not(.busy)', { timeout: 20000 }); await wait(900); return p;
 }
 const out = s => play(s, { type: 'setOut' }).state, home = s => { for (const k of s.crew) Object.assign(s.heroes[k], { at: 'M', home: true }); return play(s, { type: 'endRound' }).state; }, feed = s => { for (let i = 0; i < 12; i++) { const a = legal(s).find(x => x.type === 'burn'); if (!a) break; s = play(s, a).state; } return play(s, { type: 'finish' }).state; };
 export const SCENES = {
@@ -38,13 +38,17 @@ export const SCENES = {
   whisper: s => { const k = s.crew[0]; s.hidden[k].deals = [{ god: 'V', ...WHISPERS.V, night: s.night, said: null, done: false }]; return s; },
   /** The first player gave their word, and has a pocket. */
   word: s => { const k = s.crew[0]; s.hidden[k].deals = [{ god: 'V', ...WHISPERS.V, night: s.night, said: true, done: false }]; s.hidden[k].pocket = 2; return out(s); },
+  /** Out on the road, with some of the crew ready. */
+  night: s => { s = out(s); const at = ['1:4', '1:4', '1:4', '1:4', '1:9', '1:9', '1:13', '1:20', '1:26']; s.crew.forEach((k, i) => { s.heroes[k].at = at[i]; s.heroes[k].gems = i % 4; if (i % 3 === 2) s.heroes[k].hp -= 3; }); return s; },
+  /** The Market, before anybody leaves. */
+  market: s => s,
   /** Everyone owes, and somebody has the Spoon. */
-  morning: s => { s = out(s); s.hidden[s.crew[0]].pocket = 2; for (const k of s.crew) Object.assign(s.heroes[k], { gems: 4, debt: 2 }); s.heroes[s.crew[0]].relics = ['S']; s.chapter.finds.spoon = null; return home(s); },
+  morning: s => { s = out(s); s.hidden[s.crew[0]].pocket = 2; for (const k of s.crew) Object.assign(s.heroes[k], { gems: 4, debt: 2 }); s.heroes[s.crew[0]].relics = ['S']; delete s.chapter.finds.hid.S; return home(s); },
   /** The gate is open, and everything comes out. */
   bared: s => { s = out(s); const all = Object.values(s.hidden); s.chapter.opened = 1; s.chapter.found = true; s.open = 2; all[0].pocket = all[0].kept = 4; all[0].deals = [{ god: 'V', ...WHISPERS.V, night: 2, said: true, done: true }, { god: 'I', ...WHISPERS.I, night: 4, said: true, done: false }]; all[1].deals = [{ god: 'A', ...WHISPERS.A, night: 3, said: false, done: false }]; all[1].aim = 'hunter'; all[1].have = 6; for (const k of s.crew) s.heroes[k].gems = 6; return feed(home(s)); },
 };
 if (process.argv[1]?.endsWith('scene.mjs')) {
-  const [name = 'whisper', screens = 'phone,laptop', big = 'none', dir = '.'] = process.argv.slice(2), list = screens.split(','), game = await serve(SCENES[name], list.length); let bad = 0;
+  const [name = 'whisper', screens = 'phone,laptop', big = 'none', dir = '.'] = process.argv.slice(2), list = screens.split(','), game = await serve(SCENES[name], Math.max(list.length, +(process.env.PLAYERS ?? 0))); let bad = 0;
   const seen = await Promise.all([...list.map((sc, i) => enter(sc, game.tokens[i])), ...(big === 'none' ? [] : [enter(big)])]);
   for (const [i, p] of seen.entries()) { const sc = list[i] ?? big; if (['whisper', 'word', 'secrets'].includes(name) && i < list.length) { await p.page.evaluate(() => document.querySelector('.bd-secret-tag')?.click()); await wait(700); } await p.page.screenshot({ path: `${dir}/${name}-${i}-${sc}.jpg`, type: 'jpeg', quality: 80 }); const l = await layout(p.page); if (l.length || p.errors.length) { bad++; console.log(sc, l, p.errors); } }
   await Promise.all(seen.map(p => p.browser.close())); game.stop(); console.log(name, bad ? 'has problems' : 'looks right'); process.exit(bad ? 1 : 0);

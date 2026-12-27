@@ -10,12 +10,36 @@ export const HERO: Record<HeroId, { name: string; path: string; art: string; col
     { name: 'Take the Pain', text: 'As a round ends, move 1 or 2 wounds from a crewmate close by to the Bearer.' }] },
   L: { name: 'The Lacuna', path: 'Memory', art: 'lacuna', colour: '#9a7fa6', line: 'You have met before. You will not remember.', brief: 'The ghost. Enemies forget they ever saw them.', powers: [
     { name: 'Forget Me', text: 'Twice each night, an enemy forgets the Lacuna was ever there. It leaves at once, costs no action, and drops nothing.' }] },
+  P: { name: 'The Prism', path: 'Truth', art: 'prism', colour: '#5b9cc4', line: 'They see what is there. They can’t stop.', brief: 'The eyes. Looks before anyone else has to.', powers: [
+    { name: 'Bare Light', text: 'Beyond the sun, nobody on the Prism’s place or the next one needs a gem for light.' },
+    { name: 'See the Crack', text: 'Once a round, for free: look at a place to see what a search will find, or make an enemy close by 1 easier to beat until the round ends.' }] },
+  W: { name: 'The Warden', path: 'Fear', art: 'warden', colour: '#84905a', line: 'Checks every lock twice. So far, it has been worth it.', brief: 'The keeper. Decides what may come near.', powers: [
+    { name: 'Shut the Way', text: 'Once a round, for free: shut an enemy out, up to 3 places away. When this round ends, it can’t hit or follow anyone. Once a night, that can be a boss.' },
+    { name: 'Not Tonight', text: 'Once a round, for free: when an enemy wakes on the Warden’s place or the next one, push it 1 place back. It is 2 easier to beat until the round ends.' }] },
+  D: { name: 'The Gambit', path: 'Chance', art: 'gambit', colour: '#d08a80', line: 'Has never once looked down.', brief: 'The runner. Goes farther, and bets on it.', powers: [
+    { name: 'Cut the Line', text: 'Every action walks 1 place farther, and the Gambit can use all three shortcuts, open or not.' },
+    { name: 'Double or Nothing', text: 'Once a round, bet before you roll. Win, and get 2 more gems. Search badly, and something always wakes. Lose a fight, and it hurts 1 more.' }] },
+  U: { name: 'The Surety', path: 'Promise', art: 'surety', colour: '#a84d57', line: 'Never broke a promise. Kept a few they shouldn’t have.', brief: 'The one who signs. Shares what a friend owes.', powers: [
+    { name: 'Sworn Bond', text: 'Choose a friend each night. You owe together, so only one of you loses health for it. An enemy that hits that friend is 2 easier to beat in the next round. Alone, owing 1 costs you nothing.' },
+    { name: 'Seal the Debt', text: 'Once a night, for free: mark an enemy close by. Whoever beats it gets 1 more gem, and owes 1 less.' }] },
+  Q: { name: 'The Lull', path: 'Stillness', art: 'lull', colour: '#a3a79f', line: 'Sit with them. It gets quieter.', brief: 'The pause. Makes time for everyone.', powers: [
+    { name: 'Hold the Breath', text: 'An action you don’t use is kept for the next round.' },
+    { name: 'Hold Still', text: 'Once a night, for free: when this round ends, nothing moves. No enemy hits or follows, and the dark doesn’t come in.' }] },
+  H: { name: 'The Heir', path: 'Pride', art: 'heir', colour: '#7b75bd', line: 'Waiting for somebody to say it out loud.', brief: 'The leader. Everyone stands taller beside them.', powers: [
+    { name: 'Stand Tall', text: 'Friends on the Heir’s place add 1 to fight rolls. Alone, the Heir adds it themself.' },
+    { name: 'Claim the Work', text: 'Once a night, finish a small job at once, for 1 action. No gem, no carrying, and nobody left waiting.' }] },
 };
 /** What each hero does best for the others. */
 export const TEAM: Record<HeroId, { name: string; text: string }> = {
   R: { name: 'The finisher', text: 'Adds 2, not 1, against an enemy a friend has thrown off balance.' },
   B: { name: 'The wall', text: 'Standing guard takes 2 off a hit, not 1.' },
   L: { name: 'The lure', text: 'Calls an enemy from twice as far away.' },
+  P: { name: 'The lookout', text: 'Keeping watch makes a friend’s search safer by 2, not 1.' },
+  W: { name: 'The door', text: 'An enemy the Warden pushes back is off balance for the next friend who fights it.' },
+  D: { name: 'The go-between', text: 'Trades with friends one place away, not only on the same place.' },
+  U: { name: 'The witness', text: 'A friend who beats the enemy they marked also heals 1.' },
+  Q: { name: 'The quiet one', text: 'A friend on the Lull’s place can keep an unused action too.' },
+  H: { name: 'The strong arm', text: 'Carrying a fallen friend doesn’t slow the Heir down.' },
 };
 /** `empty` shrines have nobody in them. The gift lies on the step, and the price is left in its place. Never explain why. */
 export const GOD: Record<GodId, { name: string; title: string; art: string; colour: string; shrine: string; shut: string; empty?: true }> = {
@@ -90,13 +114,25 @@ export const RANKS: Record<HeroId, { name: string; text: string; price: string }
     { name: 'Wide Shoulders', text: '2 more health, for good.', price: 'You can’t always tell healing someone from letting them go.' }],
   L: [{ name: 'Light Fingers', text: 'Forget Me works 3 times a night, and takes the enemy’s gems too.', price: 'You found a stranger’s birthday in your head.' },
     { name: 'Borrowed Past', text: 'Add 2 to every fight roll. The skill belongs to someone else.', price: 'You answered to someone else’s name today.' }],
+  P: [{ name: 'Wide Eye', text: 'See the Crack works twice a round.', price: 'You can’t shut your eyes to sleep any more.' },
+    { name: 'Nothing Hidden', text: 'An enemy you look at is 2 easier to beat, not 1.', price: 'You hear every small lie your friends tell themselves.' }],
+  W: [{ name: 'Cold Stare', text: 'Push back any enemy, not only one that has just woken.', price: 'You take a moment too long to open the door for a friend.' },
+    { name: 'Nobody Home', text: 'No enemy ever follows you.', price: 'You know exactly how each of them could ruin you.' }],
+  D: [{ name: 'Lucky Streak', text: 'Once a night, a bet that goes wrong is rolled again.', price: 'Your hands shake in quiet rooms.' },
+    { name: 'Nothing to Lose', text: 'Add 1 to every fight roll, or 2 when you bet on it.', price: 'Coming home has stopped feeling good.' }],
+  U: [{ name: 'Fair Price', text: 'Mark 2 enemies a night, one after the other.', price: 'You have stopped saying please. You say agreed.' },
+    { name: 'Paid in Full', text: 'You owe nothing new each night.', price: 'You keep a list of every favour anyone owes you.' }],
+  Q: [{ name: 'Deep Breath', text: 'Keep 2 unused actions, not 1.', price: 'Your feet don’t move the dust any more.' },
+    { name: 'Dead Calm', text: 'Hold Still works twice a night.', price: 'Friends lean in, to check that you’re breathing.' }],
+  H: [{ name: 'Born to It', text: 'Carry 2 more gems.', price: 'You won’t let anyone help you up.' },
+    { name: 'Tall as a Tower', text: 'Stand Tall adds 2, not 1.', price: 'You look at the sun, and see bad work you could do better.' }],
 };
 /** What bends the rules on the second and third night. */
 export const OMEN: Record<OmenId, { name: string; line: string; gives: string; takes: string }> = {
   slow: { name: 'The Patient Dark', line: 'It is in no hurry. It knows you will come back out.', gives: 'The dark comes in one round later.', takes: 'The sun asks for 1 more gem.' },
   restless: { name: 'The Restless Dead', line: 'They heard you last night. They have been waiting up.', gives: 'Every win pays 1 more gem.', takes: 'More places hide an enemy.' },
   dark: { name: 'The Thick Dark', line: 'Your lamp works. There is just less of the world for it to reach.', gives: 'Ring 1 holds 4 more gems.', takes: 'Beyond the sun, light costs 2 gems a round, not 1.' },
-  tide: { name: 'The Generous Dark', line: 'It left presents. The dead have already been through them.', gives: 'Rings 1 and 2 hold 3 more gems each.', takes: 'Every win pays 1 gem less.' },
+  tide: { name: 'The Generous Dark', line: 'It left presents. The dead have already been through them.', gives: 'Rings 1 and 2 hold 3 more gems each.', takes: 'Beaten enemies carry nothing.' },
   singing: { name: 'The Singing', line: 'Something far out is humming a tune you almost know.', gives: 'Relics are easier to find, and Ring 2 hides them too.', takes: 'Enemies move 1 place farther every round.' },
   jealous: { name: 'The Jealous Gods', line: 'They have been talking about you.', gives: 'Each hero’s new debt is 1 gem smaller tonight.', takes: 'The gods won’t take years for their gifts, and the sun asks for 1 more gem.' },
 };
@@ -113,6 +149,12 @@ export const RELICS: Record<RelicId, { name: string; art: string; match: string;
   S: { name: 'Famine Spoon', art: 'card-famine-spoon', match: 'Heals the Ravener by 1 after every win.', other: 'Heals anyone else by 1 after their first win each night.' },
   G: { name: "Plague Doctor's Glove", art: 'card-plague-doctors-glove', match: 'Once a round, the Bearer can give 2 wounds to an enemy. The enemy dies.', other: 'Heals its finder by 1.' },
   P: { name: "Marrow's Blank Page", art: 'card-marrows-blank-page', match: 'If the Lacuna finds it, one hero takes back what they sold to a god.', other: 'Does nothing in the ruins, but a god will pay well for it.' },
+  E: { name: 'Keld’s Cold Lens', art: 'card-cold-lens', match: 'Every night, it shows the Prism what waits in 3 places near the city.', other: 'Shows anyone else 1 place each night.' },
+  K: { name: 'Holst’s Master Key', art: 'card-master-key', match: 'While the Warden holds it, the whole crew can use all three shortcuts.', other: 'Whoever holds it can use all three shortcuts.' },
+  B: { name: 'Orlo’s Six-Sided Bone', art: 'card-six-sided-bone', match: 'The Gambit’s first 1 each night counts as a 6.', other: 'It does the same for anyone else, but they owe 1 more.' },
+  T: { name: 'Rell’s Split Tally', art: 'card-brass-tally', match: 'Every morning, it pays 1 debt for somebody in the crew.', other: 'It only pays if its holder comes home with 3 gems or more.' },
+  W: { name: 'Senn’s Stopped Watch', art: 'card-stopped-watch', match: 'Each night, the Lull’s first failed search and first failed fight are rolled again.', other: 'Only the first failed search is rolled again.' },
+  C: { name: 'Varr’s Plumb-Crown', art: 'card-plumb-crown', match: 'Every relic the Heir carries works as if it was made for them. It also adds 1 to their first fight each night.', other: 'Adds 1 to anyone else’s first fight each night.' },
 };
 /** The enemies of Ring 1. Each has three pictures. `wakes` follows the hero's name, `falls` is what you see when it is beaten, and `here` is what it does, said in one line. */
 export const FOES: Record<'unnamed' | 'guest' | 'turned', { name: string; art: string[]; line: string; wakes: (who: string) => string; falls: string; does: string; /** What it says when a hero listens instead of fighting. */ tells: string[] }> = {

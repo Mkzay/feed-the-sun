@@ -3,8 +3,8 @@ import { HEART, MARK, goBack, openLayer, promptBar } from '../shell.ts';
 import { artUrl, faceUrl, iconUrl } from '../art.ts';
 import { sound } from '../../audio/audio.ts';
 import { forgets } from '../../engine/engine.ts';
-import { HEROES, LONG, RELIC } from '../../engine/rules.ts';
-import type { FirstGod as GodId, HeroId, State } from '../../engine/types.ts';
+import { FIRST_HEROES as HEROES, LONG, RELIC } from '../../engine/rules.ts';
+import type { FirstGod as GodId, FirstHero as HeroId, State } from '../../engine/types.ts';
 import { GIFTS, GOD, HERO, RANKS, RELICS } from '../../content/text.ts';
 import { inline } from './words.ts';
 

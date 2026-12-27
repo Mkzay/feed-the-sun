@@ -1,7 +1,7 @@
 import { movesPlan, type Moves } from './moves-plan.ts';
 import { FINDS, PEOPLE, doorsteps, moment, taskDone, bossAt, bossOf, enemyAt, foeNeeds, bonus, glintAt, goal, hero, legal, newBoard, personAt, play, quest, result, route, up, waysOf, type BAction, type BState } from '../src/engine/board.ts';
 import { WAYS, WAY_IDS, steps } from '../src/engine/board-map.ts';
-import type { HeroId } from '../src/engine/types.ts';
+import type { HeroId, RelicId } from '../src/engine/types.ts';
 /** How a computer player uses what Ring 1 hides. A find is a real choice when using it wisely beats leaving it alone, and beats using it every time. */
 export interface FindUse { spoon: 'never' | 'keep' | 'vessa' | 'debt'; people: 'never' | 'always' | 'wise'; ways: 'never' | 'always' | 'wise'; /** Which people to deal with, for testing one at a time. */ only?: string; /** Always eat the loaf, or always save it for the boss. */ loaf?: 'eat' | 'save'; /** The small jobs that take a walk: never, only when close, or always. */ jobs?: 'never' | 'near' | 'always'; /** Calling an enemy over, and standing guard. */ call?: 'never' | 'wise' | 'always'; guard?: 'never' | 'wise' | 'always' }
 /** Calls and guards when the game itself says it is a good moment, or every time it can. */
@@ -31,13 +31,13 @@ function soloPlan(s: BState, moves: Moves, use: FindUse): BAction {
     if (use.spoon !== 'never') { const a = of('take'); if (a && h.hp > 2 && h.actions > 1 && foeNeeds(s, h.at) - bonus(s, k) <= 5) return a; }
     if (person && personAt(s, h.at) === person && !f.done) {
       const ask = mine.filter(a => a.type === 'ask'), loaf = of('loaf'), send = mine.filter(a => a.type === 'send').pop();
-      if (ask.length) return ask.find(a => a.type === 'ask' && a.about === 'spoon' && use.spoon !== 'never') ?? ask[0];
+      if (ask.length) return ask.find(a => a.type === 'ask' && a.about === 'relic' && use.spoon !== 'never') ?? ask[0];
       if (loaf) return loaf; if (send && (use.people === 'always' || (send.type === 'send' && send.gems === FINDS.porter.most && (h.hp <= 3 || !!boss || s.round >= 5)))) return send;
     }
     if (!h.actions || h.back) continue; const go = (to: string, most: number): BAction | undefined => { const r = route(s, k, to); if (!r || r.path.length > most) return; if (r.cost <= h.actions) return { type: 'walk', hero: k, to }; for (let i = r.path.length - 1; i >= 0; i--) { const a = mine.find(x => x.type === 'walk' && x.to === r.path[i]); if (a) return a; } };
     const busy = boss && crew.some(q => hero(s, q).at === boss), nearest = (to: string) => [...crew].sort((a, b) => steps(hero(s, a).at, to, waysOf(s)) - steps(hero(s, b).at, to, waysOf(s)))[0] === k; if (busy) continue; const reach = use.people === 'always' ? 9 : 3;
     if (person && !f.done && nearest(PEOPLE[person]) && (person === 'lamplighter' ? s.round < 3 : person === 'baker' ? h.gems > 0 && !h.loaf : h.gems >= FINDS.porter.most && (use.people === 'always' || !!boss))) { const a = go(PEOPLE[person], reach); if (a) return a; }
-    if (use.spoon !== 'never' && f.spoon && f.known.includes('spoon') && glintAt(s, f.spoon) && h.hp > 3 && nearest(f.spoon) && s.round < 7) { const a = go(f.spoon, 4); if (a) return a; }
+    if (use.spoon !== 'never') for (const [r, at] of Object.entries(f.hid) as [RelicId, string][]) if (f.known.includes(r) && glintAt(s, at) && h.hp > 3 && nearest(at) && s.round < 7) { const a = go(at, 4); if (a) return a; }
     if (use.ways === 'always') for (const w of WAY_IDS) if (f.known.includes(w) && !f.ways.includes(w) && nearest(WAYS[w].far)) { const a = go(WAYS[w].far, 4); if (a) return a; }
   }
   void bossOf; return base;

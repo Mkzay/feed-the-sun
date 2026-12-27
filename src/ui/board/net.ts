@@ -38,7 +38,7 @@ export const namesOf = (net: Net, k: HeroId) => { const all = playersOf(net, k),
 export const joined = (list: string[]) => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
 export const holder = (net: Net) => { const l = net.room.lantern; return l ? net.room.players.find(p => p.seatId === l.seatId) ?? null : null; };
 /** Things the whole crew has to agree on. */
-const TOGETHER = ['endRound', 'setOut', 'nextNight', 'finish', 'stop'];
+const TOGETHER = ['endRound', 'setOut', 'nextNight', 'backOut', 'finish', 'stop'];
 export const isShared = (a: BAction) => TOGETHER.includes(a.type);
 export const keyOf = (a: BAction) => a.type === 'setOut' && 'far' in a ? 'setOut:far' : a.type;
 /** What this player has already said yes to, if anything. */

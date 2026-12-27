@@ -2,6 +2,8 @@ import { h } from './dom.ts';
 import { goBack, openLayer, promptBar } from './shell.ts';
 import { change, resetSettings, settings, type Settings } from '../platform/settings.ts';
 import { sound } from '../audio/audio.ts';
+import { dock } from './phone-dock.ts';
+import { isPhone } from '../platform/phone.ts';
 import { rumble } from '../platform/input.ts';
 import type { Stage } from '../stage/stage.ts';
 export function openSettings(stage: Stage) {
@@ -14,11 +16,11 @@ export function openSettings(stage: Stage) {
   const full = h('button', { class: 'chip', 'data-f': true, onclick: () => { void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {}); } }, 'Switch');
   const body = () => [
     h('section', { class: 'part' }, h('h3', {}, 'Sound'), slider('Music', 'music', 1, .05, 'Brass, cello and wind'), slider('Effects', 'effects', 1, .05, 'Dice, wounds and the narrator')),
-    h('section', { class: 'part' }, h('h3', {}, 'Picture'), pick('Text size', 'text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large'], ['tv', 'TV']], 'TV is for reading from a sofa'), slider('Screen edges', 'edge', 8, 1, 'Raise this if your TV cuts off the sides'),
+    h('section', { class: 'part' }, h('h3', {}, 'Picture'), pick('Text size', 'text', [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large'], ['tv', 'TV']], 'TV is for reading from a sofa'), isPhone() ? null : slider('Screen edges', 'edge', 8, 1, 'Raise this if your TV cuts off the sides'),
     pick('Map detail', 'detail', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], 'Lower is smoother on older devices', () => stage.refresh()), document.fullscreenEnabled ? h('div', { class: 'row' }, h('span', {}, 'Full screen'), h('div', { class: 'chips' }, full)) : null),
-    h('section', { class: 'part' }, h('h3', {}, 'Play'), pick('Pace', 'speed', [['calm', 'Calm'], ['normal', 'Normal'], ['quick', 'Quick']], 'How long each moment stays on screen'),
+    h('section', { class: 'part' }, h('h3', {}, 'Play'), pick('Pace', 'speed', [['calm', 'Calm'], ['normal', 'Normal'], ['quick', 'Quick']], 'How fast heroes walk, and how long each moment stays'),
     pick('Motion', 'motion', [[true, 'On'], [false, 'Reduced']], 'Camera moves, tumbling dice and shake'), pick('Vibration', 'vibration', [[true, 'On'], [false, 'Off']], 'Controllers and phones', () => rumble(120)),
     h('div', { class: 'row' }, h('span', {}, 'Start over', h('small', {}, 'Put every setting back')), h('div', { class: 'chips' }, h('button', { class: 'chip', 'data-f': true, onclick: () => { resetSettings(); sound('back'); list.replaceChildren(...body().filter(Boolean) as Node[]); (list.querySelector('[data-f]') as HTMLElement).focus(); } }, 'Reset')))) ];
   const list = h('div', { class: 'scroll settings' }, body());
-  const layer = openLayer('page', [h('header', {}, h('h2', {}, 'Settings')), list, promptBar([{ key: 'back', label: 'Back', run: close }])], { back: close, menu: close });
+  const layer = openLayer('page', [h('header', {}, h('h2', {}, 'Settings')), list, promptBar([{ key: 'back', label: 'Back', run: close }]), dock('settings')], { back: close, menu: close });
 }

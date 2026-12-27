@@ -15,7 +15,7 @@ import {
   type BState,
 } from '../../src/engine/board.ts';
 import { HEROES } from '../../src/engine/rules.ts';
-import type { GiftId, GodId, HeroId, Kind } from '../../src/engine/types.ts';
+import type { GiftId, GodId, HeroId, Kind, RelicId } from '../../src/engine/types.ts';
 import {
   HEARTBEAT_TIMEOUT_MS,
   LANTERN_IDLE_MS,
@@ -88,13 +88,14 @@ const SHARED_ACTIONS = new Set<BAction['type']>([
   'sell',
   'resetChoice',
   'finish',
+  'backOut',
   'nextNight',
   'stop',
   'restore',
 ]);
 
 /** Crew choices that change the numbers everybody is looking at, so they must be made on the newest board. */
-const COUNTED = new Set<BAction['type']>(['burn', 'fetch', 'pay', 'sell', 'resetChoice', 'restore', 'finish']);
+const COUNTED = new Set<BAction['type']>(['burn', 'fetch', 'pay', 'sell', 'resetChoice', 'restore', 'finish', 'backOut']);
 
 const ENGINE_HERO_SET = new Set<string>(HEROES);
 
@@ -312,7 +313,9 @@ function settleSeats(room: RoomRecord): void {
   const s = room.state!;
   for (const seat of room.players) {
     if (s.crew.includes(seat.hero as HeroId)) continue;
-    if (heroesToPlay(room, seat).length === 0) seat.hero = s.crew[0];
+    // The hero with the fewest players, so a big crew shares fairly.
+    const players = (k: HeroId) => room.players.filter((p) => p !== seat && p.hero === k).length;
+    if (heroesToPlay(room, seat).length === 0) seat.hero = [...s.crew].sort((a, b) => players(a) - players(b))[0];
   }
 }
 
@@ -369,6 +372,8 @@ export function chooseSeat(
     events.push(...advance(room, step, seat.seatId, now).events);
   }
   seat.hero = next;
+  // That may have been the last free hero, and somebody else may still need one.
+  settleSeats(room);
   removeSeatFromReady(room, seat.seatId);
   return { ok: true, happened: { action: null, events, bySeatId: seat.seatId } };
 }
@@ -789,7 +794,7 @@ export function sanitizeState(state: BState, mine: HeroId | null = null): Public
     chapter: chapter && {
       ...chapter,
       key: '',
-      ...(finds ? { finds: { ...finds, spoon: finds.known.includes('spoon') ? finds.spoon : null } } : {}),
+      ...(finds ? { finds: { ...finds, hid: Object.fromEntries(Object.entries(finds.hid ?? {}).filter(([r]) => finds.known.includes(r as RelicId))), laid: [] } } : {}),
     },
   };
 }

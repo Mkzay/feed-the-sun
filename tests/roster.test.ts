@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { DEALS, hero, legal, lit, mend, newBoard, play, resting, result, roster, strangers, type BAction, type BState } from '../src/engine/board.ts';
 import { MARKET, ringOf } from '../src/engine/board-map.ts';
 import type { HeroId } from '../src/engine/types.ts';
+import { HEROES } from '../src/engine/rules.ts';
 const go = (s: BState, ...a: BAction[]) => a.reduce((x, y) => play(x, y).state, s), can = (s: BState, t: string, k: HeroId) => legal(s).some(a => a.type === t && 'hero' in a && a.hero === k), burn = { type: 'burn' } as const;
 /** The second night of a game, with everybody's debts paid and a sun fed this much. */
 function second(crew: HeroId[], fed = 4, f: (s: BState) => void = () => {}) { let s = play(newBoard(3, crew), { type: 'setOut' }).state; for (const k of crew) Object.assign(hero(s, k), { at: MARKET, home: true, debt: 0 }); hero(s, crew[0]).gems = fed; f(s); s.rises = 2; s.edge = 1; s.round = 20; for (let i = 0; i < 40 && s.phase === 'dive'; i++) s = play(s, { type: 'endRound' }).state; while (s.phase === 'choose' && s.choosing!.pool && s.fed < fed) s = play(s, burn).state; s = go(s, { type: 'finish' }); return s.phase === 'end' ? s : go(s, { type: 'nextNight' }); }
 
 test('a newcomer owes two, starts at the bottom, and the crew never passes three', () => {
-  const s = second(['R', 'B']); assert.deepEqual(strangers(s), ['L']); const n = go(s, { type: 'join', hero: 'L' }); assert.deepEqual(n.crew, ['R', 'B', 'L']); assert.equal(hero(n, 'L').debt, 2); assert.equal(hero(n, 'L').rank, 0); assert.ok(n.gems[1] > s.gems[1], 'more hands, more gems out there'); assert.equal(hero(n, 'R').actions, 2); assert.ok(!legal(n).some(a => a.type === 'join'));
+  const s = second(['R', 'B']); assert.deepEqual(strangers(s), HEROES.filter(k => k !== 'R' && k !== 'B')); const n = go(s, { type: 'join', hero: 'L' }); assert.deepEqual(n.crew, ['R', 'B', 'L']); assert.equal(hero(n, 'L').debt, 2); assert.equal(hero(n, 'L').rank, 0); assert.ok(n.gems[1] > s.gems[1], 'more hands, more gems out there'); assert.equal(hero(n, 'R').actions, 2); assert.ok(!legal(n).some(a => a.type === 'join'));
 });
 test('a hero can stay home, still owes, and comes back as they were', () => {
   let s = second(['R', 'B']); hero(s, 'R').scars = 0; hero(s, 'R').rank = 1; s = go(s, { type: 'stay', hero: 'R' }); assert.deepEqual(s.crew, ['B']); assert.deepEqual(resting(s), ['R']); assert.equal(hero(s, 'B').actions, 4); assert.ok(!can(s, 'stay', 'B'), 'somebody has to go'); const owed = hero(s, 'R').debt;
@@ -28,7 +29,7 @@ test('losing the whole crew is not the end while somebody is left to go', () => 
   let s = second(['R'], 4); s.chapter!.chest!.gems = 6; s = go(s, { type: 'setOut' }); hero(s, 'R').lost = true; hero(s, 'R').home = false; s.round = 20; for (let i = 0; i < 40 && s.phase === 'dive'; i++) s = play(s, { type: 'endRound' }).state;
   assert.equal(s.phase, 'choose'); const dark = go(s, { type: 'finish' }); assert.equal(dark.phase, 'end', 'nothing for the sun, and the city falls'); s = go(s, ...Array.from({ length: 4 }, () => ({ type: 'fetch' }) as const), burn, burn, burn, burn, { type: 'finish' }); assert.equal(s.phase, 'dawn'); s = go(s, { type: 'nextNight' }); assert.deepEqual(s.gone, ['R']); assert.equal(s.crew.length, 1); assert.equal(hero(s, s.crew[0]).debt, 2); assert.ok(result(s).lost.includes('R')); assert.ok(!roster(s).includes('R')); assert.ok(!strangers(s).includes('R'), 'the lost never come back');
 });
-test('the campaign ends with the last hero', () => { let s = second(['R'], 4); s.gone = ['B', 'L']; s.chapter!.chest!.gems = 6; s = go(s, { type: 'setOut' }); hero(s, 'R').lost = true; s.round = 20; for (let i = 0; i < 40 && s.phase === 'dive'; i++) s = play(s, { type: 'endRound' }).state; s = go(s, { type: 'fetch' }, burn, { type: 'finish' }); assert.equal(s.phase, 'end'); });
+test('the campaign ends with the last hero', () => { let s = second(['R'], 4); s.gone = HEROES.filter(k => k !== 'R'); s.chapter!.chest!.gems = 6; s = go(s, { type: 'setOut' }); hero(s, 'R').lost = true; s.round = 20; for (let i = 0; i < 40 && s.phase === 'dive'; i++) s = play(s, { type: 'endRound' }).state; s = go(s, { type: 'fetch' }, burn, { type: 'finish' }); assert.equal(s.phase, 'end'); });
 /** The dark comes for Ring 1 while the sun lights nothing. */
 function dark(f: (s: BState) => void) { let s = play(newBoard(9, ['R', 'B']), { type: 'setOut' }).state; s.sun = 'guttering'; s.edge = 2; s.rises = 1; for (const k of s.crew) Object.assign(hero(s, k), { at: '2:1' }); f(s); s.round = 20; s.awake = []; return play(s, { type: 'endRound' }); }
 test('a gem lights the way out of a ring the dark takes', () => {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { active, capacityUsed, coming, goal, legal, newGame, play } from '../src/engine/engine.ts';
-import { HEROES, RULES } from '../src/engine/rules.ts';
+import { FIRST_HEROES as HEROES, RULES } from '../src/engine/rules.ts';
 import type { State } from '../src/engine/types.ts';
 import { deepPlan } from './deep-plan.ts';
 

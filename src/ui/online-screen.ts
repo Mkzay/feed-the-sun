@@ -9,7 +9,9 @@ import { HERO } from '../content/text.ts';
 import { createOnlineClient, type OnlineClient } from '../online/client.ts';
 import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, ROOM_TTL_MS, isValidRoomCode, normalizeRoomCode, type ClientRole, type RoomMode } from '../online/protocol.ts';
 import { gameUrl, serverUrl } from '../online/server.ts';
-import { qrToSvg } from '../online/qr.ts';
+import { qrPlate } from './qr-plate.ts';
+import { dock } from './phone-dock.ts';
+import { isPhone } from '../platform/phone.ts';
 import { startBoard } from './board/board.ts';
 import { makeNet } from './board/net.ts';
 
@@ -42,11 +44,11 @@ export function openTogether(stage: Stage, leaveMenu: () => void, back: () => vo
   }
   const join = (code: string, role: ClientRole, failed?: (why: string) => void) => go('Finding the game', async c => { await c.joinRoom(code, { role, nickname: read<string>(NAME) ?? undefined }); return role; }, failed);
   const make = (mode: RoomMode) => go('Making a game', async c => { const role: ClientRole = mode === 'table' ? 'display' : 'player', room = await c.createRoom({ mode }); await c.joinRoom(room.code, { role, nickname: read<string>(NAME) ?? undefined }); return role; });
-  const layer = openLayer('page together-page', [h('header', {}, h('h2', {}, 'Play together', h('small', {}, 'An early test. Two or three friends, one hero each.'))), h('div', { class: 'scroll' }, h('div', { class: 'together-picks' },
+  const layer = openLayer('page together-page', [h('header', {}, h('h2', {}, 'Play together', h('small', {}, 'An early test. Two to nine friends, one hero each.'))), h('div', { class: 'scroll' }, h('div', { class: 'together-picks' },
     last ? pick('again', `Go back to game ${last.code}`, 'Your place is still there.', () => void join(last.code, last.role)) : null,
     pick('table', 'In one room', 'This screen shows the board. Everyone plays on their own phone.', () => void make('table')),
     pick('remote', 'Far apart', 'Everyone plays on their own screen, wherever they are.', () => void make('remote')),
-    pick('join', 'Join a game', 'Use the code on your friend’s screen.', () => typeCode((code, role, failed) => void join(code, role, failed)))), says), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Back', run: leave }])], { back: leave }, () => root.querySelector<HTMLElement>('.together-pick'));
+    pick('join', 'Join a game', 'Use the code on your friend’s screen.', () => typeCode((code, role, failed) => void join(code, role, failed)))), says), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Back', run: leave }]), dock('friends')], { back: leave }, () => root.querySelector<HTMLElement>(isPhone() ? '.together-pick[data-key=join]' : '.together-pick'));
   if (invited) void join(invited, 'player');
 }
 
@@ -72,11 +74,11 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
   const field = h('input', { class: 'lobby-name', type: 'text', maxlength: 16, autocomplete: 'off', spellcheck: 'false', 'data-f': true, 'data-key': 'name', 'aria-label': 'Your name', enterkeyhint: 'done', onchange: () => { const t = field.value.trim(); if (t) { write(NAME, t); client.chooseSeat({ nickname: t }); } else field.value = me()?.nickname ?? ''; }, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); field.blur(); refocus(layer.el.querySelector<HTMLElement>('.lobby-foot [data-f], .lobby-hero[data-f]')); } } });
   const room = () => client.getSnapshot()!, me = () => room().players.find(p => p.seatId === room().you.seatId);
   const share = async () => { sound('step'); try { if (navigator.share) { await navigator.share({ url: link }); return; } await navigator.clipboard.writeText(link); copied.textContent = 'Copied. Send it to your friends'; } catch { copied.textContent = link; } };
-  const invite = h('div', { class: 'lobby-invite' }, big || !table ? h('div', { class: 'lobby-qr', html: qrToSvg(link, { size: 220, margin: 3 }), role: 'img', 'aria-label': `A picture code that opens the game with code ${code}` }) : null, h('div', { class: 'lobby-code' }, h('small', {}, 'Game code'), h('b', { 'aria-label': code.split('').join(' ') }, code), big ? h('p', {}, `Point a phone’s camera at the picture. Or open ${where}, choose Multiplayer, then Join a game.`) : table ? null : h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'share', onclick: () => void share() }, h('b', {}, 'Share the link'), copied)));
+  const invite = h('div', { class: 'lobby-invite' }, big || !table ? h('div', { class: 'lobby-qr', html: qrPlate(link), role: 'img', 'aria-label': `A picture code that opens the game with code ${code}` }) : null, h('div', { class: 'lobby-code' }, h('small', {}, 'Game code'), h('b', { role: 'img', 'aria-label': code.split('').join(' ') }, code.split('').map((c, i) => h('i', { style: `--i:${i}` }, c))), big ? h('p', {}, `Point a phone’s camera at the picture. Or open ${where}, choose Multiplayer, then Join a game.`) : table ? null : h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'share', onclick: () => void share() }, h('b', {}, 'Share the link'), copied)));
   function draw() {
     const r = room(), here = r.players.filter(p => p.connected), host = r.players.find(p => p.isHost), can = big || r.you.isHost, focus = (document.activeElement as HTMLElement | null)?.dataset?.key;
     heroes.replaceChildren(...r.roster.map(k => { const x = HERO[k as HeroId], who = r.players.find(p => p.hero === k), mine = who?.seatId === r.you.seatId && !big; return h(big ? 'div' : 'button', { class: `lobby-hero${who ? ' taken' : ''}${mine ? ' mine' : ''}`, 'data-f': big ? undefined : true, 'data-key': 'pick-' + k, 'aria-pressed': big ? undefined : String(mine), style: `--c:${x.colour}`, onclick: big ? undefined : () => { if (mine) return; if (who) { sound('locked'); says.textContent = `${who.nickname} already plays ${x.name.replace('The', 'the')}.`; return; } sound('hero' + k); says.textContent = ''; client.chooseSeat({ hero: k }); } } as Record<string, unknown>,
-      h('i', { style: `background-image:url(${faceUrl(x.art)})` }), h('span', {}, h('b', {}, x.name), h('small', {}, who ? mine ? 'You' : who.connected ? who.nickname : `${who.nickname}, away` : big ? 'Waiting for a player' : 'Free'))); }));
+      h('i', { style: `background-image:url(${faceUrl(x.art)})` }), h('span', {}, h('b', {}, x.name.replace('The ', '')), h('small', {}, who ? mine ? 'You' : who.connected ? who.nickname : `${who.nickname}, away` : 'Free'))); }));
     const enough = here.length > 1;
     foot.replaceChildren(can ? h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'start', disabled: !enough, onclick: () => { sound('good'); client.startGame(); } }, h('b', {}, 'Start the game'), h('small', {}, enough ? `${here.length} players are here` : here.length ? 'Waiting for one more player' : 'Waiting for two players')) : h('p', { class: 'lobby-wait' }, `${host?.nickname ?? 'Your friend'} starts the game when everyone is here.`));
     if (document.activeElement !== field) field.value = me()?.nickname ?? ''; if (focus) { const el = layer?.el.querySelector<HTMLElement>(`[data-key="${focus}"]:not([disabled])`); if (el && el !== document.activeElement) refocus(el); }

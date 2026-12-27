@@ -438,6 +438,33 @@ export function createSfx(eng) {
       gemChime(side(fx, 0.35), t, note(8, 2), 0.085, 1.5);
       gemChime(side(fx, 0.35), t + 0.14, note(5, 2), 0.075, 1.85);
     },
+    // The six later heroes: glass, a bolted door, a die, two strings as one, one long breath, a small fanfare.
+    heroP: t => {
+      gemChime(side(fx, -0.2), t, note(7, 3), 0.06, 1.1);
+      gemChime(side(fx, 0.25), t + 0.08, note(11, 3), 0.055, 1.6);
+    },
+    heroW: t => {
+      wood(fx, t, 230, 0.26, 0.09);
+      wood(fx, t + 0.13, 175, 0.3, 0.12);
+      cello(fx, t + 0.14, note(0, 1), 0.12, 0.8);
+    },
+    heroD: t => {
+      bone(side(fx, -0.3), t, 0.22, 1.05);
+      bone(side(fx, 0.05), t + 0.09, 0.16, 0.95);
+      plucked(side(fx, 0.3), t + 0.18, note(6, 2), 0.16, 0.7, 0.7);
+    },
+    heroU: t => {
+      viola(side(fx, -0.3), t, note(2, 2), 0.11, 0.9);
+      viola(side(fx, 0.3), t + 0.14, note(4, 2), 0.11, 0.9);
+    },
+    heroQ: t => {
+      breath(fx, t, 520, 340, 0.13, 1.1, 2.2);
+      bell(fx, t + 0.16, note(4, 2), 0.05, 2.6);
+    },
+    heroH: t => {
+      horn(side(fx, -0.15), t, note(0, 2), 0.1, 0.35);
+      horn(side(fx, 0.15), t + 0.15, note(4, 2), 0.12, 0.9);
+    },
     enemy2: t => {
       for (let k = 0; k < 4; k++) {
         cello(side(fx, k * 0.45 - 0.65), t + k * 0.11, note(k % 2, 1) * (1 + k * 0.005), 0.14, 1.75, { attack: 0.38 });

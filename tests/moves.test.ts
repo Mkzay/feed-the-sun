@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOARD, CHAPTER, MOVES, actionsOf, bonus, digOdds, diggable, hero, learned, legal, newBoard, nextClue, oddsAt, play, type BAction, type BState } from '../src/engine/board.ts';
+import { CHAPTER, MOVES, actionsOf, bonus, digOdds, diggable, hero, learned, legal, newBoard, nextClue, oddsAt, play, type BAction, type BState } from '../src/engine/board.ts';
 import type { HeroId } from '../src/engine/types.ts';
 const out = (crew: HeroId[] = ['R'], seed = 7) => play(newBoard(seed, crew), { type: 'setOut' }).state, can = (s: BState, a: BAction) => legal(s).some(x => JSON.stringify(x) === JSON.stringify(a));
 const beside = (crew: HeroId[] = ['R'], at = '1:0') => { const s = out(crew); s.awake = [at]; for (const k of crew) hero(s, k).at = at; return s; };
@@ -19,7 +19,7 @@ test('digging does what its dice say, and wakes more easily than searching', () 
 test('what you wake by digging carries nothing, even after it has moved', () => {
   let s = beside(['R'], '1:0'); s.bare = ['1:0']; hero(s, 'R').devour = 9; const won = play(s, { type: 'fight', hero: 'R' }).state; assert.equal(hero(won, 'R').gems, 0); assert.deepEqual(won.bare, []);
   s = out(); s.awake = ['1:9']; s.bare = ['1:9']; hero(s, 'R').at = '1:2'; hero(s, 'R').devour = 9; for (let i = 0; i < 4 && s.awake[0] !== hero(s, 'R').at; i++) s = play(s, { type: 'endRound' }).state; assert.deepEqual(s.bare, s.awake);
-  const plain = beside(); hero(plain, 'R').devour = 9; assert.equal(hero(play(plain, { type: 'fight', hero: 'R' }).state, 'R').gems, BOARD.prize);
+  const plain = beside(); hero(plain, 'R').devour = 9; assert.equal(hero(play(plain, { type: 'fight', hero: 'R' }).state, 'R').gems, CHAPTER.prize);
 });
 test('listening: no dice, no prize, the enemy goes, and it gives back what it took', () => {
   const s = beside(['R'], '1:2'); s.still = { '1:2': { kind: 'guest', took: 2 } }; const { state, events } = play(s, { type: 'listen', hero: 'R' });

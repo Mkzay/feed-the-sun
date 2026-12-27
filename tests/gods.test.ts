@@ -77,7 +77,7 @@ test('Oswin: 2 more gems for a good bag', () => {
   const end = (gift: GiftId, gems: number) => { const s = with_(gift); for (const k of s.crew) Object.assign(hero(s, k), { at: MARKET, home: true, gems: 0 }); hero(s, 'R').gems = gems; return play(s, { type: 'endRound' }).state.choosing!.pool; }; assert.equal(end('O2', 3), 5); assert.equal(end('O2', 2), 2); assert.equal(end('V', 3), 3);
 });
 test('Nora: the dark waits once', () => {
-  const dark = (s: BState) => { s.edge = 1; s.sun = 'out'; s.round = 9; hero(s, 'R').at = '1:4'; return s; }; const s = dark(with_('N', () => {}, ['R'])); assert.ok(hero(s, 'R').waits); const r = play(s, { type: 'endRound' }); assert.ok(happened('seaHeld')(r)); assert.ok(!hero(r.state, 'R').waits); assert.equal(r.state.edge, 1); assert.ok(!happened('seaHeld')(play(r.state, { type: 'endRound' })));
+  const dark = (s: BState) => { s.edge = 1; s.sun = 'out'; s.round = 20; hero(s, 'R').at = '1:4'; return s; }; const s = dark(with_('N', () => {}, ['R'])); assert.ok(hero(s, 'R').waits); const r = play(s, { type: 'endRound' }); assert.ok(happened('seaHeld')(r)); assert.ok(!hero(r.state, 'R').waits); assert.equal(r.state.edge, 1); assert.ok(!happened('seaHeld')(play(r.state, { type: 'endRound' })));
 });
 test('Nora: two more tries at a failed fight, and spare actions', () => {
   const s = with_('N2', s => { hero(s, 'R').at = '1:4'; s.awake = ['1:4']; }), t = until(s, { type: 'fight', hero: 'R' }, r => r.state.phase === 'fight').state; assert.ok(acts(t, 'again').length); assert.equal(hero(play(t, { type: 'again' }).state, 'R').again, GIFT.again - 1);

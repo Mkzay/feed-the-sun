@@ -1,5 +1,5 @@
 import { active, legal, newGame, play, result } from '../src/engine/engine.ts';
-import { HEROES } from '../src/engine/rules.ts';
+import { FIRST_HEROES as HEROES } from '../src/engine/rules.ts';
 import type { Action } from '../src/engine/types.ts';
 
 /** The same "go deep, leave in round 5" plan the paper balance test used. */

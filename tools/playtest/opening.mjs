@@ -9,7 +9,7 @@ const g = await open(screen, { settings: { motion: !still, ...(screen === 'tv' ?
 const shot = async n => { for (const x of await layout(page)) bad.push(`${n}: ${x}`); await page.screenshot({ path: `${dir}/${screen}-${n}.jpg`, type: 'jpeg', quality: 82 }); };
 const words = () => page.evaluate(() => { const e = document.querySelector('.intro .story.show'); return e ? e.textContent : ''; }), next = () => touch ? page.touchscreen.tap(200, 180) : page.keyboard.press('Enter');
 if (first) { await wait(2000); await shot('title'); } touch ? await page.touchscreen.tap(150, 300) : await page.keyboard.press('Enter'); await wait(first ? 2300 : 900); if (first) await shot('menu');
-await page.evaluate(() => { localStorage.removeItem('godmarket.intro.3'); [...document.querySelectorAll('.menu .item')].find(b => /Continue|Single/.test(b.innerText)).click(); });
+await page.evaluate(() => { localStorage.removeItem('godmarket.intro.3'); [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(b => /Continue|Single/.test(b.dataset.menu ?? b.innerText)).click(); });
 let last = '', since = Date.now(); const lasts = [];
 for (let i = 1; i <= (first ? 5 : 10); i++) {
   const from = Date.now(); let now = ''; while ((now = await words()) === '' || now === last) { if (Date.now() - from > 20000) { bad.push(`line ${i} never came`); break; } await wait(40); }

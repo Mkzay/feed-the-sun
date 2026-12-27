@@ -58,6 +58,8 @@ function step(dir: Dir) {
   const group = best?.closest('.chips'); if (group && upright && !group.contains(from)) best = group.querySelector<HTMLElement>('[aria-pressed=true]') ?? best; // land on the choice that is already made
   if (best) { best.focus({ preventScroll: true }); if (best.closest(SCROLLS + ',.tabs,.thumbs')) best.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: settings.motion ? 'smooth' : 'auto' }); }
 }
+/** Goes back one step if the screen on top knows how. */
+export function stepBack() { const f = top()?.on?.back; f?.(); return !!f; }
 export function press(k: Key) {
   if (anyKey.size) { [...anyKey].forEach(f => f()); return; }
   const t = top(); if (k === 'ok') { const el = document.activeElement as HTMLElement; if (items().includes(el)) el.click(); else if (t?.on?.ok) t.on.ok(); else refocus(); return; }

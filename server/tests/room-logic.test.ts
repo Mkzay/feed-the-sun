@@ -436,7 +436,8 @@ test('no peeking: seed, key, keys, unknown spoon, deck order and future omens ne
     assert.deepEqual(s.omens, []);
     assert.equal(new Set(s.relicDeck).size <= 1, true, 'the order of the relics shows');
     assert.equal(s.chapter?.key, '');
-    assert.equal(s.chapter?.finds?.spoon, null);
+    assert.deepEqual(s.chapter?.finds?.hid, {});
+    assert.deepEqual(s.chapter?.finds?.laid, []);
     for (const god of ['V', 'A', 'I'] as const) assert.deepEqual(s.offers[god], [room.state!.offers[god]![0]]);
     if (recipient.role === 'display') {
       assert.equal(snap.yourActions.length, 0);
