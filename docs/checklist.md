@@ -100,9 +100,8 @@
 ## D. Gods and heroes
 
 - [x] **Maren Keld, Bram Holst, Tamsin Orlo, Oswin Rell, Nora Senn and Simeon Varr** are painted. One optional touch-up is left, to the lamp in Maren's chest
-- [ ] What the six new gods sell, and what they ask for · Decide, then Build · medium
-- [ ] Open their shrines a few each night, so nine never feels like too many · Build · medium
-- [ ] **Rivals.** Vessa and Ansel, Maren and Ilien, Bram and Tamsin, Oswin and Simeon. Buy a gift from one, and their rival's favour costs 1 more that night · Build · small
+- [x] **All nine gods sell.** The six new ones have 18 gifts, 6 favours and 6 prices of their own. Three shrines open each night, never the same three twice running
+- [x] **Rivals.** Vessa and Ansel, Maren and Ilien, Bram and Tamsin, Oswin and Simeon. Buy a gift from one, and their rival's favour costs 1 more that night
 - [ ] Six more heroes. **The Prism, the Warden and the Gambit** are painted. **The Surety, the Lull and the Heir** are next, when Gemini's picture limit resets on 27 December · Paint · medium
 - [ ] Their powers, tested one at a time · Build · big
 - [ ] Six new relics, one for each new hero · Paint and Build · medium

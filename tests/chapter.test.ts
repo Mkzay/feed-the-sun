@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOARD, CHAPTER, bossAt, bossOf, callable, coming, enemyAt, foeAt, foeNeeds, marks, wakesAt, actionsOf, route, hero, knows, law, legal, maybe, mend, newBoard, nextClue, play, quest, result, risers, sunNeeds, threeNights, type BState } from '../src/engine/board.ts';
+import { BOARD, CHAPTER, bossAt, bossOf, callable, coming, enemyAt, foeAt, foeNeeds, marks, wakesAt, actionsOf, route, hero, knows, law, legal, maybe, mend, newBoard, openGods, nextClue, play, quest, result, risers, sunNeeds, threeNights, type BState } from '../src/engine/board.ts';
 import { CLUES, ERRANDS, GUESTS, HIDING, TURNED } from '../src/engine/clues.ts';
 import { MARKET, ringOf, steps } from '../src/engine/board-map.ts';
 import type { HeroId } from '../src/engine/types.ts';
@@ -64,7 +64,7 @@ test('no trick makes the boss vanish: each one lands a single hit', () => {
 });
 test('once open, a night can start from the gate, and there is no last night', () => {
   const s = newBoard(3, ['R']); assert.ok(!legal(s).some(a => 'far' in a)); s.chapter!.found = true; s.chapter!.opened = 1; s.open = 2; const far = legal(s).find(a => 'far' in a)!; assert.equal(hero(play(s, far).state, 'R').at, CHAPTER.gate);
-  let t = newBoard(4, ['R', 'B']); let before: string | null = null; for (let i = 0; i < 30; i++) { t.phase = 'dawn'; t.sun = 'bright'; t.dawn = { rose: null } as never; t = play(t, { type: 'nextNight' }).state; assert.ok(t.omen && t.omen !== before, 'never the same omen twice running'); before = t.omen; for (const g of ['V', 'A', 'I'] as const) assert.ok(t.offers[g][t.night - 1]); } assert.equal(t.night, 31);
+  let t = newBoard(4, ['R', 'B']); let before: string | null = null; for (let i = 0; i < 30; i++) { t.phase = 'dawn'; t.sun = 'bright'; t.dawn = { rose: null } as never; t = play(t, { type: 'nextNight' }).state; assert.ok(t.omen && t.omen !== before, 'never the same omen twice running'); before = t.omen; assert.equal(openGods(t).length, 3); for (const g of openGods(t)) assert.ok(t.offers[g]![t.night - 1]); } assert.equal(t.night, 31);
 });
 test('debt is one a night, and the sun asks one more after three nights, but never more than that', () => {
   const s = newBoard(1, ['R']); assert.equal(law(s).debt, CHAPTER.debt); const at = (night: number) => { s.night = night; s.omen = null; return sunNeeds(s); }; assert.deepEqual([1, 2, 3, 4, 9, 30].map(at), [7, 7, 7, 8, 8, 8]);

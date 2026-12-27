@@ -1,5 +1,5 @@
 import { AIMS, ASKS, HIDE, type AimId, type AskId } from '../engine/board.ts';
-import type { GodId } from '../engine/types.ts';
+import type { FirstGod } from '../engine/types.ts';
 
 /** Hidden goals. Some are selfish and some are kind, so a friend who acts strangely may only be generous. */
 export const AIM: Record<AimId, { name: string; text: string }> = {
@@ -18,7 +18,7 @@ export const AIM: Record<AimId, { name: string; text: string }> = {
 /** Goals that are counted. The others are only checked at the end. */
 export const COUNTS = (x: AimId) => !['final', 'proud', 'rich', 'clear'].includes(x);
 /** What a god says when they ask, only to one player. */
-export const WHISPER: Record<GodId, string> = {
+export const WHISPER: Record<FirstGod, string> = {
   V: 'Two gems. Not for the sun. For you. I only want to know that you can.',
   A: 'You carry everyone. Stand still for once, and let them wonder why.',
   I: 'Come home last tonight. I want to see who waits for you.',

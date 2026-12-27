@@ -1,4 +1,5 @@
 import { LINKS, MARKET, ringOf, type Ring } from '../engine/board-map.ts';
+import type { GodId } from '../engine/types.ts';
 import type { Look } from '../stage/stage.ts';
 /**
  * Where everything sits on the painted maps. All points are fractions of the picture.
@@ -23,18 +24,17 @@ export const MAPS: Record<Ring, GameMap> = {
   2: { art: 'map-2', ring: 2, inn: s(500, 60, 420, 135), out: s(588, 458, 655, 395), look: { dark: .5, warm: 1, silt: .5, embers: .12, sea: 0 }, spot: spots(2, [b(218, 500, 280, 605), b(554, 642, 450, 525), b(857, 425, 739, 515), b(1159, 283, 1053, 392), b(1378, 566, 1390, 665)]) },
   3: { art: 'map-3', ring: 3, inn: s(488, 92, 432, 158), out: null, look: { dark: .6, warm: 1.1, silt: .6, embers: .6, sea: 0 }, spot: spots(3, [c(218, 444, 310, 566), c(588, 491, 490, 664), c(890, 623, 830, 586), c(1100, 396, 1050, 561), c(1420, 543, 1310, 596)]) },
 };
-/** The places you can visit in the Market. The last six are shrines of gods who don't sell anything yet. */
-export type ClosedId = 'verity' | 'dread' | 'venture' | 'oath' | 'stillness' | 'pride';
-export type StallId = 'V' | 'A' | 'I' | 'sun' | 'home' | 'crew' | 'out' | ClosedId;
+/** The places you can visit in the Market. Three of the nine shrines are open each night. */
+export type StallId = GodId | 'sun' | 'home' | 'crew' | 'out';
 /** The Market is painted twice: once for wide screens and once for phones held upright. `wait` is where the crew stands, `gap` how far apart. */
 export interface Square { art: string; stall: Record<StallId, Where>; wait: Point; gap: number }
 export const SQUARE: Record<'wide' | 'tall', Square> = {
   wide: { art: 'map-0', wait: one(840, 640), gap: .034, stall: {
     V: a(590, 215, 612, 318), A: a(838, 145, 758, 262), I: a(1095, 205, 1050, 312), sun: a(840, 290, 840, 290), home: a(840, 440, 840, 452), crew: a(300, 465, 300, 474), out: a(840, 850, 840, 765),
-    verity: a(1275, 335, 1190, 432), dread: a(1255, 550, 1165, 648), venture: a(1055, 660, 962, 652), oath: a(655, 665, 748, 640), stillness: a(430, 555, 528, 625), pride: a(400, 350, 505, 440) } },
+    G: a(1275, 335, 1190, 432), K: a(1255, 550, 1165, 648), T: a(1055, 660, 962, 652), O: a(655, 665, 748, 640), N: a(430, 555, 528, 625), S: a(400, 350, 505, 440) } },
   tall: { art: 'map-0-tall', wait: upright(472, 1085), gap: .0175, stall: {
     V: u(280, 475, 332, 602), A: u(472, 415, 472, 552), I: u(668, 475, 612, 602), sun: u(472, 645, 472, 645), home: u(472, 820, 472, 838), crew: u(125, 862, 125, 862), out: u(472, 1345, 472, 1262),
-    verity: u(783, 700, 706, 805), dread: u(768, 965, 690, 1075), venture: u(632, 1165, 556, 1118), oath: u(330, 1165, 400, 1120), stillness: u(185, 965, 256, 1075), pride: u(165, 720, 246, 812) } },
+    G: u(783, 700, 706, 805), K: u(768, 965, 690, 1075), T: u(632, 1165, 556, 1118), O: u(330, 1165, 400, 1120), N: u(185, 965, 256, 1075), S: u(165, 720, 246, 812) } },
 };
 /** The turns each road takes, in the painting's own pixels, so heroes walk along the painted roads and over the bridges. */
 const TURNS: Record<string, [number, number][]> = {

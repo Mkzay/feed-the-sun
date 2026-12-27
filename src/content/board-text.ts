@@ -1,7 +1,6 @@
 import { BOARD, LAMP, type Sun, type TaskId } from '../engine/board.ts';
 import { placeIcon } from '../ui/place-icons.ts';
 import { PLACES } from './text.ts';
-import type { ClosedId } from './world.ts';
 /** Names, one-line looks and signs for every place on the big board, by id. */
 export interface Named { name: string; look: string; icon: string }
 const line = (d: string, w = 2.4) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}"/>`, solid = (d: string) => `<path d="${d}" fill="currentColor"/>`, cut = (d: string, w = 1.7) => `<path class="cut" d="${d}" stroke-width="${w}"/>`;
@@ -112,12 +111,3 @@ export const INTRO = [
   'The gods will help you, for a price. A memory, or your name. They have no use for money.',
   'Be home before the dark is. And try to remember who you’re going home to.',
 ];
-/** Shrines that are still shut. Their gods sell nothing yet. */
-export const CLOSED: Record<ClosedId, { name: string; look: string; colour: string }> = {
-  verity: { name: 'The Bare Lamp', look: 'The light is on. Nobody answers.', colour: '#5b9cc4' },
-  dread: { name: 'The Shut Door', look: 'Bolted from the inside.', colour: '#84905a' },
-  venture: { name: 'The Loose Rope', look: 'The sail is up. Nobody is on board.', colour: '#d08a80' },
-  oath: { name: 'The Wax Seal', look: 'The scales are still. Nobody is trading.', colour: '#a84d57' },
-  stillness: { name: 'The Held Breath', look: 'The clock has stopped. Nobody comes here any more.', colour: '#a3a79f' },
-  pride: { name: 'The First Crown', look: 'Nobody has climbed these steps in years.', colour: '#7b75bd' },
-};

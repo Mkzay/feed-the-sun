@@ -6,7 +6,7 @@ import { relicCard } from '../relic-card.ts';
 import type { Cam, Lamp, Look, Stage } from '../../stage/stage.ts';
 import { active, actionsOf, anyPlaceLeft, burnsTonight, canSearch, carries, coming, fightBonus, findGems, forgets, goal, law, legal, lightHome, newGame, offer, placeEmpty, play, result, seaNeeds, siteRules, strands, takeable, winGems, debtAsked } from '../../engine/engine.ts';
 import { HEROES, LONG, RELIC, RULES } from '../../engine/rules.ts';
-import type { Action, Depth, Event, GodId, HeroId, Mode, State } from '../../engine/types.ts';
+import type { Action, Depth, Event, FirstGod as GodId, HeroId, Mode, State } from '../../engine/types.ts';
 import { FOE, GIFTS, GOD, HERO, MORNINGS, OMEN, PLACES, PROLOGUE, RANKS, RELICS } from '../../content/text.ts';
 import { beat, settings } from '../../platform/settings.ts';
 import { device, leanFromStick, onDevice, refocus, rumble } from '../../platform/input.ts';

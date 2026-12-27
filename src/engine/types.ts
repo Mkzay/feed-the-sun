@@ -1,8 +1,13 @@
 /** The rules engine knows nothing about screens, sound or input. It can move to any other engine unchanged in shape. */
 export type HeroId = 'R' | 'B' | 'L';
-export type GodId = 'V' | 'A' | 'I';
+/** The three gods whose shrines are open on the first night. The parked game only knows these. */
+export type FirstGod = 'V' | 'A' | 'I';
+/** Maren (G, for her glass), Bram (K, for his keys), Tamsin, Oswin, Nora and Simeon. */
+export type GodId = FirstGod | 'G' | 'K' | 'T' | 'O' | 'N' | 'S';
+/** What the later gods take instead of a year. */
+export type Price = 'shadow' | 'nerve' | 'luck' | 'word' | 'hour' | 'strength';
 export type RelicId = 'S' | 'G' | 'P';
-export type GiftId = 'V' | 'V2' | 'V3' | 'A' | 'A2' | 'A3' | 'I' | 'I2' | 'I3';
+export type GiftId = GodId | `${GodId}2` | `${GodId}3`;
 export type OmenId = 'slow' | 'restless' | 'dark' | 'tide' | 'singing' | 'jealous';
 /** One night is the quick game. Three nights is the full one. */
 export type Mode = 'one' | 'three';
@@ -14,7 +19,7 @@ export type Kind = 'plain' | 'quiet' | 'risky';
 export interface Hero {
   hp: number; max: number; at: Depth; gems: number; relics: RelicId[]; debt: number; actions: number;
   /** `god` and `gift` last one night. `sold` is every price paid so far, in order: a year, or the crewmate who was forgotten. */
-  enemy: boolean; god: GodId | null; gift: GiftId | null; sold: ('year' | HeroId)[];
+  enemy: boolean; god: FirstGod | null; gift: GiftId | null; sold: ('year' | HeroId)[];
   /** Hits that will do nothing: from Ansel, and from the Ravener's own second rank. */
   shield: number; swallow: number;
   mask: boolean; stand: boolean; reread: boolean; devour: number; forgetMe: number; kindness: number; home: boolean; lost: boolean;
@@ -56,14 +61,14 @@ export interface State {
   /** What bends the rules tonight, and what is still to come. */
   omen: OmenId | null; omens: OmenId[];
   /** What each god sells tonight, and on the nights after. */
-  offers: Record<GodId, GiftId[]>;
+  offers: Record<FirstGod, GiftId[]>;
   /** For the ending: gems burned for the city, and gems paid to the gods. */
   tally: { fed: number; paid: number };
 }
 
 export type Action =
-  | { type: 'buy'; god: GodId; pay: 'year' }
-  | { type: 'buy'; god: GodId; pay: 'memory'; forget: HeroId }
+  | { type: 'buy'; god: FirstGod; pay: 'year' }
+  | { type: 'buy'; god: FirstGod; pay: 'memory'; forget: HeroId }
   | { type: 'walkPast' }
   | { type: 'move'; hero: HeroId; to: Depth }
   | { type: 'search'; hero: HeroId; site: number }
@@ -81,7 +86,7 @@ export type Action =
 
 /** What just happened, in order. The screen, sound and log all play from this list. */
 export type Event =
-  | { type: 'bought'; hero: HeroId; god: GodId; gift: GiftId; pay: 'year' | 'memory'; forget: HeroId | null; owes: number }
+  | { type: 'bought'; hero: HeroId; god: FirstGod; gift: GiftId; pay: 'year' | 'memory'; forget: HeroId | null; owes: number }
   | { type: 'walkedPast'; hero: HeroId }
   | { type: 'moved'; hero: HeroId; from: Depth; to: Depth; fled: boolean }
   | { type: 'roll'; why: 'search' | 'fight' | 'sea'; value: number; bonus: number; need: number; hero: HeroId | null; found?: 'enemy' | 'nothing' | 'glow' }

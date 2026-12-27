@@ -1,5 +1,5 @@
 import { HEROES, GODS, LAW, LONG, OMENS, RELIC, RULES, SITE, SITES, STOCK, type Law } from './rules.ts';
-import type { Action, Depth, Event, GiftId, GodId, Hero, HeroId, Mode, OmenId, RelicId, Result, State } from './types.ts';
+import type { Action, Depth, Event, GiftId, FirstGod as GodId, Hero, HeroId, Mode, OmenId, RelicId, Result, State } from './types.ts';
 
 /** Seeded dice: the same seed and choices always replay the same game. Needed for saves, bug reports and, later, online play. */
 function random(s: { seed: number }): number {

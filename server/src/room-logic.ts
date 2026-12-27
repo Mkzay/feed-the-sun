@@ -6,6 +6,8 @@ import {
   play,
   resting,
   strangers,
+  offer,
+  openGods,
   unseen,
   up,
   type BAction,
@@ -585,7 +587,7 @@ function checkOwnership(
     !hero || seat.hero === hero || !playerOf(room, hero) ? { ok: true } : notYours;
 
   if (action.type === 'sharedBreath' || action.type === 'takePain' || action.type === 'skipPain') return answers('B');
-  if (action.type === 'neverFull' || action.type === 'takeWounds') return answers(state.fight?.hero);
+  if (action.type === 'neverFull' || action.type === 'again' || action.type === 'takeWounds') return answers(state.fight?.hero);
 
   // Changing heroes goes through chooseSeat, so nobody can send a friend's hero home.
   if (action.type === 'join' || action.type === 'stay') return notYours;
@@ -770,9 +772,9 @@ export function sanitizeState(state: BState, mine: HeroId | null = null): Public
   const kinds: Record<string, Kind> = {};
   for (const [spot, kind] of Object.entries(state.kinds)) if (seen.has(spot)) kinds[spot] = kind;
   // Only tonight's gifts, in tonight's place in the list.
-  const offers = {} as Record<GodId, GiftId[]>;
-  for (const god of Object.keys(state.offers) as GodId[]) {
-    const tonight = state.offers[god][state.night - 1] ?? state.offers[god][0];
+  const offers: Partial<Record<GodId, GiftId[]>> = {};
+  for (const god of openGods(state)) {
+    const tonight = offer(state, god);
     offers[god] = Array.from({ length: state.night }, () => tonight);
   }
   return {

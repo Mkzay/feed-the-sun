@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AIMS, HIDE, WHISPERS, aimed, dealOf, has, heardBy, isSecret, legal, newBoard, offer, play, unseen, type BState } from '../src/engine/board.ts';
+import { AIMS, HIDE, WHISPERS, aimed, dealOf, has, heardBy, isSecret, legal, newBoard, offer, openGods, play, unseen, type BState } from '../src/engine/board.ts';
 import { MARKET, nextTo } from '../src/engine/board-map.ts';
-import type { GodId, HeroId } from '../src/engine/types.ts';
+import type { FirstGod as GodId, HeroId } from '../src/engine/types.ts';
 
 const start = (seed = 7, crew: HeroId[] = ['R', 'B', 'L']) => newBoard(seed, crew, '', true);
 const out = (change: (s: BState) => void = () => {}, seed = 7, crew?: HeroId[]) => { const s = play(start(seed, crew), { type: 'setOut' }).state; change(s); return s; };
@@ -24,7 +24,7 @@ test('kept gems pay your own debt, or go back on the pile, and starting again do
 });
 test('a whisper comes to one hero a night, from the second night, never twice running', () => {
   for (let i = 0; i < 40; i++) { let s = start(i), last: HeroId | undefined; assert.equal(s.crew.filter(k => dealOf(s, k)).length, 0);
-    for (let n = 2; n < 7; n++) { s = structuredClone(s); s.phase = 'dawn'; for (const k of s.crew) s.heroes[k]!.debt = 0; s = play(s, { type: 'nextNight' }).state; const who = s.crew.filter(k => dealOf(s, k)); assert.ok(who.length <= 1); if (who[0]) { assert.notEqual(who[0], last); const d = dealOf(s, who[0])!; assert.notEqual(offer(s, d.god), d.gift); } last = who[0]; } }
+    for (let n = 2; n < 7; n++) { s = structuredClone(s); s.phase = 'dawn'; for (const k of s.crew) s.heroes[k]!.debt = 0; s = play(s, { type: 'nextNight' }).state; const who = s.crew.filter(k => dealOf(s, k)); assert.ok(who.length <= 1); if (who[0]) { assert.notEqual(who[0], last); const d = dealOf(s, who[0])!; assert.ok(!openGods(s).includes(d.god) || offer(s, d.god) !== d.gift); } last = who[0]; } }
 });
 test('saying no costs nothing', () => { let s = start(); offered('V')(s); s = play(s, { type: 'deal', hero: 'R', yes: false }).state; assert.ok(!has(s, 'R', 'V')); assert.ok(!legal(s).some(a => a.type === 'deal')); s = play(s, { type: 'setOut' }).state; const debt = s.heroes.R!.debt; assert.equal(home(s).state.heroes.R!.debt, debt); });
 test('Vessa wants two gems kept back. Breaking your word costs debt, but never a hero', () => {

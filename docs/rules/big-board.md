@@ -1,6 +1,6 @@
 # The Godmarket: the rules
 
-*Rules v8, 27 December 2026. This is the one game, for one to three heroes. Play it alone under "Single player", or with friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
+*Rules v9, 27 December 2026. This is the one game, for one to three heroes. Play it alone under "Single player", or with friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
 
 **Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
 
@@ -83,8 +83,8 @@ Every night starts here, and nothing hurries you. Drag and zoom the map, and poi
 
 | Place | What it does |
 |---|---|
-| **The Open Mouth, the Soft Hand, the Empty Mask** | See tonight's gift, then go in to hear the price. Any hero can visit any god, in any order. Each god sells once, and each hero holds one gift. They also sell one favour each, for gems |
-| **The six closed shrines** | Six more gods are coming. You can look at their shrines, but nobody is trading yet |
+| **The open shrines** | Three of the nine are open each night, or one for each hero in a bigger crew. See tonight's gift, then go in to hear the price. Any hero can visit any god, in any order. Each god sells once, and each hero holds one gift. They also sell one favour each, for gems |
+| **The closed shrines** | Nobody is trading there tonight. If you sold something there, you can still buy it back |
 | **The guild hall** | See how each hero is, what they owe, and what they have lost or gained. From the second night, choose who goes out |
 | **Home** | The crew's chest, and the way back to the main menu. The game is saved |
 | **The sun** | How many gems it needs tonight |
@@ -99,10 +99,17 @@ Gems you don't use in the morning go in the chest, up to **6**. Anything over th
 | **A mouthful**, from Vessa | 3 | Adds 1 to one hero's fight rolls tonight |
 | **One stitch**, from Ansel | 3 | The first hit on one hero does nothing tonight |
 | **The road remembered**, from Ilien | 3 | One hero has 1 more action in the first round |
+| **Three windows**, from Maren | 3 | Shows what waits in 3 places near the city |
+| **One latch**, from Bram | 3 | The first enemy one hero would wake tonight stays asleep |
+| **A push**, from Tamsin | 3 | One hero's first walk tonight costs 1 action less |
+| **More time to pay**, from Oswin | 3 | A debt one hero can't pay tomorrow takes no health |
+| **A spare minute**, from Nora's shrine | 3 | One hero has 1 extra action, to take whenever they want |
+| **A strong hand**, from Simeon's shrine | 3 | One hero carries 2 more gems tonight |
 | **A memory of a friend, or a power you sold**, from Ilien | 6 | It comes back for good |
 | **A year you sold alone**, from Ansel | 6 | It comes back for good |
+| **Your shadow, nerve, luck, hour or strength**, from the god who took it | 6 | It comes back for good |
 
-Each god sells one favour a night. After the first night, one god is in a good mood: their shrine glows, and their favour costs 1 less. A hero can have a gift and a favour together. Nothing brings back a lost hero.
+Each open shrine sells one favour a night. After the first night, one of them is in a good mood: it glows, and its favour costs 1 less. Buying something back works every night, even at a closed shrine. A hero can have a gift and a favour together. Nothing brings back a lost hero.
 
 ### Changing heroes
 
@@ -321,15 +328,39 @@ In Ring 1 alone, a computer player did about as well with shards as without. The
 
 ## Gifts
 
-Each god sells their usual gift on the first night, then the other two in either order. A gift lasts one night.
+**Different shrines open every night.** The first night is always Vessa, Ansel and Ilien. After that, three others open each night, so you never meet the same three twice running. A crew of more than three has one open shrine for each hero.
 
-| God | First night | Later nights |
+The first time you meet a god, they sell their usual gift. After that it is one of their three, and never the one they sold last. A gift lasts one night.
+
+| God | Usual gift | Other gifts |
 |---|---|---|
 | **Vessa** | Add 2 to every fight roll | Carry 3 more gems, and every find is 1 bigger · Every win pays 2 more gems and heals 1 |
 | **Ansel** | The first 2 hits do nothing | The first time you fall, you stand up at full health · Heroes in your ring burn no gems for light, and you wake fewer enemies |
 | **Ilien** | If the dark takes you, you wake in the Market | Once a round, a search that finds nothing good is rolled again · 1 more action every round |
 
-The price is a year, every memory of a crewmate, or, for a hero alone, one of their own powers. That last one can only be sold once.
+| **Maren** | You always see what waits in the places next to you: an enemy, gems, or nothing | Walking home costs 1 action, from anywhere · No enemy ever follows you |
+| **Bram** | Once a round, for free, bolt the place you stand on. No enemy can come in until the round ends | The first 2 enemies you would wake stay asleep · You keep what you carry when you fall or the dark hits you, and the Hollow Guest can't take it |
+| **Tamsin** | Every action walks 1 place farther | Enemies don't block your way · Your first walk each round costs 1 action less |
+| **Oswin** | Every enemy you beat takes 1 off your debt | Come home with 3 gems or more, and he adds 2 · Once a night, send up to 3 gems home from anywhere |
+| **Nora** | The first time the dark would come in, it waits a round | Twice a night, roll a failed fight again · 2 extra actions, to take whenever you want |
+| **Simeon** | You, and friends on your place, add 1 to every fight roll | Carry 2 more gems, and carrying a friend doesn't slow you down · 3 more health until morning |
+
+**Vessa, Ansel and Ilien** take a year, every memory of a crewmate, or, for a hero alone, one of their own powers. That last one can only be sold once.
+
+**The other six** take a year, or one thing of their own. It stays sold until you buy it back with a full chest, and nobody can sell the same thing twice.
+
+| God | Their own price | What losing it does |
+|---|---|---|
+| **Maren** | Your shadow | Enemies wake on 1 more number when you search. Quiet places stay quiet |
+| **Bram** | Your nerve | 1 less on your first fight each night |
+| **Tamsin** | Your luck | Your first 6 each night counts as 5 |
+| **Oswin** | Your word | Owe 2 more, at once. You can do this again and again |
+| **Nora** | Your hour | 1 action less in the first round each night |
+| **Simeon** | Your strength | Carry 1 gem less |
+
+**Nora's and Simeon's shrines are empty.** Nobody is there. The gift lies on the step, and you leave the price in its place. The game never says why.
+
+**Rivals:** Vessa and Ansel, Maren and Ilien, Bram and Tamsin, Oswin and Simeon. Buy a gift from one, and the other's favour costs 1 more that night. Nora has no rival.
 
 **A year** is 1 less health. In a crew, friends share the price, so it comes back in the morning. For a hero alone, or one whose friends have all been forgotten, it is for good.
 

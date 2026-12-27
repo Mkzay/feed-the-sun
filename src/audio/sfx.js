@@ -315,6 +315,12 @@ export function createSfx(eng) {
     },
     A: t => [0, 4, 7].forEach((i, k) => cello(side(fx, k * 0.2 - 0.2), t + k * 0.1, note(i, 1), 0.12, 1.85)),
     I: t => [8, 5, 8, 4].forEach((i, k) => gemChime(side(fx, k * 0.2 - 0.3), t + k * 0.19, note(i, 2), 0.056, 2.4)),
+    G: t => { [9, 9, 11].forEach((i, k) => gemChime(side(fx, 0.3), t + k * 0.13, note(i, 2), 0.05, 2)); tone(side(fx, 0.2), t, note(4, 2), { a: 0.4, d: 1.6, v: 0.05 }); },
+    K: t => { [0, 0.16, 0.5].forEach((d, k) => wood(side(fx, 0.3), t + d, k < 2 ? 210 : 130, k < 2 ? 0.26 : 0.4, k < 2 ? 0.08 : 0.2)); cello(side(fx, 0.3), t + 0.55, note(0, 0), 0.12, 1.4); },
+    T: t => [0, 2, 4, 7, 9].forEach((i, k) => plucked(side(fx, -0.3 + k * 0.16), t + k * 0.075, note(i, 1), 0.18, 0.7, 0.6)),
+    O: t => { [4, 2].forEach((i, k) => bell(side(fx, k * 0.4 - 0.4), t + k * 0.22, note(i, 1), 0.07, 1.6)); wood(side(fx, -0.2), t + 0.55, 150, 0.4, 0.16); },
+    N: t => { [0, 0.3, 0.6].forEach((d, k) => wood(side(fx, k % 2 ? 0.25 : -0.25), t + d, 900, 0.1, 0.03)); bell(side(fx, -0.2), t + 1.15, note(5, 1), 0.05, 3); },
+    S: t => { deepDrum(fx, t, 52, 0.36, 0.6); horn(side(fx, -0.3), t + 0.25, note(0, 0), 0.2, 1.7); horn(side(fx, -0.1), t + 0.5, note(4, 0), 0.14, 1.6); },
     dark: t => {
       breath(fx, t, 1400, 140, 0.26, 0.85, 1.6);
       tone(fx, t + 0.1, note(1, 1), { type: 'triangle', slide: note(0, 0), a: 0.05, d: 1.35, v: 0.2 });

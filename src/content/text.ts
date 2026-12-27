@@ -1,4 +1,4 @@
-import type { GiftId, GodId, HeroId, OmenId, RelicId } from '../engine/types.ts';
+import type { GiftId, GodId, HeroId, OmenId, Price, RelicId } from '../engine/types.ts';
 /** Words shared by the whole game. The parts only the parked version uses (PROLOGUE, NIGHTS, MORNING, and `arrive`) still speak of water and terraces: rewrite them when they move over.
  *  All words live here, ready for translation later. Never put the draft story secret in this file. */
 export const HERO: Record<HeroId, { name: string; path: string; art: string; colour: string; line: string; brief: string; powers: { name: string; text: string }[] }> = {
@@ -17,16 +17,29 @@ export const TEAM: Record<HeroId, { name: string; text: string }> = {
   B: { name: 'The wall', text: 'Standing guard takes 2 off a hit, not 1.' },
   L: { name: 'The lure', text: 'Calls an enemy from twice as far away.' },
 };
-export const GOD: Record<GodId, { name: string; title: string; art: string; colour: string; shrine: string }> = {
-  V: { name: 'Vessa', title: 'the Open Mouth', art: 'vessa', colour: '#c4553f', shrine: 'The Open Mouth' },
-  A: { name: 'Ansel', title: 'the Soft Hand', art: 'ansel', colour: '#6f9489', shrine: 'The Soft Hand' },
-  I: { name: 'Ilien', title: 'the Empty Mask', art: 'ilien', colour: '#9a7fa6', shrine: 'The Empty Mask' },
+/** `empty` shrines have nobody in them. The gift lies on the step, and the price is left in its place. Never explain why. */
+export const GOD: Record<GodId, { name: string; title: string; art: string; colour: string; shrine: string; shut: string; empty?: true }> = {
+  V: { name: 'Vessa', title: 'the Open Mouth', art: 'vessa', colour: '#c4553f', shrine: 'The Open Mouth', shut: 'The mouth is closed tonight.' },
+  A: { name: 'Ansel', title: 'the Soft Hand', art: 'ansel', colour: '#6f9489', shrine: 'The Soft Hand', shut: 'The hand is folded. He is resting.' },
+  I: { name: 'Ilien', title: 'the Empty Mask', art: 'ilien', colour: '#9a7fa6', shrine: 'The Empty Mask', shut: 'The mask is turned to the wall.' },
+  G: { name: 'Maren', title: 'the Bare Lamp', art: 'maren', colour: '#5b9cc4', shrine: 'The Bare Lamp', shut: 'The light is on. Nobody answers.' },
+  K: { name: 'Bram', title: 'the Shut Door', art: 'bram', colour: '#84905a', shrine: 'The Shut Door', shut: 'Bolted from the inside.' },
+  T: { name: 'Tamsin', title: 'the Loose Rope', art: 'tamsin', colour: '#d08a80', shrine: 'The Loose Rope', shut: 'The rope still swings. She has just left.' },
+  O: { name: 'Oswin', title: 'the Wax Seal', art: 'oswin', colour: '#a84d57', shrine: 'The Wax Seal', shut: 'The scales are still. No trade tonight.' },
+  N: { name: 'Nora', title: 'the Held Breath', art: 'nora', colour: '#a3a79f', shrine: 'The Held Breath', shut: 'The clock has stopped. There is nothing on the step.', empty: true },
+  S: { name: 'Simeon', title: 'the First Crown', art: 'simeon', colour: '#7b75bd', shrine: 'The First Crown', shut: 'Nobody has climbed these steps in years.', empty: true },
 };
 /** The small thing each god sells for gems. It lasts one night. */
 export const FAVOURS: Record<GodId, { name: string; text: string; short: string }> = {
   V: { name: 'A mouthful', text: 'Adds 1 to fight rolls tonight', short: '1 more in fights' },
   A: { name: 'One stitch', text: 'The first hit tonight does nothing', short: 'The first hit does nothing' },
   I: { name: 'The road remembered', text: '1 more action in the first round', short: '1 more action first' },
+  G: { name: 'Three windows', text: 'Shows what waits in 3 places near the city', short: '3 places shown' },
+  K: { name: 'One latch', text: 'The first enemy you would wake tonight stays asleep', short: 'The first enemy sleeps on' },
+  T: { name: 'A push', text: 'Your first walk tonight costs 1 action less', short: 'The first walk costs less' },
+  O: { name: 'More time to pay', text: 'If you can’t pay your debt tomorrow, you lose no health', short: 'No health lost for debt' },
+  N: { name: 'A spare minute', text: '1 extra action, to take whenever you want', short: '1 spare action' },
+  S: { name: 'A strong hand', text: 'Carry 2 more gems tonight', short: 'Carry 2 more' },
 };
 /** Everything the gods sell. The first of each is their usual gift; the others come on later nights, in either order. */
 export const GIFTS: Record<GiftId, { god: GodId; name: string; text: string; greet: string }> = {
@@ -39,6 +52,33 @@ export const GIFTS: Record<GiftId, { god: GodId; name: string; text: string; gre
   I: { god: 'I', name: 'Their forgetting', text: 'Once, if the dark takes your ring, you wake in the Market with everything you carry.', greet: 'We have done this before. You asked me not to tell you.' },
   I2: { god: 'I', name: 'Their second look', text: 'Once a round, a search that finds nothing good is rolled again.', greet: 'You searched there already. You searched badly.' },
   I3: { god: 'I', name: 'Their lost hour', text: 'You get 1 more action every round.', greet: 'An hour is missing from your childhood. I kept it for you.' },
+  G: { god: 'G', name: 'Her bare light', text: 'You always see what waits in the places next to you: an enemy, gems, or nothing.', greet: 'I put the lamp where you hoped I wouldn’t.' },
+  G2: { god: 'G', name: 'Her way home', text: 'Walking home costs 1 action, from anywhere.', greet: 'You can see home from everywhere. You just don’t like to look.' },
+  G3: { god: 'G', name: 'Her clear glass', text: 'No enemy ever follows you.', greet: 'They follow what you hide. So hide nothing.' },
+  K: { god: 'K', name: 'His bolt', text: 'Once a round, for free, bolt the place you stand on. No enemy can come in until the round ends.', greet: 'Nobody gets in. I checked. Then I checked again.' },
+  K2: { god: 'K', name: 'His long watch', text: 'The first 2 enemies you would wake tonight stay asleep.', greet: 'Walk softly. I will hold the handle.' },
+  K3: { god: 'K', name: 'His strongbox', text: 'You keep what you carry when you fall or the dark hits you, and the Hollow Guest can’t take it.', greet: 'Put it in here. I sleep on top of it.' },
+  T: { god: 'T', name: 'Her long stride', text: 'Every action walks 1 place farther.', greet: 'Sit down? Why would you sit down?' },
+  T2: { god: 'T', name: 'Her narrow gap', text: 'Enemies don’t block your way. Walk right past them.', greet: 'There is always a way round. Sometimes it goes through.' },
+  T3: { god: 'T', name: 'Her running start', text: 'Your first walk each round costs 1 action less.', greet: 'Go now. Think about it when you get there.' },
+  O: { god: 'O', name: 'His red pen', text: 'Every enemy you beat takes 1 off your debt.', greet: 'Nothing is free. But some things are fair.' },
+  O2: { god: 'O', name: 'His thumb on the scales', text: 'Come home with 3 gems or more, and he adds 2.', greet: 'I round up. For the right people.' },
+  O3: { god: 'O', name: 'His runner', text: 'Once tonight, send up to 3 gems home from anywhere.', greet: 'Sign here. And here. The runner is quick.' },
+  N: { god: 'N', name: 'A held breath', text: 'The first time the dark would come in tonight, it waits a round.', greet: 'Nobody is here. A small clock lies on the step. It has stopped, and it is still warm.' },
+  N2: { god: 'N', name: 'A second chance', text: 'Twice tonight, roll a failed fight again.', greet: 'Nobody is here. A cup lies on the step. It has been broken twice, and mended twice.' },
+  N3: { god: 'N', name: 'A spare hour', text: '2 extra actions, to take whenever you want.', greet: 'Nobody is here. Somebody has left an hour on the step, folded like a letter.' },
+  S: { god: 'S', name: 'A borrowed crown', text: 'You, and friends on your place, add 1 to every fight roll.', greet: 'Nobody is here. A plain stone crown sits on the top step. It is your size.' },
+  S2: { god: 'S', name: 'A strong back', text: 'Carry 2 more gems. Carrying a friend doesn’t slow you down.', greet: 'Nobody is here. One block of stone hangs in the air, waiting to be put down.' },
+  S3: { god: 'S', name: 'A stone heart', text: '3 more health until morning.', greet: 'Nobody is here. Under the steps, something beats, slow and very strong.' },
+};
+/** What the later gods take instead of a year, and what losing it does. */
+export const PRICES: Record<Price, { name: string; their: string; text: string }> = {
+  shadow: { name: 'Your shadow', their: 'their shadow', text: 'Enemies notice you a little more easily' },
+  nerve: { name: 'Your nerve', their: 'their nerve', text: '1 less on your first fight each night' },
+  luck: { name: 'Your luck', their: 'their luck', text: 'Your first 6 each night counts as 5' },
+  word: { name: 'Your word', their: 'their word', text: 'Owe 2 more, at once' },
+  hour: { name: 'Your hour', their: 'their hour', text: '1 action less in the first round each night' },
+  strength: { name: 'Your strength', their: 'their strength', text: 'Carry 1 gem less' },
 };
 /** What a shard does. A hero keeps it for good. */
 export const SHARD: Record<'health' | 'carry' | 'fight', { name: string; text: string }> = { health: { name: 'In the heart', text: '1 more health' }, carry: { name: 'In the hands', text: 'Carry 1 more gem' }, fight: { name: 'In the teeth', text: 'Add 1 to the first fight each night' } };

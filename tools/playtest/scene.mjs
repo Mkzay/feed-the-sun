@@ -32,6 +32,8 @@ export async function enter(screen, token) {
 }
 const out = s => play(s, { type: 'setOut' }).state, home = s => { for (const k of s.crew) Object.assign(s.heroes[k], { at: 'M', home: true }); return play(s, { type: 'endRound' }).state; }, feed = s => { for (let i = 0; i < 12; i++) { const a = legal(s).find(x => x.type === 'burn'); if (!a) break; s = play(s, a).state; } return play(s, { type: 'finish' }).state; };
 export const SCENES = {
+  /** A long page of secrets: a whisper, a goal, and gems in a pocket. */
+  secrets: s => { const k = s.crew[0]; s.hidden[k].deals = [{ god: 'V', ...WHISPERS.V, night: s.night, said: null, done: false }]; s.hidden[k].pocket = 2; return s; },
   /** A god whispers to the first player. */
   whisper: s => { const k = s.crew[0]; s.hidden[k].deals = [{ god: 'V', ...WHISPERS.V, night: s.night, said: null, done: false }]; return s; },
   /** The first player gave their word, and has a pocket. */
@@ -44,6 +46,6 @@ export const SCENES = {
 if (process.argv[1]?.endsWith('scene.mjs')) {
   const [name = 'whisper', screens = 'phone,laptop', big = 'none', dir = '.'] = process.argv.slice(2), list = screens.split(','), game = await serve(SCENES[name], list.length); let bad = 0;
   const seen = await Promise.all([...list.map((sc, i) => enter(sc, game.tokens[i])), ...(big === 'none' ? [] : [enter(big)])]);
-  for (const [i, p] of seen.entries()) { const sc = list[i] ?? big; if ((name === 'whisper' || name === 'word') && i < list.length) { await p.page.evaluate(() => document.querySelector('.bd-secret-tag')?.click()); await wait(700); } await p.page.screenshot({ path: `${dir}/${name}-${i}-${sc}.jpg`, type: 'jpeg', quality: 80 }); const l = await layout(p.page); if (l.length || p.errors.length) { bad++; console.log(sc, l, p.errors); } }
+  for (const [i, p] of seen.entries()) { const sc = list[i] ?? big; if (['whisper', 'word', 'secrets'].includes(name) && i < list.length) { await p.page.evaluate(() => document.querySelector('.bd-secret-tag')?.click()); await wait(700); } await p.page.screenshot({ path: `${dir}/${name}-${i}-${sc}.jpg`, type: 'jpeg', quality: 80 }); const l = await layout(p.page); if (l.length || p.errors.length) { bad++; console.log(sc, l, p.errors); } }
   await Promise.all(seen.map(p => p.browser.close())); game.stop(); console.log(name, bad ? 'has problems' : 'looks right'); process.exit(bad ? 1 : 0);
 }

@@ -1,7 +1,8 @@
-import type { Depth, GiftId, GodId, HeroId, OmenId, RelicId } from './types.ts';
+import type { Depth, FirstGod, GiftId, GodId, HeroId, OmenId, RelicId } from './types.ts';
 /** Every number in the game lives here. The Rules page reads them too, so it can never be out of date. */
 export const HEROES: HeroId[] = ['R', 'B', 'L'];
-export const GODS: GodId[] = ['V', 'A', 'I'];
+export const GODS: FirstGod[] = ['V', 'A', 'I'];
+export const ALL_GODS: GodId[] = [...GODS, 'G', 'K', 'T', 'O', 'N', 'S'];
 export const RULES = {
   health: 6, debt: 2, actions: 2, carry: 5, capacity: 5, startSun: 6, sunBurns: 5, sunNeeds: 6,
   terraceGems: [0, 3, 6, -1] as [number, number, number, number],
@@ -38,7 +39,7 @@ export const SITES: SiteKind[][] = [[], ['quiet', 'plain', 'plain', 'risky', 'pl
 export const RELIC: Record<RelicId, { size: number; match: HeroId }> = { S: { size: 1, match: 'R' }, G: { size: 2, match: 'B' }, P: { size: 4, match: 'L' } };
 export const up = (d: Depth): Depth => (d - 1) as Depth;
 /** Each god's stock. The first is what they sell on the first night, and in the one-night game. */
-export const STOCK: Record<GodId, GiftId[]> = { V: ['V', 'V2', 'V3'], A: ['A', 'A2', 'A3'], I: ['I', 'I2', 'I3'] };
+export const STOCK = Object.fromEntries(ALL_GODS.map(g => [g, [g, `${g}2`, `${g}3`]])) as Record<GodId, GiftId[]>;
 /** The numbers an omen is allowed to bend for one night. */
 export interface Law { seaRisesAt: number; lightFrom: number; fightGems: number; strikeWounds: number[]; terraceGems: [number, number, number, number]; plainEnemy: number; relicFrom: number; extraBurn: number; years: boolean; debt: number }
 export const LAW: Law = { seaRisesAt: RULES.seaRisesAt, lightFrom: RULES.lightFrom, fightGems: RULES.fightGems, strikeWounds: RULES.strikeWounds, terraceGems: RULES.terraceGems, plainEnemy: SITE.plain.enemy, relicFrom: 6, extraBurn: 0, years: true, debt: RULES.debt };

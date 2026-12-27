@@ -186,6 +186,8 @@ async function playThreeNightLiveGame() {
     let steps = 0;
     while (p1.getSnapshot()?.status === 'playing' && steps < 280) {
       steps++;
+      // Over a real connection one player can see a move a little later than the other.
+      await waitFor(() => p1.getSnapshot()?.seq === p2.getSnapshot()?.seq, `both players to see step ${steps}`);
       const sn1 = p1.getSnapshot();
       const sn2 = p2.getSnapshot();
       if (!sn1?.state) break;
