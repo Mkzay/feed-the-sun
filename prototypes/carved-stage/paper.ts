@@ -5,7 +5,7 @@ export interface Part { x: number; y: number; w: number; h: number; at: At }
 export interface Atlas { w: number; h: number; parts: Record<string, Part> }
 
 /** Shared by every material: the time, how far the dark has come in, and how strongly amber parts glow. */
-export const shared = { uTime: { value: 0 }, uDark: { value: 9 }, uDarkX: { value: 40 } };
+export const shared = { uTime: { value: 0 }, uDark: { value: 9 }, uDarkX: { value: 40 }, /** On the whole board the dark is a circle that closes in: its middle, and 1 to switch it on. */ uRing: { value: new THREE.Vector3(0, 0, 0) } };
 const NOISE = `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
@@ -16,7 +16,7 @@ export function ink<M extends THREE.Material>(m: M, glow = { value: 0 }, own = 0
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, { uGlow: glow, uOwn: { value: own } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 inkAt = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\ninkAt = instanceMatrix * inkAt;\n#endif\nvAt = (modelMatrix * inkAt).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt; uniform float uTime, uDark, uDarkX, uGlow, uOwn;${NOISE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt; uniform float uTime, uDark, uDarkX, uGlow, uOwn; uniform vec3 uRing;${NOISE}`)
       .replace('#include <opaque_fragment>', `float amber = smoothstep(.16,.42,diffuseColor.r-diffuseColor.b)*smoothstep(.5,.85,diffuseColor.r)*smoothstep(.2,.45,diffuseColor.g);
         // strong light is held back, so the carved lines never burn out
         { vec3 lit = outgoingLight/max(diffuseColor.rgb,vec3(.02)); float top = max(lit.r,max(lit.g,lit.b)); if(top>.8) outgoingLight *= (.8+(top-.8)/(1.+(top-.8)*1.1))/top; }
@@ -26,6 +26,7 @@ export function ink<M extends THREE.Material>(m: M, glow = { value: 0 }, own = 0
         #include <opaque_fragment>
         float reach = vAt.z + (fbm(vAt.xz*.55+vec2(uTime*.10,-uTime*.16))-.5)*3.4 - vAt.y*.62;
         reach = max(reach, abs(vAt.x+1.)*1. - uDarkX + uDark + (fbm(vAt.zy*.5+uTime*.1)-.5)*3.);
+        if (uRing.z > .5) { vec2 d = vAt.xz-uRing.xy; float a = atan(d.x,d.y); float claw = smoothstep(.5,1.,noise(vec2(a*34.,uTime*.12))) + .5*smoothstep(.55,1.,noise(vec2(a*90.,3.+uTime*.2))); reach = length(d) + (fbm(vAt.xz*.13+vec2(uTime*.05,-uTime*.04))-.5)*8. + claw*6. - vAt.y*.35; }
         float deep = smoothstep(uDark-.9,uDark+.9,reach), rim = smoothstep(.0,.35,deep)*(1.-smoothstep(.35,.95,deep));
         float grain = step(.55,noise(vec2(reach*7.,vAt.x*1.7+vAt.y*3.)));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.0015,.004,.004), deep) + rim*grain*vec3(.018,.05,.045);`);

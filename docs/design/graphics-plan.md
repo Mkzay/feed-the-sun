@@ -1,6 +1,6 @@
 # The graphics plan
 
-*27 December 2026. **You said yes to B, the carved stage. Step 1 is built and waits for you to judge it:** [open the corner](https://godmarket.pages.dev/corner/). Nothing else here is built.*
+*27 December 2026. **You said yes to B, the carved stage. You liked how the first corner looked, but it stopped being a board game. So there is now a rough board of all of Ring 1, waiting for you to judge it:** [open the board](https://godmarket.pages.dev/corner/). Nothing else here is built.*
 
 ## In short
 
@@ -87,7 +87,7 @@ Rings 2 and up are then made this way from the start, so nothing is painted twic
 
 ## Step 1: what was built
 
-It's a page of its own, at `/corner/`. The game never links to it, and it saves nothing.
+It's a page of its own, now at `/corner/street.html`. The game never links to it, and it saves nothing.
 
 - **The place:** a real stone wall with a gate that opens, the city and the sun behind it, the Long Table, the Bakery, and the street between them. The page opens like a pop-up book.
 - **The Ravener** is a paper puppet with 12 jointed pieces. He walks, runs, searches and swings his hook, and the light in his chest falls on whatever is near.
@@ -107,6 +107,30 @@ A real phone and a real TV still have to try it. Only they can show whether it g
 
 The code is in `prototypes/carved-stage/`, the paintings in `art/source/full/stage/`, and `tools/art-prep/carved_stage.py` cuts them out. It's built separately from the game, so the game's own files are the same as before.
 
+## Step 1b: the rough board
+
+**Why:** in the corner you could only see the street and walk to the next place. A board game needs the whole map in front of you, and the choice to go anywhere on it.
+
+It's at `/corner/`. It saves nothing, and the game doesn't link to it.
+
+- **The whole of Ring 1 at once,** seen from above at a slant: 27 places, every road, the dry canals, both walls, the city and the sun. The places and roads come from the game's own map.
+- **Press any place, near or far.** The way there is drawn on the ground, with what it costs in actions. If it's too far for this round, he walks part of the way.
+- **The Ravener walks there himself.** There is no card holder.
+- **Zoom in and it stays sharp,** because these are real pieces and not one big picture. Wheel, pinch, buttons, keys and remote all work.
+- **Short scenes:** the view comes down to the street for a search or a fight, then goes back up. **Scenes: off** keeps you on the board.
+- **The dark closes in on the whole ring,** round by round, and covers places as it comes.
+
+**What is rough:** only a few buildings are painted. The rest are simple shapes made from the stone, wood and roofs we already had. The city is three rows of one painting. Only the Ravener and the Hollow Guest are there. The rounds are a short, simple version of the game's rules, so the balance means nothing yet.
+
+| Checked on this computer | Pictures a second |
+|---|---|
+| Laptop and TV size, best picture | about 60 |
+| Phone size, with the computer's processor slowed to a quarter | about 40 on the whole board, 60 up close |
+
+It was played to the end on 11 screen sizes. On some he got home, and on others the dark took him. Every place could be tapped. A real phone and a real TV still have to try it.
+
+The code is in `prototypes/carved-stage/`: `board-world.ts` (the board), `board-main.ts` (the rounds and controls), `pieces.ts` (the 27 stand-ins), `guest.ts` and `board.css`.
+
 ## What I need from you
 
-**Try the corner on your computer, phone and TV, and say yes or no.** Yes means I build all of Ring 1 this way.
+**Play the board on your computer, phone and TV. Does it feel like a board game?** Yes means I paint all 27 places properly, then the heroes, then the enemies.
