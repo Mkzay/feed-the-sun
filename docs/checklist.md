@@ -197,7 +197,7 @@ Nothing left here. Add whatever you find while playing.
 
 ### The phone version
 
-*You asked for this on 27 December. The map is for looking, and everything you press is in one tray by your thumb. It goes live with the next save. [The plan](design/phone-plan.md).*
+*You asked for this on 27 December. The map is for looking, and everything you press is in one tray by your thumb. It is live. [The plan](design/phone-plan.md).*
 
 - [x] A plan for the whole phone experience: where thumbs reach, what one screen shows, and how you move around · Decide, then Build · medium
 - [x] The home page, saved games, choosing a crew, Settings and Rules · Build · medium
