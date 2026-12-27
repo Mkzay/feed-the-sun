@@ -1,6 +1,6 @@
 /** Plays whole games on the big board through the real screen, pressing only what a person could press. Usage: node tools/playtest/board-bot.mjs [screen,screen] [games per screen] [keys] */
 import { open, wait, layout } from './browser.mjs';
-const [screens = 'phone,phoneWide,desktop,tv', games = '2', keys] = process.argv.slice(2); let bad = 0; const CREWS = ['R', 'RB', 'RBL', 'L', 'BL', 'B', 'RL'];
+const [screens = 'phone,phoneWide,desktop,tv', games = '2', keys] = process.argv.slice(2); let bad = 0; const CREWS = ['R', 'PW', 'DUQ', 'H', 'RB', 'LPH', 'W', 'BL', 'UQH', 'D', 'RBL', 'PWD', 'U', 'Q', 'RH', 'P'];
 await Promise.all(screens.split(',').map(async (screen, n) => {
   const { page, browser, errors, touch } = await open(screen, { settings: { speed: 'quick', motion: false } }), faults = new Map(); const used = {}; let wins = 0, opened = 0, hid = 0, moves = 0, stuck = 0;
   if (touch) await page.touchscreen.tap(150, 300); else await page.keyboard.press('Enter'); await wait(900); await page.evaluate(() => [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(b => /Continue|Single/.test(b.dataset.menu ?? b.innerText)).click()); await wait(500);

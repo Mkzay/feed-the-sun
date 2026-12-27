@@ -13,7 +13,7 @@ t = pic['title-dark-tall'].convert('RGB'); w, h = t.size; edge = Image.new('L', 
 for n in sorted(pic):
     if n.startswith('opening-'): save(pic[n], n)
 # Ring 1's gate, open for the first time, wide and tall
-for n in ['gate-opens', 'gate-opens-tall']: save(pic[n], n)
+for n in ['gate-opens', 'gate-opens-tall', *(n for n in ('hall', 'hall-tall') if n in pic)]: save(pic[n], n)
 for i, (a, b) in enumerate([(50, 580), (590, 1100), (1085, 1670)]): save(pic['enemies'].crop((a, 20, b, 940)), f'enemy-{i + 1}')
 # Ring 1's other enemies: the left and right edge of each figure, then its close-up (centre x, centre y, width). Each stands in the middle of the same tall black shape.
 for sheet, figures in {'unnamed-more': {'enemy-1b': (60, 535, 325, 135, 240), 'enemy-1c': (816, 1281, 1053, 130, 230)},
@@ -35,6 +35,9 @@ for n in ['famine-spoon', 'plague-doctors-glove', 'marrows-blank-page']: save(pi
 for n in ['cold-lens', 'master-key', 'six-sided-bone', 'brass-tally', 'stopped-watch', 'plumb-crown']:
     if 'card-' + n in pic: save(pic['card-' + n], 'card-' + n); save(pic['card-' + n].crop((258, 276, 759, 777)).resize((256, 256), Image.LANCZOS), 'icon-' + n, 90)
 # Heroes after the first gate, and their close-ups
-for n, (x, y, w) in {'ravener': (512, 325, 320), 'bearer': (478, 385, 350), 'lacuna': (505, 390, 340), 'prism': (508, 325, 300), 'gambit': (455, 290, 250)}.items():
+for n, (x, y, w) in {'ravener': (512, 325, 320), 'bearer': (478, 385, 350), 'lacuna': (505, 390, 340), 'prism': (508, 325, 300), 'gambit': (455, 290, 250), 'warden': (508, 350, 300), 'lull': (511, 325, 320), 'heir': (508, 335, 330)}.items():
     save(pic[n + '-grown'], n + '-grown'); save(pic[n + '-grown'].crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), f'face-{n}-grown', 90)
+# Ring 1's people and shortcuts: six scenes on one sheet, three across and two down
+for i, n in enumerate(['lamplighter', 'baker', 'porter', 'canal', 'stage', 'watch']):
+    x, y = 556 - 502 + i % 3 * 502, 54 + i // 3 * 493; save(pic['finds'].crop((x, y, x + 447, y + 437)).resize((760, 743), Image.LANCZOS), 'find-' + n)
 print(len(os.listdir(out)), 'pictures,', sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) // 1024, 'KB')
