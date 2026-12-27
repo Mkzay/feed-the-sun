@@ -8,7 +8,6 @@
 
 *Claude does this part.*
 
-- [ ] The last two temples of the Market, debts and the stopped hour, and the goods in its streets. Everything else there is done
 - [ ] The nine heroes, then the gods, then the enemies and the boss
 - [ ] After the last paintings: a full shared night on the new boards, with a TV and two phones, and a look at the dark coming right up to the wall
 
@@ -74,6 +73,8 @@
 
 ### Working today
 
+- [x] **A slow TV or phone still gets the new boards:** *27 December.* If a board took more than 20 seconds to load, that whole game stayed on the old flat map. Now it changes over by itself at the first quiet moment
+- [x] **The Market is finished:** *27 December.* Oswin has a pillared hall of debts with great brass scales, and Nora has a broken temple with a stopped clock. The streets now have lamp posts, banners, carts of fruit, benches, flowers, fire bowls, crates and barrels
 - [x] **The Market is a carved board:** *27 December.* Nine temples, the guild hall, home, stalls, lamps, houses and a walking crowd. You can go up to every temple, open or shut. It's a test page for now, like Ring 1's board
 - [x] **The gods' boxes look like temples:** *You asked for this, 27 December.* Vessa's, Ansel's, Ilien's and Bram's are new
 - [x] **Closed gods explain themselves:** *You found this, 27 December.* On a phone, pressing a closed god did nothing useful. Now each one has a card that says it's closed tonight, and that different gods open each night

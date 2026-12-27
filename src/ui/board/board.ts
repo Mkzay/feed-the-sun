@@ -192,9 +192,14 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   const offTurn = onTurn(() => { if (gone || !ready) return; shownActs = stallsSig = ''; if (!busy && !panel.classList.contains('open')) draw(); });
   function turned() { room(); if (ring || !ready || gone) return; stage.look_({ art: square().art }); place(); if (inside) step_(); else stage.jump(camOf(0)); }
   /** Shows another ring. Going out, you pass through the gate; coming back, you climb home. */
-  async function view(r: Ring, plain = false) {
-    if (r === ring && ready) return; const out = r > ring, was = MAPS[ring], next = MAPS[r], go = out ? ring ? was.out : square().stall.out : was.inn, come = out ? next.inn : r ? next.out : square().stall.out, near = (x: { sign: Point } | null, zoom: number): Cam | undefined => x ? { x: x.sign[0], y: x.sign[1], zoom } : undefined; moving = true; layer.el.classList.add('moving'); if (ready) sound(out ? 'descend' : 'step'); mood(r);
+  async function view(r: Ring, plain = false, again = false) {
+    if (r === ring && ready && !again) return; const out = r > ring, was = MAPS[ring], next = MAPS[r], go = out ? ring ? was.out : square().stall.out : was.inn, come = out ? next.inn : r ? next.out : square().stall.out, near = (x: { sign: Point } | null, zoom: number): Cam | undefined => x ? { x: x.sign[0], y: x.sign[1], zoom } : undefined; moving = true; layer.el.classList.add('moving'); if (ready && !again) sound(out ? 'descend' : 'step'); mood(r);
     await stage.travel(lookOf(r), plain || !ready ? 'cut' : out ? 'down' : 'up', { from: near(go, 2.6), to: near(come, 2.4), cam: camOf(r), mid: () => { ring = r; layer.el.dataset.ring = String(r); place(); drawPins(); drawWay(); drawRail(); drawTasks(); stage.setLamps(lamps(), true); } }); moving = false; layer.el.classList.remove('moving'); if (!gone) { room(); stage.aim(camOf(r)); }
+  }
+  /** The carved boards came late, so the game began on the flat maps. It changes over at the first quiet moment. */
+  async function unfold() {
+    if (gone || deep) return; if (!ready || busy || moving || inside || panel.classList.contains('open')) { setTimeout(() => void unfold(), 600); return; }
+    deep = true; if (ring > 1) return; busy = true; layer.el.classList.add('busy'); await view(ring, true, true); if (gone) return; busy = false; layer.el.classList.remove('busy'); draw(); refocus(start()); if (net) void pump();
   }
   const mood = (r: Ring) => music(r === 0 ? { market: .5, city: .3, sea: .15 } : { deep: r === 1 ? .35 : .6, sea: .3 + (G.round > BOARD.seaRisesAt - 6 ? .3 : 0), theme: r === 1 ? .4 : 0, threat: awake.some(id => ringOf(id) === r) ? .35 : 0, depth: r });
   const follow = (p: Point, zoom?: number) => { const z = zoom ?? Math.max(stage.aimed.zoom, stage.whole); stage.aim({ x: p[0], y: p[1] + low(z), zoom: z }); };
@@ -880,6 +885,6 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   }
   stage.onFrame = frame; addEventListener('resize', turned); layer.el.dataset.phase = G.phase; room();
   /* the carved boards load behind the menus. If somebody is quicker than that, the game waits a little */
-  { const load = stage.carve(); let quick = await Promise.race([load, wait(400).then(() => null)]); if (quick === null) { says.textContent = 'Unfolding the board'; says.classList.add('on'); quick = await Promise.race([load, wait(20000).then(() => false)]); says.classList.remove('on'); } deep = quick; if (gone) return; }
+  { const load = stage.carve(); let quick = await Promise.race([load, wait(400).then(() => null)]); if (quick === null) { says.textContent = 'Unfolding the board'; says.classList.add('on'); quick = await Promise.race([load, wait(20000).then(() => false)]); says.classList.remove('on'); } deep = quick; if (gone) return; if (!quick) void load.then(ok => { if (ok) void unfold(); }); }
   await view(wanted(), true); if (gone) return; ready = true; busy = false; layer.el.classList.remove('busy'); if (net) { net.onNews = () => void pump(); net.onTrouble = text => { sent_ = 0; if (text) { sound('locked'); tell(text, 2600); } if (!busy && !panel.classList.contains('open')) step(); }; net.onLine = there => { lineEl.hidden = there; }; } step(); if (backTold) { backTold = false; tell('Back out into the same night. What you searched is still empty, and what you woke is still awake.', 5200); } if (net) void pump();
 }

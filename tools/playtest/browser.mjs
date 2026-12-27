@@ -12,7 +12,7 @@ export async function open(screen = 'desktop', { url = process.env.GAME_URL ?? '
   const page = await browser.newPage(); await page.setViewport({ width, height, deviceScaleFactor, isMobile: touch, hasTouch: touch }); if (userAgent) await page.setUserAgent(userAgent);
   const errors = []; page.on('pageerror', e => errors.push(String(e.stack ?? e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('requestfailed', r => errors.push('failed: ' + r.url()));
   if (process.env.FLAT) await page.evaluateOnNewDocument(() => localStorage.setItem('godmarket.flat', '1')); await page.evaluateOnNewDocument((s, v) => { if (!sessionStorage.seeded) { sessionStorage.seeded = '1'; localStorage.setItem('godmarket.intro.3', '1'); localStorage.setItem('godmarket.settings', JSON.stringify(s)); if (v) localStorage.setItem('godmarket.save', JSON.stringify(v)); } }, settings, save);
-  await page.goto(url, { waitUntil: 'networkidle2' }); await page.waitForSelector('.title', { timeout: 20000 });
+  await page.goto(url, { waitUntil: 'networkidle2', timeout: 90000 }); await page.waitForSelector('.title', { timeout: 60000 }); /* a hot computer can be very slow */
   return { browser, page, errors, touch };
 }
 export const wait = ms => new Promise(r => setTimeout(r, ms));

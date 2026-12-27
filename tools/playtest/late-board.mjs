@@ -1,0 +1,11 @@
+/** Makes the carved boards load too late, so the game begins on the flat maps, and checks that it changes over by itself.
+ *  Usage: node tools/playtest/late-board.mjs <screen> <picture folder> [market] */
+import { newBoard, play } from '../../src/engine/board.ts';
+import { open, wait } from './browser.mjs';
+process.on('unhandledRejection', e => { console.log(String(e).slice(0, 200)); process.exit(1); }); const [screen = 'tv', out, where] = process.argv.slice(2), { page, browser, errors, touch } = await open(screen, { settings: { speed: 'quick' } });
+let s = newBoard(11, ['R', 'B']); s.chapter.finds.hid = {}; if (where) { s.phase = 'dawn'; s.sun = 'bright'; s.dawn = { rose: null }; s = play(s, { type: 'nextNight' }).state; } else { s = play(s, { type: 'setOut' }).state; s.awake = []; }
+await page.evaluate(s => localStorage.setItem('godmarket.board', JSON.stringify(s)), s); await page.setRequestInterception(true); let let_ = null; page.on('request', r => /carved\/deep\.ts/.test(r.url()) ? let_ = () => r.continue() : r.continue());
+await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.title', { timeout: 60000 }); if (touch) await page.touchscreen.tap(150, 300); else await page.keyboard.press('Enter'); await page.waitForSelector('.menu', { timeout: 40000 }); await wait(700);
+await page.evaluate(() => [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(x => /Continue/.test(x.dataset.menu ?? x.innerText)).click()); await page.waitForSelector('.board-game:not(.busy)', { timeout: 60000 }); await wait(1000);
+const now = () => page.evaluate(() => !!stage.world); const before = await now(); if (out) await page.screenshot({ path: `${out}/late-${screen}-before.jpg`, type: 'jpeg', quality: 80 }); let_(); await page.waitForFunction(() => !!stage.world, { timeout: 60000 }).catch(() => {}); await page.waitForSelector('.board-game:not(.busy)', { timeout: 20000 }); await wait(1500);
+const after = await now(); if (out) await page.screenshot({ path: `${out}/late-${screen}-after.jpg`, type: 'jpeg', quality: 80 }); console.log(screen, where ?? 'ring 1', !before && after && !errors.length ? 'changes over' : 'PROBLEM', { before, after }, errors.slice(0, 3)); await browser.close();
