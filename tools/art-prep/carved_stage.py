@@ -28,6 +28,37 @@ def props():
     a = cut.key(im); boxes, lab = cut.pieces(a, least=.002, grow=2)
     for b, n in zip(boxes, ['city', 'sun', 'door'], strict=True): piece(a, b, n, 1.4 if n != 'door' else 2, lab)
 
+# The painted places. Each sheet holds a few buildings side by side, with clear magenta between them.
+PLACES = {'gates': ['gates', 'lanterns'], 'ships': ['boat', 'ship'], 'docks': ['bridge', 'docks'], 'shops': ['toys', 'clocks'], 'school': ['school', 'print'], 'towers': ['bell', 'light', 'mill', 'stars'], 'garden': ['garden', 'stones'], 'cistern': ['cistern', 'fountain'], 'fish': ['fish', 'baths'], 'crane': ['crane', 'theatre'], 'glass': ['glass', 'empty']}
+RIDGES = [[(272, 158), (393, 163), (393, 191), (272, 181)], [(97, 330), (155, 330), (155, 350), (97, 354)], [(537, 310), (577, 310), (577, 328), (537, 329)]]  # iron flowers on the glasshouse roof that look like small crosses from far away
+def places():
+    for src, names in PLACES.items():
+        if not os.path.exists(f'{SRC}build-{src}.png'): print('not painted yet:', src); continue
+        im = sheet('build-' + src)
+        if src == 'glass':
+            for r in RIDGES: ImageDraw.Draw(im).polygon(r, (255, 0, 255))
+        a = cut.key(im); lab, n = nd.label(a[..., 3] > .5); size = nd.sum_labels(np.ones_like(lab), lab, np.arange(n + 1)); size[0] = 0; a[..., 3] *= (size > 25)[lab] | (lab == 0)
+        if src in ('towers', 'cistern', 'glass'):  # these reach past each other, so they are told apart by shape, and loose bits go to the nearest
+            lab, n = nd.label(a[..., 3] > .5); size = nd.sum_labels(np.ones_like(lab), lab, np.arange(n + 1)); size[0] = 0; big = np.argsort(size)[::-1][:len(names)]
+            big = sorted(big, key=lambda i: np.where(lab == i)[1].mean()); far = np.stack([nd.distance_transform_edt(lab != i) for i in big]); own = far.argmin(0) + 1
+            for i, name in enumerate(names):
+                ys, xs = np.where((own == i + 1) & (a[..., 3] > .5)); piece(a, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, i + 1), name, 1, own)
+            continue
+        full = np.where((a[..., 3] > .5).any(0))[0]; gaps = sorted(np.argsort(np.diff(full))[::-1][:len(names) - 1]); cuts = [0, *[(full[g] + full[g + 1]) // 2 for g in gaps], a.shape[1]]
+        for x0, x1, name in zip(cuts[:-1], cuts[1:], names, strict=True):
+            on = a[:, x0:x1, 3] > .5; ys, xs = np.where(on.any(1))[0], np.where(on.any(0))[0]; piece(a, (x0 + xs[0], ys[0], x0 + xs[-1] + 1, ys[-1] + 1), name, 1)
+        print(src, 'cut at', [int(c) for c in cuts])
+
+COUNTRY = [['oak', 'pine', 'birch', 'willow'], ['hedge', 'cart', 'hay', 'rocks']]
+def country():
+    """Eight small pieces of countryside, in two rows. Each loose leaf goes with the nearest piece."""
+    a = cut.key(sheet('country')); lab, n = nd.label(a[..., 3] > .5); size = nd.sum_labels(np.ones_like(lab), lab, np.arange(n + 1)); size[0] = 0; a[..., 3] *= (size > 110)[lab] | (lab == 0)
+    near = (nd.distance_transform_edt(a[..., 3] > .9) < 4)[..., None]; r, g, b = a[..., 0], a[..., 1], a[..., 2]; clean = np.stack([np.minimum(r, g * 1.3 + .02), g, np.minimum(b, g * .92)], -1); a[..., :3] = np.where(near, clean, a[..., :3])  # no pink left between the thin leaves
+    big = np.argsort(size)[::-1][:8]; mid = {i: nd.center_of_mass(lab == i) for i in big}; rows = sorted(big, key=lambda i: mid[i][0]); order = [*sorted(rows[:4], key=lambda i: mid[i][1]), *sorted(rows[4:], key=lambda i: mid[i][1])]
+    own = np.stack([nd.distance_transform_edt(lab != i) for i in order]).argmin(0) + 1
+    for i, name in enumerate(COUNTRY[0] + COUNTRY[1]):
+        ys, xs = np.where((own == i + 1) & (a[..., 3] > .5)); piece(a, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, i + 1), name, 1, own)
+
 def seamless(im, edge=150):
     """Lets a texture repeat: each edge is melted into the picture shifted by half."""
     a = np.asarray(im, np.float32); h, w = a.shape[:2]; b = np.roll(a, (h // 2, w // 2), (0, 1)); y, x = np.mgrid[:h, :w]
@@ -87,7 +118,7 @@ GUEST = {
     'plate': ((823, 316, 1057, 440), [], {'pin': (940, 420)}),
     'napkin': ((1094, 328, 1274, 447), [], {'pin': (1186, 440)}),
 }
-GROUPS = {'props': props, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
+GROUPS = {'props': props, 'places': places, 'country': country, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
 if __name__ == '__main__':
     # each group can run by itself: python tools/art-prep/carved_stage.py ravener
     os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(GROUPS)

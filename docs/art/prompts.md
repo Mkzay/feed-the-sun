@@ -99,6 +99,18 @@ These are finished drawings of mine: polite empty suits of clothes that sit wait
 
 Superb. Now the last sheet for the paper theatre: what stands behind the city wall, and the gate. Create an image, wide 16:9, in the same woodcut style and the same colours, on the same flat solid magenta #FF00FF background. THREE SEPARATE pieces, well apart, none touching another. ACROSS THE WHOLE BOTTOM HALF, from the left edge to the right edge: a far city skyline seen from the front, crowded steep roofs, chimneys, narrow towers and a few round domes stacked up behind each other, all in dark sea-green and black shadow, with many tiny windows glowing warm amber; its top edge is cut out cleanly against the magenta. TOP LEFT: a round old sun like a carved wooden disc, glowing amber and pale bone, with short carved rays around it and fine cracks, no face. TOP RIGHT: one tall heavy wooden gate door leaf with a half-round top on its LEFT side as the left half of a pair, dark planks, thick black iron bands and rivets and an iron ring, seen exactly from the front. No people, no text, no letters, no border, no pink on the pieces.
 
+## Ring 1's buildings and countryside
+
+Eleven sheets of buildings and one of countryside, in `art/source/full/stage/` (`build-*.png` and `country.png`). They were made in two long chats, and every follow-up used the same wording. Only the two descriptions changed.
+
+```
+Superb, exactly right. Create the next sheet for the same paper theatre, wide 16:9, in exactly the same woodcut style, inks, line thickness, viewing angle and light from the upper right, on the same flat solid magenta #FF00FF background. Only TWO SEPARATE pieces side by side, large and full of fine detail, filling the height, well apart, not touching each other or the edge. LEFT: … RIGHT: … Each one is complete from roof to doorstep, no ground, no grass, no shadow under it. No crosses, no people, no text, no letters, no border.
+```
+
+- **Works:** two buildings a sheet. The detail stays sharp, and the style never drifted.
+- **Works:** saying glass is "painted solid", or the magenta shows through it.
+- **Lesson:** small iron flowers on a roof look like crosses from far away. The cutting tool removes them from the glasshouse.
+
 ## Notes
 
 - Works: three clear silhouettes, one pattern per pathway (teeth, flowing lines, broken circles), and the gem's position tells you who each hero is (mouth, chest, hand).

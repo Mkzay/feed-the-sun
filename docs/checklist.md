@@ -8,9 +8,8 @@
 
 *Claude does this part.*
 
-- [ ] **Judge the rough board of Ring 1.** It's ready: [open it](https://godmarket.pages.dev/corner/) on your computer, phone and TV. The question is whether it feels like a board game. Nothing more is painted until you say yes
-- [ ] All of Ring 1
-- [ ] Then the Market, the heroes, the gods and the enemies
+- [ ] The Market, with the same level of detail
+- [ ] The nine heroes, then the gods, then the enemies and the boss
 
 ## C. Monsters and better campaigns
 
@@ -42,6 +41,10 @@
 - [ ] A more expressive narrator, and voices for the gods
 - [ ] A full opening film
 
+### The very last thing
+
+- [ ] **Redesign the whole phone view again.** You tried it: some screens are fine, and some aren't. Until then, phones stay as they are
+
 ## G. Testing
 
 - [ ] You play Ring 1
@@ -61,6 +64,9 @@
 
 - [x] **The graphics plan is agreed:** *you chose the carved stage, 27 December.* The first corner is built, on its own page
 - [x] **The first corner is judged:** *27 December.* You like the look, but it stopped being a board game. You couldn't see the whole map, or go anywhere far
+- [x] **Ring 1's board is refined:** *27 December.* About three times the land, curving roads with cart ruts, and a camera that travels with him. A Hurry button shortens long walks
+- [x] **All 27 places of Ring 1 are painted:** *27 December.* There's new countryside too: green trees near the sun, dead ones by the wall
+- [x] **The rough board is judged:** *27 December.* It's what you want, but the places are too close together and it feels a bit clunky
 - [x] **The rough board is built:** all 27 places, the real roads, zoom, a walking Ravener, and the dark closing in. No new paintings
 - [x] **The final name: Feed the Sun.** *You chose it, 27 December.* A new logo, with a gem falling into the U like food into a mouth. The Godmarket is still the market where the gods sell
 - [x] **Antigravity's instructions are written:** the world, the secrets, the look, how fights work, six rings of monsters, and the board game research. [The file](../antigravity/MONSTERS.md), with the prompt to paste at the end

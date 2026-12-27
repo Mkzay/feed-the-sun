@@ -131,6 +131,20 @@ It was played to the end on 11 screen sizes. On some he got home, and on others 
 
 The code is in `prototypes/carved-stage/`: `board-world.ts` (the board), `board-main.ts` (the rounds and controls), `pieces.ts` (the 27 stand-ins), `guest.ts` and `board.css`.
 
+## Step 2: Ring 1, refined and painted
+
+*27 December. The same test page: https://godmarket.pages.dev/corner/*
+
+- **Space:** the places stand much farther apart, on about three times the land. Crowded ones are pushed away from each other, and the roads and canals bend with them.
+- **Roads:** they curve now, with cart ruts and pebbles. The main road from the city gate is twice as wide. Lamps stand beside the roads, never on them.
+- **Walking:** the camera comes down and travels with him, looking a little ahead. The words say where he's going and what he's passing. Long walks are a bit faster, and a Hurry button makes them much faster.
+- **Buildings:** all 27 are painted. They stand on a soft dark patch, so they don't float.
+- **Countryside:** the nearer the sun, the greener the land. Out by the wall most trees are dead. Willows only grow beside the canals. Trees never cover a place's sign or the front of its building.
+- **Speed:** 17 to 21 milliseconds a picture on every screen tried, even with the whole board showing.
+- **Known weak spot:** on the smallest phone with large text, some words run off the edge. That waits for the full phone redesign, which is the very last job.
+
+To paint and cut more: put a sheet in `art/source/full/stage/`, then run `python tools/art-prep/carved_stage.py places` or `country`. The list of which painting stands where is in `prototypes/carved-stage/pieces.ts`.
+
 ## What I need from you
 
 **Play the board on your computer, phone and TV. Does it feel like a board game?** Yes means I paint all 27 places properly, then the heroes, then the enemies.
