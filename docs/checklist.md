@@ -12,10 +12,10 @@
 | Part | What | Where it stands |
 |---|---|---|
 | **A. Ring 1** | Finds, small jobs, teamwork, a guided first night | Built. You play it next |
-| **B. The Market and campaigns** | Saved games, gems, the guild hall, losing heroes for good | Built. One painting left |
-| **C. Gods and heroes** | Nine gods and nine heroes | Built. How heroes change as they grow is left |
-| **D. Found along the way** | Bugs, problems and ideas from playing | After C |
-| **E. Test it all together** | Every crew, every god, real phones and a real TV, and the phone version | After D |
+| **B. The Market and campaigns** | Saved games, gems, the guild hall, losing heroes for good | Done |
+| **C. Gods and heroes** | Nine gods and nine heroes | Done |
+| **D. Found along the way** | Bugs, problems and ideas from playing | Empty for now. Yours will go here |
+| **E. Test it all together** | Every crew, every god, real phones and a real TV, and the phone version | Tested by computer players. Real people and real devices are next |
 | **F. Story and expansion** | Ring 1's ending, then Rings 2 and 3, then the graphics, then Ring 4 onwards | Last |
 
 *Multiplayer is finished, so it has moved to [Done](#done).*
@@ -35,17 +35,17 @@
 
 ## B. The Market, and your campaigns
 
-- [ ] **The guild hall,** where heroes rest, eat and show their scars between nights. It works in the live game: go in, see everyone and choose who goes out. Only its painting is missing · Paint · small
+Nothing left here. See [Done](#the-market-and-your-campaigns).
 
 ## C. Gods and heroes
 
-- [ ] How each hero's look changes as they grow stronger · Paint · big
+Nothing left here. See [Done](#gods-and-heroes).
 
 ## D. Found along the way
 
 *New bugs, problems and ideas go here as we find them, newest last.*
 
-- [ ] **Six paintings for Ring 1's finds:** the Lamplighter, the Baker, the Porter and the three shortcuts. Signs on the map stand in for them today · Paint · medium
+Nothing left here. Add whatever you find while playing.
 
 ## E. Test it all together
 
@@ -112,7 +112,7 @@
 
 ### Ring 1
 
-- [x] **More things to find than gems and clues.** The Famine Spoon, three people and three shortcuts. [The plan, and what changed](design/finds-plan.md). Their six paintings are still to come
+- [x] **More things to find than gems and clues.** The Famine Spoon, three people and three shortcuts. [The plan, and what changed](design/finds-plan.md). Each has its own painting
 - [x] **More small jobs.** Three new ones: lead somebody home, follow a trail, and choose who to help. Two different ones each night, out of six
 - [x] **Use the other two teamwork moves more.** The button turns gold when it is a good moment to call or guard, and says why
 - [x] **A guided first night.** Six short lessons, each one finished by doing it. You can skip them
@@ -121,6 +121,7 @@
 - [x] **Going back out.** *You asked for this, 26 December.* After you pay and feed the sun, you can go out again for the last 2 rounds of the same night. Nobody heals first, and the ruins are as you left them. With friends, everyone has to agree
 - [x] **Waking an enemy is bad news again.** Beating one pays 1 gem, not 2, so nobody wakes one for profit
 - [x] **Walking pace.** Heroes cross the board more slowly, and the Pace setting now controls walking too
+- [x] **Messages no longer cover the place's name** on computers, tablets and TV
 - [x] **A beaten enemy always leaves the screen,** even when another one arrives in the same moment
 - [x] **Three hard choices:** dig deeper where you found gems, listen to an enemy instead of fighting it, or burn a gem for 1 more action or a harder hit. Nine short enemy stories. [The plan](design/choices-plan.md)
 - [x] **Three kinds of enemy in Ring 1:** one follows, one steals your gems, one slows you down. Nine paintings, and each place tells you which it might wake. [The plan](design/enemies-plan.md)
@@ -154,6 +155,7 @@
   | Standing, without a gem | They get out hurt, and lose what they carry. If that hit drops them, a friend must carry them, or they are lost |
   | Fallen, and a friend carries them out | Safe |
   | Fallen, and nobody carries them | **Gone for good** |
+- [x] **The guild hall is painted.** Nine alcoves, one for each hero. The lantern above a hero burns when they are going out tonight, and a lost hero's alcove stays dark
 - [x] **Ranks and shards.** One rank for each gate you open, starting at Rank 9. A full chest becomes a shard inside a hero, for good. Ranks 8 and 7 work today, and Ranks 6 to 1 come with the rings that open them
 
 ### Multiplayer
@@ -189,6 +191,7 @@
 - [x] **Rivals.** Vessa and Ansel, Maren and Ilien, Bram and Tamsin, Oswin and Simeon. Buy a gift from one, and their rival's favour costs 1 more that night
 - [x] **Six more heroes, all nine free to choose from the start:** the Prism, the Warden, the Gambit, the Surety, the Lull and the Heir
 - [x] **The six newer heroes are repainted** to match the first three: carved in the same four inks, with no natural skin colours. *You spotted this, 27 December*
+- [x] **Heroes change after the gate.** All nine have a second portrait: the same person, closer and fiercer, with one thing changed for good. Characters shows both
 - [x] **Their powers,** tested one at a time by a computer player
 - [x] **Six new relics,** one for each new hero, each with its own painted card. Each game hides your own crew's, and one stranger's
 

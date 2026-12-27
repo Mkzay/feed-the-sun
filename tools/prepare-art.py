@@ -35,7 +35,7 @@ for n in ['famine-spoon', 'plague-doctors-glove', 'marrows-blank-page']: save(pi
 for n in ['cold-lens', 'master-key', 'six-sided-bone', 'brass-tally', 'stopped-watch', 'plumb-crown']:
     if 'card-' + n in pic: save(pic['card-' + n], 'card-' + n); save(pic['card-' + n].crop((258, 276, 759, 777)).resize((256, 256), Image.LANCZOS), 'icon-' + n, 90)
 # Heroes after the first gate, and their close-ups
-for n, (x, y, w) in {'ravener': (512, 325, 320), 'bearer': (478, 385, 350), 'lacuna': (505, 390, 340), 'prism': (508, 325, 300), 'gambit': (455, 290, 250), 'warden': (508, 350, 300), 'lull': (511, 325, 320), 'heir': (508, 335, 330)}.items():
+for n, (x, y, w) in {'ravener': (512, 325, 320), 'bearer': (478, 385, 350), 'lacuna': (505, 390, 340), 'prism': (508, 325, 300), 'gambit': (455, 290, 250), 'warden': (508, 350, 300), 'lull': (511, 325, 320), 'heir': (508, 335, 330), 'surety': (512, 350, 330)}.items():
     save(pic[n + '-grown'], n + '-grown'); save(pic[n + '-grown'].crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), f'face-{n}-grown', 90)
 # Ring 1's people and shortcuts: six scenes on one sheet, three across and two down
 for i, n in enumerate(['lamplighter', 'baker', 'porter', 'canal', 'stage', 'watch']):

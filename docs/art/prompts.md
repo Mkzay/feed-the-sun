@@ -591,10 +591,73 @@ Wonderful, keep that style exactly. Create a new image, wide 16:9, with TWO SEPA
 | [The Warden](../../art/source/full/warden.png) | A night-watch keeper with a house door for a shield and the gem in its lock. | Nothing. |
 | [The Gambit](../../art/source/full/gambit.png) | One foot on a rope over nothing, six dice in the air above the gem in his palm. | Nothing. |
 
-**Still to paint.** Gemini's picture limit was reached on 26 December. The prompts are ready in [to-paint.md](to-paint.md).
+The six newer heroes were painted again a day later, to match the first three. See [Art test 21](#art-test-21-heroes-that-match-relic-cards-grown-heroes-and-the-guild-hall).
 
 ## Notes
 
 - **Works:** say what the head must *be*, not only what it must not look like.
 - **Lesson:** "arms stretched out" with anything hanging from the hands reads as a crucifixion. Give the hands a small job in front of the chest.
 - **Lesson:** never put chains or a sewn mouth on a dark-skinned person. The first Surety had both, and it was thrown away.
+
+---
+
+# Art test 21: heroes that match, relic cards, grown heroes and the guild hall
+
+*27 December 2026. Made with the right Gemini account. Portraits are 864 by 1152.*
+
+## The six newer heroes, painted again
+
+Prism, Warden, Gambit, Surety, Lull and Heir had drifted away from the first three: natural skin colours, brown leather, and no light of their own. These words brought them back. The first three heroes were attached at full size.
+
+Create an image, tall 3:4 portrait. The three attached portraits are finished heroes from one set. Create a FOURTH hero for the same set, as if the same artist carved it on the same day. Match them exactly in these ways. INK: the whole picture is printed in only four flat inks: solid black, deep sea-green, pale bone and glowing amber. Skin is NOT a natural skin colour: it is carved in sea-green and pale bone with black hatching, exactly like the skin of the three attached heroes. No brown anywhere, no leather colour, no wood colour, no brass, no grey metal: every object is also sea-green, bone or black. CARVING: rough hand-carved woodcut with chunky gouge marks and heavy black shadows swallowing a large part of the figure, no smooth shading, no gradients, no clean digital line art. AURA: near-godlike presence, seen from a low angle, tall heroic proportions, perfectly calm, with sweeping torn cloth in motion, glowing amber cracks and markings running over the bare skin of the neck, hands and arms, and one fierce burst of amber light that is the brightest point and lights the figure's edges. THE HERO: a tall, slender young seer with sharp elegant features and closely cropped hair, chin slightly raised. A band of cracked bone-white glass covers both eyes, and one amber eye burns through it. A brilliant amber gem floats in front of the forehead and bursts into long hard rays. One hand is lifted beside the face, two fingers parting a beam of light; the other hand hangs low, holding a large round lens, and the beam falling through the lens shows glowing bones in the darkness below. Clothing: a floor-length asymmetrical robe made of long pointed shards of cloth like broken glass, with a tall fan-shaped collar on one side, covered in a bold pattern of straight rays spreading from one point, the hem splintering into flying shards. BEHIND: a gigantic broken ring of floating mirror shards, each with one carved eye looking down at the hero, and in the dark inside the ring a vast faint shadow of the same figure. Plain solid black background. No coat with buttons, no belt with tools, no boots, no trousers, no text, no border.
+
+The other five followed in the same chat, starting with "Superb, exactly right" and repeating every rule.
+
+## Six relic cards
+
+Two finished cards were attached. Only the band's colour, the number of gems and the object changed each time.
+
+The two attached pictures are finished relic cards from one set. Create an image, tall 3:4 portrait: a new card for the same set. Copy the card itself exactly: the same chipped bone-white carved block frame, the same empty title box, the same picture window, the same empty text box, the same four gem sockets at the bottom, the same size and position, on plain black. Two things change. FIRST, the patterned band around the picture window is steel blue with a bone-white pattern of small open eyes, and exactly ONE of the four sockets at the bottom holds an amber gem, the other three are empty and black, as on the spoon card. SECOND, the object in the window: a big round hand lens with a rim and handle carved from pale bone, tilted, floating on black. A cold steel-blue and amber beam of light falls through the glass, and only inside that beam we can see what is hidden: the bones of a reaching hand, and a small secret door standing open. Carved woodcut lines, heavy black shadows, flat inks only: black, pale bone, steel blue, glowing amber. No brown, no brass, no grey metal, no text, no letters, no numbers.
+
+## The nine heroes after the gate
+
+The same person, closer, larger and fiercer, with one thing changed for good.
+
+| Hero | What changed for good |
+|---|---|
+| [Ravener](../../art/source/full/ravener-grown.png) | The mask has split into two rows of carved teeth. |
+| [Bearer](../../art/source/full/bearer-grown.png) | One mask has become three, and the hair turns into threads of light. |
+| [Lacuna](../../art/source/full/lacuna-grown.png) | The robe flies away in pages, and the mask has no eye hole left. |
+| [Prism](../../art/source/full/prism-grown.png) | The glass has shattered. These eyes can never close again. |
+| [Warden](../../art/source/full/warden-grown.png) | A keyhole in the mask, doors for armour, and the great door open a hand. |
+| [Gambit](../../art/source/full/gambit-grown.png) | Standing on one short piece of burning rope, with two dozen dice in the air. |
+| [Lull](../../art/source/full/lull-grown.png) | The robe has turned to stone, and everything nearby hangs still. |
+| [Heir](../../art/source/full/heir-grown.png) | The mask is a whole lit tower now, and the city's wall has grown over them as armour. |
+| [Surety](../../art/source/full/surety-grown.png) | The mask covers the whole upper face, the cloak is as wide as wings, and the top two hands finally meet. |
+
+This is the wording that worked best, for the Warden. For the others, only the part after "What has changed for good" is different.
+
+This is a finished portrait of a hero from a set I am drawing. Create an image, tall 3:4 portrait: the same hero later in their story, grown stronger, and a little less human for it. Same person with the long pale braid, same clothes, same ring of doors behind them, the same four flat inks and woodcut carving, the same low camera angle, but the figure stands closer and larger, the amber cracks have spread and the light is much fiercer. What has changed for good: the half mask over the mouth has a small keyhole in it now, with amber light shining out. The amber cracks on the arms, neck and face run in a crossed pattern like planks and bands. A shoulder guard and arm guards made of small carved doors with hinges and bolts cover both shoulders and forearms. The great door they lean on has opened a hand's width by itself, and blazing amber light pours out of the gap, with the gem burning in its lock. Every door in the ring behind is shut tight, with a line of amber light around its edge. Only four flat inks: black, deep sea-green, pale bone and glowing amber. Skin carved in sea-green and bone, never a natural skin colour. Belts and doors are drawn in the same sea-green and black. Plain solid black background, full figure. No brown, no text, no border.
+
+## The guild hall
+
+[Wide](../../art/source/full/hall.png) and [tall](../../art/source/full/hall-tall.png). The game stands each hero in their own alcove on wide screens, and lights the lantern above whoever goes out tonight.
+
+This painting sets the style: a hand-carved woodcut with heavy black shadows, pale stone, dark sea-green shade and small warm amber lights. Create a new image in exactly the same style, wide 16:9: the inside of a guild hall at night, a long low room in an old stone house, warm and worn. On the far left, a big stone hearth with a small amber fire, the main light in the room. Along the back wall, nine tall narrow stone alcoves in a row, each meant for one hero to stand in, all of them empty and dark, each with a small unlit lantern above it. Heavy ceiling beams. On the right, coats, cloaks and lanterns hanging on pegs, and a wooden door with a bar across it. In front, a long table seen from its end, with empty chairs that are all different, and one mug left on it. Nobody is in the room. The lower half and the middle are very dark and simple, almost black, so that words can be placed over them. The feeling: a home that waits for people who may not come back. No text, no border, no people.
+
+The tall one followed in the same chat: the same room, with the room in the top half and only dark floor below.
+
+## Ring 1's people and shortcuts
+
+[One sheet, six scenes](../../art/source/full/finds.png). `tools/prepare-art.py` cuts them apart. The opening painting of a lit house was attached as the style. The first try put water at the dock and the canal steps, and there is no water in this world. This follow-up fixed it without changing anything else.
+
+Superb, exactly right. Edit this image and keep all six scenes exactly as they are, with only two changes, because there is no water anywhere in this town. Top right: take away all the water and the boats. The stone dock simply ends at an edge, and behind it there is only plain solid black, empty night. Bottom left: take away the water in front of the gate, and draw dry old paving stones with a little grass there instead. Everything else stays the same.
+
+## Notes
+
+- **Works:** a fresh chat for each hero, with that hero's own portrait attached. Long chats start to stall.
+- **Works:** when a long prompt fails, asking again in the same chat with a short one. The Surety failed about ten times. Then this worked at once: "Please try again: create an image of this carved figure in the same woodcut style, tall 3:4, closer and larger, with brighter amber light, a wider paper cloak spread like wings, and the bone mask over the whole upper face."
+- **Works:** waiting ten seconds after attaching a picture before sending. Sending at once makes Gemini hang.
+- **Works:** naming the four inks and saying "never a natural skin colour".
+- **Lesson:** say what a person has become, never that they are "breaking apart".
+- **Lesson:** check belts and straps. They turn brown even when the prompt forbids it.
