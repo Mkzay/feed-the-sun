@@ -15,9 +15,9 @@
 
 ## C. Monsters and better campaigns
 
-*gRPC does this part, at the same time as B.*
+*Antigravity does this part, at the same time as B.*
 
-- [ ] Write gRPC's instructions, in one file
+- [ ] Write Antigravity's instructions, in one file
 - [ ] Design the monsters and bosses for Rings 1 to 6
 - [ ] Study other board games, and suggest how to make each ring's campaign better
 - [ ] Go through the ideas together, and choose which ones to build
@@ -163,7 +163,7 @@
 *Decided 27 December 2026.*
 
 1. **The name** comes first.
-2. **Graphics and monsters** happen at the same time: Claude on graphics, gRPC on monsters and research.
+2. **Graphics and monsters** happen at the same time: Claude on graphics, Antigravity on monsters and research.
 3. **The storyline.**
 4. **Rings 2 and 3,** then everything under Later.
 
