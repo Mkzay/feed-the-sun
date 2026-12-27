@@ -1,10 +1,23 @@
 import { FRAG, VERT } from './shader.ts';
 import { settings } from '../platform/settings.ts';
+import type { GodId } from '../engine/types.ts';
 
 /** How a place looks and feels. x, y and sizes are fractions of the picture. */
-export interface Look { art: string; dark: number; warm: number; silt: number; embers: number; sea: number; bright?: number; sun?: number; /** Wide maps only: how far the sea has crept over the land, from 0 to 1.2. */ tide?: number; /** The rings from above only: how far the light reaches from the middle. 0.293 is Ring 4. */ light?: number }
+export interface Look { art: string; dark: number; warm: number; silt: number; embers: number; sea: number; bright?: number; sun?: number; /** Wide maps only: how far the sea has crept over the land, from 0 to 1.2. */ tide?: number; /** The rings from above only: how far the light reaches from the middle. 0.293 is Ring 4. */ light?: number; /** Shown as a carved board, if this device can. */ carved?: boolean; /** Carved Ring 1: the outer gate stands open. */ open?: boolean; /** Carved Market: the gods who are in tonight. */ gods?: GodId[] }
 export interface Lamp { x: number; y: number; r: number; s: number }
-export interface Cam { x: number; y: number; zoom: number }
+/** `at` is a spot on a carved board, in metres. It counts instead of x and y. */
+export interface Cam { x: number; y: number; zoom: number; at?: XZ }
+type XZ = [number, number];
+/** One carved board. Points of the flat map go in, and metres on the board come out. */
+export interface World {
+  at(x: number, y: number): XZ; look(l: Look, now: boolean): void; trace(p: [number, number][], far: boolean): void; lamps(l: Lamp[]): void; enter(motion: boolean): void;
+  /** The view of the whole board, and the closest one allowed. */ home(): Cam; readonly max: number;
+  /** The zoom that shows this many metres across the screen: held upright, or wide. */ across(upright: number, wide: number): number;
+  /** Keeps the view over the board. */ keep(p: XZ, zoom: number): XZ;
+  size(w: number, h: number, under: number, left: number): void; update(dt: number, c: { x: number; y: number; zoom: number }): void;
+  onScreen(p: XZ): { x: number; y: number }; floorAt(x: number, y: number): XZ | null; hit(x: number, y: number): string | null; perMetre(): number;
+}
+export interface Deep { ring: World; market: World; readonly picture: WebGLTexture; size(w: number, h: number): void; level(n: number): void; warm(): Promise<void> }
 const ASPECT = 16 / 9;
 /**
  * Maps are named `map-…`. `pixels`: how wide the picture is; a wider one can be seen from closer. `frame`: the part that must fit on every screen (left, top, right, bottom).
@@ -39,7 +52,21 @@ export class Stage {
   /** Extra room below the picture, so the map sits above the controls. */
   pad = 0;
   /** On wide maps: the share of the screen covered by controls at the top and bottom, so nothing hides behind them. */
-  cover = { top: 0, bottom: 0 };
+  cover: { top: number; bottom: number; right?: number } = { top: 0, bottom: 0 };
+  /** The carved boards, once they are loaded. */
+  private deep: Deep | null = null; private loading: Promise<boolean> | null = null; private sheet: WebGLVertexArrayObject | null = null; private program: WebGLProgram | null = null; private level = -1; /** From the moment the boards start to load, they may change the surface's settings. */ private lent = false;
+  /** Loads the carved boards. False if this device can't show them, and then the flat maps stay. */
+  carve() {
+    return this.loading ??= (async () => { const gl = this.gl; if (!gl || localStorage.getItem('godmarket.flat')) return false; this.lent = true; try { const { makeDeep } = await import('./carved/deep.ts'), d = await makeDeep(gl, this.canvas); d.size(this.canvas.width, this.canvas.height); d.level(this.detail()); for (const w of [d.ring, d.market]) { w.size(this.size.w, this.size.h, 0, 0); w.update(.001, { ...this.metres(w.home(), w) }); } await d.warm(); this.deep = d; this.resize(); return true; } catch (e) { console.error('The carved boards did not load', e); return false; } })();
+  }
+  private detail() { const phone = matchMedia('(pointer: coarse)').matches, most = settings.detail === 'low' ? 0 : phone || settings.detail !== 'high' ? 2 : 3; return Math.max(0, most - (this.quality < .5 ? 2 : this.quality < .7 ? 1 : 0)); }
+  /** The carved board for a ring, or null where the map is still flat. 0 is the Market. */
+  worldOf(ring: number): World | null { return this.deep && ring < 2 ? ring ? this.deep.ring : this.deep.market : null; }
+  /** The carved board on screen now. */
+  get world(): World | null { return this.look.carved && this.deep && isWide(this.look.art) ? this.look.art === 'map-1' ? this.deep.ring : this.deep.market : null; }
+  /** On a carved board the camera moves over the ground, in metres. */
+  private metres(c: Cam, w: World) { const [x, y] = c.at ?? w.at(c.x, c.y); return { x, y, zoom: c.zoom }; }
+  private place(c: Cam): Cam { const w = this.world; return w ? this.metres(c, w) : c; }
 
   constructor(parent: HTMLElement) {
     this.canvas.className = 'stage'; this.canvas.setAttribute('aria-hidden', 'true'); parent.prepend(this.canvas);
@@ -49,14 +76,15 @@ export class Stage {
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') this.leanTo((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2); });
     this.canvas.addEventListener('webglcontextlost', e => e.preventDefault());
     this.canvas.addEventListener('webglcontextrestored', () => { this.textures.clear(); if (this.gl) this.setup(this.gl); });
+    if (import.meta.env.DEV) (globalThis as Record<string, unknown>).stage = this; /* for the test robots */
     requestAnimationFrame(t => this.frame(t));
   }
   private setup(gl: WebGL2RenderingContext) {
     const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
-    const p = gl.createProgram()!; gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); gl.useProgram(p);
+    const p = gl.createProgram()!; gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); gl.useProgram(p); this.program = p; this.sheet = gl.createVertexArray(); gl.bindVertexArray(this.sheet);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const k of ['art', 'res', 'view', 'lean', 't', 'dark', 'warm', 'ink', 'sea', 'silt', 'embers', 'flash', 'bright', 'lamp', 'foe', 'fr', 'fs', 'sun', 'shore', 'wide', 'pool', 'sky', 'glow']) this.u[k] = gl.getUniformLocation(p, k);
+    for (const k of ['art', 'res', 'view', 'lean', 't', 'dark', 'warm', 'ink', 'sea', 'silt', 'embers', 'flash', 'bright', 'lamp', 'foe', 'fr', 'fs', 'sun', 'shore', 'wide', 'pool', 'sky', 'glow', 'carved']) this.u[k] = gl.getUniformLocation(p, k);
   }
   addImage(name: string, img: HTMLImageElement) { this.images.set(name, img); }
   /** Forgets pictures that are not needed any more, to free memory. */
@@ -67,14 +95,14 @@ export class Stage {
   private get art() { return this.look.art === 'title' && this.upright && this.images.has('title-tall') ? 'title-tall' : this.look.art; }
   private texture(name: string) {
     const gl = this.gl!, had = this.textures.get(name); if (had) return had; const img = this.images.get(name); if (!img) return null;
-    const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+    const t = gl.createTexture()!; if (this.lent) { gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); } gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.textures.set(name, t); return t;
   }
-  private texture2(name: string) { const gl = this.gl!; const t = this.texture(name); gl.bindTexture(gl.TEXTURE_2D, this.texture(this.art)); return t; }
+  private texture2(name: string) { const gl = this.gl!; const t = this.texture(name); gl.bindTexture(gl.TEXTURE_2D, this.world ? this.deep!.picture : this.texture(this.art)); return t; }
   private resize() {
     const scale = Math.min(devicePixelRatio || 1, settings.detail === 'high' ? 2 : 1) * (settings.detail === 'low' ? .6 : 1) * this.quality;
-    this.size = { w: innerWidth, h: innerHeight }; this.canvas.width = Math.min(2560, Math.round(innerWidth * scale)); this.canvas.height = Math.round(this.canvas.width * innerHeight / Math.max(1, innerWidth));
+    this.size = { w: innerWidth, h: innerHeight }; this.canvas.width = Math.min(2560, Math.round(innerWidth * scale)); this.canvas.height = Math.round(this.canvas.width * innerHeight / Math.max(1, innerWidth)); this.deep?.size(this.canvas.width, Math.max(1, this.canvas.height)); const n = this.detail(); if (this.deep && n !== this.level) this.deep.level(this.level = n);
   }
   refresh() { this.quality = 1; this.resize(); }
   get draws() { return !!this.gl; }
@@ -92,39 +120,46 @@ export class Stage {
   /** The part of the picture on screen. The picture always covers the screen; tall phones see a slice and pan. */
   private viewOf(c: Cam) { const s = this.size.w / this.size.h, base = s > ASPECT ? { w: 1, h: ASPECT / s } : { w: s / ASPECT, h: 1 }; return { w: base.w / c.zoom, h: base.h / c.zoom }; }
   /** How far down to look so that a place sits in the middle of the part the controls leave free. */
-  lift(zoom: number) { return this.viewOf({ x: 0, y: 0, zoom }).h * (this.cover.bottom - this.cover.top) / 2; }
+  lift(zoom: number) { return this.world ? 0 : this.viewOf({ x: 0, y: 0, zoom }).h * (this.cover.bottom - this.cover.top) / 2; }
   get wide() { return isWide(this.look.art); }
   private get chart() { return CHART[this.look.art] ?? PLAIN; }
   private get pixels() { return this.chart.pixels; }
   /** Zoom that shows the whole map in the space the controls leave free. */
-  get whole() { return this.fit(this.look.art).zoom; }
+  get whole() { return this.world ? 1 : this.fit(this.look.art).zoom; }
   /** The camera that shows a whole map, whatever shape the screen is. */
   fit(art: string): Cam { const f = (CHART[art] ?? PLAIN).frame, z = (n: number) => ({ x: f ? (f[0] + f[2]) / 2 : .5, y: f ? (f[1] + f[3]) / 2 : .5, zoom: n }); if (!f && !this.narrow) return z(1); const b = this.viewOf({ x: 0, y: 0, zoom: 1 }); return z(Math.min(b.w / (f ? f[2] - f[0] : 1), b.h * (1 - this.cover.top - this.cover.bottom) / (f ? f[3] - f[1] : 1))); }
-  get zoom() { return this.cam.zoom; } get aimed() { return this.goal; }
+  get zoom() { return this.cam.zoom; } get aimed(): Cam { return this.world ? { x: .5, y: .5, zoom: this.goal.zoom, at: [this.goal.x, this.goal.y] } : this.goal; }
   /** The closest and farthest a wide map may be seen from. Phones held upright never shrink it to a ribbon. */
   private reach() { return { near: this.pixels / 1180 * Math.max(1, this.narrow ? this.viewOf({ x: 0, y: 0, zoom: 1 }).w * 1.6 : this.whole), far: !this.chart.frame && this.narrow ? this.viewOf({ x: 0, y: 0, zoom: 1 }).w / .6 : this.whole }; }
   private clampWide(c: Cam): Cam {
+    const d = this.world; if (d) { const zoom = Math.min(d.max, Math.max(1, c.zoom)), [x, y] = d.keep([c.x, c.y], zoom); return { x, y, zoom }; }
     const r = this.reach(), zoom = Math.min(r.near, Math.max(r.far, c.zoom)), v = this.viewOf({ ...c, zoom }), { top, bottom } = this.cover, [l, t, r1, b] = this.chart.frame ?? [0, 0, 1, 1], lo = t + v.h * (.5 - top), hi = b - v.h * (.5 - bottom), side = v.w / 2;
     return { zoom, x: side * 2 >= r1 - l ? (l + r1) / 2 : Math.min(r1 - side, Math.max(l + side, c.x)), y: lo >= hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, c.y)) };
   }
   /** Moves the map with the finger or mouse, exactly as far as it moved. */
-  drag(dx: number, dy: number) { const v = this.viewOf(this.cam); this.tween = null; this.cam = this.clampWide({ ...this.cam, x: this.cam.x - dx / this.size.w * v.w, y: this.cam.y - dy / this.size.h * v.h }); this.goal = { ...this.cam }; }
+  drag(dx: number, dy: number) { const d = this.world; if (d) { const [mx, my] = this.middle(), a = d.floorAt(mx, my), b = d.floorAt(mx + dx, my + dy); if (!a || !b) return; this.tween = null; this.cam = this.clampWide({ ...this.cam, x: this.cam.x + a[0] - b[0], y: this.cam.y + a[1] - b[1] }); this.goal = { ...this.cam }; return; } const v = this.viewOf(this.cam); this.tween = null; this.cam = this.clampWide({ ...this.cam, x: this.cam.x - dx / this.size.w * v.w, y: this.cam.y - dy / this.size.h * v.h }); this.goal = { ...this.cam }; }
   /** Lets go of a drag: the map glides on a little. */
-  glide(vx: number, vy: number) { if (!settings.motion) return; const v = this.viewOf(this.cam); this.goal = this.clampWide({ ...this.goal, x: this.goal.x - vx * .22 / this.size.w * v.w, y: this.goal.y - vy * .22 / this.size.h * v.h }); }
+  glide(vx: number, vy: number) { if (!settings.motion) return; const d = this.world; if (d) { const m = .22 / d.perMetre(); this.goal = this.clampWide({ ...this.goal, x: this.goal.x - vx * m, y: this.goal.y - vy * m }); return; } const v = this.viewOf(this.cam); this.goal = this.clampWide({ ...this.goal, x: this.goal.x - vx * .22 / this.size.w * v.w, y: this.goal.y - vy * .22 / this.size.h * v.h }); }
   /** Zooms towards a point on the screen, so what is under the mouse stays under it. */
   zoomAt(by: number, sx: number, sy: number, now = false) {
+    const d = this.world; if (d) { const c = now ? this.cam : this.goal, zoom = Math.min(d.max, Math.max(1, c.zoom * by)), f = d.floorAt(sx, sy), k = 1 - c.zoom / zoom; this.tween = null; this.goal = this.clampWide({ zoom, x: c.x + (f ? (f[0] - c.x) * k : 0), y: c.y + (f ? (f[1] - c.y) * k : 0) }); if (now) this.cam = { ...this.goal }; return; }
     const from = now ? this.cam : this.goal, r = this.reach(), zoom = Math.min(r.near, Math.max(r.far, from.zoom * by)), a = this.viewOf(from), b = this.viewOf({ ...from, zoom }), px = sx / this.size.w - .5, py = sy / this.size.h - .5;
     this.tween = null; this.goal = this.clampWide({ zoom, x: from.x + px * (a.w - b.w), y: from.y + py * (a.h - b.h) }); if (now) this.cam = { ...this.goal };
   }
   /** Where on the picture a point of the screen is. */
   unproject(sx: number, sy: number) { const v = this.viewOf(this.cam); return { x: this.cam.x + (sx / this.size.w - .5) * v.w, y: this.cam.y + (sy / this.size.h - .5) * v.h }; }
   /** How many screen pixels one pixel of a wide map's own picture covers. */
-  get scale() { return this.size.w / this.viewOf(this.cam).w / this.pixels; }
+  get scale() { const d = this.world; return d ? .42 * Math.max(.6, Math.min(1.7, d.perMetre() / 11)) : this.size.w / this.viewOf(this.cam).w / this.pixels; }
   /** How much of a picture's width fits on this screen, seen from the usual distance. */
   get span() { return this.viewOf({ x: 0, y: 0, zoom: 1 }).w; }
   private clampCam(c: Cam): Cam { if (this.wide) return this.clampWide(c); if (this.art === 'title-tall') { const zoom = Math.max(1, this.span / .34) * Math.max(1, c.zoom); return { x: .5, y: Math.max(.2, Math.min(c.y, .17 + .5 / zoom)), zoom }; } /* black above and below, so it can move freely, but the wave is never cut off */ const v = this.viewOf(c); const f = (x: number, half: number, extra = 0) => Math.min(Math.max(.5, 1 - half) + extra, Math.max(Math.min(.5, half), x)); return { zoom: c.zoom, x: f(c.x, v.w / 2), y: f(c.y, v.h / 2, this.pad) }; }
   /** Where a point of the picture is on screen, in CSS pixels. */
+  /** The middle of the part of the screen the controls leave free. */
+  private middle(): XZ { return [this.size.w * (1 - (this.cover.right ?? 0)) / 2, this.size.h * (1 + this.cover.top - this.cover.bottom) / 2]; }
+  /** The place or temple under a point of the screen, on a carved board. */
+  hit(x: number, y: number) { return this.world?.hit(x, y) ?? null; }
   project(x: number, y: number) {
+    const d = this.world; if (d) return { ...d.onScreen(d.at(x, y)), scale: 1 };
     const v = this.viewOf(this.cam); const l = settings.motion && !this.wide ? this.lean : { x: 0, y: 0 }; const f = (y - .45) * .045;
     return { x: ((x - l.x * f - this.cam.x) / v.w + .5) * this.size.w, y: ((y - l.y * f - this.cam.y) / v.h + .5) * this.size.h, scale: 1 / v.w * this.size.w / 1600 };
   }
@@ -135,14 +170,14 @@ export class Stage {
   /** A hard cut to another picture from the same viewpoint. */
   swap(art: string) { this.look = { ...this.look, art }; }
   look_(l: Partial<Look>) { Object.assign(this.look, l); }
-  aim(c: Partial<Cam>) { this.goal = this.clampCam({ ...this.goal, ...c }); }
-  jump(c: Cam) { this.tween = null; this.cam = this.clampCam(c); this.goal = { ...this.cam }; }
+  aim(c: Partial<Cam>) { const at = c.at || (c.x !== undefined && c.y !== undefined) ? this.place(c as Cam) : c; this.goal = this.clampCam({ ...this.goal, ...at, zoom: c.zoom ?? this.goal.zoom }); }
+  jump(c: Cam) { this.tween = null; this.cam = this.clampCam(this.place(c)); this.goal = { ...this.cam }; }
   setLamps(l: Lamp[], snap = false) { this.lampGoal = [0, 1, 2, 3].map(i => l[i] ?? { ...this.lampGoal[i], s: 0 }); if (snap) this.lamps = this.lampGoal.map(x => ({ ...x })); }
   shakeBy(n: number) { if (settings.motion) this.shake = Math.max(this.shake, n); }
   flash() { this.now.flash = 1; }
   /** Cancels a flight, so the player is never fighting the camera. */
   settle() { this.tween?.done(); this.tween = null; }
-  fly(to: Cam, ms: number) { return new Promise<void>(done => { if (!settings.motion) ms = 1; this.tween = { from: { ...this.cam }, to: this.clampCam(to), start: performance.now(), ms, done }; this.goal = { ...this.tween.to }; }); }
+  fly(to: Cam, ms: number) { return new Promise<void>(done => { if (!settings.motion) ms = 1; this.tween = { from: { ...this.cam }, to: this.clampCam(this.place(to)), start: performance.now(), ms, done }; this.goal = { ...this.tween.to }; }); }
   private rush = false; private cutShort: (() => void) | null = null;
   private wipe(goal: number, ms: number) { if (goal) ms *= .84; /* the last part is already solid black */ if (this.rush) ms = Math.min(ms, 200); this.inkGoal = goal; this.inkSpeed = (goal ? .84 : 1) * 1000 / ms; return new Promise<void>(r => { const id = setTimeout(() => { this.cutShort = null; r(); }, ms); this.cutShort = () => { clearTimeout(id); this.cutShort = null; this.now.ink = goal; r(); }; }); }
   /** The player pressed on: finish the journey now. */
@@ -155,7 +190,7 @@ export class Stage {
       if (how !== 'cut' && opts.from) void this.fly(opts.from, 900 * slow);
       await this.wipe(1, (how === 'cut' ? 480 : 850) * slow);
     }
-    this.now.ink = .84; this.sunNow = l.sun ?? 1; this.look = { ...l }; Object.assign(this.now, { dark: l.dark, warm: l.warm, silt: l.silt, embers: l.embers, sea: l.sea, bright: l.bright ?? 1, tide: l.tide ?? 0, light: l.light ?? 0 });
+    this.now.ink = .84; this.sunNow = l.sun ?? 1; this.look = { ...l }; Object.assign(this.now, { dark: l.dark, warm: l.warm, silt: l.silt, embers: l.embers, sea: l.sea, bright: l.bright ?? 1, tide: l.tide ?? 0, light: l.light ?? 0 }); const d = this.world; if (d) { d.look(this.look, true); d.enter(settings.motion); }
     opts.mid?.();
     if (opts.lamps) this.setLamps(opts.lamps, true);
     const cam = opts.cam ?? { x: .5, y: .5, zoom: 1.03 };
@@ -167,6 +202,8 @@ export class Stage {
     if (document.hidden || dt >= .05) return; this.frames++; if (dt > .023) this.slow++;
     if (this.frames < 120) return; if (this.slow > 70 && this.quality > .4) { this.quality *= .75; this.resize(); } this.frames = this.slow = 0;
   }
+  /** The surface is lent to the carved boards, so everything they may have changed is put back before the picture is drawn. */
+  private takeBack(gl: WebGL2RenderingContext) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.program); gl.bindVertexArray(this.sheet); for (const x of [gl.DEPTH_TEST, gl.CULL_FACE, gl.BLEND, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.POLYGON_OFFSET_FILL]) gl.disable(x); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.activeTexture(gl.TEXTURE0); }
   private frame(ms: number) {
     requestAnimationFrame(t => this.frame(t));
     if (performance.now() < this.held) return; const dt = Math.min(.05, (ms - this.last) / 1000 || 0); this.last = ms; this.keepUp(dt); const k = (r: number) => 1 - Math.exp(-dt * r);
@@ -179,13 +216,14 @@ export class Stage {
     this.lamps.forEach((l, i) => { const g = this.lampGoal[i]; l.x = mix(l.x, g.x, k(3.2)); l.y = mix(l.y, g.y, k(3.2)); l.r = mix(l.r, g.r, k(3)); l.s = mix(l.s, g.s, k(3)); });
     this.sunNow = mix(this.sunNow, this.look.sun ?? 1, k(2.4)); this.flareNow = Math.max(0, this.flareNow - dt * 1.15);
     const who = this.figure; if (who) { who.here = who.goal ? Math.min(1, who.here + dt * 1.25) : Math.max(0, who.here - dt * 3.4); who.blow = Math.sign(who.blow) * Math.max(0, Math.abs(who.blow) - dt * 1.9); who.lunge = Math.max(0, who.lunge - dt * 2.6); if (who.falling) who.apart = Math.min(1, who.apart + dt * .95); if (!who.goal && !who.here) this.figure = null; }
+    const board = this.world; if (board) { board.size(this.size.w, this.size.h, this.cover.bottom - this.cover.top, -(this.cover.right ?? 0)); board.look(this.look, false); board.lamps(this.lamps); board.update(dt, this.cam); }
     this.onFrame?.();
-    const gl = this.gl; if (!gl || !this.look.art) return; const t = this.texture(this.art); if (!t) return;
+    const gl = this.gl; if (!gl || !this.look.art) return; if (this.lent) this.takeBack(gl); const t = board ? this.deep!.picture : this.texture(this.art); if (!t) return;
     const v = this.viewOf(this.cam), sh = this.shake * this.shake * .012, time = settings.motion ? ms / 1000 : ms / 5000, lean = settings.motion && !this.wide ? this.lean : { x: 0, y: 0 };
     gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.uniform2f(this.u.res, this.canvas.width, this.canvas.height); gl.uniform4f(this.u.view, this.cam.x + Math.sin(ms * .071) * sh, this.cam.y + Math.cos(ms * .093) * sh, v.w, v.h); gl.uniform2f(this.u.lean, lean.x, lean.y); gl.uniform1f(this.u.t, time % 4000);
+    gl.uniform2f(this.u.res, this.canvas.width, this.canvas.height); gl.uniform4f(this.u.view, this.cam.x + Math.sin(ms * .071) * sh, this.cam.y + Math.cos(ms * .093) * sh, v.w, v.h); gl.uniform2f(this.u.lean, lean.x, lean.y); gl.uniform1f(this.u.t, time % 4000); gl.uniform2f(this.u.carved, board ? 1 + Math.max(-.2, .46 - this.now.dark) * .3 : 0, sh);
     for (const p of ['dark', 'warm', 'ink', 'sea', 'silt', 'embers', 'flash', 'bright'] as const) gl.uniform1f(this.u[p], this.now[p]);
-    const shore = this.wide ? this.texture(this.look.art + '-sea') : null; if (shore) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, shore); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); } gl.uniform1i(this.u.shore, shore ? 2 : 0); gl.uniform2f(this.u.wide, shore ? this.pixels / 1681 : 0, this.now.tide); gl.uniform4f(this.u.pool, ...(this.chart.pool ?? [.01, .01, .14, .076])); gl.uniform1f(this.u.sky, this.chart.sky ? 1 : 0);
+    const shore = this.wide && !board ? this.texture(this.look.art + '-sea') : null; if (shore) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, shore); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); } gl.uniform1i(this.u.shore, shore ? 2 : 0); gl.uniform2f(this.u.wide, shore ? this.pixels / 1681 : 0, this.now.tide); gl.uniform4f(this.u.pool, ...(this.chart.pool ?? [.01, .01, .14, .076])); gl.uniform1f(this.u.sky, this.chart.sky ? 1 : 0);
     const at = SUNS[this.look.art]; gl.uniform4f(this.u.sun, at?.[0] ?? .5, at?.[1] ?? .5, this.look.art === 'city' ? this.sunNow : 9, at ? this.flareNow : 0); gl.uniform3f(this.u.glow, ...RINGS_AT, this.look.art === RINGS ? Math.max(.01, this.now.light) : 0);
     const f = this.figure, skin = f && this.texture2(f.name); if (f && skin) { const b = f.box(), W = this.size.w, H = this.size.h; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, skin); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(this.u.foe, 1); gl.uniform4f(this.u.fr, b.x / W, b.y / H, b.w / W, b.h / H); gl.uniform4f(this.u.fs, Math.max(.001, f.here * f.here * (3 - 2 * f.here)), f.blow, f.apart, f.lunge * f.lunge); } else { gl.uniform1i(this.u.foe, 0); gl.uniform4f(this.u.fs, 0, 0, 0, 0); }
     gl.uniform4fv(this.u.lamp, new Float32Array(this.lamps.flatMap(l => [l.x, l.y, l.r, l.s]))); gl.drawArrays(gl.TRIANGLES, 0, 3);

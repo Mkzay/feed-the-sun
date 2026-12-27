@@ -1,10 +1,10 @@
 /** The corner of Ring 1: wall, gate, streets, lamps, the city behind, and the camera that looks at it all. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { card, ink, layStone, limb, noiseCode, shared, type Atlas, type Card } from './paper.ts';
-import { Ravener } from './ravener.ts';
-import ravenerAtlas from './art/ravener.json'; import guestAtlas from './art/guest.json';
-const urls = import.meta.glob('./art/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+import { card, ink, layStone, limb, noiseCode, shared, type Atlas, type Card } from '../../src/stage/carved/paper.ts';
+import { Ravener } from '../../src/stage/carved/ravener.ts';
+import ravenerAtlas from '../../src/stage/carved/art/ravener.json'; import guestAtlas from '../../src/stage/carved/art/guest.json';
+const urls = import.meta.glob('../../src/stage/carved/art/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const GATE = -8, clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t: number) => t * t * (3 - 2 * t), back = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2;
 /** How much the picture asks of the device. Level 3 is the best. The page picks one by itself and changes it if the picture is not smooth. */
 export const LEVELS = [{ dots: 1, heroShadow: 0, sunShadow: 0, mist: 1, bump: false }, { dots: 1.25, heroShadow: 0, sunShadow: 1024, mist: 2, bump: false }, { dots: 1.6, heroShadow: 256, sunShadow: 1024, mist: 3, bump: true }, { dots: 2, heroShadow: 512, sunShadow: 2048, mist: 3, bump: true }];
@@ -13,7 +13,7 @@ export interface Shot { look: [number, number, number]; pitch: number; yaw: numb
 export async function makeWorld(canvas: HTMLCanvasElement) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); gl.outputColorSpace = THREE.SRGBColorSpace; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NoToneMapping;
   const loader = new THREE.TextureLoader(), T: Record<string, THREE.Texture> = {};
-  await Promise.all(Object.entries(urls).map(async ([k, u]) => { const t = await loader.loadAsync(u); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; T[k.slice(6, -5)] = t; }));
+  await Promise.all(Object.entries(urls).map(async ([k, u]) => { const t = await loader.loadAsync(u); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; T[k.split('/').pop()!.slice(0, -5)] = t; }));
   for (const n of ['ground', 'wall']) { T[n].wrapS = T[n].wrapT = THREE.RepeatWrapping; T[n].anisotropy = 8; }
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, .3, 90); scene.background = new THREE.Color(0x050a09); scene.fog = new THREE.Fog(0x08110f, 17, 46);
 

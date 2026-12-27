@@ -11,7 +11,7 @@ import { BLOCK } from '../../content/roads.ts';
 import { EARLY, LESSONS, TAUGHT, type LessonId } from '../../content/lessons.ts';
 import { AIM, ASK, BREAK, COUNTS, WHISPER } from '../../content/secrets.ts';
 import { CREW, HINT, PLACE, POWER, RING, RING_NAME, SUNS, TASK, VOICE, type HintId } from '../../content/board-text.ts';
-import { GATE, MAPS, SQUARE, ground, signOn, type Point, type StallId, journey, lengthOf } from '../../content/world.ts';
+import { CARVED, GATE, MAPS, SQUARE, ground, signOn, type Point, type StallId, journey, lengthOf } from '../../content/world.ts';
 import { hold, music, sound } from '../../audio/audio.ts';
 import { device, glyph, leanFromStick, onDevice, refocus, rumble } from '../../platform/input.ts';
 import { beat, stroll, settings } from '../../platform/settings.ts';
@@ -115,7 +115,9 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   const NAMES: Partial<Record<StallId, string>> = { crew: 'The guild hall', sun: 'The sun', home: 'Home', out: 'To Ring 1' }, STALLS = Object.fromEntries((Object.keys(MARKET_SIGN) as StallId[]).map(g => [g, { label: NAMES[g] ?? GOD[g as GodId].shrine, icon: MARKET_SIGN[g] }])) as Record<StallId, { label: string; icon: string }>;
   const isGod = (g: StallId): g is GodId => g in GOD, stallKey = (g: StallId) => isGod(g) ? 'god-' + g : g, IDS = Object.keys(STALLS) as StallId[], /** Closed tonight. Something sold there can still be bought back. */ closed = (g: StallId) => isGod(g) && !openGods(G).includes(g), shutUp = (g: StallId) => closed(g) && !trades(g as GodId);
   /** The Market is painted for wide screens and again for phones held upright. */
-  const upright = () => innerWidth < innerHeight * .9, square = () => SQUARE[upright() ? 'tall' : 'wide'];
+  const upright = () => innerWidth < innerHeight * .9, square = () => deep ? CARVED : SQUARE[upright() ? 'tall' : 'wide'];
+  /** True while this game is shown on the carved boards. Rings 2 and 3 are still flat. */
+  let deep = false; const carved = (r: Ring = ring) => deep ? stage.worldOf(r) : null;
   const stall = Object.fromEntries(IDS.map(g => [g, h('button', { class: 'bd-pin stall' + (isGod(g) ? ' god' : ''), 'data-f': true, 'data-key': stallKey(g), 'aria-label': STALLS[g].label, style: isGod(g) ? `--c:${GOD[g].colour}` : '', onfocus: () => lookStall(g, true), onclick: (e: MouseEvent) => { if (!busy && !e.detail) enter(g); } }, h('i', { class: 'halo' }), svg(STALLS[g].icon, 'sign'), h('b', { class: 'label' }, STALLS[g].label))])) as unknown as Record<StallId, HTMLElement>;
   pins.append(...SPOTS.map(s => pin[s.id]), gate, ...IDS.map(g => stall[g]));
   const faceOf = (k: HeroId) => faceUrl(grownArt(HERO[k].art, G.heroes[k]?.rank ?? 0));
@@ -147,7 +149,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   }
   function place() {
     drawShut();
-    if (market()) { const { wait: [x, y], gap } = square(); G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, gap); stand.set(token[k], { on: 0, p: [x + dx, y + dy * (upright() ? .7 : 1.5)], dx: 0 }); }); lights(); return; }
+    if (market()) { const { wait: [x, y], gap } = square(); if (deep) { G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, 58); stand.set(token[k], { on: 0, p: [x, y], dx, dy }); }); lights(); return; } G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, gap); stand.set(token[k], { on: 0, p: [x + dx, y + dy * (upright() ? .7 : 1.5)], dx: 0 }); }); lights(); return; }
     const by: Record<string, HeroId[]> = {}; for (const k of G.crew) (by[where[k]] ??= []).push(k);
     for (const [id, list] of Object.entries(by)) list.forEach((k, i) => { const [dx, dy] = spread(i, list.length, 44); stand.set(token[k], { ...spotOf(id), dx: dx - (awake.includes(id) ? 30 : 0), dy }); });
     for (const [id, el] of foes) if (!awake.includes(id)) { foes.delete(id); el.classList.add('gone'); setTimeout(() => { el.remove(); stand.delete(el); }, 400); }
@@ -158,25 +160,34 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   function lamps(): Lamp[] { const r = ring === 1 ? .062 : .14; return [sel, ...G.crew.filter(k => k !== sel)].filter(k => stand.get(token[k])?.on === ring && !hero(G, k).lost && !hero(G, k).home).filter((k, i, all) => all.findIndex(q => where[q] === where[k]) === i || all.length < 5).slice(0, 4).map(k => { const p = stand.get(token[k])!.p; return { x: p[0], y: p[1] - .012, r: k === sel ? r * 1.25 : r, s: ring === 1 ? k === sel ? .5 : .25 : k === sel ? .95 : .65 }; }); }
   const lights = () => stage.setLamps(ring ? lamps() : []);
   /** The dark creeps over the outermost ring as it gets ready to come in, but never over a ring the sun is lighting. A lit ring is brighter, too. */
-  function lookOf(r: Ring): Look { const m = MAPS[r], safe = r <= lit(G), late = r && r === G.edge && !safe && !over_() ? Math.max(0, Math.min(1, (G.round - (law(G).darkAt - 7)) / 6)) : 0; return { art: r ? m.art : square().art, ...m.look, ...(r === 0 ? { sun: GLOW[G.sun] } : { dark: r === 1 ? safe ? .1 : .46 : safe ? m.look.dark * .45 : m.look.dark }), tide: late * .42 }; }
+  function lookOf(r: Ring): Look { const m = MAPS[r], safe = r <= lit(G), late = r && r === G.edge && !safe && !over_() ? Math.max(0, Math.min(1, (G.round - (law(G).darkAt - 7)) / 6)) : 0; return { art: r ? m.art : square().art, carved: !!carved(r), open: r > 0 && G.open > r, gods: r ? undefined : openGods(G), ...m.look, ...(r === 0 ? { sun: GLOW[G.sun] } : { dark: r === 1 ? safe ? .1 : .46 : safe ? m.look.dark * .45 : m.look.dark }), tide: late * .42 }; }
   const GLOW = { out: 0, guttering: .38, dimming: .7, bright: 1, blazing: 1 };
   let k0 = 0, tick = 0;
-  const frame = () => {
+  /** Where each sign is on a carved board. Signs that would sit on top of each other are pushed a little apart, so a thumb can tell them apart. */
+  const signs = new Map<string, { x: number; y: number }>(); /** The words in the top corners. A sign that slides under them fades, so both can be read. */ let words: DOMRect[] = [];
+  function apart(list: [string, HTMLElement, Point][], room: number) {
+    const q = list.map(([, , p]) => stage.project(p[0], p[1])); for (let n = 0; n < 4; n++) for (let i = 1; i < q.length; i++) for (let j = 0; j < i; j++) { const dx = q[i].x - q[j].x, dy = q[i].y - q[j].y, d = Math.hypot(dx, dy) || 1; if (d < room) { const s = (room - d) / 2 / d; q[i].x += dx * s; q[i].y += dy * s; q[j].x -= dx * s; q[j].y -= dy * s; } }
+    signs.clear(); list.forEach(([id, el], i) => { signs.set(id, q[i]); const { x, y } = q[i]; el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; el.classList.toggle('under', words.some(r => x > r.left - 26 && x < r.right + 26 && y > r.top - 22 && y < r.bottom + 22)); });
+  }
+  let em = 16; const frame = () => {
     if (gone) return; const m = MAPS[ring], k = Math.max(.78, Math.min(1.45, Math.sqrt(stage.scale / .42))), put = (el: HTMLElement, p: Point, dx = 0, dy = 0) => { const q = stage.project(p[0], p[1]); el.style.transform = `translate(${(q.x + dx * k).toFixed(1)}px,${(q.y + dy * k).toFixed(1)}px)`; }; if (Math.abs(k - k0) > .01) map.style.setProperty('--k', (k0 = k).toFixed(3));
-    for (const s of SPOTS) if (s.ring === ring && s.id !== MARKET) put(pin[s.id], m.spot[s.id].ground); if (ring) { if (m.inn) put(pin[MARKET], m.inn.sign); if (m.out) put(gate, m.out.sign); }
+    if (!(tick % 30)) { em = parseFloat(getComputedStyle(document.documentElement).fontSize); words = [...layer.el.querySelectorAll('.bd-round, .bd-tasks, .bd-need')].map(e => e.getBoundingClientRect()).filter(r => r.width); }
+    if (carved() && ring) apart([...SPOTS.filter(s => s.ring === ring && s.id !== MARKET).map((s): [string, HTMLElement, Point] => [s.id, pin[s.id], m.spot[s.id].ground]), [MARKET, pin[MARKET], m.inn!.sign], ['gate', gate, m.out!.sign]], 2.2 * k * em);
+    else for (const s of SPOTS) if (s.ring === ring && s.id !== MARKET) put(pin[s.id], m.spot[s.id].ground); if (ring && !carved()) { if (m.inn) put(pin[MARKET], m.inn.sign); if (m.out) put(gate, m.out.sign); }
     if (market()) { const at = square().stall; for (const g of IDS) put(stall[g], at[g].ground); }
     for (const [el, s] of stand) { el.hidden = s.on !== ring || (!ring && !market()); if (!el.hidden) put(el, s.p, s.dx, s.dy); }
-    const o = stage.project(0, 0), e = stage.project(1, 1); way.querySelector('g')!.setAttribute('transform', `matrix(${(e.x - o.x) / 1000} 0 0 ${(e.y - o.y) / 1000} ${o.x} ${o.y})`); if (!(++tick % 2)) life(ring);
+    if (carved()) { way.querySelector('g')!.removeAttribute('transform'); if (shortcuts.length) way.querySelector('path')!.setAttribute('d', shortcuts.map(pts => 'M' + pts.map(p => { const q = stage.project(p[0], p[1]); return `${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('L')).join('')); }
+    else { const o = stage.project(0, 0), e = stage.project(1, 1); way.querySelector('g')!.setAttribute('transform', `matrix(${(e.x - o.x) / 1000} 0 0 ${(e.y - o.y) / 1000} ${o.x} ${o.y})`); } if (!(++tick % 2)) life(ring);
   };
 
   /* the camera */
   let moving = false; const W = () => innerWidth, tall = () => stage.narrow;
-  const close = (r: Ring = ring) => tall() ? r === 1 ? 1.25 : 1.05 : r === 1 ? 1.14 : 1.02;
+  const close = (r: Ring = ring) => carved(r) ? carved(r)!.across(62, 104) : tall() ? r === 1 ? 1.25 : 1.05 : r === 1 ? 1.14 : 1.02;
   /** On a phone the tray covers the bottom, so the hero is kept in the middle of what is left. */
   const low = (zoom: number) => isPhone() ? stage.lift(zoom) : 0;
-  const camOf = (r: Ring): Cam => { const k = r && r === ringFor(sel) && up(G, sel) ? ground(hero(G, sel).at, r) : null; return r === 0 ? stage.fit(square().art) : k ? { x: k[0], y: k[1] + low(close(r)), zoom: close(r) } : { x: .5, y: .5, zoom: tall() ? close(r) : 1 }; };
+  const camOf = (r: Ring): Cam => { const k = r && r === ringFor(sel) && up(G, sel) ? ground(hero(G, sel).at, r) : null; if (carved(r) && !k) return carved(r)!.home(); return r === 0 ? stage.fit(square().art) : k ? { x: k[0], y: k[1] + low(close(r)), zoom: close(r) } : { x: .5, y: .5, zoom: tall() ? close(r) : 1 }; };
   /** Tells the camera which parts of the screen the controls cover, so no place can hide behind them for good. */
-  function room() { layer.el.style.setProperty('--tray', dock.offsetHeight + 'px'); const H = innerHeight, dive = market() || G.phase === 'dive' || G.phase === 'fight' || G.phase === 'pain' || G.phase === 'page', d = dock.getBoundingClientRect(); stage.cover = dive && d.height ? { top: tall() ? Math.min(.3, left.getBoundingClientRect().bottom / H) : .03, bottom: Math.min(isPhone() ? .66 : .5, (H - d.top) / H) } : { top: 0, bottom: 0 }; }
+  function room() { layer.el.style.setProperty('--tray', dock.offsetHeight + 'px'); const H = innerHeight, dive = market() || G.phase === 'dive' || G.phase === 'fight' || G.phase === 'pain' || G.phase === 'page', d = dock.getBoundingClientRect(); stage.cover = dive && d.height ? { top: tall() ? Math.min(.3, left.getBoundingClientRect().bottom / H) : .03, bottom: Math.min(isPhone() ? .66 : .5, (H - d.top) / H) } : { top: 0, bottom: 0 }; if (deep && inside) stage.cover = upright() ? { top: 0, bottom: isPhone() ? .8 : .55 } : { top: 0, bottom: 0, right: .46 }; }
   /** The screen changed size, or the phone was turned: use the painting that fits, and show all of it. */
   const offTurn = onTurn(() => { if (gone || !ready) return; shownActs = stallsSig = ''; if (!busy && !panel.classList.contains('open')) draw(); });
   function turned() { room(); if (ring || !ready || gone) return; stage.look_({ art: square().art }); place(); if (inside) step_(); else stage.jump(camOf(0)); }
@@ -194,6 +205,11 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   /* fingers and mouse: drag, pinch, wheel, point and choose */
   /** The place nearest a point on the screen. Both the building and the road in front of it count. */
   function nearest(x: number, y: number): string | null {
+    if (carved()) {
+      const by = (most: number) => { let best: string | null = null, d = most; for (const [id, q] of signs) { const n = Math.hypot(q.x - x, q.y - y); if (n < d) { d = n; best = id; } } return best; };
+      if (market()) { signs.clear(); const at = square().stall; for (const g of IDS) signs.set(g, stage.project(at[g].ground[0], at[g].ground[1])); }
+      return by(24 * k0) ?? stage.hit(x, y) ?? by(device === 'touch' ? 52 : 46);
+    }
     const m = MAPS[ring]; let best: string | null = null, d = device === 'touch' ? 52 : 58 * k0; const test = (id: string, ps: Point[]) => { for (const p of ps) { const q = stage.project(p[0], p[1]), n = Math.hypot(q.x - x, q.y - y); if (n < d) { d = n; best = id; } } };
     if (market()) { const at = square().stall; for (const g of IDS) { const big = g in GOD || shutUp(g) ? 1.5 : 1.1, q = stage.project(at[g].sign[0], at[g].sign[1]), n = Math.hypot(q.x - x, (q.y - y) * .8) / big / Math.max(.8, k0); if (n < d) { d = n; best = g; } } for (const g of IDS) test(g, [at[g].ground]); return best; }
     if (!ring) return null; for (const [id, s] of Object.entries(m.spot)) test(id, [s.ground, s.sign]); if (m.inn) test(MARKET, [m.inn.sign, m.inn.ground]); if (m.out) test('gate', [m.out.sign, m.out.ground]); return best;
@@ -221,8 +237,11 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   const here = () => hero(G, sel).at, can = (a: BAction) => legal(G).some(b => JSON.stringify(b) === JSON.stringify(a));
   function lookAt(id: string) { if (sureEnd && ready) { sureEnd = false; endBtn.firstElementChild!.textContent = 'End round'; } look(id); if (device !== 'mouse' && device !== 'touch' && !busy && ready) { const m = MAPS[ring], g = id === GATE[ring]?.to ? m.out!.sign : id === MARKET ? m.inn?.sign : m.spot[id]?.ground; if (g) reveal(g); } }
   function look(id: string | null) { if (!ready) return; if (market()) return; aim = id === here() ? null : id; if (sure && sure !== id) sure = ''; for (const s of SPOTS) pin[s.id].classList.toggle('aim', aim === s.id); gate.classList.toggle('aim', !!aim && aim === GATE[ring]?.to); drawWay(); drawCard(); drawActs(); }
+  /** The ways the crew has opened, for the carved board. */
+  let shortcuts: Point[][] = [];
   function drawWay() {
     const r = aim && G.phase === 'dive' && up(G, sel) ? route(G, sel, aim) : null, [open_, under, lit] = way.querySelectorAll('path'), d_ = (from: string, path: string[]) => journey(from, path).filter(x => x.on === ring).map(x => 'M' + x.pts.map(p => `${(p[0] * 1000).toFixed(1)} ${(p[1] * 1000).toFixed(1)}`).join('L')).join(''); let d = ''; if (r) d = d_(here(), r.path); open_.setAttribute('d', ring === 1 && G.phase === 'dive' ? waysOf(G).map(w => d_(WAYS[w].near, [WAYS[w].far])).join('') : '');
+    { const w = carved(); shortcuts = w && ring === 1 && G.phase === 'dive' ? waysOf(G).flatMap(x => journey(WAYS[x].near, [WAYS[x].far]).filter(j => j.on === ring).map(j => j.pts)) : []; if (w) { w.trace(r ? journey(here(), r.path).filter(j => j.on === ring).flatMap(j => j.pts) : [], !!r && r.cost > hero(G, sel).actions); d = ''; open_.setAttribute('d', ''); } }
     under.setAttribute('d', d); lit.setAttribute('d', d); lit.classList.toggle('long', !!r && r.cost > hero(G, sel).actions);
   }
   /** The farthest a hero can get towards a place this round. */
@@ -486,7 +505,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   function pop(k: HeroId, text: string, cls = '') { const el = h('span', { class: 'bd-pop ' + cls }, text); token[k].append(el); setTimeout(() => el.remove(), 1500); }
   /** The camera goes down into a place, and back up again. */
   let before_: Cam | null = null;
-  function zoom(id: string | null) { if (!id || id === MARKET) { if (before_) { void stage.fly(before_, beat(700)); before_ = null; } layer.el.classList.remove('close'); return; } const w = MAPS[ringOf(id)].spot[id]; before_ ??= { ...stage.aimed }; layer.el.classList.add('close'); void stage.fly({ x: (w.sign[0] + w.ground[0]) / 2, y: (w.sign[1] + w.ground[1]) / 2 + .01, zoom: tall() ? ring === 1 ? 2.6 : 1.7 : ring === 1 ? 2.9 : 1.9 }, beat(750)); }
+  function zoom(id: string | null) { if (!id || id === MARKET) { if (before_) { void stage.fly(before_, beat(700)); before_ = null; } layer.el.classList.remove('close'); return; } const w = MAPS[ringOf(id)].spot[id]; before_ ??= { ...stage.aimed }; layer.el.classList.add('close'); if (carved()) { void stage.fly({ x: w.ground[0], y: w.ground[1], zoom: carved()!.across(26, 40) }, beat(750)); return; } void stage.fly({ x: (w.sign[0] + w.ground[0]) / 2, y: (w.sign[1] + w.ground[1]) / 2 + .01, zoom: tall() ? ring === 1 ? 2.6 : 1.7 : ring === 1 ? 2.9 : 1.9 }, beat(750)); }
   /** Whoever you are facing stands up inside the scene. */
   const facing = (id: string, fresh = true, wide = id === boss ? .916 : .59) => stage.show(foeAt(id).art, () => { const W = innerWidth, H = innerHeight; if (tall()) { const w = Math.min(W * .96, H * .5 * wide); return { x: (W - w) / 2, y: H * .57 - w / wide, w, h: w / wide }; } const hh = H * .84; return { x: W * .34 - hh * wide / 2, y: H * .1, w: hh * wide, h: hh }; }, fresh);
   /** Brings the right ring on screen before something happens there. */
@@ -497,13 +516,13 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   }
   /** A walk is one steady movement, with a footstep for every place passed. */
   async function glide(els: HTMLElement[], path: string[], from: string, cam = true) {
-    for (const e of els) e.classList.add('walking');
+    for (const e of els) e.classList.add('walking'); /* on the carved board the view comes down and travels along, then goes back up */ const from_ = stage.aimed.zoom, low_ = cam && settings.motion && carved() && from_ > 1.08 ? carved()!.across(40, 66) : 0; if (low_ > from_) stage.aim({ zoom: low_ });
     const parts = journey(from, path), feet = Math.max(1, Math.round(path.length / parts.length));
     for (const part of parts) {
       if (part.on !== ring) { for (const e of els) { const s = stand.get(e); if (s) { s.on = part.on; s.p = part.pts[0]; } } await view(part.on); for (const e of els) stand.set(e, { on: part.on, p: part.pts[0], dx: 0 }); }
       const ms = stroll(Math.max(480, Math.min(2600, lengthOf(part.pts) * (part.on === 1 ? 5200 : 2600)))); let walking = true; void (async () => { for (let n = 0; n < feet && walking && !gone; n++) { sound('step'); await wait(ms / feet); } })(); await run(els, part.pts, ms, cam, feet); walking = false;
     }
-    for (const e of els) e.classList.remove('walking');
+    for (const e of els) e.classList.remove('walking'); if (low_ > from_ && carved()) stage.aim({ zoom: from_ });
   }
   async function showRoll(e: Extract<BEvent, { type: 'roll' }>, verdict: string, good: boolean | null, digs = false) {
     const at = e.hero ? where[e.hero] : null, sea = e.why === 'sea', fight = e.why === 'fight', big = fight && at === boss, plus = e.bonus ? ` + ${e.bonus}` : '', box = h('div', { class: 'dice' });
@@ -556,7 +575,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
         case 'dark': await say(`There is no light in ${RING[e.ring]}.`, 900); break;
         case 'hunts': { const el = foes.get(e.from); if (el) { foes.delete(e.from); foes.set(e.to, el); moves(e.from, e.to); awake.map(x => x === e.from ? e.to : x); await see(e.to); await glide([el], e.path, e.from, false); place(); await say(`${foeAt(e.to).name} follows ${name(e.hero).replace('The', 'the')}.`, 700); } break; }
         case 'task': { const t = tasksEl.querySelectorAll('li')[tasksOn(G, e.task.ring).findIndex(x => x.id === e.task.id)]; drawTasks(); drawPins(); const li = tasksEl.querySelectorAll('li')[tasksOn(G, e.task.ring).findIndex(x => x.id === e.task.id)] ?? t; li?.classList.add('fresh'); sound(taskDone(e.task) ? 'good' : 'gem'); if (taskDone(e.task) && G.chapter && e.task.ring === 1) { if (e.task.id === 'errand') await say(errand().done, 2600); } else if (taskDone(e.task)) await say(e.task.id === 'key' ? `${name(e.hero)} finds the gate key!` : e.task.id === 'lamp' ? 'The great lamp burns again.' : e.task.id === 'beat' ? 'Task done: the streets are quieter.' : 'Task done: you know this ring now.', 1500); break; }
-        case 'opened': { zoom(null); const g = MAPS[(e.ring - 1) as Ring].out; if (g && ring === e.ring - 1) { const was = { ...stage.aimed }; await stage.fly({ x: g.sign[0], y: g.sign[1], zoom: tall() ? 2.2 : 2.3 }, beat(900)); drawPins(); sound('open'); rumble(400, .8); stage.shakeBy(.5); await say(`The gate to ${RING[e.ring]} opens.`, 2000); void stage.fly(was, beat(800)); } else await say(`The gate to ${RING[e.ring]} opens.`, 1500); drawRail(); break; }
+        case 'opened': { zoom(null); const g = MAPS[(e.ring - 1) as Ring].out; if (g && ring === e.ring - 1) { const was = { ...stage.aimed }; await stage.fly({ x: g.sign[0], y: g.sign[1], zoom: carved() ? close() : tall() ? 2.2 : 2.3 }, beat(900)); drawPins(); stage.look_({ open: true }); sound('open'); rumble(400, .8); stage.shakeBy(.5); await say(`The gate to ${RING[e.ring]} opens.`, 2000); void stage.fly(was, beat(800)); } else await say(`The gate to ${RING[e.ring]} opens.`, 1500); drawRail(); break; }
         case 'stronger': sound('enough'); stage.flash(); for (const k of G.crew) if (up(G, k)) pop(k, '+1 in every fight', 'gold'); await say(G.chapter && e.ring === 1 ? 'The streets are quieter. Everyone fights better tonight.' : 'Every task here is done. The whole crew grows stronger.', 2100); break;
         case 'hushed': await say('The great lamp burns again. Fewer enemies will wake tonight.', 1900); break;
         case 'picked': sound('gem'); await say(`${name(e.hero)} picks up ${errand().what}. ${errand().take}`, 2600); break;
@@ -741,7 +760,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   /* On a phone the Market is a row of cards. Slide them, and the picture above follows. */
   const stalls = (): StallId[] => [...(['A', ...openGods(G).filter(g => g !== 'A')] as GodId[]).filter(g => openGods(G).includes(g)), ...IDS.filter(g => closed(g) && !shutUp(g)), 'crew', 'home', 'sun', /* closed tonight, but still worth a look */ ...IDS.filter(shutUp)];
   const stallsEl = h('div', { class: 'ph-stalls' }); let stallsSig = '', slid = 0;
-  const stallCard = (g: StallId) => stallsEl.querySelector<HTMLElement>(`[data-stall="${g}"]`), towardsStall = (g: StallId) => { const p = square().stall[g].sign, z = Math.max(stage.whole, 1.3); stage.aim({ x: p[0], y: p[1] + low(z), zoom: z }); };
+  const stallCard = (g: StallId) => stallsEl.querySelector<HTMLElement>(`[data-stall="${g}"]`), towardsStall = (g: StallId) => { const p = square().stall[g].sign, z = carved() ? carved()!.across(64, 120) : Math.max(stage.whole, 1.3); stage.aim({ x: p[0], y: p[1] + low(z), zoom: z }); };
   function markStall(g: StallId) { stood = g; for (const x of IDS) stall[x].classList.toggle('aim', x === g); for (const e of stallsEl.children as unknown as Iterable<HTMLElement>) { const on = e.dataset.stall === g; e.classList.toggle('on', on); const b = e.querySelector<HTMLElement>('button'); if (b) b.dataset.key = on ? 'enter' : 'enter-' + e.dataset.stall; } }
   stallsEl.addEventListener('scroll', () => { clearTimeout(slid); slid = window.setTimeout(() => { if (gone || !market() || inside || !stallsEl.isConnected) return; const mid = stallsEl.scrollLeft + stallsEl.clientWidth / 2, e = ([...stallsEl.children] as HTMLElement[]).sort((a, b) => Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) - Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid))[0], g = e?.dataset.stall as StallId; if (g && g !== stood) { sound('tap'); markStall(g); towardsStall(g); } }, 90); }, { passive: true });
   function phoneStalls(g: StallId, moved: boolean) {
@@ -792,7 +811,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   function visit(g: GodId) {
     if (net && !G.crew.includes(sel)) return;
     const t = GOD[g], shut_ = closed(g), first = inside !== g, k = sel, x = hero(G, k), L = legal(G).filter(a => a.type === 'buy' && a.hero === k && a.god === g); inside = g; stood = g; const p = square().stall[g].sign;
-    if (first) { sound(g); hold(.35, 1600); stage.aim({ x: p[0] + (upright() ? 0 : .115), y: p[1] + (upright() ? .1 : .06), zoom: upright() ? 2.2 : 2 }); }
+    if (first && deep) { sound(g); hold(.35, 1600); room(); stage.aim({ x: p[0], y: p[1], zoom: carved()!.across(isPhone() ? 62 : 44, 34) }); } else if (first) { sound(g); hold(.35, 1600); stage.aim({ x: p[0] + (upright() ? 0 : .115), y: p[1] + (upright() ? .1 : .06), zoom: upright() ? 2.2 : 2 }); }
     const chest = G.chapter?.chest, owner = G.crew.find(q => hero(G, q).god === g), cost = favourCost(G, g), spent = chest?.sold.includes(g), can_ = !!chest && !spent && chest.gems >= cost, gone_ = regains(G, k).filter(r => r.god === g);
     const favour = shut_ || !chest || (G.night < 2 && !chest.gems) ? null : h('button', { class: 'bd-act favour' + (moody(g) ? ' kind' : ''), 'data-f': can_ || undefined, disabled: !can_, 'data-key': 'favour', onclick: () => { if (busy) return; leaveShrine(); void act({ type: 'favour', hero: k, god: g }); } }, h('b', {}, FAVOURS[g].name, spent ? null : gems(String(cost))), h('small', {}, spent ? 'Already sold tonight' : can_ ? FAVOURS[g].text : `${FAVOURS[g].text}. The chest has ${chest.gems}`));
     const again = gone_.map(r => { const ok = chest!.gems >= DEALS.back; return h('button', { class: 'bd-act favour', 'data-f': ok || undefined, disabled: !ok, 'data-key': 'regain-' + r.what, onclick: () => { if (busy) return; leaveShrine(); void act({ type: 'regain', hero: k, what: r.what }); } }, h('b', {}, backName(r.what), gems(String(DEALS.back))), h('small', {}, ok ? 'Buy it back, for good' : `Buy it back. The chest has ${chest!.gems}`)); });
@@ -802,7 +821,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     dock.inert = false;
   }
   function leaveShrine() { inside = null; backTo = null; layer.el.classList.remove('shrine'); }
-  function step_() { const g = stood; leaveShrine(); shut(); stage.aim(camOf(0)); draw(); if (g) refocus(stall[g]); }
+  function step_() { const g = stood; leaveShrine(); shut(); room(); stage.aim(camOf(0)); draw(); if (g) refocus(stall[g]); }
   function failed() { facing(hero(G, G.fight!.hero).at); const k = G.fight!.hero, ring = ringOf(hero(G, k).at), L = legal(G), w = RULES.fightWounds[ring] + (G.fight!.bet ? DOES.bet.hurt : 0); open('bd-ask', h('h2', {}, 'The fight is going badly'), net && !L.length ? waits(namesOf(net, k)) : null, h('div', { class: 'bd-list' }, L.map(a => a.type === 'sharedBreath' ? pick('sharedBreath', 'Shared Breath', k === 'B' ? 'Roll once more' : `Roll again. If it fails, the Bearer loses ${w} health`, () => void act(a), true) : a.type === 'neverFull' ? pick('neverFull', 'Never Full', 'Eat 1 gem and win anyway', () => void act(a)) : a.type === 'again' ? pick('again', 'Roll again', `Nora’s gift. ${plural(hero(G, k).again ?? 0, 'time')} left`, () => void act(a), true) : pick('takeWounds', 'Take the hit', `${name(k)} loses ${w} health`, () => void act(a))))); }
   function painful() { open('bd-ask', h('h2', {}, 'Take the Pain?'), h('p', {}, 'The Bearer can carry wounds for a friend who is close.'), net && !legal(G).length ? waits(namesOf(net, 'B')) : null, h('div', { class: 'bd-list' }, legal(G).map(a => a.type === 'takePain' ? pick(`pain-${a.from}-${a.wounds}`, `Take ${a.wounds} from ${name(a.from).replace('The', 'the')}`, `The Bearer would have ${Math.max(0, hero(G, 'B').hp - a.wounds)} health left`, () => void act(a)) : pick('skipPain', 'Not now', '', () => void act(a), true)))); }
   /** Two heroes side by side. Everything passes for free, and nothing is final until you walk away. */
@@ -860,5 +879,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     const l = openLayer('pause-menu', [h('h2', {}, 'Paused'), h('nav', {}, item('Keep playing', () => void l.close()), item('Show the tips again', () => { told.clear(); write(SEEN, null); toLesson(0); void l.close(); draw(); }), item('Rules', () => openRules()), item('Settings', () => openSettings(stage)), item('Main menu', () => { void l.close(); quit(leave); })), h('ul', { class: 'bd-gifts' }, G.crew.map(k => h('li', {}, h('b', {}, name(k)), ' ', bargained(k), hero(G, k).gift ? ` ${GIFTS[hero(G, k).gift!].text}` : '', RANKS[k].slice(0, hero(G, k).rank).map(x => h('span', { class: 'step-line' }, `${x.name}. ${x.text}`))))), h('p', { class: 'about' }, net ? `Game code ${net.room.code}. Leave whenever you like. Your place is kept for a week.` : 'Your game is saved after every move.')], { back: close, menu: close });
   }
   stage.onFrame = frame; addEventListener('resize', turned); layer.el.dataset.phase = G.phase; room();
+  /* the carved boards load behind the menus. If somebody is quicker than that, the game waits a little */
+  { const load = stage.carve(); let quick = await Promise.race([load, wait(400).then(() => null)]); if (quick === null) { says.textContent = 'Unfolding the board'; says.classList.add('on'); quick = await Promise.race([load, wait(20000).then(() => false)]); says.classList.remove('on'); } deep = quick; if (gone) return; }
   await view(wanted(), true); if (gone) return; ready = true; busy = false; layer.el.classList.remove('busy'); if (net) { net.onNews = () => void pump(); net.onTrouble = text => { sent_ = 0; if (text) { sound('locked'); tell(text, 2600); } if (!busy && !panel.classList.contains('open')) step(); }; net.onLine = there => { lineEl.hidden = there; }; } step(); if (backTold) { backTold = false; tell('Back out into the same night. What you searched is still empty, and what you woke is still awake.', 5200); } if (net) void pump();
 }

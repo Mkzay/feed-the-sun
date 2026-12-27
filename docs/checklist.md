@@ -10,8 +10,7 @@
 
 - [ ] The last two temples of the Market, debts and the stopped hour, and the goods in its streets. Everything else there is done
 - [ ] The nine heroes, then the gods, then the enemies and the boss
-- [ ] **Move the new boards into the main game.** *You asked for this, 27 December.* They're still on the /corner/ test page, so tasks, friends and saved games are missing there
-- [ ] Check how tasks, clues, the bag and friends fit over the new map on a phone, without covering it
+- [ ] After the last paintings: a full shared night on the new boards, with a TV and two phones, and a look at the dark coming right up to the wall
 
 ## C. Monsters and better campaigns
 
@@ -58,18 +57,20 @@
 
 - [ ] You play Ring 1
 - [ ] Someone new plays Ring 1, without any help
-- [ ] **Several AI players** play one shared game on the live address, and report back. *You asked for this, 27 December*
+- [ ] **Several AI players** play one shared game on the live address, and report back. *Put off on 27 December: you want to test it yourself first*
 - [ ] It feels fair to real people, alone and with friends
 - [ ] The phone version on a real iPhone
 - [ ] The phone version on a real Android phone
 - [ ] The game on a real TV
-- [ ] [The rough board of Ring 1](https://godmarket.pages.dev/corner/) on a real phone and TV: can you tell the 27 signs apart with a thumb, is it smooth, and does the phone get hot?
-- [ ] [The Market board](https://godmarket.pages.dev/corner/market.html) on a computer, a phone and a TV
+- [ ] [The new Ring 1](https://godmarket.pages.dev) on a real phone and TV: can you tell the 27 signs apart with a thumb, is it smooth, and does the phone get hot?
+- [ ] The new Market in the same game, on a computer, a phone and a TV
 - [ ] The QR code, scanned with a real phone
 - [ ] Five people who have never seen it play it, and we watch
 - [ ] Rings 2 and 3 get the same tests when they are built
 
 ## Done
+
+- **The new Ring 1 and Market boards are in the main game**, 27 December: walking, tasks, saved games, fights and phones all use them. Rings 2 and 3 are still flat paintings. A device that can’t show the new boards keeps the flat ones
 
 ### Working today
 

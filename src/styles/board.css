@@ -275,3 +275,5 @@
 /* a shut street: bone and gold can be taken apart, cold grey can't */
 .bd-shut { --t: calc(2.7rem * var(--k)); position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; color: #a9b8b2; transition: opacity .5s; } .bd-shut.soft { color: #f0b45e; } .bd-shut svg { position: absolute; width: var(--t); left: calc(var(--t) / -2); top: calc(var(--t) * -.52); filter: drop-shadow(0 .15rem .1rem #000c); }
 .bd-shut.gone { opacity: 0; } .bd-shut.fresh svg { animation: bd-shut .5s var(--snap) 2; } @keyframes bd-shut { 40% { scale: 1.35; } } @media (prefers-reduced-motion: reduce) { .bd-shut.fresh svg { animation: none; } }
+/* carved boards: a sign that slides under the words in a top corner fades out of their way */
+.bd-pins .under { opacity: .12; }

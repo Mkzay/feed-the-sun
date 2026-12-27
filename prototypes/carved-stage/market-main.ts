@@ -4,7 +4,7 @@ import '@fontsource/alegreya-sans/latin-500.css'; import '@fontsource/alegreya-s
 import '../../src/styles/base.css'; import './corner.css'; import './board.css'; import './market.css';
 import { h, svg, wait } from '../../src/ui/dom.ts'; import { MARKET_SIGN } from '../../src/ui/place-icons.ts'; import { GIFTS, GOD } from '../../src/content/text.ts'; import type { GodId } from '../../src/engine/types.ts';
 import { music, sound, wakeAudio } from '../../src/audio/audio.ts'; import { openScope, refocus } from '../../src/platform/input.ts'; import { onSettings, settings } from '../../src/platform/settings.ts';
-import { clamp, LEVELS, type XZ } from './board-world.ts'; import { makeMarket, ORDER, PLACES, STANDS, type Market, type Stand } from './market-world.ts';
+import { clamp, LEVELS, type XZ } from '../../src/stage/carved/board-world.ts'; import { makeMarket, ORDER, PLACES, STANDS, type Market, type Stand } from '../../src/stage/carved/market-world.ts';
 interface Choice { name: string; note?: string; go: () => unknown; quiet?: boolean; stay?: boolean }
 /** Which three gods are in, night by night. The first night is always the same three, as in the game. */
 const NIGHTS: GodId[][] = [['V', 'A', 'I'], ['T', 'G', 'S'], ['K', 'O', 'N']];

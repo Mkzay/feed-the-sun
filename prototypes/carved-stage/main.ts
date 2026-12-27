@@ -6,7 +6,7 @@ import { h, svg, wait } from '../../src/ui/dom.ts'; import { rollDie } from '../
 import { music, sound, wakeAudio } from '../../src/audio/audio.ts';
 import { openScope, refocus } from '../../src/platform/input.ts'; import { onSettings, settings } from '../../src/platform/settings.ts';
 import { GATE, LEVELS, makeWorld, type Shot, type World } from './world.ts';
-import { STAND, type Pose } from './ravener.ts';
+import { STAND, type Pose } from '../../src/stage/carved/ravener.ts';
 type Spot = 'gate' | 'table' | 'bakery'; interface Choice { name: string; note?: string; go: () => unknown; quiet?: boolean }
 const SPOTS: Record<Spot, { name: string; at: [number, number]; look: number }> = { gate: { name: 'the gate', at: [GATE + .2, -4.4], look: GATE + 1.2 }, table: { name: 'the Long Table', at: [.9, -.55], look: 1.3 }, bakery: { name: 'the Bakery', at: [6.6, -2.5], look: 7.6 } };
 const app = document.getElementById('app')!, canvas = h('canvas', { 'aria-label': 'A corner of Ring 1' }), say = h('p', { class: 'say', 'aria-live': 'polite' }), box = h('div', { class: 'do' }), diceBox = h('div', { class: 'dice' }), hearts = h('span', { class: 'hearts' }), count = h('b', { class: 'n' }, '0'), have = h('div', { class: 'have' }, hearts, h('span', {}, svg(GEM, 'gem'), count)), low = h('div', { class: 'low' }, say, box), frames = h('div', { class: 'frames', hidden: true }), cover = h('div', { class: 'wait' }, 'Opening the book', h('small', {}, 'One moment.'));

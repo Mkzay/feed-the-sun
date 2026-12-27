@@ -1,23 +1,23 @@
 /** The Market as a carved board: a round walled city at night, the sun on its tower in the middle, and the nine gods' temples around it. */
 import * as THREE from 'three';
-import type { GodId } from '../../src/engine/types.ts';
+import type { GodId } from '../../engine/types.ts';
 import { clamp, ease, LEVELS, mix, soft, type XZ } from './board-world.ts';
 import { card, ink, noiseCode, shared, type Atlas } from './paper.ts';
 import { makeStuff, makeWalls, type Sinker } from './pieces.ts';
 import { Ravener } from './ravener.ts';
+import { makeLamps, rendererOf, texture, type Host } from './host.ts';
+import { CITY_PLAN, type StallId } from '../../content/world.ts';
 import ravenerAtlas from './art/ravener.json';
 const urls = import.meta.glob(['./art/market/*.webp', './art/ground.webp', './art/wall.webp', './art/sun.webp', './art/ravener.webp'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-export type Stand = GodId | 'crew' | 'sun' | 'home' | 'out';
+export type Stand = StallId;
 /** The city wall, the street that runs all the way round, and how far out the temples stand. */
-const WALL = 80, STREET: XZ = [38, 47], TEMPLES = 57, TURN = Math.PI / 5;
+const { wall: WALL, turn: TURN } = CITY_PLAN, STREET: XZ = [38, 47];
 const round = (turn: number, r: number): XZ => [Math.sin(turn) * r, -Math.cos(turn) * r];
-/** Nine temples and the gate share the circle. The first is at the back, and they go round like a clock. */
-export const ORDER: GodId[] = ['A', 'I', 'G', 'K', 'T', 'O', 'N', 'S', 'V'];
-const slot = (g: GodId) => { const i = ORDER.indexOf(g); return (i < 5 ? i : i + 1) * TURN; };
+export const ORDER = CITY_PLAN.gods; const AT = CITY_PLAN.at;
 /** The painting at each place, how wide it is in metres, and where the hero stops in front of it. */
 export const STANDS: Record<Stand, { art: string; at: XZ; wide: number; tall: number }> = {
-  ...Object.fromEntries(ORDER.map(g => [g, { art: g, at: round(slot(g), TEMPLES), wide: 19, tall: 19 }])) as Record<GodId, { art: string; at: XZ; wide: number; tall: number }>,
-  crew: { art: 'hall', at: [-27, 5], wide: 15, tall: 14 }, home: { art: 'home1', at: [27, 9], wide: 8, tall: 14 }, sun: { art: 'tower', at: [0, 3], wide: 24, tall: 27 }, out: { art: '', at: [0, WALL], wide: 12, tall: 11 },
+  ...Object.fromEntries(ORDER.map(g => [g, { art: g, at: AT[g], wide: 19, tall: 19 }])) as Record<GodId, { art: string; at: XZ; wide: number; tall: number }>,
+  crew: { art: 'hall', at: AT.crew, wide: 15, tall: 14 }, home: { art: 'home1', at: AT.home, wide: 8, tall: 14 }, sun: { art: 'tower', at: AT.sun, wide: 24, tall: 27 }, out: { art: '', at: AT.out, wide: 12, tall: 11 },
 };
 STANDS.G.wide = 15; STANDS.T.wide = 18; STANDS.S.wide = 17;
 export const PLACES = Object.keys(STANDS) as Stand[];
@@ -27,9 +27,8 @@ const LIGHT: Record<GodId, number> = { V: 0xff5a30, A: 0x4fd0ae, I: 0xb58cf0, G:
 const TINT: Record<GodId, [number, number, number]> = { V: [1.62, 1.4, 1.26], A: [1.2, 1.56, 1.5], I: [1.46, 1.32, 1.66], G: [1.3, 1.5, 1.72], K: [1.42, 1.52, 1.2], T: [1.62, 1.36, 1.3], O: [1.62, 1.3, 1.3], N: [1.44, 1.5, 1.52], S: [1.36, 1.38, 1.74] };
 const near = (a: number, b: number, k: number) => a + (b - a) * (1 - Math.exp(-k)), pop = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2;
 
-export async function makeMarket(canvas: HTMLCanvasElement) {
-  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.shadowMap.autoUpdate = false;
-  const loader = new THREE.TextureLoader(), T: Record<string, THREE.Texture> = {}; await Promise.all(Object.entries(urls).map(async ([k, u]) => { const t = await loader.loadAsync(u); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; T[k.split('/').pop()!.slice(0, -5)] = t; })); for (const n of ['ground', 'wall']) T[n].wrapS = T[n].wrapT = THREE.RepeatWrapping;
+export async function makeMarket(on: HTMLCanvasElement | Host) {
+  const host = 'paint' in on ? on : null, gl = rendererOf(on), T: Record<string, THREE.Texture> = {}; await Promise.all(Object.entries(urls).map(async ([k, u]) => { T[k.split('/').pop()!.slice(0, -5)] = await texture(u); })); for (const n of ['ground', 'wall']) T[n].wrapS = T[n].wrapT = THREE.RepeatWrapping;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 900), M4 = new THREE.Matrix4(), v3 = new THREE.Vector3(); scene.background = new THREE.Color().setRGB(.0008, .002, .002); shared.uRing.value.set(0, 0, 1); shared.uDark.value = 95;
   const moon = new THREE.DirectionalLight(0xffc27a, 1.7); moon.position.set(46, 96, 20); moon.castShadow = true; moon.shadow.bias = -.0003; moon.shadow.normalBias = .05; Object.assign(moon.shadow.camera, { left: -92, right: 92, top: 92, bottom: -92, near: 5, far: 260 });
   const front = new THREE.DirectionalLight(0xc4d4c8, 1.15); front.position.set(-20, 40, 60); const glow = new THREE.PointLight(0xffc88c, 0, 120, 1.1), chest = new THREE.PointLight(0xffa84a, 0, 26, 1.5); glow.position.set(0, 26, 12); scene.add(new THREE.HemisphereLight(0xa6cfc4, 0x4a3a28, 1.05), front, moon, moon.target, glow, chest);
@@ -101,22 +100,22 @@ export async function makeMarket(canvas: HTMLCanvasElement) {
   const SPARKS = 90, sparkAt = new Float32Array(SPARKS * 3), sparkOf = Array.from({ length: SPARKS }, () => ({ a: dice() * 6.28, r: 4 + Math.sqrt(dice()) * 62, v: .7 + dice() * 1.4, k: dice() * 30 })), sparks = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sparkAt, 3)), new THREE.PointsMaterial({ color: 0xffb45a, size: .5, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, map: puffed })); sparks.frustumCulled = false; sparks.renderOrder = 7; scene.add(sparks);
 
   // ---- the hero, and the round stones that mark each place
-  const ravener = new Ravener(T.ravener, ravenerAtlas.ravener as unknown as Atlas), man = new THREE.Group(), under = new THREE.Mesh(new THREE.CircleGeometry(.62, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .5, depthWrite: false })); under.position.y = .1; under.scale.z = .5; under.renderOrder = 5; man.add(ravener, under); scene.add(man);
+  const ravener = new Ravener(T.ravener, ravenerAtlas.ravener as unknown as Atlas), man = new THREE.Group(), under = new THREE.Mesh(new THREE.CircleGeometry(.62, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .5, depthWrite: false })); under.position.y = .1; under.scale.z = .5; under.renderOrder = 5; man.add(ravener, under); scene.add(man); if (host) man.visible = false; const shine = host && makeLamps(scene, chest, 8);
 
   // ---- the camera. `zoom` runs from 0, the whole city, to 1, in front of one temple
   const size = { w: 1, h: 1, under: 0, left: 0 }, view = { x: 0, z: 2, zoom: 0, up: 0 }, to = { x: 0, z: 2, zoom: 0, up: 0 }; let level = -1, glide = 2.6, sway = 1, low = 0, side = 0, open = 0, t = 0, dirty = true, tick = 0, leant = 9, big = 0;
-  const V = 2 * Math.tan(15 * Math.PI / 180), wideOf = () => size.w / size.h * (1 - side), tallOf = () => 1 - low;
+  const V = 2 * Math.tan(15 * Math.PI / 180), wideOf = () => size.w / size.h * (1 - Math.abs(side)), tallOf = () => 1 - low;
   const fullAt = () => size.w < size.h ? 168 / (V * size.w / size.h) : Math.max(188 / (V * wideOf()), 143 / (V * tallOf())), nearAt = () => Math.max(25 / (V * wideOf()), 25 / (V * tallOf())), distAt = (z: number) => fullAt() * (nearAt() / fullAt()) ** z;
-  const fit = () => { gl.setPixelRatio(Math.min(devicePixelRatio || 1, LEVELS[level].dots)); gl.setSize(size.w, size.h, false); cam.aspect = size.w / size.h; };
+  const fit = () => { cam.aspect = size.w / size.h; if (host) return; gl.setPixelRatio(Math.min(devicePixelRatio || 1, LEVELS[level].dots)); gl.setSize(size.w, size.h, false); };
   const setLevel = (n: number) => { if (n === level) return; level = n; const L = LEVELS[n]; moon.castShadow = !!L.shadow; if (L.shadow) { moon.shadow.mapSize.setScalar(L.shadow); moon.shadow.map?.dispose(); moon.shadow.map = null; } dirty = true; if (size.w > 1) fit(); };
   const resize = (w: number, h: number, u: number, left = 0) => { const same = w === size.w && h === size.h; Object.assign(size, { w, h, under: u, left }); if (!same) fit(); };
   const aim = (s: { x?: number; z?: number; zoom?: number; up?: number }, speed = 2.6) => { Object.assign(to, s); to.zoom = clamp(to.zoom, 0, 1.25); to.x = clamp(to.x, -74, 74); to.z = clamp(to.z, -64, 84); glide = speed; }, home = (speed = 2.2) => aim({ x: 0, z: size.w < size.h ? 0 : 2, zoom: 0, up: 0 }, speed);
   /** Goes and stands in front of a place. */
   const visit = (id: Stand, close = 1, speed = 2) => { const s = STANDS[id]; aim({ x: s.at[0], z: s.at[1] + 2, zoom: close, up: s.tall * .5 }, speed); };
-  const state = { walk: null as null | ((dt: number) => void) }, look = new THREE.Vector3(), blocked = (x: number, z: number, half: number, d: number) => { const dz = z - view.z; return view.zoom > .5 && dz > 1.5 && dz < d + 4 && Math.abs(x - view.x) < half + Math.max(1, (d - dz) * .3 * Math.max(.55, cam.aspect)); };
+  const state = { /** How strongly the sun burns, from 0 to 1. */ sun: 1, lamps: [] as { x: number; z: number; s: number }[], walk: null as null | ((dt: number) => void) }; let burn = 1; const look = new THREE.Vector3(), blocked = (x: number, z: number, half: number, d: number) => { const dz = z - view.z; return view.zoom > .5 && dz > 1.5 && dz < d + 4 && Math.abs(x - view.x) < half + Math.max(1, (d - dz) * .3 * Math.max(.55, cam.aspect)); };
   const settle = (p: Piece, d: number, dt: number) => { const hide = blocked(p.x, p.z, p.half, d) ? 1 : 0, had = p.hide, k = (open - p.from) / .7; p.hide = near(p.hide, hide, dt * 5); if (Math.abs(p.hide - hide) < .004) p.hide = hide; return had !== p.hide || (k > 0 && k < 1.1); }, shown = (p: Piece) => clamp((open - p.from) / .7) * (1 - p.hide);
   function update(dt: number) {
-    t += dt; tick++; shared.uTime.value = t; open = Math.min(6, open + dt); state.walk?.(dt); const e = dt * glide; view.x = near(view.x, to.x, e); view.z = near(view.z, to.z, e); view.zoom = near(view.zoom, to.zoom, e); view.up = near(view.up, to.up, e); low = near(low, size.under, dt * 5); side = near(side, size.left, dt * 5);
+    t += dt; tick++; shared.uTime.value = t; shared.uRing.value.set(0, 0, 1); shared.uDark.value = 95; burn = near(burn, state.sun, dt * 2.4); open = Math.min(6, open + dt); state.walk?.(dt); const e = dt * glide; view.x = near(view.x, to.x, e); view.z = near(view.z, to.z, e); view.zoom = near(view.zoom, to.zoom, e); view.up = near(view.up, to.up, e); low = near(low, size.under, dt * 5); side = near(side, size.left, dt * 5);
     const z = view.zoom, d = distAt(z), tall = size.w < size.h, down = soft(.2, 1, z), pitch = mix(tall ? 1.02 : .82, .2, down) + Math.sin(t * .31) * .005 * sway, yaw = Math.sin(t * .23) * .014 * sway;
     look.set(view.x, view.up * down, view.z); cam.position.set(look.x + Math.sin(yaw) * Math.cos(pitch) * d, look.y + Math.sin(pitch) * d, look.z + Math.cos(yaw) * Math.cos(pitch) * d); cam.lookAt(look); cam.near = Math.max(1, d * .06); cam.far = d + 320; cam.setViewOffset(size.w, size.h, -size.w * side / 2, size.h * low / 2, size.w, size.h);
     const lean = -mix(tall ? .66 : .5, 0, soft(.2, .85, z)), grow = mix(tall ? 4 : 3.4, 1.55, soft(.2, .95, z)), size2 = mix(1.16, 1, soft(.1, .6, z)); let moved = false; if (Math.abs(size2 - big) > .001) { big = size2; moved = true; }
@@ -130,11 +129,11 @@ export async function makeMarket(canvas: HTMLCanvasElement) {
     let n = 0; const tallness = mix(tall ? 1.7 : 1.5, 1, soft(.15, .8, z)); for (const { m, all } of crowd) { all.forEach((p, i) => { if (p.v) { p.step += dt * Math.abs(p.v) * 3.4; const x = p.x; if (p.road) { p.r += p.v * dt; if (p.r > STREET[0] - 1 || p.r < 19) { p.v = -p.v; p.r = clamp(p.r, 19, STREET[0] - 1); } } else p.turn += p.v * dt / p.r; [p.x, p.z] = round(p.turn, p.r); if (p.road) { p.x += Math.cos(p.turn) * Math.sign(p.v) * 1.1; p.z += Math.sin(p.turn) * Math.sign(p.v) * 1.1; } if (Math.abs(p.x - x) > dt * .12) p.f = Math.sign(p.x - x); }
       settle(p, d, dt); const s = p.s * tallness * Math.max(.001, shown(p)), hop = p.v ? Math.abs(Math.sin(p.step)) * .05 : 0; M4.makeRotationX(lean).multiply(turnZ.makeRotationZ(p.v ? Math.sin(p.step) * .045 : Math.sin(t * .8 + p.step) * .012)).scale(v3.set(s * p.f, s, s * p.f)).setPosition(p.x, hop * s, p.z); m.setMatrixAt(i, M4); steps.setMatrixAt(n++, M4.makeScale(s * .62, 1, s * .62).setPosition(p.x, .1, p.z)); }); m.instanceMatrix.needsUpdate = true; } steps.instanceMatrix.needsUpdate = true;
     // light
-    const on = ease(clamp((open - 1) / 1.4)), pulse = 1 + .05 * Math.sin(t * .9); disc.position.set(0, top * size2 * Math.cos(lean), STANDS.sun.at[1] + top * size2 * Math.sin(lean)); halo.position.copy(disc.position); disc.quaternion.copy(cam.quaternion); halo.quaternion.copy(cam.quaternion); disc.rotateZ(t * .03); const seen = shown(tower); disc.scale.setScalar(Math.max(.01, on * seen)); (halo.material as THREE.ShaderMaterial).uniforms.uOn.value = on * seen * pulse * mix(1, .6, z); glow.intensity = 26 * on * pulse; (pool.material as THREE.MeshBasicMaterial).color.setScalar(on * (.96 + .04 * Math.sin(t * 7.1) * Math.sin(t * 3.3)));
+    moon.intensity = 1.7 * mix(.5, 1, burn); const on = ease(clamp((open - 1) / 1.4)), pulse = 1 + .05 * Math.sin(t * .9); disc.position.set(0, top * size2 * Math.cos(lean), STANDS.sun.at[1] + top * size2 * Math.sin(lean)); halo.position.copy(disc.position); disc.quaternion.copy(cam.quaternion); halo.quaternion.copy(cam.quaternion); disc.rotateZ(t * .03); const seen = shown(tower); disc.scale.setScalar(Math.max(.01, on * seen * (burn < .02 ? 0 : mix(.6, 1, burn)))); (halo.material as THREE.ShaderMaterial).uniforms.uOn.value = on * seen * pulse * mix(1, .6, z) * burn; glow.intensity = 26 * on * pulse * burn; (pool.material as THREE.MeshBasicMaterial).color.setScalar(on * mix(.5, 1, burn) * (.96 + .04 * Math.sin(t * 7.1) * Math.sin(t * 3.3)));
     const fat = mix(1.7, 1, soft(.1, .8, z)); bulb.visible = cord.visible = open > 1.4 && seen > .6; bulbs.forEach((p, i) => { const s = fat * clamp((open - 1.4 - i % 13 * .05) / .4) * (.9 + .1 * Math.sin(t * 2 + i)); bulb.setMatrixAt(i, M4.makeScale(s, s * 1.25, s).setPosition(p.x + Math.sin(t * .8 + i) * .06, p.y, p.z)); }); bulb.instanceMatrix.needsUpdate = true;
     sparkOf.forEach((s, i) => { const h = (s.k + t * s.v) % 30, a = s.a + h * .05; sparkAt[i * 3] = Math.sin(a) * s.r + Math.sin(t + i) * .5; sparkAt[i * 3 + 1] = h; sparkAt[i * 3 + 2] = Math.cos(a) * s.r; }); sparks.geometry.attributes.position.needsUpdate = true; (sparks.material as THREE.PointsMaterial).size = mix(1.1, .45, z); (sparks.material as THREE.PointsMaterial).opacity = .75 * on;
-    man.scale.setScalar(grow); ravener.rotation.x = lean * .7; ravener.update(dt); man.updateMatrixWorld(true); ravener.gem.getWorldPosition(v3); chest.position.set(v3.x + .3 * ravener.face, v3.y + .3, v3.z + .95 * grow); chest.intensity = 15 * grow * grow; chest.distance = 9 * grow;
-    gl.render(scene, cam);
+    if (shine) shine(state.lamps, grow, t); else { man.scale.setScalar(grow); ravener.rotation.x = lean * .7; ravener.update(dt); man.updateMatrixWorld(true); ravener.gem.getWorldPosition(v3); chest.position.set(v3.x + .3 * ravener.face, v3.y + .3, v3.z + .95 * grow); chest.intensity = 15 * grow * grow; chest.distance = 9 * grow; }
+    host ? host.paint(scene, cam) : gl.render(scene, cam);
   }
   const turnZ = new THREE.Matrix4(), ray = new THREE.Raycaster(), flatGround = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), onScreen = (x: number, y: number, zz: number) => { v3.set(x, y, zz).project(cam); return { x: (v3.x + 1) / 2 * size.w, y: (1 - v3.y) / 2 * size.h, ahead: v3.z < 1 }; }, point = (x: number, y: number) => ray.setFromCamera(new THREE.Vector2(x / size.w * 2 - 1, 1 - y / size.h * 2), cam);
   const floorAt = (x: number, y: number): XZ | null => { point(x, y); const p = ray.ray.intersectPlane(flatGround, new THREE.Vector3()); return p && [p.x, p.z]; };
@@ -142,6 +141,6 @@ export async function makeMarket(canvas: HTMLCanvasElement) {
   const hit = (x: number, y: number): Stand | null => { point(x, y); let best: { id: Stand; d: number } | null = null; for (const p of places) if (p.group.visible) { const h = ray.intersectObject(p.card.front, false)[0]; if (h && (!best || h.distance < best.d)) best = { id: p.id, d: h.distance }; } return best?.id ?? null; };
   /** Lights the temples of the gods who are in tonight, and darkens the others. */
   const lightUp = (gods: GodId[]) => { for (const p of places) if (p.god) p.was = gods.includes(p.god) ? 1 : 0; };
-  return { gl, scene, cam, state, view, to, size, ravener, man, aim, home, visit, setLevel, level: () => level, resize, update, onScreen, floorAt, hit, lightUp, still: (b: boolean) => { sway = b ? 0 : 1; }, reopen: () => { open = 0; dirty = true; }, counts: () => ({ stalls: next, folk: folk.length, land: Object.fromEntries(Object.entries(land).map(([k, v]) => [k, v.length])) }) };
+  return { gl, scene, cam, state, view, to, size, ravener, man, aim, home, visit, setLevel, level: () => level, distAt, resize, update, onScreen, floorAt, hit, lightUp, still: (b: boolean) => { sway = b ? 0 : 1; }, reopen: (from = 0) => { open = from; dirty = true; leant = 9; }, counts: () => ({ stalls: next, folk: folk.length, land: Object.fromEntries(Object.entries(land).map(([k, v]) => [k, v.length])) }) };
 }
 export type Market = Awaited<ReturnType<typeof makeMarket>>;

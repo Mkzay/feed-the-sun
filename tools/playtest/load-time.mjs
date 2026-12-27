@@ -1,0 +1,13 @@
+/** How long the carved boards take to load in the finished build, and how smoothly they draw.
+ * Use: npm run build, npx vite preview --port 4178, then: node tools/playtest/load-time.mjs phone 4 20
+ * 4 slows the processor four times, like an ordinary phone. 20 is the speed of the connection in megabits a second. */
+import { open, wait } from './browser.mjs';
+import { newBoard, play } from '../../src/engine/board.ts';
+const [screen = 'phone', slow = '1', net = '0'] = process.argv.slice(2), { page, browser, errors, touch } = await open(screen, { url: process.env.GAME_URL ?? 'http://localhost:4178/', settings: { speed: 'quick' } }), cdp = await page.createCDPSession(), say = (...a) => console.log(screen, 'x' + slow, net + 'Mb', ...a);
+let s = newBoard(11, ['R', 'B']); s.chapter.finds.hid = {}; s = play(s, { type: 'setOut' }).state; s.awake = []; s.heroes.R.at = '1:4'; await page.evaluate(s => localStorage.setItem('godmarket.board', JSON.stringify(s)), s);
+await cdp.send('Emulation.setCPUThrottlingRate', { rate: +slow }); await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true }); if (+net) await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 60, downloadThroughput: +net * 125000, uploadThroughput: 1e6 });
+let t = Date.now(); const took = () => ((Date.now() - t) / 1000).toFixed(1) + ' s'; await page.reload({ waitUntil: 'commit' }).catch(() => {}); await page.waitForSelector('.title', { timeout: 60000 }); say('title after', took());
+if (touch) await page.touchscreen.tap(150, 300); else await page.keyboard.press('Enter'); await page.waitForSelector('.menu', { timeout: 20000 }); await wait(500); t = Date.now(); await page.evaluate(() => [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(x => /Continue/.test(x.dataset.menu ?? x.innerText)).click());
+await page.waitForSelector('.board-game:not(.busy)', { timeout: 50000 }); say('board ready after', took()); await wait(1500);
+const frames = () => page.evaluate(() => new Promise(done => { const a = []; let last = performance.now(); const f = n => { a.push(n - last); last = n; n - start < 4000 ? requestAnimationFrame(f) : done({ perSecond: Math.round(a.length / 4), slowest: Math.round(Math.max(...a.slice(2))) }); }, start = last; requestAnimationFrame(f); }));
+say('Ring 1', JSON.stringify(await frames())); say(JSON.stringify(await page.evaluate(() => { const c = document.querySelector('canvas'), r = performance.getEntriesByType('resource'); return { canvas: c.width + 'x' + c.height, MB: +(r.reduce((a, x) => a + x.encodedBodySize, 0) / 1e6).toFixed(1), carved: r.some(x => /deep-/.test(x.name)) }; }))); if (errors.length) say(errors.slice(0, 4)); await browser.close();

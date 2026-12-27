@@ -25,7 +25,7 @@ export async function boot(stage: Stage) {
   const layer = openLayer('loading', [sun, h('p', { class: 'loading-word' }, 'Lighting the sun'), tip]); const paths = sun.querySelectorAll('.w');
   let shown = 0, goal = 0; const tick = setInterval(() => { if (shown < goal) paths[shown++]?.classList.add('lit'); }, 45);
   await Promise.all([loadArt(stage, p => { goal = Math.round(p * 24); }), document.fonts.ready, wait(settings.motion ? 1300 : 0)]); while (shown < 24) await wait(30); clearInterval(tick); sun.classList.add('full'); await wait(350);
-  await layer.close(); await title(stage);
+  void stage.carve(); await layer.close(); await title(stage);
 }
 const TITLE = { sun: 1, art: 'title', dark: .1, warm: .45, silt: .35, embers: .5, sea: 0 };
 async function title(stage: Stage) {

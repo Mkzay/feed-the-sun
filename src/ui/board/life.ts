@@ -10,7 +10,7 @@ export function makeLife(parent: HTMLElement, stage: Stage) {
   const put = (el: HTMLElement, x: number, y: number, flip: boolean, k: number) => { const p = stage.project(x, y); el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) scale(${(flip ? -k : k).toFixed(3)},${k.toFixed(3)})`; };
   return (ring: number) => {
     const t = performance.now() / 1000, on = settings.motion && ring < 2, k = Math.max(.55, Math.min(1.6, stage.zoom)); gulls.forEach((el, i) => { el.hidden = !on; if (!on) return; const s = t * (.013 + i * .003) + i * .27, x = (s % 1.3) - .15, flip = i % 2 === 1; put(el, flip ? 1 - x : x, .14 + i * .2 + Math.sin(t * .4 + i * 2) * .03, flip, k * (.75 + i * .1)); });
-    boat.hidden = back.hidden = !on || ring !== 1; if (boat.hidden) return; const b = Math.sin(t * .021); put(boat, .925 + b * .055, .268 + Math.sin(t * .7) * .0015, Math.cos(t * .021) < 0, k * .5);
+    boat.hidden = back.hidden = !on || ring !== 1 || !!stage.world /* the carved land has no water */; if (boat.hidden) return; const b = Math.sin(t * .021); put(boat, .925 + b * .055, .268 + Math.sin(t * .7) * .0015, Math.cos(t * .021) < 0, k * .5);
     const c = (t % 34) / 7; back.hidden = c > 1; if (c <= 1) { put(back, .3 + c * .03, .965, false, k); back.style.clipPath = `inset(${(100 - Math.sin(c * Math.PI) * 100).toFixed(0)}% 0 0 0)`; back.firstElementChild!.setAttribute('style', `transform:translateY(${(100 - Math.sin(c * Math.PI) * 100).toFixed(0)}%)`); }
   };
 }

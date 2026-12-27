@@ -1,13 +1,13 @@
 """Cuts the painted sheets in art/source/full/stage into the pieces the carved stage stands up.
 Run from the project folder: python tools/art-prep/carved_stage.py
-Makes prototypes/carved-stage/art/*.webp, and .json files with the size of each piece and where its joints are.
+Makes src/stage/carved/art/*.webp, and .json files with the size of each piece and where its joints are.
 """
 import importlib.util, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 _s = importlib.util.spec_from_file_location('cut', os.path.join(os.path.dirname(__file__), 'cut-magenta.py')); cut = importlib.util.module_from_spec(_s); _s.loader.exec_module(cut)
-SRC, OUT = 'art/source/full/stage/', 'prototypes/carved-stage/art/'; info = {}
+SRC, OUT = 'art/source/full/stage/', 'src/stage/carved/art/'; info = {}
 def sheet(n): return Image.open(SRC + n + '.png').convert('RGB')
 def save(name, im, q=88): im.save(OUT + name + '.webp', quality=q, method=4, exact=True)
 def bigger(im, k):

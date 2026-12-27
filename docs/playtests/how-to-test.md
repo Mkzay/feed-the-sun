@@ -51,3 +51,9 @@ To test a copy of the game on another port, set `GAME_URL` first.
 
 ## Report
 Plain words. For each problem: where, what happened, why it hurts, how bad (high, medium, low), and one suggested fix. Say what is good too, so it doesn't get lost. Don't pad: an honest "this is fine" helps.
+
+## The new boards and the shut streets
+
+- `node tools/playtest/road-odds.ts 400 R,RB,RBL` counts how often streets are shut or trapped.
+- `node tools/playtest/carved-walk.mjs <screen> <folder> <rounds>` plays real steps on the new boards and photographs them.
+- `node tools/playtest/load-time.mjs phone 4 20` measures loading and smoothness in the finished build. It slows the processor four times, which is harsher than a real phone, so compare with `FLAT=1` in front.

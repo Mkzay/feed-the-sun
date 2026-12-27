@@ -105,7 +105,7 @@ It's a page of its own, now at `/corner/street.html`. The game never links to it
 
 A real phone and a real TV still have to try it. Only they can show whether it gets hot.
 
-The code is in `prototypes/carved-stage/`, the paintings in `art/source/full/stage/`, and `tools/art-prep/carved_stage.py` cuts them out. It's built separately from the game, so the game's own files are the same as before.
+The code is in `src/stage/carved/`, the paintings in `art/source/full/stage/`, and `tools/art-prep/carved_stage.py` cuts them out. It's built separately from the game, so the game's own files are the same as before.
 
 ## Step 1b: the rough board
 
@@ -129,7 +129,7 @@ It's at `/corner/`. It saves nothing, and the game doesn't link to it.
 
 It was played to the end on 11 screen sizes. On some he got home, and on others the dark took him. Every place could be tapped. A real phone and a real TV still have to try it.
 
-The code is in `prototypes/carved-stage/`: `board-world.ts` (the board), `board-main.ts` (the rounds and controls), `pieces.ts` (the 27 stand-ins), `guest.ts` and `board.css`.
+**Both boards are in the main game since 27 December.** `src/stage/carved/deep.ts` joins them to the game’s stage. The code is in `src/stage/carved/`: `board-world.ts` (the board), `board-main.ts` (the rounds and controls), `pieces.ts` (the 27 stand-ins), `guest.ts` and `board.css`.
 
 ## Step 2: Ring 1, refined and painted
 

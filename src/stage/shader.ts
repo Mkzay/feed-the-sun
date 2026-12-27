@@ -21,6 +21,7 @@ uniform vec4 lamp[4];    // x, y, radius, strength (world units, corrected for 1
 uniform sampler2D shore;  // wide maps only: red is land, green never floods, blue is how far a spot is from the sea
 uniform vec4 pool;       // where the picture shows open water, to repeat past its edges: left, top, width, height
 uniform vec3 glow;       // the rings from above: their centre, and how far the light reaches (0: not that picture)
+uniform vec2 carved;     // above 0: art is a finished picture of a carved board, and this is how bright it is, then how hard it shakes
 uniform float sky;       // 1 when there is sky, not sea, above the picture
 uniform vec2 wide;       // how many times bigger than a normal picture (0: not a wide map), and how far the dark has crept in (0 to 1.2)
 const vec3 INK=vec3(.0196), SEAG=vec3(.255,.349,.325), BONE=vec3(.886,.851,.749), AMBER=vec3(.988,.72,.36);
@@ -33,7 +34,9 @@ float rim(vec2 w){ vec2 e=smoothstep(vec2(-.012),vec2(.035),w)*smoothstep(vec2(-
 vec3 deep(vec2 w){ vec2 m=abs(mod(w/(pool.zw*1.15),2.)-1.); return texture(art,pool.xy+m*pool.zw).rgb; }
 vec3 tex(vec2 w){ if(wide.x>0.) return mix(mix(deep(w),INK,sky*step(w.y,.3)),texture(art,clamp(w,.002,.998)).rgb,rim(w)); return mix(INK,texture(art,clamp(w,.002,.998)).rgb,rim(w)); }
 void main(){
-  vec2 s=vec2(v.x,1.-v.y);
+  vec2 s=vec2(v.x,1.-v.y); vec3 c; float hi, fl=.93+.07*sin(t*7.3+sin(t*3.1)*2.)+.05*(n(vec2(t*4.,3.))-.5);
+  if(carved.x>0.){ vec2 j=vec2(sin(t*71.),cos(t*93.))*carved.y; c=texture(art,clamp(v+j,0.,1.)).rgb; hi=max(c.r,max(c.g,c.b)); c*=bright*carved.x; }
+  else {
   vec2 w=view.xy+(s-.5)*view.zw;
   w+=lean*(w.y-.45)*.045;                      // nearer things (lower on the picture) move more
   float waveLine=1.-sea+.011*sin(w.x*21.+t*.9)+.007*sin(w.x*47.-t*1.4)+.012*(n(vec2(w.x*9.,t*.5))-.5);
@@ -47,7 +50,7 @@ void main(){
     // the dark creeping over the land, from the shore inwards
     float edge=wide.y*1.02+.10*(fbm(vec2(w.x*22.,w.y*36.)+t*.10)-.5)*step(.001,wide.y)+.012*sin(t*.9+w.x*50.)*step(.001,wide.y)-m.b-m.g*3.; far0=wide.y>0.?edge:-1.; if(far0>0.&&dry>.5) q+=roll*.0011;
   } else far0=-1.;
-  vec3 c=tex(q);
+  c=tex(q);
   if(wide.x>0.){
     // outside the walls and down in the dry canals lies darkness, not water: a slow shadow drifts there, with no waves and no shine
     float swell=fbm(z*vec2(1.7,3.1)+vec2(t*.05,-t*.035)); c=mix(c,c*(.55+.75*swell),water);
@@ -56,7 +59,7 @@ void main(){
     c=mix(c,night,water*smoothstep(0.,.30,wide.y)*.92);
     if(far0>0.){ float d0=smoothstep(0.,.055,far0+.030*(smoke-.45)); c=mix(c,mix(c*vec3(.22,.28,.28),night,d0),dry); float ash=(1.-smoothstep(.003,.012,abs(far0+.012*n(z*40.)-.010)))*dry; c=mix(c,vec3(.56,.60,.55),ash*.30); }
   }
-  float hi=max(c.r,max(c.g,c.b)), lo=min(c.r,min(c.g,c.b));
+  hi=max(c.r,max(c.g,c.b));
   float gold=smoothstep(.12,.36,c.r-c.b)*smoothstep(.06,.18,c.g-c.b)*smoothstep(.45,.8,c.g/max(c.r,.01)*1.25);
   // the sun decides how far its light reaches: a weak one leaves the outer city as cold ash
   vec2 sd=(q-sun.xy)*vec2(1.778,1.); float far=length(sd), reach=sun.z*1.3, keep=smoothstep(reach+.02,reach*.5-.02,far);
@@ -64,7 +67,7 @@ void main(){
   // the rings from above: past the light everything the picture shows lit turns to cold ash, with a ragged edge that keeps moving
   if(glow.z>0.){ vec2 g=(q-glow.xy)*vec2(1.778,1.058), up=(q-vec2(glow.x,glow.y-.149))*vec2(1.778,1.); float r=length(g), rag=.034*(n(g/max(r,.001)*7.+vec2(t*.22,-t*.17))-.45), in1=1.-smoothstep(glow.z-.004,glow.z+.010,r+rag); in1=max(in1,1.-smoothstep(.016,.034+.10*glow.z,length(up))); in1=max(in1,smoothstep(.286,.300,r)); c=mix(vec3(min(.5,dot(c,vec3(.3,.5,.2))))*vec3(.17,.235,.24),c,in1); gold*=in1; keep=min(keep,in1); }
   // light: the place itself is dim, people carry the light
-  float L=1.-dark*mix(1.,.55,water); float fl=.93+.07*sin(t*7.3+sin(t*3.1)*2.)+.05*(n(vec2(t*4.,3.))-.5);
+  float L=1.-dark*mix(1.,.55,water);
   for(int i=0;i<4;i++){ vec2 d=(q-lamp[i].xy)*vec2(1.778,1.); float r=lamp[i].z; L+=lamp[i].w*exp(-dot(d,d)/(r*r))*(.94+.06*sin(t*(5.+float(i))+float(i)*2.)); }
   L=min(L,1.35);
   vec3 lit=c*mix(L,max(L,1.),gold*.85);
@@ -90,6 +93,7 @@ void main(){
   }
   float edge=abs(w.y-waveLine)*step(.0005,sea);
   if(sea>.0005){ float foam=1.-smoothstep(.003,.0075,edge+.004*n(vec2(w.x*60.,t))); c=mix(c,BONE,foam*.92); float foam2=(1.-smoothstep(.001,.004,abs(w.y-waveLine-.018-.004*sin(w.x*33.+t))))*step(.4,n(vec2(w.x*30.-t*.3,2.))); c=mix(c,BONE,foam2*.6); }
+  }
   // someone in front of you, standing in the same light and fog as the place
   if(fs.x>0.){
     float asp=res.x/res.y, here=fs.x, br=sin(t*1.25), hit=max(fs.y,0.), hurt=max(-fs.y,0.);

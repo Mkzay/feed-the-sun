@@ -5,7 +5,7 @@ import '../../src/styles/base.css'; import './corner.css'; import './board.css';
 import { h, plural, svg, wait } from '../../src/ui/dom.ts'; import { rollDie } from '../../src/ui/dice.ts'; import { GEM, HEART } from '../../src/ui/shell.ts';
 import { music, sound, wakeAudio } from '../../src/audio/audio.ts'; import { openScope, refocus } from '../../src/platform/input.ts'; import { onSettings, settings } from '../../src/platform/settings.ts';
 import { PLACE as TEXT } from '../../src/content/board-text.ts'; import { BOARD } from '../../src/engine/board.ts'; import { MARKET, pathTo, ringOf, steps } from '../../src/engine/board-map.ts';
-import { clamp, farOut, IDS, LEVELS, makeBoard, OUTSIDE, SPOT, walkLine, type Board, type XZ } from './board-world.ts'; import type { Pose } from './ravener.ts';
+import { clamp, farOut, IDS, LEVELS, makeBoard, OUTSIDE, SPOT, walkLine, type Board, type XZ } from '../../src/stage/carved/board-world.ts'; import type { Pose } from '../../src/stage/carved/ravener.ts';
 const PLACE = { ...TEXT, [MARKET]: { ...TEXT[MARKET], name: 'The city gate' } } as typeof TEXT;
 interface Choice { name: string; note?: string; go: () => unknown; quiet?: boolean; stay?: boolean }
 const ACTIONS = BOARD.size[1].actions, STRIDE = BOARD.stride, DARK_AT = 8;

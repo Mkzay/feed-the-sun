@@ -1,0 +1,40 @@
+/** Joins the two carved boards to the game's stage: it says where things are, moves the camera, and draws the board into one picture. */
+import * as THREE from 'three';
+import { metres } from '../../content/world.ts';
+import type { Deep, Look, World } from '../stage.ts';
+import { clamp, layOut, makeBoard, OUTSIDE, type XZ } from './board-world.ts';
+import { makeMarket } from './market-world.ts';
+import type { Host } from './host.ts';
+/** The camera's opening angle, as a share of the distance. */
+const V = 2 * Math.tan(Math.PI / 12);
+/** What the stage needs from either board. */
+interface Board {
+  size: { w: number; h: number }; view: { x: number; z: number; zoom: number; up?: number }; to: { x: number; z: number; zoom: number; up?: number };
+  state: { lamps: { x: number; z: number; s: number }[] }; distAt(z: number): number; resize(w: number, h: number, under: number, left?: number): void; update(dt: number): void; reopen(from?: number): void; still(b: boolean): void;
+  onScreen(x: number, y: number, z: number): { x: number; y: number }; floorAt(x: number, y: number): XZ | null; hit(x: number, y: number): string | null;
+}
+export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanvasElement): Promise<Deep> {
+  const gl = new THREE.WebGLRenderer({ canvas, context, antialias: false }), target = new THREE.WebGLRenderTarget(4, 4, { samples: 4, generateMipmaps: false }); target.texture.colorSpace = THREE.SRGBColorSpace; target.texture.internalFormat = 'RGBA8'; /* the colours are finished here, not later */ (target as unknown as { isXRRenderTarget: boolean }).isXRRenderTarget = true;
+  const host: Host = { gl, paint(scene, cam) { gl.resetState(); gl.setRenderTarget(target); gl.render(scene, cam); gl.setRenderTarget(null); } }, [ring, city] = await Promise.all([makeBoard(host), makeMarket(host)]); ring.mark(() => 0x2a332e);
+  const world = (b: Board, o: { at(x: number, y: number): XZ; middle(tall: boolean): XZ; reach: XZ; look(l: Look, now: boolean): void; trace?(p: XZ[], far: boolean): void; most: number; up: number }): World => {
+    /** How far the whole board is from the camera, and how close it may come. */
+    const full = () => b.distAt(0), near = () => b.distAt(1), tall = () => b.size.w < b.size.h, log = (zoom: number) => Math.log(Math.max(1e-6, zoom)) / Math.log(full() / near()), max = () => full() / near() * o.most;
+    return {
+      at: o.at, look: o.look, trace: (p, far) => o.trace?.(p.map(q => o.at(...q)), far), get max() { return max(); },
+      home: () => { const [x, z] = o.middle(tall()); return { x: .5, y: .5, zoom: 1, at: [x, z] }; },
+      across: (upright, wide) => clamp(full() * V * Math.min(1.75, b.size.w / b.size.h) / (tall() ? upright : wide), 1, max()),
+      keep: ([x, z], zoom) => { const k = clamp(1 - 1 / Math.max(1, zoom)) ** .6, [mx, mz] = o.middle(tall()); return [clamp(x, mx - o.reach[0] * k, mx + o.reach[0] * k), clamp(z, mz - o.reach[1] * k, mz + o.reach[1] * k)]; },
+      size: (w, h, under, left) => b.resize(w, h, under, left), lamps: l => { b.state.lamps = l.filter(x => x.s > .01).map(x => { const [X, Z] = o.at(x.x, x.y); return { x: X, z: Z, s: x.s }; }); },
+      enter: motion => { b.still(!motion); b.reopen(motion ? .5 : 9); },
+      update: (dt, c) => { for (const v of [b.view, b.to]) { v.x = c.x; v.z = c.y; v.zoom = log(c.zoom); if (o.up) v.up = o.up; } b.update(dt); },
+      onScreen: ([x, z]) => b.onScreen(x, 0, z), floorAt: (x, y) => b.floorAt(x, y), hit: (x, y) => b.hit(x, y), perMetre: () => b.size.h / (V * b.distAt(b.view.zoom)),
+    };
+  };
+  return {
+    ring: world(ring, { at: layOut, middle: tall => [0, tall ? 22 : 17], reach: [98, 74], most: 1, up: 0, trace: (p, far) => ring.line(p, far), look: (l, now) => { const t = l.tide ?? 0; ring.state.open = !!l.open; ring.state.dark = t <= .42 ? OUTSIDE - 45 * t : Math.max(12, 112 - (t - .42) * 120); if (now) ring.dark(ring.state.dark); } }),
+    market: world(city, { at: (x, y) => metres([x, y]), middle: tall => [0, tall ? 0 : 6], reach: [74, 74], most: 1.2, up: 9, look: l => { city.state.sun = l.sun ?? 1; if (l.gods) city.lightUp(l.gods); } }),
+    get picture() { return (gl.properties.get(target.texture) as { __webglTexture: WebGLTexture }).__webglTexture; },
+    size: (w, h) => target.setSize(w, h), level: n => { ring.setLevel(n); city.setLevel(n); const s = n ? 4 : 0; if (target.samples !== s) { target.samples = s; target.dispose(); } },
+    warm: async () => { for (const b of [ring, city]) { gl.resetState(); gl.setRenderTarget(target); await gl.compileAsync(b.scene, b.cam); gl.setRenderTarget(null); } },
+  };
+}
