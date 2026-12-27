@@ -20,10 +20,30 @@ On 27 December the user watched a multiplayer game on the TV with the **old flat
 
 They will test the new boards a lot first, then give their full feedback. **When they are back, remind them of this and ask what they liked in the old maps.** Don't remove the old maps or their paintings before they decide. The old maps are still in the game: set the `localStorage` key `godmarket.flat` to 1 to see them, so both can be compared side by side.
 
+### What the user said about the two pictures (27 December)
+
+Pictures: [the old map](design/look/old-map.webp) and [the new board](design/look/new-board.webp).
+
+- **New:** "nice in the sense that it's more 3D", "actually looks very nice", takes the whole screen, "the buildings are more real". But it has fewer details.
+- **Old:** "looks more alive". Better details, but not high quality. They can't name what it is: maybe the colour, or how different the buildings look.
+
+Claude's reading of why the old map feels alive (not yet agreed by the user):
+
+1. **The sun and the city are in view.** The old map has one bright thing to look at, with the Market's doors behind the wall. The new camera looks down, so neither shows.
+2. **Light falls away into black.** The new board is one even sandy tone, so nothing stands out.
+3. **The ground is full.** Clusters of small houses, courtyards, walls, wells and boats touch and overlap. On the new board single buildings stand apart on empty ground.
+4. **The roads are quiet.** The new roads are bright, thick and yellow, and pull the eye from the buildings.
+5. **The wall goes all the way round**, so it reads as one city. The new one shows it only in two corners.
+6. **Colour:** cool grey-green stone, with red roofs and warm lamps as the only bright spots.
+
+**Suggested mix:** keep the new board, its sharp buildings and the full screen, and bring those six things over. Try it on Ring 1 first and show the user one picture before touching the Market.
+
+Also seen in the new picture: the School's name sits behind the ring buttons on the right.
+
 ## Next jobs, in this order, no approval needed
 
 1. **Paint the other seven heroes in pieces.** Attach one picture with the hero's portrait on the left and `ravener-parts.png` on the right. The prompt that worked is under "The Bearer in pieces" in `docs/art/prompts.md`; change only the hero's own details. If Gemini says it hit a limit on tools, ask again in the same chat with one short sentence.
-2. **Find out why the user's TV game showed the old maps.** On 27 December the user watched a multiplayer game on a TV and the new boards were not there. Multiplayer opens the same board as single player (`startBoard` in `src/ui/board/board.ts`), so suspect the loading: a board that took over 20 seconds left the whole game flat. That is fixed since 12:17, but **not yet proven on a TV game**. An old page left open is the other suspect.
+2. **Find out why the user's TV game showed the old maps.** On 27 December the user watched a multiplayer game on a TV and the new boards were not there. Multiplayer opens the same board as single player (`startBoard` in `src/ui/board/board.ts`), and nothing in the code gives a TV or a watcher the old maps on purpose, so suspect the loading: a board that took over 20 seconds left the whole game flat. That is fixed since 12:17, but **not yet proven on a TV game**. An old page left open is the other suspect.
 3. **Make the heroes walk on the boards, in single player and multiplayer.** `src/stage/carved/ravener.ts` is the pattern.
 4. The gods, the enemies and the boss, as in [the checklist](checklist.md).
 5. **Work through the user's feedback** as a spectator on the TV. They have it written down and will send it. The AI players' reports may come too.
