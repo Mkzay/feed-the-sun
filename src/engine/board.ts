@@ -1,4 +1,5 @@
-import { MARKET, NEXT, WAYS, WAY_IDS, inRing, inward, nextTo, pathTo, reach, ringOf, steps, type Ring, type WayId } from './board-map.ts';
+import { MARKET, NEXT, WAYS, WAY_IDS, endsOf, inRing, inward, nextTo, pathTo, reach, ringOf, roadOf, steps, type Change, type Ring, type RoadId, type WayId } from './board-map.ts';
+import { fair, wayIn, worthShutting } from './roads.ts';
 import { CALLS, CLUES, ERRANDS, GUESTS, HIDING, RESCUES, TABLES, TRAILS, TURNED } from './clues.ts';
 import { d6, shuffle } from './engine.ts';
 import { ALL_GODS, GODS, HEROES, LONG, RELIC, RELIC_IDS, RULES, STOCK } from './rules.ts';
@@ -108,8 +109,33 @@ export interface Deal { god: FirstGod; ask: AskId; gift: GiftId; night: number; 
 export interface Hidden { aim: AimId; have: number; won: boolean; keep: number; pocket: number; kept: number; deals: Deal[] }
 /** Three moves with a price. Digging again where you just found gems wakes something more easily, and what it wakes carries nothing. Listening to an enemy costs actions but no risk, and counts as places searched towards the next clue. A gem, once a round, is worth one more action or a harder hit. */
 export const MOVES = { dig: { wakes: 1, gems: 4 }, listen: { cost: 2, places: 2 }, gem: { hit: 2, act: 1 } };
-/** What can happen on the way. From the second night, some streets in Ring 1 hide something. A hero sees what is beside them, so walking 1 place is always safe, and going farther in one go is a gamble. Every bigger crew meets a little more. */
-export const SNARES = { from: 2, ambush: 2, traps: 2, purse: 1, /** One more ambush and trap for every so many heroes after the first. */ each: 3, hurt: 1, gems: 2 };
+/** What can happen on the way. A hero sees what is beside them, so walking 1 place is always safe, and going farther in one go is a gamble. */
+export const SNARES = { purse: 1, hurt: 1, gems: 2 };
+/** The four kinds of danger a night can hold: a small trap, a shut road, an ambush, and an enemy that is already walking about. */
+export type DangerId = 'trap' | 'road' | 'ambush' | 'awake';
+/** One system for every ring. Each night gets a number of points, and spends them on a mix that changes every time. So the total never surprises anybody, and what it is made of always does. */
+export const DANGER = {
+  /** The first night that has any. */
+  from: 2,
+  /** A new ring only needs its own number here. Rings 2 and 3 are a first guess, until their maps exist. */
+  points: { 1: 10, 2: 13, 3: 16 } as Record<number, number>,
+  /** Bigger crews get this many more, and room for one more trap and ambush, for every so many heroes after the first. */
+  more: 3, each: 3,
+  cost: { trap: 1, road: 1, ambush: 2, awake: 2 } as Record<DangerId, number>,
+  most: { trap: 4, road: 5, ambush: 3, awake: 1 } as Record<DangerId, number>,
+  /** How likely each kind is to be picked next, against the others. */
+  often: { trap: 2, road: 4, ambush: 2, awake: 1 } as Record<DangerId, number>,
+  /** Enemies only walk about from this ring on, so new players can learn first, and never this close to the way in. */
+  roams: 2, away: 4,
+};
+/** Shut roads. How many of them are on the busy roads, how big a part of them can be taken apart, and what that costs. It always works. */
+export const SHUT = { busy: 2, soft: .5, cost: 2 };
+/** What is in the way. The first two can be taken apart, and the other two can't. */
+export type BlockId = 'net' | 'carts' | 'wall' | 'hole';
+export const BLOCKS: Record<'soft' | 'hard', BlockId[]> = { soft: ['net', 'carts'], hard: ['wall', 'hole'] };
+export const isSoft = (what: BlockId) => BLOCKS.soft.includes(what);
+/** A road nobody can walk through tonight, not even an enemy. The crew finds out when somebody stands at either end of it. */
+export interface Block { road: RoadId; what: BlockId; found: boolean }
 /** An enemy that jumps out, a hole that costs an action, nails that cost a health, a wire that rings a bell, or a purse somebody dropped. */
 export type Snare = 'ambush' | 'hole' | 'nails' | 'bell' | 'purse';
 /** What the gods' later gifts do, and what each step on a hero's path does. */
@@ -163,12 +189,13 @@ export interface BState {
   tasks: Task[]; /** The farthest ring whose gate is open. */ open: Ring; /** Where the gate keys really are. Never shown. */ keys: string[]; /** Places where a hero can still rest. */ rests: string[];
   /** What each hero keeps from the others. Missing in a game played alone. `bared` is when everybody has seen it. */ hidden?: Partial<Record<HeroId, Hidden>>; bared?: boolean;
   /** What the streets hide tonight. Never shown. And the places somebody has been beside, where nothing can surprise anyone. */ snares?: Record<string, Snare> | null; trod?: string[];
+  /** Roads that are shut tonight. The ones nobody has found are never shown. And the places whose roads have all been looked at. */ shut?: Block[] | null; scouted?: string[];
   /** What was awake when the crew came home, in case they go back out. */ slept?: { awake: string[]; still: NonNullable<BState['still']> } | null; /** The crew went back out tonight: the gems they left on the table, and whether the gods have already collected. */ trip?: { pool: number; credit: number; settled: boolean } | null;
   choosing: { pool: number; credit: number; relics: RelicId[]; sold: RelicId[]; start: { pool: number; /** What the sun already had. */ fed?: number; /** Missing in a morning saved before there was a chest. */ chest?: number; /** What the Brass Tally pays. */ credit?: number; relics: RelicId[]; debt: Partial<Record<HeroId, number>> } } | null;
 }
 export type BAction =
   | { type: 'buy'; hero: HeroId; god: GodId; pay: 'year' | 'past' | 'spoon' | Price } | { type: 'bolt'; hero: HeroId } | { type: 'spare'; hero: HeroId } | { type: 'post'; hero: HeroId } | { type: 'again' } | { type: 'peek' | 'crack' | 'shut' | 'shove' | 'mark'; hero: HeroId; spot: string } | { type: 'bond'; hero: HeroId; friend: HeroId } | { type: 'calm'; hero: HeroId } | { type: 'claim'; hero: HeroId; job: TaskId } | { type: 'buy'; hero: HeroId; god: GodId; pay: 'memory'; forget: HeroId } | { type: 'setOut' } | { type: 'setOut'; far: true }
-  | { type: 'walk'; hero: HeroId; to: string } | { type: 'search'; hero: HeroId } | { type: 'search'; hero: HeroId; bet: true } | { type: 'fight'; hero: HeroId } | { type: 'fight'; hero: HeroId; bet: true } | { type: 'fight'; hero: HeroId; gem: true } | { type: 'dig'; hero: HeroId } | { type: 'listen'; hero: HeroId } | { type: 'spend'; hero: HeroId } | { type: 'forgetMe'; hero: HeroId } | { type: 'glove'; hero: HeroId } | { type: 'kindness'; hero: HeroId } | { type: 'lift'; hero: HeroId; friend: HeroId } | { type: 'light'; hero: HeroId } | { type: 'rest'; hero: HeroId } | { type: 'pick'; hero: HeroId } | { type: 'deliver'; hero: HeroId } | { type: 'lead'; hero: HeroId } | { type: 'help'; hero: HeroId } | { type: 'ask'; hero: HeroId; about: 'relic' | 'way' } | { type: 'loaf'; hero: HeroId } | { type: 'eat'; hero: HeroId } | { type: 'send'; hero: HeroId; gems: number } | { type: 'take'; hero: HeroId } | { type: 'open'; hero: HeroId; way: WayId } | { type: 'call'; hero: HeroId; spot: string } | { type: 'guard'; hero: HeroId } | { type: 'give'; hero: HeroId; to: HeroId; gems: number } | { type: 'pass'; hero: HeroId; to: HeroId; relic: RelicId } | { type: 'endRound' }
+  | { type: 'walk'; hero: HeroId; to: string } | { type: 'search'; hero: HeroId } | { type: 'search'; hero: HeroId; bet: true } | { type: 'fight'; hero: HeroId } | { type: 'fight'; hero: HeroId; bet: true } | { type: 'fight'; hero: HeroId; gem: true } | { type: 'dig'; hero: HeroId } | { type: 'listen'; hero: HeroId } | { type: 'spend'; hero: HeroId } | { type: 'forgetMe'; hero: HeroId } | { type: 'glove'; hero: HeroId } | { type: 'kindness'; hero: HeroId } | { type: 'lift'; hero: HeroId; friend: HeroId } | { type: 'light'; hero: HeroId } | { type: 'rest'; hero: HeroId } | { type: 'pick'; hero: HeroId } | { type: 'deliver'; hero: HeroId } | { type: 'lead'; hero: HeroId } | { type: 'help'; hero: HeroId } | { type: 'ask'; hero: HeroId; about: 'relic' | 'way' } | { type: 'loaf'; hero: HeroId } | { type: 'eat'; hero: HeroId } | { type: 'send'; hero: HeroId; gems: number } | { type: 'take'; hero: HeroId } | { type: 'open'; hero: HeroId; way: WayId } | { type: 'dismantle'; hero: HeroId; road: RoadId } | { type: 'call'; hero: HeroId; spot: string } | { type: 'guard'; hero: HeroId } | { type: 'give'; hero: HeroId; to: HeroId; gems: number } | { type: 'pass'; hero: HeroId; to: HeroId; relic: RelicId } | { type: 'endRound' }
   | { type: 'sharedBreath' } | { type: 'neverFull' } | { type: 'takeWounds' } | { type: 'takePain'; from: HeroId; wounds: 1 | 2 } | { type: 'skipPain' } | { type: 'restore'; hero: HeroId }
   | { type: 'join'; hero: HeroId } | { type: 'stay'; hero: HeroId } | { type: 'favour'; hero: HeroId; god: GodId } | { type: 'regain'; hero: HeroId; what: Regain } | { type: 'shard'; hero: HeroId; what: Shard } | { type: 'fetch' }
   | { type: 'deal'; hero: HeroId; yes: boolean } | { type: 'keep'; hero: HeroId; gems: number } | { type: 'pocket'; hero: HeroId; on: 'debt' | 'pile' }
@@ -177,7 +204,7 @@ export type BEvent =
   | { type: 'clue'; hero: HeroId; id: string; out: string[]; left: number } | { type: 'keyFound'; hero: HeroId } | { type: 'bossWakes' } | { type: 'bossHit'; hero: HeroId; left: number } | { type: 'bossFalls'; hero: HeroId } | { type: 'bossSteps'; spot: string } | { type: 'bossAsks'; gave: HeroId[]; pushed: HeroId[]; to: string | null } | { type: 'stirs'; hero: HeroId; spot: string } | { type: 'steals'; hero: HeroId; spot: string } | { type: 'slows'; hero: HeroId; spot: string } | { type: 'returned'; hero: HeroId; count: number } | { type: 'digs'; hero: HeroId } | { type: 'listens'; hero: HeroId; spot: string } | { type: 'spends'; hero: HeroId; on: 'act' | 'hit' } | { type: 'taunted'; hero: HeroId } | { type: 'picked'; hero: HeroId } | { type: 'leads'; hero: HeroId; spot: string } | { type: 'hides'; spot: string } | { type: 'saved'; hero: HeroId; spot: string; count: number } | { type: 'stop'; hero: HeroId; spot: string; step: number; next: string | null } | { type: 'helped'; hero: HeroId; spot: string; other: string; heals: boolean } | { type: 'hushed' } | { type: 'mended'; hero: HeroId }
   /* only the hero's own player hears these */ | { type: 'dealt'; hero: HeroId; god: GodId; yes: boolean } | { type: 'keeps' | 'pocketed'; hero: HeroId; gems: number } | { type: 'word'; hero: HeroId; god: GodId; kept: boolean }
   | { type: 'bared' } | { type: 'backOut'; round: number }
-  /* what happened on the way */ | { type: 'sprung'; hero: HeroId; what: Snare; spot: string } | { type: 'noticed'; what: Snare; spot: string }
+  /* what happened on the way */ | { type: 'sprung'; hero: HeroId; what: Snare; spot: string } | { type: 'noticed'; what: Snare; spot: string } | { type: 'shutRoad'; hero: HeroId; road: RoadId; what: BlockId; /** They were about to walk through it. */ stopped: boolean } | { type: 'dismantled'; hero: HeroId; road: RoadId; what: BlockId }
   | { type: 'bought'; hero: HeroId; god: GodId; gift: GiftId; pay: 'year' | 'past' | 'spoon' | Price | HeroId } | { type: 'setOut' }
   | { type: 'foretold'; spots: string[] } | { type: 'bolted'; hero: HeroId; spot: string } | { type: 'latched' | 'again' | 'eased' | 'spared' | 'unlucky'; hero: HeroId } | { type: 'extra'; hero: HeroId; count: number } | { type: 'posted'; hero: HeroId; count: number } | { type: 'added'; hero: HeroId; count: number } | { type: 'seaHeld'; hero: HeroId }
   | { type: 'glint'; what: RelicId | WayId; spot: string } | { type: 'told'; hero: HeroId; what: RelicId | WayId; spot: string } | { type: 'loaf' | 'ate'; hero: HeroId } | { type: 'sent'; hero: HeroId; count: number; home: number } | { type: 'took'; hero: HeroId; spot: string; relic: RelicId } | { type: 'wayOpen'; hero: HeroId; way: WayId } | { type: 'bossFed'; hero: HeroId; left: number } | { type: 'relicBack'; relic: RelicId }
@@ -277,15 +304,33 @@ function jobs(s: BState) {
   const c = s.chapter!, doors = ringDoors(1), away = shuffle(s, inRing(1).map(x => x.id)).filter(id => !doors.includes(id)), one = <T,>(list: readonly T[]) => shuffle(s, [...list])[0], calls = CALLS.filter(x => !x.some(p => c.alone?.includes(p))), ids = shuffle(s, (['lamp', 'beat', 'errand', 'rescue', 'trail', 'choose'] as TaskId[]).filter(x => !c.last?.includes(x) && (x !== 'choose' || calls.length))).slice(0, CHAPTER.jobs); c.last = ids;
   for (const id of ids) { const all = id === 'rescue' ? [one(RESCUES)] : id === 'trail' ? [...one(TRAILS)] : id === 'choose' ? shuffle(s, [...one(calls)]) : undefined; s.tasks.push({ id, ring: 1, have: 0, need: id === 'beat' ? Math.min(2, s.crew.length) : id === 'trail' ? all!.length : 1, at: id === 'lamp' ? [LAMP[1]] : id === 'errand' ? [...one(ERRANDS)] : id === 'trail' ? [all![0]] : [...all ?? []], by: null, ...(all ? { all } : {}) }); } s.rests.push(...away.slice(-BOARD.rests[1]));
 }
-/** Decides who is out tonight: never the same person twice in a row, and nobody when the sun doesn't reach Ring 1. The first night it is always the Lamplighter, who is close to the city. */
-function snare(s: BState) {
-  s.snares = null; s.trod = []; if (!s.chapter || s.chapter.opened || s.night < SNARES.from) return; const more_ = Math.floor((s.crew.length - 1) / SNARES.each), doors = ringDoors(1);
-  const spots = shuffle(s, inRing(1).map(x => x.id).filter(id => !doors.includes(id) && id !== CHAPTER.gate && !personAt(s, id))), traps = shuffle(s, ['hole', 'nails', 'bell'] as Snare[]);
-  s.snares = {}; const put = (what: Snare, n: number, fits = (_: string) => true) => { for (let i = 0; i < n; i++) { const at = spots.findIndex(fits); if (at < 0) return; s.snares![spots.splice(at, 1)[0]] = what; } };
-  put('ambush', SNARES.ambush + more_, id => wakesAt(s, id) === 'unnamed'); for (let i = 0; i < SNARES.traps + more_; i++) put(traps[i % traps.length], 1); put('purse', SNARES.purse);
+/** Spends a night's points on a mix of dangers. It only needs to know the ring and how many heroes there are. */
+export function mix(s: { seed: number }, ring: Ring, heroes: number): Record<DangerId, number> {
+  const more_ = Math.floor((heroes - 1) / DANGER.each), out: Record<DangerId, number> = { trap: 0, road: 0, ambush: 0, awake: 0 }; let left = DANGER.points[ring] + more_ * DANGER.more;
+  const most = (x: DangerId) => x === 'awake' && ring < DANGER.roams ? 0 : DANGER.most[x] + (x === 'trap' || x === 'ambush' ? more_ : 0);
+  for (;;) { const bag = (Object.keys(out) as DangerId[]).filter(x => DANGER.cost[x] <= left && out[x] < most(x)).flatMap(x => Array<DangerId>(DANGER.often[x]).fill(x)); if (!bag.length) return out; const x = shuffle(s, bag)[0]; out[x]++; left -= DANGER.cost[x]; }
 }
-/** Whether this walk goes past somewhere nobody has looked. */
-export const blind = (s: BState, path: string[]) => !!s.snares && path.some((id, i) => i > 0 && id !== MARKET && ringOf(id) === 1 && !s.trod?.includes(id));
+/** Shuts some roads, and keeps the promises: there is always a way home that is not much longer, and every place can be reached. If this many can't be shut fairly, it shuts fewer. */
+function shutRoads(s: BState, ring: Ring, n: number): Block[] {
+  const { all, busy } = worthShutting(ring);
+  for (; n > 0; n--) for (let tries = 0; tries < 20; tries++) {
+    const first = shuffle(s, [...busy]).slice(0, SHUT.busy), pick = [...first, ...shuffle(s, all.filter(r => !first.includes(r)))].slice(0, n); if (!fair(ring, pick, waysOf(s))) continue;
+    const one = (list: BlockId[]) => shuffle(s, [...list])[0]; return shuffle(s, pick).map((road, i) => ({ road, what: one(i < Math.round(n * SHUT.soft) ? BLOCKS.soft : BLOCKS.hard), found: false }));
+  }
+  return [];
+}
+/** Hides tonight's dangers on a ring told as a chapter. Nothing is ever hidden at a gate, or where somebody lives. */
+export function endanger(s: BState, ring: Ring, tonight?: Record<DangerId, number>) {
+  s.snares = null; s.shut = null; s.trod = []; s.scouted = []; if (!s.chapter || s.chapter.opened || s.night < DANGER.from) return; const n = tonight ?? mix(s, ring, s.crew.length), doors = ringDoors(ring);
+  s.shut = shutRoads(s, ring, n.road);
+  const spots = shuffle(s, inRing(ring).map(x => x.id).filter(id => !doors.includes(id) && id !== CHAPTER.gate && !personAt(s, id))), traps = shuffle(s, ['hole', 'nails', 'bell'] as Snare[]), plain = (id: string) => wakesAt(s, id) === 'unnamed';
+  const spot = (fits: (id: string) => boolean = () => true) => { const at = spots.findIndex(fits); return at < 0 ? undefined : spots.splice(at, 1)[0]; }, put = (what: Snare, fits?: (id: string) => boolean) => { const at = spot(fits); if (at) s.snares![at] = what; };
+  s.snares = {}; for (let i = 0; i < n.ambush; i++) put('ambush', plain); for (let i = 0; i < n.trap; i++) put(traps[i % traps.length]); for (let i = 0; i < SNARES.purse; i++) put('purse');
+  for (let i = 0; i < n.awake; i++) { const at = spot(id => plain(id) && steps(wayIn(ring), id, roadsOf(s)) >= DANGER.away); if (at) s.awake.push(at); }
+}
+/** Whether this walk goes past somewhere nobody has looked, or down a road that could still turn out to be shut. */
+export const blind = (s: BState, path: string[]) => !!s.snares && path.some((id, i) => i > 0 && id !== MARKET && ringOf(id) === 1 && (!s.trod?.includes(id) || (!!s.scouted && !s.scouted.includes(id) && !s.scouted.includes(path[i - 1]))));
+/** Decides who is out tonight: never the same person twice in a row, and nobody when the sun doesn't reach Ring 1. The first night it is always the Lamplighter, who is close to the city. */
 function meet(s: BState) {
   const f = s.chapter?.finds; if (!f) return; const last = f.person; f.done = false; f.sent = 0; f.person = null; if (lit(s) < 1) return;
   f.person = s.night === 1 ? 'lamplighter' : shuffle(s, (Object.keys(PEOPLE) as PersonId[]).filter(p => p !== last && (p !== 'lamplighter' || secrets(s).length)))[0];
@@ -298,6 +343,13 @@ const ringDoors = (ring: Ring) => NEXT_DOORS[ring] ??= inRing(ring).map(x => x.i
 /* questions about the state */
 /** The shortcuts that are open. */
 export const waysOf = (s: BState): readonly WayId[] => s.chapter?.finds?.ways ?? [];
+/** The shut roads the crew has found, or the one between two places. */
+export const shutKnown = (s: BState): Block[] => s.shut?.filter(x => x.found) ?? [];
+export const blockAt = (s: BState, a: string, b: string): Block | null => { const road = roadOf(a, b); return shutKnown(s).find(x => x.road === road) ?? null; };
+const shutFor = (s: BState, ways: readonly WayId[], all = false): readonly Change[] => s.shut?.length ? [...ways, ...(all ? s.shut : shutKnown(s)).map(x => x.road)] : ways;
+/** The streets as the crew knows them, and as they really are. Enemies live here, so they always know. */
+export const roadsOf = (s: BState) => shutFor(s, waysOf(s));
+const realRoads = (s: BState) => shutFor(s, waysOf(s), true);
 /** Who is at this place tonight. Nothing wakes where somebody is living. */
 export const personAt = (s: BState, id: string): PersonId | null => { const p = s.chapter?.finds?.person; return p && PEOPLE[p] === id ? p : null; };
 /** Relics still lying on a table somewhere in Ring 1. */
@@ -309,6 +361,8 @@ export const relicAt = (s: BState, id: string): RelicId | null => hiddenRelics(s
 export const fits = (s: BState, k: HeroId, r: RelicId) => RELIC[r].match === k || (k === 'H' && hero(s, k).relics.includes('C'));
 /** The shortcuts this hero can use. The Gambit crosses all of them, open or not, and so does whoever holds the Master Key. The Warden holds it open for everyone. */
 export const waysFor = (s: BState, k: HeroId): readonly WayId[] => k === 'D' || hero(s, k).relics.includes('K') || s.crew.some(q => up(s, q) && hero(s, q).relics.includes('K') && fits(s, q, 'K')) ? WAY_IDS : waysOf(s);
+/** The streets as this hero can walk them. */
+export const roadsFor = (s: BState, k: HeroId) => shutFor(s, waysFor(s, k));
 /** What the Lamplighter could still tell the crew. */
 export const secrets = (s: BState): (RelicId | WayId)[] => { const f = s.chapter?.finds; return !f ? [] : [...hiddenRelics(s), ...WAY_IDS.filter(w => !f.ways.includes(w))].filter(x => !f.known.includes(x)); };
 /** What the crew knows is waiting at this place. */
@@ -390,16 +444,17 @@ export const crowned = (s: BState, k: HeroId) => helpers(s, k).some(q => hero(s,
 /** What a hero gains from an enemy here that a friend has thrown off balance. */
 export const opening = (s: BState, k: HeroId) => s.off.some(o => o.at === hero(s, k).at && o.by !== k && know(s, k, o.by)) ? k === 'R' ? BOARD.team.offBest : BOARD.team.off : 0;
 /** A friend on this place or the next one, who keeps watch while this hero searches. */
-export const watcher = (s: BState, k: HeroId, at = hero(s, k).at) => s.crew.find(q => q !== k && up(s, q) && know(s, k, q) && ringOf(hero(s, q).at) === ringOf(at) && steps(hero(s, q).at, at, waysOf(s)) <= 1);
+export const watcher = (s: BState, k: HeroId, at = hero(s, k).at) => s.crew.find(q => q !== k && up(s, q) && know(s, k, q) && ringOf(hero(s, q).at) === ringOf(at) && steps(hero(s, q).at, at, roadsOf(s)) <= 1);
 /** How much safer a search is with somebody keeping watch. The Prism sees more. */
-const watched = (s: BState, k: HeroId, at: string) => { const q = watcher(s, k, at); return !q ? 0 : up(s, 'P') && k !== 'P' && know(s, k, 'P') && steps(hero(s, 'P').at, at, waysOf(s)) <= 1 ? BOARD.team.watchBest : BOARD.team.watch; };
-const roam = (s: BState, from: string, to: string) => ringOf(from) === ringOf(to) ? pathTo(from, to, undefined, x => ringOf(x) === ringOf(from), 1, waysOf(s)) : null;
+const watched = (s: BState, k: HeroId, at: string) => { const q = watcher(s, k, at); return !q ? 0 : up(s, 'P') && k !== 'P' && know(s, k, 'P') && steps(hero(s, 'P').at, at, roadsOf(s)) <= 1 ? BOARD.team.watchBest : BOARD.team.watch; };
+/** The way an enemy walks. How far off the crew thinks it is may be less, if there is a shut road they haven't found. */
+const roam = (s: BState, from: string, to: string, roads = realRoads(s)) => ringOf(from) === ringOf(to) ? pathTo(from, to, undefined, x => ringOf(x) === ringOf(from), 1, roads) : null;
 /** Enemies this hero could call over: first the ones beside a friend, then the nearest. */
 export function callable(s: BState, k: HeroId): string[] {
   const at = hero(s, k).at, far = k === 'L' ? BOARD.team.callFar : BOARD.team.call; if (alone(s) || at === MARKET || enemyAt(s, at)) return []; const threat = (id: string) => s.crew.some(q => q !== k && up(s, q) && hero(s, q).at === id) ? 0 : 10;
   /* the boss can't be moved, but it can be made to look the wrong way */
   const boss = bossAt(s), mates = boss && s.crew.some(q => q !== k && up(s, q) && know(s, k, q) && hero(s, q).at === boss);
-  return [...s.awake.filter(x => !s.still?.[x]), ...(boss && mates ? [boss] : [])].map(id => ({ id, n: roam(s, id, at)?.length ?? 99 })).filter(x => x.n > 0 && x.n <= far && !s.off.some(o => o.at === x.id && o.at === boss)).sort((a, b) => threat(a.id) + a.n - threat(b.id) - b.n).map(x => x.id);
+  return [...s.awake.filter(x => !s.still?.[x]), ...(boss && mates ? [boss] : [])].map(id => ({ id, n: roam(s, id, at, roadsOf(s))?.length ?? 99 })).filter(x => x.n > 0 && x.n <= far && !s.off.some(o => o.at === x.id && o.at === boss)).sort((a, b) => threat(a.id) + a.n - threat(b.id) - b.n).map(x => x.id);
 }
 /** Who the Surety is sworn to tonight: the friend they chose, or the only one they have. Alone, it is themselves. */
 export const swornTo = (s: BState): HeroId | null => { const h = s.heroes.U; if (!h || h.lost || !s.crew.includes('U')) return null; if (alone(s)) return 'U'; const pals = s.crew.filter(q => q !== 'U' && !hero(s, q).lost && know(s, 'U', q)); return h.bond && pals.includes(h.bond) ? h.bond : pals.length === 1 ? pals[0] : null; };
@@ -411,16 +466,16 @@ export function tolls(s: BState): { toll: HeroId[]; taken: HeroId[]; free: HeroI
 }
 /** The Warden can push an enemy back from their own place or the next one, if there is somewhere to push it: as far from everybody as possible. */
 export function shoveTo(s: BState, spot: string): string | null {
-  const crew = s.crew.filter(k => up(s, k)).map(k => hero(s, k).at), free = NEXT[spot].filter(id => id !== MARKET && ringOf(id) === ringOf(spot) && !enemyAt(s, id) && !crew.includes(id) && !personAt(s, id)), far = (id: string) => Math.min(...crew.map(at => steps(at, id, waysOf(s)))); return free.sort((a, b) => far(b) - far(a))[0] ?? null;
+  const crew = s.crew.filter(k => up(s, k)).map(k => hero(s, k).at), free = nextTo(spot, realRoads(s)).filter(id => id !== MARKET && ringOf(id) === ringOf(spot) && !enemyAt(s, id) && !crew.includes(id) && !personAt(s, id)), far = (id: string) => Math.min(...crew.map(at => steps(at, id, realRoads(s)))); return free.sort((a, b) => far(b) - far(a))[0] ?? null;
 }
 /** An enemy the Warden can push back now. At first, only one that has just woken. */
 export const shovable = (s: BState, spot: string) => s.awake.includes(spot) && (hero(s, 'W').rank > 0 || !!s.woke?.includes(spot)) && !!shoveTo(s, spot);
 /** Enemies about to follow somebody, that the Warden is close enough to shut out. */
-export const shuttable = (s: BState): { spot: string; hero: HeroId; hits: boolean }[] => coming(s).flatMap(x => { const spot = x.type === 'hunt' ? x.from : x.type === 'strike' && (x.spot !== bossAt(s) || !hero(s, 'W').barred) ? x.spot : ''; return spot && (x.type === 'hunt' || x.type === 'strike') && steps(hero(s, 'W').at, spot, waysOf(s)) <= POWER.reach ? [{ spot, hero: x.hero, hits: x.type === 'strike' }] : []; }).filter((x, i, all) => all.findIndex(y => y.spot === x.spot) === i);
+export const shuttable = (s: BState): { spot: string; hero: HeroId; hits: boolean }[] => coming(s).flatMap(x => { const spot = x.type === 'hunt' ? x.from : x.type === 'strike' && (x.spot !== bossAt(s) || !hero(s, 'W').barred) ? x.spot : ''; return spot && (x.type === 'hunt' || x.type === 'strike') && steps(hero(s, 'W').at, spot, roadsOf(s)) <= POWER.reach ? [{ spot, hero: x.hero, hits: x.type === 'strike' }] : []; }).filter((x, i, all) => all.findIndex(y => y.spot === x.spot) === i);
 /** A small job the Heir could finish from here. */
 export const claimable = (s: BState): Task[] => { const h = hero(s, 'H'); return h.at === MARKET ? [] : tasksOn(s, ringOf(h.at)).filter(t => !taskDone(t) && (!t.by || t.by === 'H') && (t.at.includes(h.at) || t.id === 'beat' || t.id === 'search')); };
 /** The Prism's own light: heroes who need nobody else's. */
-export const shone = (s: BState, k: HeroId) => up(s, 'P') && steps(hero(s, k).at, hero(s, 'P').at, waysOf(s)) <= 1;
+export const shone = (s: BState, k: HeroId) => up(s, 'P') && steps(hero(s, k).at, hero(s, 'P').at, roadsOf(s)) <= 1;
 /** What the crew is paid for by the Split Tally every morning. */
 export const tallied = (s: BState): HeroId | undefined => s.crew.find(k => !hero(s, k).lost && hero(s, k).relics.includes('T') && (fits(s, k, 'T') || hero(s, k).gems >= RELICS_DO.bag));
 /** What a guard takes off every hit. */
@@ -433,7 +488,7 @@ export function moment(s: BState, k: HeroId): { move: 'call'; spot: string; why:
   const odds = 7 - foeNeeds(s, h.at) + bonus(s, k), weak = pals.find(q => q === hit.hero && hero(s, q).hp <= hit.wounds + 1); return odds < 3 || (h.at === boss ? weak || h.hp <= 3 : weak && odds < 4) ? { move: 'guard', friend: weak ?? pals[0] } : null;
 }
 /** Friends this hero can trade with: standing here, and still known to each other. A fallen friend's bag can be emptied. */
-export const partners = (s: BState, k: HeroId) => up(s, k) && hero(s, k).at !== MARKET ? s.crew.filter(q => q !== k && (up(s, q) || down(s, q)) && hero(s, q).at !== MARKET && steps(hero(s, q).at, hero(s, k).at, waysOf(s)) <= (up(s, q) && (k === 'D' || q === 'D') ? 1 : 0) && know(s, k, q)) : [];
+export const partners = (s: BState, k: HeroId) => up(s, k) && hero(s, k).at !== MARKET ? s.crew.filter(q => q !== k && (up(s, q) || down(s, q)) && hero(s, q).at !== MARKET && steps(hero(s, q).at, hero(s, k).at, roadsOf(s)) <= (up(s, q) && (k === 'D' || q === 'D') ? 1 : 0) && know(s, k, q)) : [];
 /** How many gems could change hands. */
 export const givable = (s: BState, from: HeroId, to: HeroId) => up(s, to) ? Math.max(0, Math.min(hero(s, from).gems, carry(s, to) - hero(s, to).gems)) : 0;
 /** Friends share the price of a year, so it only lasts the night. */
@@ -453,7 +508,7 @@ export const regains = (s: BState, k: HeroId): { what: Regain; god: GodId }[] =>
 export const safeSun = (s: BState) => Math.ceil(sunNeeds(s) / 2);
 export const prize = (s: BState, k: HeroId) => law(s).prize + (hero(s, k).gift === 'V3' ? GIFT.prize : 0);
 /** The enemy Last Kindness would lay to rest: the one here, or the one beside the Bearer that threatens a friend. */
-export function kindTo(s: BState): string | null { const at = hero(s, 'B').at; if (enemyAt(s, at)) return at; const by = nextTo(at, waysOf(s)).filter(id => ringOf(id) === ringOf(at) && enemyAt(s, id)); return by.find(id => s.crew.some(q => up(s, q) && hero(s, q).at === id)) ?? by[0] ?? null; }
+export function kindTo(s: BState): string | null { const at = hero(s, 'B').at; if (enemyAt(s, at)) return at; const by = nextTo(at, roadsOf(s)).filter(id => ringOf(id) === ringOf(at) && enemyAt(s, id)); return by.find(id => s.crew.some(q => up(s, q) && hero(s, q).at === id)) ?? by[0] ?? null; }
 /** Heroes who can take a step this morning. The sun has to be bright, and only one hero rises. */
 export const risers = (s: BState): HeroId[] => s.chapter ? s.phase === 'dawn' ? s.crew.filter(k => s.chapter!.owed.includes(k) && !hero(s, k).lost && hero(s, k).rank < RANK.steps) : [] : s.phase === 'dawn' && (s.sun === 'bright' || s.sun === 'blazing') && !s.dawn?.rose ? s.crew.filter(k => !hero(s, k).lost && hero(s, k).rank < RANK.steps) : [];
 export const taskDone = (t: Task) => t.have >= t.need;
@@ -481,18 +536,22 @@ export const diggable = (s: BState, id: string) => !!s.chapter && ringOf(id) ===
 const calmed = (s: BState, id: string) => !!s.chapter && ringOf(id) === 1 && s.tasks.some(t => t.id === 'lamp' && t.ring === 1 && taskDone(t));
 /** A walk within this round: the places on the way, and what it costs. Nobody walks past an enemy. */
 export function route(s: BState, k: HeroId, to: string): { path: string[]; cost: number } | null {
-  const h = hero(s, k), path = to === h.at ? null : pathTo(h.at, to, id => bars(s, h, id), id => ringOf(id) <= floor(s), stride(h, k), waysFor(s, k));
+  const h = hero(s, k), path = to === h.at ? null : pathTo(h.at, to, id => bars(s, h, id), id => ringOf(id) <= floor(s), stride(h, k), /* the harbour light shows the whole way home, round every shut road */ to === MARKET && h.gift === 'G2' ? shutFor(s, waysFor(s, k), true) : roadsFor(s, k));
   return path ? { path, cost: Math.max(0, (to === MARKET && h.gift === 'G2' ? 1 : Math.ceil(path.length / stride(h, k))) - (h.swift ? 1 : 0)) } : null;
 }
 /** What stops a walk: the city, and enemies, unless Tamsin showed the way past them. */
 const bars = (s: BState, h: BHero, id: string) => id === MARKET || (h.gift !== 'T2' && enemyAt(s, id));
 /** Everywhere a hero could walk to with the actions they have. Maren's harbour light brings them home from anywhere. */
-const walks = (s: BState, k: HeroId): string[] => { const h = hero(s, k), n = h.actions + (h.swift ? 1 : 0); if (!n) return []; const list = reach(h.at, n * stride(h, k), id => bars(s, h, id), id => ringOf(id) <= floor(s), waysFor(s, k)); if (h.gift === 'G2' && h.at !== MARKET && !list.includes(MARKET) && route(s, k, MARKET)) list.push(MARKET); return list; };
+const walks = (s: BState, k: HeroId): string[] => { const h = hero(s, k), n = h.actions + (h.swift ? 1 : 0); if (!n) return []; const list = reach(h.at, n * stride(h, k), id => bars(s, h, id), id => ringOf(id) <= floor(s), roadsFor(s, k)); if (h.gift === 'G2' && h.at !== MARKET && !list.includes(MARKET) && route(s, k, MARKET)) list.push(MARKET); return list; };
 /** What the next search here will turn up, when somebody has already seen it. */
 export const foretold = (s: BState, id: string, k?: HeroId): 'enemy' | 'nothing' | 'gems' | 'relic' | null => { const v = s.shown?.[id]; if (!v || s.empty.includes(id) || !s.gems[ringOf(id)]) return null; const o = oddsAt(s, id, k); return v <= o.enemy ? 'enemy' : v < o.gems ? 'nothing' : v >= o.relic ? 'relic' : 'gems'; };
 export const boltedAt = (s: BState, id: string) => !!s.bolts?.includes(id);
 /** An awake enemy stands on the short way, so this walk goes round it. */
-export function blocked(s: BState, k: HeroId, to: string): boolean { if (hero(s, k).gift === 'T2' || (!s.awake.length && !bossAt(s))) return false; const h = hero(s, k), r = route(s, k, to), free = pathTo(h.at, to, id => id === MARKET, id => ringOf(id) <= floor(s), stride(h, k), waysFor(s, k)); return !!free && (!r || r.path.length > free.length); }
+export function blocked(s: BState, k: HeroId, to: string): boolean { if (hero(s, k).gift === 'T2' || (!s.awake.length && !bossAt(s))) return false; const h = hero(s, k), r = route(s, k, to), free = pathTo(h.at, to, id => id === MARKET, id => ringOf(id) <= floor(s), stride(h, k), roadsFor(s, k)); return !!free && (!r || r.path.length > free.length); }
+/** A road the crew knows is shut makes this walk longer than it would be on another night. */
+export function detour(s: BState, k: HeroId, to: string): boolean { if (!shutKnown(s).length) return false; const h = hero(s, k), r = route(s, k, to), usual = pathTo(h.at, to, id => bars(s, h, id), id => ringOf(id) <= floor(s), stride(h, k), waysFor(s, k)); return !!r && !!usual && r.path.length > usual.length; }
+/** Shut roads this hero stands beside, and could take apart. */
+export const dismantlable = (s: BState, k: HeroId): Block[] => { const h = hero(s, k); return h.actions < SHUT.cost || enemyAt(s, h.at) ? [] : shutKnown(s).filter(x => isSoft(x.what) && endsOf(x.road).includes(h.at)); };
 /** An unfinished task that a search here could move on. */
 const sought = (s: BState, id: string) => s.tasks.some(t => t.ring === ringOf(id) && !taskDone(t) && (t.id === 'key' ? t.at.includes(id) : t.id === 'search' && !s.searched.includes(id)));
 export const searchable = (s: BState, id: string) => id !== MARKET && ringOf(id) <= floor(s) && ((s.gems[ringOf(id)] !== 0 && !s.empty.includes(id)) || sought(s, id) || promising(s, id));
@@ -514,7 +573,7 @@ const struck = (s: BState, id: string, hp: (k: HeroId) => number, but: HeroId[] 
 const blow = (s: BState, k: HeroId, id: string) => Math.max(0, strikeAt(s, id) - (hero(s, k).guard ? guards(k) : 0));
 /** Where an awake enemy goes when the round ends, if anyone is close. */
 function hunt(s: BState, id: string, taken: string[], hp: (k: HeroId) => number): { to: string; path: string[]; hero: HeroId } | null {
-  if (s.held?.includes(id)) return null; const prey = s.crew.filter(k => up(s, k) && hp(k) > 0 && hero(s, k).gift !== 'G3' && !(k === 'W' && hero(s, k).rank > 1) && ringOf(hero(s, k).at) === ringOf(id)).map(k => ({ k, path: pathTo(id, hero(s, k).at, undefined, x => ringOf(x) === ringOf(id) && !boltedAt(s, x), 1, waysOf(s)) })).filter(x => x.path && x.path.length <= BOARD.hunts && x.path.length > 0).sort((a, b) => a.path!.length - b.path!.length)[0];
+  if (s.held?.includes(id)) return null; const prey = s.crew.filter(k => up(s, k) && hp(k) > 0 && hero(s, k).gift !== 'G3' && !(k === 'W' && hero(s, k).rank > 1) && ringOf(hero(s, k).at) === ringOf(id)).map(k => ({ k, path: pathTo(id, hero(s, k).at, undefined, x => ringOf(x) === ringOf(id) && !boltedAt(s, x), 1, realRoads(s)) })).filter(x => x.path && x.path.length <= BOARD.hunts && x.path.length > 0).sort((a, b) => a.path!.length - b.path!.length)[0];
   if (!prey) return null; let n = Math.min(law(s).pace, prey.path!.length); while (n && taken.includes(prey.path![n - 1])) n--; return n ? { to: prey.path![n - 1], path: prey.path!.slice(0, n), hero: prey.k } : null;
 }
 export type BComing = { type: 'steal' | 'slow'; hero: HeroId; spot: string } | { type: 'strike'; hero: HeroId; spot: string; wounds: number } | { type: 'hunt'; from: string; to: string; path: string[]; hero: HeroId } | { type: 'light'; hero: HeroId; ring: number; free: boolean; cost: number } | { type: 'dark'; heroes: HeroId[]; ring: number };
@@ -545,18 +604,18 @@ export const trail = (s: BState, at: string) => s.awake.filter(id => !s.still?.[
 const hushedBy = (s: BState, at: string) => s.awake.find(id => s.still?.[id] && (roam(s, id, at)?.length ?? 99) <= BOARD.hunts);
 /** What a bad roll at this place does: wakes something new, brings one that is already awake, or only makes one that never moves look up. */
 export function stirs(s: BState, at: string): { how: 'wakes' | 'comes' | 'stays'; foe: Foe } { if (trail(s, at)) return { how: 'comes', foe: 'unnamed' }; const by = hushedBy(s, at); return by ? { how: 'stays', foe: foeAt(s, by) } : { how: 'wakes', foe: wakesAt(s, at) }; }
-const near = (s: BState, k: HeroId) => k !== 'B' && up(s, 'B') && know(s, k, 'B') && steps(hero(s, k).at, hero(s, 'B').at, waysOf(s)) <= 1;
+const near = (s: BState, k: HeroId) => k !== 'B' && up(s, 'B') && know(s, k, 'B') && steps(hero(s, k).at, hero(s, 'B').at, roadsOf(s)) <= 1;
 /** Selling your past costs you Forget Me. The first step on the path finds it again. */
 export const canSlip = (s: BState) => { const h = s.heroes.L; return !!h && h.forgetMe > 0 && (!forgot(h) || h.rank > 0); };
 /** Alone, the Bearer breathes for themself. */
 const canBreathe = (s: BState, k: HeroId) => !s.breathUsed && (near(s, k) || (k === 'B' && alone(s) && !forgot(hero(s, 'B'))));
-const canTakePain = (s: BState, k: HeroId) => { const h = hero(s, k); return k !== 'B' && s.crew.includes('B') && up(s, 'B') && know(s, k, 'B') && !h.lost && !h.home && h.at !== MARKET && steps(h.at, hero(s, 'B').at, waysOf(s)) <= 1 && h.hp < h.max; };
+const canTakePain = (s: BState, k: HeroId) => { const h = hero(s, k); return k !== 'B' && s.crew.includes('B') && up(s, 'B') && know(s, k, 'B') && !h.lost && !h.home && h.at !== MARKET && steps(h.at, hero(s, 'B').at, roadsOf(s)) <= 1 && h.hp < h.max; };
 
 /** The Surety can swear to a friend once a night. With only one friend, there is nothing to choose. */
 function bonds(s: BState, a: BAction[]) { const h = s.heroes.U; if (!h || !s.crew.includes('U') || h.lost || h.bond) return; const pals = s.crew.filter(q => q !== 'U' && !hero(s, q).lost && know(s, 'U', q)); if (pals.length > 1) for (const friend of pals) a.push({ type: 'bond', hero: 'U', friend }); }
 /** The moves only the six later heroes have. Selling your past costs you the second of your two powers. */
 function powers(s: BState, k: HeroId, a: BAction[]) {
-  const h = hero(s, k), foe = enemyAt(s, h.at), by = [h.at, ...nextTo(h.at, waysOf(s))].filter(id => id !== MARKET); if (h.at === MARKET && k !== 'P') return;
+  const h = hero(s, k), foe = enemyAt(s, h.at), by = [h.at, ...nextTo(h.at, roadsOf(s))].filter(id => id !== MARKET); if (h.at === MARKET && k !== 'P') return;
   if (k === 'P' && h.looks && !forgot(h)) for (const spot of by) { if (enemyAt(s, spot)) { if (!s.weak?.some(w => w.at === spot && w.who === 'P')) a.push({ type: 'crack', hero: k, spot }); } else if (peekable(s, spot)) a.push({ type: 'peek', hero: k, spot }); }
   if (k === 'W') { if (h.shuts) for (const x of shuttable(s)) a.push({ type: 'shut', hero: k, spot: x.spot }); if (h.pushes && !forgot(h)) for (const spot of by) if (shovable(s, spot)) a.push({ type: 'shove', hero: k, spot }); }
   if (k === 'U' && h.marks && !s.marked && !forgot(h)) for (const spot of by) if (s.awake.includes(spot)) a.push({ type: 'mark', hero: k, spot });
@@ -590,6 +649,7 @@ export function legal(s: BState): BAction[] {
       if (h.post && f && h.gems && h.at !== MARKET) a.push({ type: 'post', hero: k });
       for (const to of walks(s, k)) a.push({ type: 'walk', hero: k, to });
       if (!h.actions) continue;
+      for (const x of dismantlable(s, k)) a.push({ type: 'dismantle', hero: k, road: x.road });
       if (met === 'lamplighter') { const x = secrets(s); if (x.some(isRelic)) a.push({ type: 'ask', hero: k, about: 'relic' }); if (x.some(w => !isRelic(w))) a.push({ type: 'ask', hero: k, about: 'way' }); }
       if (f && !foe && !h.back) { const relic = relicAt(s, h.at); if (relic && load(h) + RELIC[relic].size <= RULES.capacity) a.push({ type: 'take', hero: k }); for (const w of WAY_IDS) if (WAYS[w].far === h.at && !f.ways.includes(w)) a.push({ type: 'open', hero: k, way: w }); }
       if (k === 'B' && h.kindness && !h.back && kindTo(s)) a.push({ type: 'kindness', hero: k });
@@ -654,9 +714,9 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
   /** The Famine Spoon feeds the Ravener after every win, and anyone else once a night. */
   const relish = (k: HeroId) => { const h = H[k]; if (!h.relics.includes('S') || h.hp >= h.max || (!fits(s, k, 'S') && h.tasted)) return; h.tasted = true; heal(k, FINDS.spoon); };
   const lose = (k: HeroId) => { empty(k); Object.assign(H[k], { lost: true, hp: 0, back: null }); free(k); e.push({ type: 'lost', hero: k }); hide(k); };
-  const look = () => { const fresh = crew.filter(k => up(s, k)).flatMap(k => [H[k].at, ...nextTo(H[k].at, waysOf(s))]).filter((id, i, all) => id !== MARKET && !s.seen.includes(id) && all.indexOf(id) === i); if (fresh.length) { s.seen.push(...fresh); e.push({ type: 'seen', spots: fresh }); } notice(); };
+  const look = () => { const fresh = crew.filter(k => up(s, k)).flatMap(k => [H[k].at, ...nextTo(H[k].at, roadsOf(s))]).filter((id, i, all) => id !== MARKET && !s.seen.includes(id) && all.indexOf(id) === i); if (fresh.length) { s.seen.push(...fresh); e.push({ type: 'seen', spots: fresh }); } notice(); };
   /** Things worth finding catch the light when somebody is there or on the next place. */
-  const notice = () => { const f = s.chapter?.finds; if (!f) return; const near_ = new Set(crew.filter(k => up(s, k)).flatMap(k => [H[k].at, ...NEXT[H[k].at]])); for (const x of secrets(s)) { const spot = isRelic(x) ? f.hid[x]! : WAYS[x].far; if (near_.has(spot)) { f.known.push(x); e.push({ type: 'glint', what: x, spot }); } } };
+  const notice = () => { const f = s.chapter?.finds; if (!f) return; const near_ = new Set(crew.filter(k => up(s, k)).flatMap(k => [H[k].at, ...NEXT[H[k].at].filter(x => !blockAt(s, H[k].at, x))])); for (const x of secrets(s)) { const spot = isRelic(x) ? f.hid[x]! : WAYS[x].far; if (near_.has(spot)) { f.known.push(x); e.push({ type: 'glint', what: x, spot }); } } };
   /** Moves a task on, opens the gate when enough are done, and makes everyone stronger when all are. */
   const did = (id: TaskId, k: HeroId, spot = H[k].at) => {
     const ring = ringOf(spot), t = s.tasks.find(x => x.id === id && x.ring === ring); if (!t || taskDone(t)) return; const before = strength(s); t.have++; t.by = null; if (id === 'trail' && t.all?.[t.have]) t.at = [t.all[t.have]]; e.push({ type: 'task', task: { ...t, at: [...t.at] }, hero: k });
@@ -680,7 +740,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
   };
   /** A hit on the boss. Enough of them in one night, and the gate is open for good. */
   const land = (k: HeroId) => {
-    const c = s.chapter!; let left = Math.max(0, bossOf(s).hits - ++c.landed); s.off = s.off.filter(o => o.at !== CHAPTER.gate); e.push({ type: 'bossHit', hero: k, left }); const m = marks(s), roads = NEXT[CHAPTER.gate].filter(id => ringOf(id) === 1 && !s.awake.includes(id)).sort((a, b) => steps(MARKET, a) - steps(MARKET, b));
+    const c = s.chapter!; let left = Math.max(0, bossOf(s).hits - ++c.landed); s.off = s.off.filter(o => o.at !== CHAPTER.gate); e.push({ type: 'bossHit', hero: k, left }); const m = marks(s), real = realRoads(s), roads = nextTo(CHAPTER.gate, real).filter(id => ringOf(id) === 1 && !s.awake.includes(id)).sort((a, b) => steps(MARKET, a, real) - steps(MARKET, b, real));
     /* somebody steps out of the line, on the road farthest from the way home, so nobody is trapped */
     if (left === m.steps && roads.length) { const spot = roads.pop()!; s.awake.push(spot); e.push({ type: 'bossSteps', spot }); }
     /* it is hungry. Whoever has nothing to give is moved along */
@@ -737,7 +797,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     for (const k of s.crew) { const h = H[k]; Object.assign(h, { hp: h.max, at: MARKET, gems: 0, debt: h.debt + grown(k), actions: now.actions, ...FRESH, favours: [], back: null, home: false }); if (s.chapter && s.sun === 'bright') { h.meal = true; h.max += DEALS.meal; h.hp = h.max; } h.actions = actionsOf(s, k); wakeUp(s, k); }
     if (newcomer) H[newcomer].debt = RULES.debt;
     const chest = s.chapter?.chest; if (chest) { chest.sold = []; chest.mood = shuffle(s, openGods(s).filter(g => g !== chest.mood))[0]; }
-    lay(s); meet(s); snare(s); whisper(s); e.push({ type: 'night', night: s.night, omen: s.omen }); if (s.chapter && s.sun === 'bright') e.push({ type: 'meal' });
+    lay(s); meet(s); endanger(s, 1); whisper(s); e.push({ type: 'night', night: s.night, omen: s.omen }); if (s.chapter && s.sun === 'bright') e.push({ type: 'meal' });
   };
   /** An enemy is gone. Whatever it took goes to whoever sent it away. */
   const gone = (spot: string, k: HeroId) => { const took = s.still?.[spot]?.took ?? 0; s.awake = s.awake.filter(x => x !== spot); s.bare = s.bare?.filter(x => x !== spot); s.weak = s.weak?.filter(w => w.at !== spot); s.woke = s.woke?.filter(x => x !== spot); s.held = s.held?.filter(x => x !== spot); if (s.marked === spot) s.marked = null; if (s.still) delete s.still[spot]; if (!took) return; const n = Math.min(took, carry(s, k) - H[k].gems), ring = ringOf(spot); if (n > 0) { H[k].gems += n; e.push({ type: 'returned', hero: k, count: n }); } if (took > n && s.gems[ring] >= 0) s.gems[ring] += took - Math.max(0, n); };
@@ -749,11 +809,16 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     const what = s.snares![spot], h = H[k]; delete s.snares![spot]; if (what === 'ambush' && (boltedAt(s, spot) || calmed(s, spot))) return; if (what === 'ambush' && h.latch) { h.latch--; e.push({ type: 'latched', hero: k }); return; }
     e.push({ type: 'sprung', hero: k, what, spot });
     if (what === 'hole') { if (h.actions) h.actions--; else h.slow = true; } if (what === 'nails') hurt(k, SNARES.hurt, 'trap');
-    if (what === 'bell') { const near = s.awake.filter(x => x !== spot && !hushedBy(s, x) && foeAt(s, x) === 'unnamed' && roam(s, x, spot)).sort((a, b) => steps(a, spot) - steps(b, spot))[0]; if (near && !enemyAt(s, spot)) come(near, k, 'drawn'); else { const at = nextTo(spot, waysOf(s)).find(x => x !== MARKET && ringOf(x) === 1 && !enemyAt(s, x) && !personAt(s, x) && wakesAt(s, x) === 'unnamed'); if (at) { s.awake.push(at); (s.woke ??= []).push(at); e.push({ type: 'enemy', hero: k, spot: at }); } } }
+    if (what === 'bell') { const near = s.awake.filter(x => x !== spot && !hushedBy(s, x) && foeAt(s, x) === 'unnamed' && roam(s, x, spot)).sort((a, b) => steps(a, spot, realRoads(s)) - steps(b, spot, realRoads(s)))[0]; if (near && !enemyAt(s, spot)) come(near, k, 'drawn'); else { const at = nextTo(spot, realRoads(s)).find(x => x !== MARKET && ringOf(x) === 1 && !enemyAt(s, x) && !personAt(s, x) && wakesAt(s, x) === 'unnamed'); if (at) { s.awake.push(at); (s.woke ??= []).push(at); e.push({ type: 'enemy', hero: k, spot: at }); } } }
     if (what === 'ambush') { s.awake.push(spot); (s.woke ??= []).push(spot); e.push({ type: 'enemy', hero: k, spot }); hurt(k, SNARES.hurt, 'trap'); }
   };
+  /** Standing at either end of a shut road is enough to find it, and then everybody knows. Maren's light shows the roads of the next streets too. `next` is where the hero was about to go. */
+  const scout = (k: HeroId, at = H[k].at, next?: string) => {
+    if (!s.shut || at === MARKET) return; const ends = H[k].gift === 'G' ? [at, ...nextTo(at, realRoads(s))] : [at]; for (const id of ends) if (id !== MARKET && !s.scouted?.includes(id)) (s.scouted ??= []).push(id);
+    for (const x of s.shut) if (!x.found && endsOf(x.road).some(id => ends.includes(id))) { x.found = true; e.push({ type: 'shutRoad', hero: k, road: x.road, what: x.what, stopped: !!next && x.road === roadOf(at, next) }); }
+  };
   /** Heroes look around them. What they have seen can't surprise anyone. Maren's light reaches one street farther. */
-  const pace = () => { if (!s.snares) return; for (const k of crew) { if (!up(s, k)) continue; const by = [H[k].at, ...nextTo(H[k].at, waysOf(s))], seen = H[k].gift === 'G' ? by.flatMap(x => [x, ...nextTo(x, waysOf(s))]) : by; for (const id of seen) { if (!s.trod!.includes(id)) s.trod!.push(id); const what = s.snares[id]; if (what && what !== 'purse') { delete s.snares[id]; e.push({ type: 'noticed', what, spot: id }); } } } };
+  const pace = () => { if (!s.snares) return; for (const k of crew) { if (!up(s, k)) continue; const by = [H[k].at, ...nextTo(H[k].at, roadsOf(s))], seen = H[k].gift === 'G' ? by.flatMap(x => [x, ...nextTo(x, roadsOf(s))]) : by; for (const id of seen) { if (!s.trod!.includes(id)) s.trod!.push(id); const what = s.snares[id]; if (what && what !== 'purse') { delete s.snares[id]; e.push({ type: 'noticed', what, spot: id }); } } } };
   /** An awake enemy comes straight to a hero. */
   const come = (from: string, k: HeroId, type: 'called' | 'drawn') => { const to = H[k].at, path = roam(s, from, to)!; s.awake[s.awake.indexOf(from)] = to; moved(from, to); s.off = s.off.filter(o => o.at !== from); e.push({ type, hero: k, from, to, path }); };
   /** A bad roll: something wakes here, or one that is already awake comes, or one that never moves only looks up. */
@@ -764,7 +829,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
   const win = (ate: boolean) => { const k = s.fight!.hero, h = H[k], bet = s.fight!.bet; h.fought = true; if (bossAt(s) === h.at) { s.fight = null; s.phase = 'dive'; e.push({ type: 'fightWon', hero: k, ate }); if (bet) take(k, POWER.bet.gems); if (h.gift === 'V3') heal(k, GIFT.heals); relish(k); land(k); settle(); return; } s.off = s.off.filter(o => o.at !== h.at); s.fight = null; s.phase = 'dive'; e.push({ type: 'fightWon', hero: k, ate }); const bare = s.bare?.includes(h.at); collect(k, h.at); gone(h.at, k); ease(k); if (!bare) take(k, prize(s, k)); if (bet) take(k, POWER.bet.gems); did('beat', k); if (h.gift === 'V3') heal(k, GIFT.heals); if (k === 'R') { if (h.devour < (h.rank ? RANK.devourMax : RULES.devourMax)) { h.devour++; e.push({ type: 'devoured', hero: k }); } } relish(k); settle(); };
   const lost = () => { const f = s.fight!; H[f.hero].fought = true; trip(H[f.hero].at, f.hero); s.fight = null; s.phase = 'dive'; hurt(f.target, RULES.fightWounds[ringOf(H[f.hero].at)] + (f.bet ? POWER.bet.hurt : 0), 'fight'); settle(); };
   const endRound = () => {
-    s.phase = 'dive'; if (s.hidden) for (const k of crew) { const d = dealOf(s, k), x = s.hidden[k]; if (!up(s, k) || H[k].at === MARKET) continue; if (d?.ask === 'idle' && d.said && H[k].actions >= ASKS.idle) d.done = true; if (x?.aim === 'loner' && crew.every(q => q === k || !up(s, q) || steps(H[q].at, H[k].at, waysOf(s)) > 1)) x.have++; }
+    s.phase = 'dive'; if (s.hidden) for (const k of crew) { const d = dealOf(s, k), x = s.hidden[k]; if (!up(s, k) || H[k].at === MARKET) continue; if (d?.ask === 'idle' && d.said && H[k].actions >= ASKS.idle) d.done = true; if (x?.aim === 'loner' && crew.every(q => q === k || !up(s, q) || steps(H[q].at, H[k].at, roadsOf(s)) > 1)) x.have++; }
     /* the Lull saves actions for the next round, and so does a friend standing with them */
     const kept: Partial<Record<HeroId, number>> = {}; if (s.crew.includes('Q') && up(s, 'Q') && H.Q.at !== MARKET) for (const k of ['Q' as const, ...helpers(s, 'Q')]) { const n = Math.min(k === 'Q' && H.Q.rank > 0 ? RANK.bank : POWER.bank, H[k].actions); if (n > 0) kept[k] = n; }
     const calm = s.calm; if (calm) e.push({ type: 'stills', hero: calm });
@@ -798,7 +863,9 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     case 'keep': s.hidden![action.hero]!.keep = action.gems; e.push({ type: 'keeps', hero: action.hero, gems: action.gems }); break;
     case 'pocket': { const c = s.choosing, k = action.hero; s.hidden![k]!.pocket--; if (action.on === 'debt') { H[k].debt--; if (c && c.start.debt[k]) c.start.debt[k]!--; } else { c!.pool++; c!.start.pool++; } break; }
     case 'setOut': s.phase = 'dive'; if ('far' in action) for (const k of crew) H[k].at = CHAPTER.gate; e.push({ type: 'setOut' }); if (s.chapter) for (const k of crew) lens(k); break;
-    case 'walk': { const k = action.hero, h = H[k], r = route(s, k, action.to)!, fled = enemyAt(s, h.at), trip_ = r.path.findIndex((id, i) => i > 0 && s.snares?.[id] && s.snares[id] !== 'purse'), to = trip_ < 0 ? action.to : r.path[trip_]; if (trip_ >= 0) { r.path = r.path.slice(0, trip_ + 1); r.cost = Math.min(r.cost, Math.max(0, Math.ceil(r.path.length / stride(h, k)) - (h.swift ? 1 : 0))); } h.actions -= r.cost; h.swift = false; h.guard = false; h.at = to; if (h.back) H[h.back].at = to; e.push({ type: 'walked', hero: k, path: r.path, fled, friend: h.back }); if (h.leads && r.path.some(id => id === MARKET || doorsteps(s).includes(id))) save(k); track(k, r.path); const purse = r.path.find(id => s.snares?.[id] === 'purse'); if (purse) { delete s.snares![purse]; e.push({ type: 'sprung', hero: k, what: 'purse', spot: purse }); take(k, SNARES.gems, purse); } if (trip_ >= 0) spring(k, to); if (to === MARKET) { const f = h.back; arrive(k); if (f) arrive(f); h.back = null; } look(); settle(); break; }
+    case 'walk': { const k = action.hero, h = H[k], r = route(s, k, action.to)!, fled = enemyAt(s, h.at), trip_ = r.path.findIndex((id, i) => i > 0 && s.snares?.[id] && s.snares[id] !== 'purse'), wall = s.shut?.length ? r.path.findIndex((id, i) => i > 0 && s.shut!.some(x => x.road === roadOf(r.path[i - 1], id))) : -1;
+      /* a trap stops the walk where it is, and a shut road stops it one place before */
+      const stop = Math.min(trip_ < 0 ? r.path.length : trip_ + 1, wall < 0 ? r.path.length : wall), beyond = r.path[stop], sprung = trip_ >= 0 && trip_ + 1 === stop, to = r.path[stop - 1]; if (stop < r.path.length || sprung) { r.path = r.path.slice(0, stop); r.cost = Math.min(r.cost, Math.max(0, Math.ceil(stop / stride(h, k)) - (h.swift ? 1 : 0))); } h.actions -= r.cost; h.swift = false; h.guard = false; h.at = to; if (h.back) H[h.back].at = to; e.push({ type: 'walked', hero: k, path: r.path, fled, friend: h.back }); if (h.leads && r.path.some(id => id === MARKET || doorsteps(s).includes(id))) save(k); track(k, r.path); const purse = r.path.find(id => s.snares?.[id] === 'purse'); if (purse) { delete s.snares![purse]; e.push({ type: 'sprung', hero: k, what: 'purse', spot: purse }); take(k, SNARES.gems, purse); } r.path.forEach((id, i) => scout(k, id, sprung ? undefined : r.path[i + 1] ?? beyond)); if (sprung) spring(k, to); if (to === MARKET) { const f = h.back; arrive(k); if (f) arrive(f); h.back = null; } look(); settle(); break; }
     case 'search': {
       const k = action.hero, h = H[k], at = h.at, odds = oddsAt(s, at, k), bet = 'bet' in action, first = !s.searched.includes(at), dry = !s.gems[ringOf(at)] || s.empty.includes(at); h.actions--; if (bet) { h.bets!--; e.push({ type: 'bets', hero: k }); } if (first) s.searched.push(at);
       const after = () => { seek(k, at, first); if (first) did('search', k, at); const key = s.tasks.find(t => t.id === 'key' && t.at.includes(at) && !taskDone(t)); if (key) { if (s.keys.includes(at)) did('key', k, at); else key.at = key.at.filter(x => x !== at); } };
@@ -850,6 +917,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     case 'send': { const f = s.chapter!.finds!, home = action.gems - FINDS.porter.keeps; H[action.hero].gems -= action.gems; f.sent += home; f.done = true; e.push({ type: 'sent', hero: action.hero, count: action.gems, home }); break; }
     case 'take': { const f = s.chapter!.finds!, h = H[action.hero], at = h.at, relic = relicAt(s, at)!; h.actions--; delete f.hid[relic]; f.known = f.known.filter(x => x !== relic); s.awake.push(at); (s.woke ??= []).push(at); (s.still ??= {})[at] = { kind: 'guest', took: 0 }; e.push({ type: 'took', hero: action.hero, spot: at, relic }, { type: 'enemy', hero: action.hero, spot: at }); gain(action.hero, relic); break; }
     case 'open': H[action.hero].actions--; s.chapter!.finds!.ways.push(action.way); e.push({ type: 'wayOpen', hero: action.hero, way: action.way }); look(); break;
+    case 'dismantle': { const x = s.shut!.find(q => q.road === action.road)!; H[action.hero].actions -= SHUT.cost; s.shut = s.shut!.filter(q => q !== x); e.push({ type: 'dismantled', hero: action.hero, road: x.road, what: x.what }); look(); break; }
     case 'call': H[action.hero].actions--; if (action.spot === bossAt(s)) { trip(action.spot, action.hero); e.push({ type: 'taunted', hero: action.hero }); break; } come(action.spot, action.hero, 'called'); trip(H[action.hero].at, action.hero); break;
     case 'guard': H[action.hero].actions--; H[action.hero].guard = true; e.push({ type: 'guards', hero: action.hero }); break;
     case 'give': H[action.hero].gems -= action.gems; H[action.to].gems += action.gems; e.push({ type: 'gave', hero: action.hero, to: action.to, gems: action.gems, relic: null }); break;
@@ -869,8 +937,8 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     case 'nextNight': nextNight(); break;
     case 'stop': s.phase = 'end'; e.push({ type: 'finished' }); break;
   }
-  if (s.phase === 'dive') pace();
-  if (s.phase === 'dive') show(crew.filter(k => up(s, k) && H[k].gift === 'G').flatMap(k => nextTo(H[k].at, waysOf(s))));
+  if (s.phase === 'dive') { for (const k of crew) if (up(s, k)) scout(k); pace(); }
+  if (s.phase === 'dive') show(crew.filter(k => up(s, k) && H[k].gift === 'G').flatMap(k => nextTo(H[k].at, roadsOf(s))));
   s.off = s.off.filter(o => enemyAt(s, o.at)); tally(s, e); return { state: s, events: e };
 }
 /** Everything that just happened counts towards somebody's hidden goal. A gem given back is not a gem given. */

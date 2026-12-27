@@ -1,7 +1,7 @@
 /** Surprises on the way: ambushes, traps and a lucky purse. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTER, SNARES, blind, hero, newBoard, personAt, play, route, type BState, type Snare } from '../src/engine/board.ts';
+import { CHAPTER, DANGER, SNARES, blind, hero, newBoard, personAt, play, route, type BState, type Snare } from '../src/engine/board.ts';
 import { MARKET, NEXT, ringOf } from '../src/engine/board-map.ts';
 import { chapterPlan } from './chapter-plan.ts';
 import type { HeroId } from '../src/engine/types.ts';
@@ -30,6 +30,6 @@ test('a surprise in the middle of a long walk stops it there, and costs only the
 test('a purse gives gems and never stops the walk', () => { const { s, at } = near('purse'); s.gems[1] = 9; const x = far(s, at); assert.equal(hero(x.state, 'R').gems, SNARES.gems); assert.equal(hero(x.state, 'R').at, at); });
 test('nothing surprises anyone where somebody has already looked', () => { const { s, at } = near(null); s.trod!.push(at); assert.ok(!blind(s, route(s, 'R', at)!.path)); });
 test('the streets are filled from the second night, never at a door, the gate or beside a person', () => {
-  let nights = 0; for (let seed = 1; seed < 9; seed++) { let s = newBoard(seed, ['R', 'B', 'L']); assert.equal(s.snares ?? null, null); for (let i = 0; i < 3000 && s.phase !== 'end'; i++) { const was = s.night; s = play(s, chapterPlan(s)).state; if (s.night === was || s.chapter!.opened) continue; nights++; const list = Object.keys(s.snares ?? {}); assert.ok(list.length >= SNARES.traps + SNARES.purse, `night ${s.night} has ${list.length}`); for (const id of list) { assert.equal(ringOf(id), 1); assert.notEqual(id, CHAPTER.gate); assert.ok(!personAt(s, id)); } } }
+  let nights = 0, full = 0; for (let seed = 1; seed < 9; seed++) { let s = newBoard(seed, ['R', 'B', 'L']); assert.equal(s.snares ?? null, null); for (let i = 0; i < 3000 && s.phase !== 'end'; i++) { const was = s.night; s = play(s, chapterPlan(s)).state; if (s.night === was || s.chapter!.opened) continue; nights++; const list = Object.keys(s.snares ?? {}); assert.ok(list.length >= SNARES.purse, `night ${s.night} has ${list.length}`); assert.ok(list.length <= SNARES.purse + DANGER.most.trap + DANGER.most.ambush); full += list.length; for (const id of list) { assert.equal(ringOf(id), 1); assert.notEqual(id, CHAPTER.gate); assert.ok(!personAt(s, id)); } } }
   assert.ok(nights > 5, `${nights} nights`);
 });

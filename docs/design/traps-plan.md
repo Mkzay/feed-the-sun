@@ -1,6 +1,6 @@
 # Traps, ambushes and monsters
 
-*27 December 2026. **A plan only. Nothing is built yet.** It covers part E of [the checklist](../checklist.md). I tried your idea in a separate copy of the game, with more than 10,000 practice games. Your three picks are in part 6.*
+*27 December 2026. **Built on 27 December, with all three recommended picks.** [How it works in the game](../rules/big-board.md#shut-streets). I tried your idea in a separate copy of the game, with more than 10,000 practice games. Your three picks are in part 6.*
 
 ## In short
 
@@ -92,3 +92,19 @@ Bigger crews get 3 more points for every 3 heroes after the first, the same as t
 3. **Should monsters already be walking about when the night starts?** I'd say **not in Ring 1**, so new players can learn. They start in Ring 2.
 
 If you agree with all three, "build it" is enough.
+
+## 7. What changed while building it
+
+- **16 streets can be shut, not 25.** On the painting, nine of them share a road with a neighbour, so a sign there would seem to block both.
+- **Which ones can be cleared is shuffled.** In the trial, the busiest streets could always be cleared.
+- **It's as fair as before,** with the points system and every hero. Each number is how often a computer crew opens the gate:
+
+| Crew | Before | Now |
+|---|---|---|
+| One, two and three heroes *(400 games each)* | 75%, 95%, 94% | 75%, 94%, 95% |
+| The other six heroes, each alone *(100 games each)* | 73% on average | 70% on average |
+| Four, five, six and nine heroes *(50 games each)* | 96%, 92%, 94%, 98% | 94%, 86%, 98%, 100% |
+
+The last two rows were measured while all 25 streets could still be shut. Differences of 5% can be luck in the first row, and more in the others. These numbers are higher than the trial's because this computer player also uses each hero's own powers.
+
+For one hero, nights with no surprise fell from 67% to 17%. For three, they fell from 89% to 74%, because a crew walks less far each.

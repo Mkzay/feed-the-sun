@@ -30,12 +30,9 @@
 
 ## E. Traps, ambushes and monsters
 
-*Your idea, 27 December. This comes before Rings 2 and 3, so every ring uses the same system. [The plan is written](design/traps-plan.md), and waits for your three picks.*
+*Built on 27 December for Ring 1, and now under Done. Rings 2 and 3 use the same system, and only need their own numbers.*
 
-- [ ] **Traps that block a road.** You can't walk through them, so the shortest way may be shut and you have to take a longer one. There must always be some way home
-- [ ] **Dismantle a trap.** Some can be taken apart, at a cost. Others can't. Today no trap can be: they go off once and then they're gone
-- [ ] **One system for the chances:** how likely a trap, an ambush or a monster is, set for each ring by a few numbers. Today Ring 1 has a fixed number of each every night
-- [ ] Tested with thousands of quick games, so it's fair alone and with friends
+- [ ] **Set the numbers for Rings 2 and 3** once their maps are drawn. This is also where enemies start already walking about
 
 ## F. Rings 2 and 3
 
@@ -61,6 +58,7 @@
 
 - [ ] You play Ring 1
 - [ ] Someone new plays Ring 1, without any help
+- [ ] **Several AI players** play one shared game on the live address, and report back. *You asked for this, 27 December*
 - [ ] It feels fair to real people, alone and with friends
 - [ ] The phone version on a real iPhone
 - [ ] The phone version on a real Android phone
@@ -102,6 +100,10 @@
 - [x] **A guided first night.** Six short lessons, each one finished by doing it. You can skip them
 - [x] **Less on a small screen.** A place is now a short card, and "More" opens the rest
 - [x] **Ambushes and traps.** *You asked for this, 26 December.* From the second night, some streets hide something: an enemy, a hole, a board of nails, an alarm bell, or sometimes a dropped purse. You always see the streets right beside you, so one careful step is safe. Walking far in one go is the gamble, and the game warns you first
+- [x] **Streets that are shut for the night.** *Your idea, 27 December.* A net of wire, a pile of carts, a fallen wall or a hole. You find out when you get there, enemies are stopped too, and there is always a way home. [The plan](design/traps-plan.md)
+- [x] **Clear a shut street.** Wire and carts, for 2 actions. Walls and holes stay until morning
+- [x] **One system for the chances.** Every night has a number of danger points, and spends them on a mix that changes
+- [x] **Checked with thousands of quick games,** alone, with friends, and with every hero. Crews open the gate about as often as before. `node tools/playtest/road-odds.ts 400` runs it
 - [x] **Going back out.** *You asked for this, 26 December.* After you pay and feed the sun, you can go out again for the last 2 rounds of the same night. Nobody heals first, and the ruins are as you left them. With friends, everyone has to agree
 - [x] **Waking an enemy is bad news again.** Beating one pays 1 gem, not 2, so nobody wakes one for profit
 - [x] **Walking pace.** Heroes cross the board more slowly, and the Pace setting now controls walking too
@@ -173,6 +175,7 @@
 - [x] The home page, saved games, choosing a crew, Settings and Rules
 - [x] The Market, the shrines, the chest and the guild hall
 - [x] The map and everything you do on it: walking, searching, fighting, trading
+- [x] **Signs stay on their places.** Choosing a place near the edge of the screen could slide every sign and hero sideways, off the picture. Found while testing the traps, and fixed
 - [x] The morning, the omens, playing with friends, and the endings
 
 ### Pictures, sound and getting it online

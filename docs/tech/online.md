@@ -31,7 +31,7 @@ a press on a phone → src/online/client.ts → server/src/room-do.ts → room-l
 | Decision | Why |
 |---|---|
 | The server plays every move | A phone can't cheat, and all screens always agree |
-| Secrets are blanked, not left out | The board keeps its shape, so the same screens can draw it. The dice seed, the key's place, coming omens, the relics' order and tomorrow's gifts never leave the server |
+| Secrets are blanked, not left out | The board keeps its shape, so the same screens can draw it. The dice seed, the key's place, coming omens, the relics' order, tomorrow's gifts, the traps in the streets and the shut roads nobody has found never leave the server |
 | "Still here" is the plain word `ping` | Cloudflare answers it by itself. The room sleeps, nothing is saved, and the free allowance lasts longer |
 | Limits count by device and by internet address | A device code can be made up. The address is only kept as a scrambled number |
 | A wrong code stores nothing | Guessing codes can't fill the server |

@@ -58,6 +58,14 @@ export function road(x: string, y: string): Point[] {
   const key = `${x}>${y}`, had = points[key]; if (had) return had; const back = TURNS[`${y}>${x}`], g = (id: string) => ground(id, ringOf(id === MARKET ? y : id));
   const via = (TURNS[key] ?? (back ? [...back].reverse() : [])).map(p => one(...p)); return points[key] = smooth([g(x), ...via, g(y)]);
 }
+const signs: Record<string, Point> = {};
+/** Where the sign for a shut street stands. Some streets share part of their way, so it goes where this one runs alone, clear of the places, and as near to the middle as it can. */
+export function signOn(x: string, y: string): Point {
+  const key = `${x}>${y}`; if (signs[key]) return signs[key]; const mine = road(x, y), ring = Math.max(ringOf(x), ringOf(y)) as Ring, far = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1]), whole = lengthOf(mine);
+  const others = LINKS.filter(l => l.kind === 'path' && Math.max(ringOf(l.a), ringOf(l.b)) === ring && !(l.a === x && l.b === y) && !(l.a === y && l.b === x)).map(l => road(l.a, l.b)), places = Object.values(MAPS[ring].spot).map(s => s.ground);
+  let best = mine[0], top = -1, gone = 0; for (let i = 1; i < mine.length; i++) { const [a, b] = [mine[i - 1], mine[i]], n = far(a, b); for (let j = 0; j < 8; j++) { const u = j / 8, p: Point = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], at = (gone + n * u) / whole, alone = Math.min(.03, ...others.flatMap(o => o.map(q => far(p, q)))), clear = Math.min(.03, ...places.map(q => far(p, q))), score = Math.min(alone / .6, clear) + alone * .2 - Math.abs(at - .5) * .012; if (score > top) { top = score; best = p; } } gone += n; }
+  return signs[key] = best;
+}
 /** The city's gate is drawn on whichever map you are looking at. */
 export const ground = (id: string, ring: Ring): Point => id === MARKET ? (MAPS[ring].inn ?? MAPS[ring].out!).ground : MAPS[ringOf(id)].spot[id].ground;
 /** The two halves of a walk through a gate: up to it on one map, away from it on the next. */

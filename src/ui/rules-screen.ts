@@ -3,7 +3,8 @@ import { GEM, HEART, goBack, openLayer, promptBar } from './shell.ts';
 import { face, odds, rollDie } from './dice.ts';
 import { artUrl, faceUrl, iconUrl } from './art.ts';
 import { LONG, RULES, RELIC, HEROES, STOCK } from '../engine/rules.ts';
-import { SNARES, PRICE, RIVAL, BOARD, HIDE, CHAPTER, DEALS, FINDS, MOVES, REACH, sunFrom, type Sun } from '../engine/board.ts';
+import { DANGER, SHUT, SNARES, PRICE, RIVAL, BOARD, HIDE, CHAPTER, DEALS, FINDS, MOVES, REACH, sunFrom, type Sun } from '../engine/board.ts';
+import { WORTH } from '../engine/roads.ts';
 import { FOE, FOES, GIFTS, GOD, HERO, OMEN, PRICES, RANKS, RELICS, SHARD, TEAM } from '../content/text.ts';
 import { RING, SUNS } from '../content/board-text.ts';
 import { sound } from '../audio/audio.ts';
@@ -74,8 +75,11 @@ const chapters: Chapter[] = [
   { title: 'Ambushes and traps', short: 'Traps', art: 'enemy-1b', make() {
     const rows: [string, string, string][] = [['ambush', 'An ambush', `An enemy jumps out. You lose ${SNARES.hurt} health, and now it is awake beside you.`], ['hole', 'A covered hole', 'Climbing out costs 1 action. If you have none left, you start the next round with 1 less.'], ['nails', 'Nails', `You lose ${SNARES.hurt} health.`], ['bell', 'A wire and a bell', 'The nearest enemy comes to you. If none is awake, one wakes up next door.'], ['purse', 'A dropped purse', `Good news for once: ${SNARES.gems} gems. It never stops your walk.`]];
     let at = 0; const said = h('p', { class: 'team-move', 'aria-live': 'polite' }), draw = () => { said.innerHTML = `<b>${rows[at][1]}.</b> ${rows[at][2]}`; }; draw();
-    return [p(`From night ${SNARES.from}, some streets in Ring 1 hide something. <b>You can always see the streets beside you,</b> so walking 1 place at a time is safe. Walking farther in one go is faster, but anything on the way can stop you.`), h('div', { class: 'toy' }, chips('What’s waiting', rows.map(([, n], i) => [i, n] as [number, string]), 0, v => { at = v; sound('step'); draw(); }), said),
-      p('A street you or a friend has been beside can’t surprise anyone for the rest of the night. So one careful hero can check the way for everybody. When you choose a place to walk to, the game tells you if you can’t see all the way there.')]; } },
+    return [p(`From night ${DANGER.from}, some streets in Ring 1 hide something. <b>You can always see the streets beside you,</b> so walking 1 place at a time is safe. Walking farther in one go is faster, but anything on the way can stop you.`), h('div', { class: 'toy' }, chips('What’s waiting', rows.map(([, n], i) => [i, n] as [number, string]), 0, v => { at = v; sound('step'); draw(); }), said),
+      p('A street you or a friend has been beside can’t surprise anyone for the rest of the night. So one careful hero can check the way for everybody. When you choose a place to walk to, the game tells you if you can’t see all the way there.'),
+      p(`<b>Shut streets.</b> Some streets are blocked for the night, and nobody can walk through, not even enemies. You find out when you stand at either end, and then the whole crew knows. If you walk into one on the way somewhere, you stop in front of it and only pay for the places you walked.`),
+      p(`<b>Clearing one</b> costs ${plural(SHUT.cost, 'action')} and always works, if you stand beside it with no enemy there. That goes for a net of wire or a pile of carts. A fallen wall or a hole stays until morning. There is always a way home, and it’s never more than ${WORTH.farther} places longer.`),
+      p('Every night has about the same amount of danger, but what it’s made of changes. Bigger crews meet a little more.')]; } },
   { title: 'The enemies of Ring 1', short: 'Enemies', art: 'guest-1', make() {
     let kind: keyof typeof FOES = 'unnamed', n = 0; const pic = h('img', { class: 'foe-pic', alt: '' }), said = h('p', { class: 'team-move', 'aria-live': 'polite' });
     const draw = () => { const f = FOES[kind]; pic.src = artUrl(f.art[n % 3]); said.innerHTML = `<b>${f.name}.</b> ${f.line}<br><br>${f.does}`; }; draw();

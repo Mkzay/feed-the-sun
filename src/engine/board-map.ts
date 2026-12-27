@@ -32,8 +32,25 @@ export const NEXT: Record<string, string[]> = Object.fromEntries(SPOTS.map(s => 
 export type WayId = 'canal' | 'stage' | 'watch';
 export const WAYS: Record<WayId, { near: string; far: string }> = { canal: { near: '1:5', far: '1:9' }, stage: { near: '1:22', far: '1:11' }, watch: { near: MARKET, far: '1:24' } };
 export const WAY_IDS = Object.keys(WAYS) as WayId[];
-/** Every place one step away, counting the shortcuts that are open. */
-export const nextTo = (id: string, ways: readonly WayId[] = []): string[] => ways.length ? [...NEXT[id], ...ways.flatMap(w => WAYS[w].near === id ? [WAYS[w].far] : WAYS[w].far === id ? [WAYS[w].near] : [])] : NEXT[id];
+/** A road between two places on the same ring, named after both its ends. */
+export type RoadId = `${string}|${string}`;
+export const roadOf = (a: string, b: string): RoadId => a < b ? `${a}|${b}` : `${b}|${a}`;
+export const endsOf = (road: RoadId) => road.split('|') as [string, string];
+/** How tonight's map differs from the painted one: shortcuts that are open, and roads that are shut. */
+export type Change = WayId | RoadId;
+const isWay = (x: Change): x is WayId => x in WAYS;
+/** The streets as they are after some changes. Worked out once for each set of changes, because walks ask for it thousands of times. */
+interface Streets { next: Record<string, string[]>; far: Record<string, number> }
+const streets = new Map<string, Streets>(), painted: Streets = { next: NEXT, far: {} };
+function streetsOf(changes: readonly Change[]): Streets {
+  if (!changes.length) return painted; const key = changes.join(), had = streets.get(key); if (had) return had;
+  const ways = changes.filter(isWay), shut = new Set<string>(changes.filter(x => !isWay(x))), next: Streets['next'] = {};
+  for (const id of Object.keys(NEXT)) next[id] = [...NEXT[id], ...ways.flatMap(w => WAYS[w].near === id ? [WAYS[w].far] : WAYS[w].far === id ? [WAYS[w].near] : [])].filter(x => !shut.has(roadOf(id, x)));
+  /* a server runs for weeks, and every night is different */
+  if (streets.size > 300) streets.clear(); const made = { next, far: {} }; streets.set(key, made); return made;
+}
+/** Every place one step away, counting the shortcuts that are open and leaving out the roads that are shut. */
+export const nextTo = (id: string, changes: readonly Change[] = []): string[] => streetsOf(changes).next[id];
 export const ringOf = (id: string): Ring => SPOT[id].ring;
 export const inRing = (depth: number) => SPOTS.filter(s => s.ring === depth);
 
@@ -53,26 +70,25 @@ const long = (a: string, b: string) => LENGTH[`${a}>${b}`] ?? LENGTH[`${b}>${a}`
  * The best walk from one place to another: fewest actions first, then the shortest road. One action walks `stride` places.
  * `shut` places can be the end of a walk but never the middle.
  */
-export function pathTo(from: string, to: string, shut: (id: string) => boolean = () => false, open: (id: string) => boolean = () => true, stride = 1, ways: readonly WayId[] = []): string[] | null {
-  if (from === to) return [];
+export function pathTo(from: string, to: string, shut: (id: string) => boolean = () => false, open: (id: string) => boolean = () => true, stride = 1, changes: readonly Change[] = []): string[] | null {
+  if (from === to) return []; const { next } = streetsOf(changes);
   type Way = { len: number; path: string[] }; let line = new Map<string, Way>([[from, { len: 0, path: [] }]]), best: Way | null = null, last = SPOTS.length;
   const seen = new Set([from]);
   for (let n = 1; n <= last && line.size; n++) {
     const then = new Map<string, Way>(); let fresh = false;
-    for (const [at, way] of line) { if (at === to || (at !== from && shut(at))) continue; for (const x of nextTo(at, ways)) { if (!open(x) || x === from) continue; const len = way.len + long(at, x), had = then.get(x); if (!had || len < had.len) then.set(x, { len, path: [...way.path, x] }); if (!seen.has(x)) { seen.add(x); fresh = true; } } }
+    for (const [at, way] of line) { if (at === to || (at !== from && shut(at))) continue; for (const x of next[at]) { if (!open(x) || x === from) continue; const len = way.len + long(at, x), had = then.get(x); if (!had || len < had.len) then.set(x, { len, path: [...way.path, x] }); if (!seen.has(x)) { seen.add(x); fresh = true; } } }
     const here = then.get(to); if (here && (!best || here.len < best.len)) { if (!best) last = Math.ceil(n / stride) * stride; best = here; }
     if (!best && !fresh) return null; line = then;
   }
   return best && best.path;
 }
 /** Everywhere within this many steps. */
-export function reach(from: string, max: number, shut: (id: string) => boolean, open: (id: string) => boolean, ways: readonly WayId[] = []): string[] {
-  const seen = new Set([from]); let line = [from];
-  for (let n = 0; n < max && line.length; n++) line = line.flatMap(at => at !== from && shut(at) ? [] : nextTo(at, ways).filter(x => !seen.has(x) && open(x) && seen.add(x)));
+export function reach(from: string, max: number, shut: (id: string) => boolean, open: (id: string) => boolean, changes: readonly Change[] = []): string[] {
+  const { next } = streetsOf(changes), seen = new Set([from]); let line = [from];
+  for (let n = 0; n < max && line.length; n++) line = line.flatMap(at => at !== from && shut(at) ? [] : next[at].filter(x => !seen.has(x) && open(x) && seen.add(x)));
   seen.delete(from); return [...seen];
 }
-const far: Record<string, number> = {};
 /** How many steps apart two places are. */
-export const steps = (a: string, b: string, ways: readonly WayId[] = []) => far[a + b + ways.join()] ??= pathTo(a, b, undefined, undefined, 1, ways)?.length ?? 99;
+export const steps = (a: string, b: string, changes: readonly Change[] = []) => { const { far } = streetsOf(changes); return far[a + b] ??= pathTo(a, b, undefined, undefined, 1, changes)?.length ?? 99; };
 /** Where the sea throws a hero: the closest place on the terrace above. */
 export function inward(id: string): string { const r = ringOf(id); return r <= 1 ? MARKET : inRing(r - 1).sort((a, b) => steps(id, a.id) - steps(id, b.id))[0].id; }

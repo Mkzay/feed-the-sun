@@ -496,3 +496,23 @@ test('full two-player game runs from lobby to end with ready-gates and disconnec
   assert.equal(room.status, 'ended');
   assert.equal(room.state?.phase, 'end');
 });
+
+test('nobody is sent the traps in the streets, or a shut road nobody has found', () => {
+  const room = createRoomRecord({ code: 'TR4PS', mode: 'table', maxPlayers: 2 });
+  joinRoomSeat(room, { playerId: 'p1', role: 'player' });
+  joinRoomSeat(room, { playerId: 'p2', role: 'player' });
+  assert.equal(startRoomGame(room, { playerId: 'p1', isDisplay: false, seed: 303 }).ok, true);
+  room.state!.snares = { '1:5': 'nails', '1:9': 'purse' };
+  room.state!.shut = [
+    { road: '1:0|1:4', what: 'net', found: false },
+    { road: '1:0|1:2', what: 'wall', found: true },
+  ];
+  for (const viewer of [{ role: 'player', playerId: 'p1' }, { role: 'display', playerId: null }] as const) {
+    const { state } = buildSnapshotFor(room, viewer);
+    // The device still learns that there is something to watch for, but not where.
+    assert.deepEqual(state!.snares, {});
+    assert.deepEqual(state!.shut, [{ road: '1:0|1:2', what: 'wall', found: true }]);
+  }
+  assert.equal(Object.keys(room.state!.snares!).length, 2);
+  assert.equal(room.state!.shut!.length, 2);
+});

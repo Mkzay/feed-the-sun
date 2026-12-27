@@ -79,6 +79,7 @@ export const HINT = {
   meet: { text: 'You found somebody. Talking to them is free.', glow: '[data-key=meet]' },
   glint: { text: 'You saw something out there. It is marked with a star, and it will wait for you.', glow: '.bd-pin:has([data-kind=glint])' },
   open: { text: 'This shortcut only opens from here. It costs 1 action, and stays open for good. Enemies can use it too.', glow: '[data-key=open]' },
+  shut: { text: 'A street here is shut tonight. You can clear it, or walk round. Enemies can’t get past it either.', glow: '.bd-shut, [data-key^=dismantle]' },
   spoon: { text: 'You can take what is on the table, but somebody will want it back. Be ready to fight, or walk on.', glow: '[data-key=take]' },
   gate: { text: 'The gate is open. More gems wait out there, and worse things too. It tells you if you are strong enough.', glow: '.bd-pin.gate' },
   sea: { text: 'The dark can come in from now on. It takes the outermost ring first, and every gem carried there. It can’t take a ring the sun is lighting.', glow: '.bd-round' },

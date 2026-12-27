@@ -224,7 +224,39 @@ From the second night, some streets in Ring 1 hide something. You always see the
 | **A bell** | An enemy that is awake comes to you. If none is close, one wakes beside you |
 | **A dropped purse** | 2 gems |
 
-There are 2 ambushes, 2 traps and 1 purse each night, and 1 more ambush and trap for every 3 heroes after the first. A place somebody has already walked through hides nothing.
+A place somebody has already walked through hides nothing.
+
+### Shut streets
+
+Also from the second night, some streets are blocked until morning. Nobody can walk through, **not even enemies**, so a shut street can keep you safe too.
+
+- **You find out at either end of it.** Then the whole crew sees it on the map for the rest of the night. Maren's light shows one from a street farther away.
+- **If you walk into one you didn't know about,** you stop in front of it, and only pay for the places you walked.
+- **Clearing one costs 2 actions, and always works.** You must stand beside it, with no enemy there.
+
+| What | Can you clear it? |
+|---|---|
+| **A net of wire** | Yes, for 2 actions |
+| **A pile of carts** | Yes, for 2 actions |
+| **A fallen wall** | No |
+| **A hole in the street** | No |
+
+Three promises: there is always a way home, never more than 3 places longer than usual. Every place can still be reached. The road from the city gate is never shut.
+
+### How much danger a night has
+
+Every night has 10 points of danger, spent on a mix that changes each time. So the amount never surprises you, but what it's made of always does.
+
+| Danger | Points | Most in one night |
+|---|---|---|
+| A trap | 1 | 4 |
+| A shut street | 1 | 5 |
+| An ambush | 2 | 3 |
+| An enemy already walking about | 2 | None in Ring 1. From Ring 2, 1 |
+
+Every 3 heroes after the first add 3 points, and make room for 1 more trap and 1 more ambush. Ring 2 has 13 points and Ring 3 has 16, a first guess until their maps are drawn. There is always 1 purse, which costs nothing. All the numbers are in one place, `DANGER` in `src/engine/board.ts`.
+
+Nine of Ring 1's streets are never shut, because on the painting they share a road with a neighbour. A sign there would seem to block both.
 
 ## Three hard choices
 

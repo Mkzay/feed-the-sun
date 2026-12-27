@@ -1,5 +1,6 @@
 /** Opens a shared game at any moment you like, on real screens, with a small server of its own. Nothing is saved.
- *  Usage: node tools/playtest/scene.mjs <scene> <player screens> <big screen, or none> <picture folder>. Scenes are at the bottom of this file. */
+ *  Usage: node tools/playtest/scene.mjs <scene> <player screens> <big screen, or none> <picture folder>. Scenes are at the bottom of this file.
+ *  PRESS=1:2 makes the first player press that, or a list of things, and takes a second picture of every screen while it happens. */
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { HEROES } from '../../src/engine/rules.ts';
@@ -40,6 +41,8 @@ export const SCENES = {
   word: s => { const k = s.crew[0]; s.hidden[k].deals = [{ god: 'V', ...WHISPERS.V, night: s.night, said: true, done: false }]; s.hidden[k].pocket = 2; return out(s); },
   /** Out on the road, with some of the crew ready. */
   night: s => { s = out(s); const at = ['1:4', '1:4', '1:4', '1:4', '1:9', '1:9', '1:13', '1:20', '1:26']; s.crew.forEach((k, i) => { s.heroes[k].at = at[i]; s.heroes[k].gems = i % 4; if (i % 3 === 2) s.heroes[k].hp -= 3; }); return s; },
+  /** Streets that are shut: two the crew has found, and one nobody has. */
+  shut: s => { s = out(s); s.night = 2; s.snares = {}; s.awake = []; s.scouted = ['1:4']; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.shut = [['1:3|1:4', 'net', true], ['1:23|1:4', 'wall', true], ['1:0|1:2', 'carts', false]].map(([road, what, found]) => ({ road, what, found })); for (const k of s.crew) s.heroes[k].at = '1:4'; return s; },
   /** The Market, before anybody leaves. */
   market: s => s,
   /** Everyone owes, and somebody has the Spoon. */
@@ -51,5 +54,6 @@ if (process.argv[1]?.endsWith('scene.mjs')) {
   const [name = 'whisper', screens = 'phone,laptop', big = 'none', dir = '.'] = process.argv.slice(2), list = screens.split(','), game = await serve(SCENES[name], Math.max(list.length, +(process.env.PLAYERS ?? 0))); let bad = 0;
   const seen = await Promise.all([...list.map((sc, i) => enter(sc, game.tokens[i])), ...(big === 'none' ? [] : [enter(big)])]);
   for (const [i, p] of seen.entries()) { const sc = list[i] ?? big; if (['whisper', 'word', 'secrets'].includes(name) && i < list.length) { await p.page.evaluate(() => document.querySelector('.bd-secret-tag')?.click()); await wait(700); } await p.page.screenshot({ path: `${dir}/${name}-${i}-${sc}.jpg`, type: 'jpeg', quality: 80 }); const l = await layout(p.page); if (l.length || p.errors.length) { bad++; console.log(sc, l, p.errors); } }
+  for (const [n, key] of (process.env.PRESS?.split(',') ?? []).entries()) { const ok = await seen[0].page.evaluate(k => { const e = [...document.querySelectorAll(`.board-game [data-key="${k}"]`)].find(x => !x.disabled); e?.focus(); e?.click(); return !!e; }, key); if (!ok) { bad++; console.log('nothing to press:', key); } await wait(1100); await Promise.all(seen.map((p, i) => p.page.screenshot({ path: `${dir}/${name}-${i}-${list[i] ?? big}-press${n + 1}.jpg`, type: 'jpeg', quality: 80 }))); }
   await Promise.all(seen.map(p => p.browser.close())); game.stop(); console.log(name, bad ? 'has problems' : 'looks right'); process.exit(bad ? 1 : 0);
 }

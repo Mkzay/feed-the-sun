@@ -77,7 +77,7 @@ export interface Lantern {
   at: number;
 }
 
-/** What devices are sent: the same shape the game uses alone, with every secret blanked out. The seed is 0, and the key's place, the gate keys, coming omens, the order of the relics, tomorrow's gifts, the tables with relics on them and unseen places are empty. */
+/** What devices are sent: the same shape the game uses alone, with every secret blanked out. The seed is 0, and the key's place, the gate keys, coming omens, the order of the relics, tomorrow's gifts, the tables with relics on them, the traps in the streets, the shut roads nobody has found and unseen places are empty. */
 export type PublicBoardState = BState;
 
 export interface PrivateMessage {

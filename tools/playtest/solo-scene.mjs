@@ -14,6 +14,8 @@ export const SCENES = {
   hall: { state: () => shrines(['G', 'K', 'T']), press: ['crew!'] },
   hall3: { state: () => { const s = shrines(['G', 'K', 'T'], ['R', 'B', 'P']); s.gone = ['L']; return s; }, press: ['crew!'] },
   ...Object.fromEntries(['ambush', 'hole', 'nails', 'bell', 'purse'].map(what => [what, { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:4'; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.snares = { '1:20': what }; s.kinds['1:20'] = 'plain'; }), press: ['1:20', 'walk!'] }])),
+  shut: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = '1:4'; h.B.at = '1:2'; s.scouted = ['1:4', '1:2']; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3', '1:2']; s.snares = {}; s.shut = [['1:3|1:4', 'net'], ['1:23|1:4', 'wall'], ['1:0|1:2', 'carts'], ['1:21|1:3', 'hole']].map(([r, what]) => ({ road: r.split('|').sort().join('|'), what, found: true })); }), press: ['1:3', '1:23', 'dismantle-1:3!'] },
+  shutwalk: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:4'; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.scouted = ['1:4']; s.snares = {}; s.shut = [{ road: '1:0|1:2', what: 'carts', found: false }]; }), press: ['1:2', 'walk!'] },
   prism: { state: () => crewOut(['P', 'B'], (s, h) => { h.P.at = '1:14'; h.B.at = '1:16'; s.awake = ['1:16']; }), press: ['1:14', 'peek!'] },
   crack: { state: () => crewOut(['P', 'B'], (s, h) => { h.P.at = '1:14'; h.B.at = '1:16'; s.awake = ['1:16']; }), press: ['1:16', 'crack!'] },
   warden: { state: () => crewOut(['W', 'B'], (s, h) => { h.W.at = '1:14'; h.B.at = '1:14'; s.awake = ['1:14', '1:12']; s.woke = ['1:14']; }), press: ['shove!', 'shut!', 'end!'] },

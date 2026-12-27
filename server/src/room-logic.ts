@@ -791,6 +791,9 @@ export function sanitizeState(state: BState, mine: HeroId | null = null): Public
     relicDeck: state.relicDeck.map(() => 'G' as const),
     kinds,
     offers,
+    // What waits in the streets stays a secret. An empty list still tells a device that there is something to watch for.
+    snares: state.snares && {},
+    shut: state.shut && state.shut.filter(x => x.found),
     chapter: chapter && {
       ...chapter,
       key: '',

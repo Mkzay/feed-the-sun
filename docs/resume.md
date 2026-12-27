@@ -1,15 +1,6 @@
 # Where we stopped
 
-*27 December 2026, 10:10. Written so a new chat can carry on. Delete this page when both jobs are done.*
-
-## Waiting for the user
-
-**[The trap plan](design/traps-plan.md) and its three picks.** Build nothing until they say yes. When they do:
-
-- The trial is in `tools/playtest/trap-trial/`: `engine.patch` (rough changes to `src/engine`, not fit for the real game), `odds.ts.txt` (the practice games) and `results.txt`. To run it, copy the project somewhere else, apply the patch there and rename the `.txt` files.
-- Two things the trial showed: enemies must also find their way round shut roads, and roads are best picked from those that make at least 12 trips longer, with 2 of the 4 from those that put 3 or more places farther from the gate.
-- Still to check: crews of three with the points system, crews of four to nine, and the other heroes.
-- The server uses the same rules, so it must be deployed after the engine changes.
+*27 December 2026, 10:10. Written so a new chat can carry on. Delete this page when the job is done.*
 
 ## Next job, no approval needed: two temples and the street goods
 
