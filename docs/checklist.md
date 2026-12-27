@@ -8,15 +8,15 @@
 
 *Claude does this part.*
 
-- [ ] Choose how the game should look and move. [The three ways](#the-three-ways-to-do-graphics)
-- [ ] Try it on Ring 1 first
+- [ ] Say yes or no to [the graphics plan](design/graphics-plan.md). Nothing gets built before that
+- [ ] One corner of Ring 1, on its own page, for you to judge
+- [ ] All of Ring 1
 - [ ] Then the Market, the heroes, the gods and the enemies
 
 ## C. Monsters and better campaigns
 
 *Antigravity does this part, at the same time as B.*
 
-- [ ] Write Antigravity's instructions, in one file
 - [ ] Design the monsters and bosses for Rings 1 to 6
 - [ ] Study other board games, and suggest how to make each ring's campaign better
 - [ ] Go through the ideas together, and choose which ones to build
@@ -60,6 +60,7 @@
 ### Working today
 
 - [x] **The final name: Feed the Sun.** *You chose it, 27 December.* A new logo, with a gem falling into the U like food into a mouth. The Godmarket is still the market where the gods sell
+- [x] **Antigravity's instructions are written:** the world, the secrets, the look, how fights work, six rings of monsters, and the board game research. [The file](../antigravity/MONSTERS.md), with the prompt to paste at the end
 - [x] One single-player game: one to three heroes out of nine, three rings, as many nights as it takes
 - [x] Ring 1's chapter: clues, a hidden key, a boss, and a gate that stays open
 - [x] Omens, steps on a path, and three gifts from each of three gods
@@ -183,9 +184,11 @@ Testing goes on alongside all of it.
 
 ### The three ways to do graphics
 
+*[The graphics plan](design/graphics-plan.md) has a better version of the first way: a carved stage, with every building painted separately.*
+
 | Way | What you'd see | Cost |
 |---|---|---|
-| **Layered paintings** *(my pick, with the next one)* | Each map split into layers that move with depth, plus real light, fog and weather | Lowest. Keeps today's art, and should still suit phones |
+| **Layered paintings** | Each map split into layers that move with depth, plus real light, fog and weather | Lowest. Keeps today's art, and should still suit phones |
 | **Animated heroes and monsters** *(my pick)* | They breathe, walk, fight and fall, using a tool such as Spine or Rive | Medium. Every character must be cut into parts |
 | **A full 3D world** that keeps the hand-carved look | A camera that moves through the rings. Closest to a PS5 game | Highest. Every place and character is modelled again, and phones may struggle |
 
