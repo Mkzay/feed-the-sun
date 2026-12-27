@@ -30,7 +30,7 @@
 
 ## E. Traps, ambushes and monsters
 
-*Your idea, 27 December. This comes before Rings 2 and 3, so every ring uses the same system. I'll write a short plan with the numbers first.*
+*Your idea, 27 December. This comes before Rings 2 and 3, so every ring uses the same system. [The plan is written](design/traps-plan.md), and waits for your three picks.*
 
 - [ ] **Traps that block a road.** You can't walk through them, so the shortest way may be shut and you have to take a longer one. There must always be some way home
 - [ ] **Dismantle a trap.** Some can be taken apart, at a cost. Others can't. Today no trap can be: they go off once and then they're gone
