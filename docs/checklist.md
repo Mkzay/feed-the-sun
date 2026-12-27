@@ -8,8 +8,7 @@
 
 *Claude does this part.*
 
-- [ ] Say yes or no to [the graphics plan](design/graphics-plan.md). Nothing gets built before that
-- [ ] One corner of Ring 1, on its own page, for you to judge
+- [ ] **Judge the corner of Ring 1.** It's ready: [open it](https://godmarket.pages.dev/corner/) on your computer, phone and TV. Nothing more is built until you say yes
 - [ ] All of Ring 1
 - [ ] Then the Market, the heroes, the gods and the enemies
 
@@ -51,6 +50,7 @@
 - [ ] The phone version on a real iPhone
 - [ ] The phone version on a real Android phone
 - [ ] The game on a real TV
+- [ ] [The corner of Ring 1](https://godmarket.pages.dev/corner/) on a real phone and TV: is it smooth, and does the phone get hot?
 - [ ] The QR code, scanned with a real phone
 - [ ] Five people who have never seen it play it, and we watch
 - [ ] Rings 2 and 3 get the same tests when they are built
@@ -59,6 +59,7 @@
 
 ### Working today
 
+- [x] **The graphics plan is agreed:** *you chose the carved stage, 27 December.* The first corner is built, on its own page
 - [x] **The final name: Feed the Sun.** *You chose it, 27 December.* A new logo, with a gem falling into the U like food into a mouth. The Godmarket is still the market where the gods sell
 - [x] **Antigravity's instructions are written:** the world, the secrets, the look, how fights work, six rings of monsters, and the board game research. [The file](../antigravity/MONSTERS.md), with the prompt to paste at the end
 - [x] One single-player game: one to three heroes out of nine, three rings, as many nights as it takes

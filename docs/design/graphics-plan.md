@@ -1,6 +1,6 @@
 # The graphics plan
 
-*27 December 2026. **A plan to say yes or no to. Nothing here is built.***
+*27 December 2026. **You said yes to B, the carved stage. Step 1 is built and waits for you to judge it:** [open the corner](https://godmarket.pages.dev/corner/). Nothing else here is built.*
 
 ## In short
 
@@ -85,7 +85,28 @@ Rings 2 and up are then made this way from the start, so nothing is painted twic
 | A bigger download | Load each ring only when you reach it |
 | It takes many paintings | Step 1 needs only a few sheets. We decide on the rest after seeing it |
 
+## Step 1: what was built
+
+It's a page of its own, at `/corner/`. The game never links to it, and it saves nothing.
+
+- **The place:** a real stone wall with a gate that opens, the city and the sun behind it, the Long Table, the Bakery, and the street between them. The page opens like a pop-up book.
+- **The Ravener** is a paper puppet with 12 jointed pieces. He walks, runs, searches and swings his hook, and the light in his chest falls on whatever is near.
+- **The Hollow Guest** sits up beside him, holds out its hand and takes a gem every round. It has the same words as in the game, 2 health, and takes a 4 or more to hit.
+- **The first three rolls are always 5, 2 and 6,** so everyone sees a hit, a miss and a win. After that they're random.
+- **The dark** pours over the ground, and he runs for the gate.
+- **Buttons, letters, dice, sounds and controls** are the game's own. It works with touch, mouse, arrow keys, a TV remote and a controller.
+- **Watch it play** plays it for you. **Picture** changes how much detail it draws. On auto, it drops a level by itself if it isn't smooth.
+
+| Checked on this computer | Pictures a second |
+|---|---|
+| Laptop size, best picture | about 55 |
+| TV size, best picture | about 55 |
+| Phone size, with the computer's processor slowed to a quarter | about 45 to 50 |
+
+A real phone and a real TV still have to try it. Only they can show whether it gets hot.
+
+The code is in `prototypes/carved-stage/`, the paintings in `art/source/full/stage/`, and `tools/art-prep/carved_stage.py` cuts them out. It's built separately from the game, so the game's own files are the same as before.
+
 ## What I need from you
 
-1. **Yes or no to B, the carved stage.**
-2. If yes, a yes to step 1 only. I'll stop there and show you.
+**Try the corner on your computer, phone and TV, and say yes or no.** Yes means I build all of Ring 1 this way.
