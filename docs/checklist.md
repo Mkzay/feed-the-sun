@@ -1,101 +1,60 @@
 # The checklist
 
-*27 December 2026. What is left to do is at the top. What is finished is at the bottom, under [Done](#done). Details live in [the brainstorm](brainstorm.md).*
+## A. The name
 
-**Size:** small is one sitting. Medium is a few. Big is a project of its own.
-**Who:** *Build* is code and rules. *Paint* is pictures made in Gemini. *Decide* is yours.
+- [ ] Choose the final name
+- [ ] Put it everywhere: the logo, the opening, the voice, the web address and the documents
 
-## The order we're working in
+## B. Graphics
 
-*Decided 26 December 2026. First make the game itself good with Ring 1 and the Market. Then grow it.*
+*Claude does this part.*
 
-| Part | What | Where it stands |
-|---|---|---|
-| **A. Ring 1** | Finds, small jobs, teamwork, a guided first night | Built. You play it next |
-| **B. The Market and campaigns** | Saved games, gems, the guild hall, losing heroes for good | Done |
-| **C. Gods and heroes** | Nine gods and nine heroes | Done |
-| **D. Found along the way** | Bugs, problems and ideas from playing | Empty for now. Yours will go here |
-| **E. Test it all together** | Every crew, every god, real phones and a real TV, and the phone version | Tested by computer players. Real people and real devices are next |
-| **F. Story and expansion** | Ring 1's ending, then Rings 2 and 3, then the graphics, then Ring 4 onwards | Last |
+- [ ] Choose how the game should look and move. [The three ways](#the-three-ways-to-do-graphics)
+- [ ] Try it on Ring 1 first
+- [ ] Then the Market, the heroes, the gods and the enemies
 
-*Multiplayer is finished, so it has moved to [Done](#done).*
+## C. Monsters and better campaigns
 
-**Approved on 26 December:** [every choice for the Market, multiplayer, and gods and heroes](design/approval-b-to-d.md).
+*gRPC does this part, at the same time as B.*
 
-### How we work through it
+- [ ] Write gRPC's instructions, in one file
+- [ ] Design the monsters and bosses for Rings 1 to 6
+- [ ] Study other board games, and suggest how to make each ring's campaign better
+- [ ] Go through the ideas together, and choose which ones to build
 
-1. **Go in this order: A, B, C, D, E, then F,** one item at a time.
-2. **Anything new we find goes to the bottom of D.** That means bugs, problems and ideas.
-3. **The only exception is when you say it must be fixed now.**
-4. **Finished items move down to [Done](#done).** Only unfinished ones stay up here.
+## D. The storyline
 
-## A. Ring 1
+- [ ] One story across all the rings
+- [ ] A proper end to Ring 1: a short moving scene before the gate painting
+- [ ] Hidden extras and leftover story in Ring 1
+- [ ] The endings of the story
 
-- [ ] **Play it.** You first, then someone new, without helping them. Whatever you find goes at the bottom of D, unless you say it must be fixed now · small
+## E. Rings 2 and 3
 
-## B. The Market, and your campaigns
+- [ ] Ring 2 as a full chapter: a bigger map, its own clues, key and boss, and at least three kinds of enemy
+- [ ] Ring 3 as a full chapter, the same way
 
-Nothing left here. See [Done](#the-market-and-your-campaigns).
+## F. Later
 
-## C. Gods and heroes
+- [ ] Rings 4 to 10: maps, enemies and bosses
+- [ ] Rare, huge things you can't fight, only avoid
+- [ ] The blazing sun, which lights as far as Ring 4
+- [ ] The view of the whole world, with all ten rings
+- [ ] Recorded music and sound, if you find some you like
+- [ ] A more expressive narrator, and voices for the gods
+- [ ] A full opening film
 
-Nothing left here. See [Done](#gods-and-heroes).
+## G. Testing
 
-## D. Found along the way
-
-*New bugs, problems and ideas go here as we find them, newest last.*
-
-Nothing left here. Add whatever you find while playing.
-
-## E. Test it all together
-
-- [ ] Computer players have tested every crew: each hero alone opens Ring 1's gate 56 to 92 times in 100, pairs 75 to 98, and crews of three 82 to 100. Now check that it also feels fair to real people · small
-- [ ] The phone version on a real iPhone and a real Android phone, and the game on a real TV · small
-- [ ] Five people who have never seen it play it, and we watch · medium
-
-## F. Story and expansion
-
-*The first four groups are in the order we'll do them.*
-
-### First, finish Ring 1's story
-
-- [ ] **A proper end to the chapter.** *New.* The gate painting is on the card now. Next: a short moving scene before it · Build · medium
-- [ ] **Hidden extras and leftover story in Ring 1** · Decide, then Build · medium
-
-### Then Rings 2 and 3
-
-- [ ] Rings 2 and 3 as full chapters, each with a bigger map, its own clues, key and boss · Paint and Build · big
-- [ ] At least three kinds of enemy in Rings 2 and 3 · Paint and Build · big
-
-### Then the graphics
-
-*26 December: still paintings may not be enough. For later.*
-
-- [ ] **Decide** which way to go · Decide, then Paint and Build · big
-
-| Way | What you'd see | Cost |
-|---|---|---|
-| **Layered paintings** *(my pick, with the next one)* | Each map split into layers that move with depth, plus real light, fog and weather | Lowest. Keeps today's art, and should still suit phones |
-| **Animated heroes and monsters** *(my pick)* | They breathe, walk, fight and fall, using a tool such as Spine or Rive | Medium. Every character must be cut into parts |
-| **A full 3D world** that keeps the hand-carved look | A camera that moves through the rings. Closest to a PS5 game | Highest. Every place and character is modelled again, and phones may struggle |
-
-### Then Ring 4 and onwards
-
-- [ ] Rings 4 to 10: maps, enemies and bosses · Paint and Build · big
-- [ ] Rare, huge things you can't fight, only avoid · Paint and Build · medium
-- [ ] The **blazing** sun, which lights as far as Ring 4 · Build · small, after Ring 4
-- [ ] The view of the whole world, with all ten rings · Paint and Build · medium
-- [ ] The campaign: one story across all the rings · Decide, then Build · big
-- [ ] The endings of the story · Build · big
-
-*The mood for every monster comes from the Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tibetan spirits. They are our own creatures, never copies.*
-
-### Any time
-
-- [ ] **Recorded music and sound,** if you find some you like. Today's is made in code · You choose · medium
-- [ ] A more expressive narrator, and voices for the gods · medium
-- [ ] A full opening film · Paint · big
-- [ ] **Decide:** is *The Godmarket* the final name?
+- [ ] You play Ring 1
+- [ ] Someone new plays Ring 1, without any help
+- [ ] It feels fair to real people, alone and with friends
+- [ ] The phone version on a real iPhone
+- [ ] The phone version on a real Android phone
+- [ ] The game on a real TV
+- [ ] The QR code, scanned with a real phone
+- [ ] Five people who have never seen it play it, and we watch
+- [ ] Rings 2 and 3 get the same tests when they are built
 
 ## Done
 
@@ -146,15 +105,8 @@ Nothing left here. Add whatever you find while playing.
 - [x] **More than one saved game.** "Single player" now opens a list. Each game shows its heroes, night, story so far and when you last played. There is no limit, and deleting one asks first
 - [x] **A reason to visit besides gifts.** A chest at Home keeps up to 6 gems. Each god sells a small favour for gems, and a full chest buys back something you sold for good. A bright sun gives everyone 2 more health, and the boss is tougher. See [the plan](design/market-plan.md)
 - [x] **Change your heroes** between nights, in the guild hall. It's free, but a hero who stays home still owes
-- [x] **Lost means lost.** *Your rule, 26 December.* Nobody can be bought back. The game names who would be gone, a round before it can happen
+- [x] **Lost means lost.** *Your rule, 26 December.* Nobody can be bought back. The game names who would be gone, a round before it can happen. [The rules](#when-a-hero-is-lost-for-good)
 
-  | When the dark takes a ring | What happens to a hero there |
-  |---|---|
-  | The sun still lights that ring | The dark can't take it. A fallen hero is found in the morning |
-  | Standing, with a gem | The gem lights their way, and they get out |
-  | Standing, without a gem | They get out hurt, and lose what they carry. If that hit drops them, a friend must carry them, or they are lost |
-  | Fallen, and a friend carries them out | Safe |
-  | Fallen, and nobody carries them | **Gone for good** |
 - [x] **The guild hall is painted.** Nine alcoves, one for each hero. The lantern above a hero burns when they are going out tonight, and a lost hero's alcove stays dark
 - [x] **Ranks and shards.** One rank for each gate you open, starting at Rank 9. A full chest becomes a shard inside a hero, for good. Ranks 8 and 7 work today, and Ranks 6 to 1 come with the rings that open them
 
@@ -176,14 +128,6 @@ Nothing left here. Add whatever you find while playing.
 - [x] **Up to nine players.** One hero each. For four or more, the dark comes sooner, the boss is tougher and hits more of you, and only two friends can help in one fight
 - [x] **A QR code that belongs to this game.** A carved gate with the sun rising over it, two lanterns, and the five letters as lit stones. Two different QR readers scan it every time, even small, tilted, blurred or dim. A real phone still has to try it
 
-**The choice you made on signing in, 26 December:** invite codes first, and an optional sign-in later.
-
-| Choice | Good | Bad |
-|---|---|---|
-| **Invite code only** | Nothing to sign up for. Friends join in seconds | Clear your browser or change phone, and your place is lost |
-| **Invite code, and an optional sign-in** *(my pick)* | Start in seconds. Sign in later to keep your campaigns on every device | A little more to build |
-| **Account first** | Safest, and simplest to understand | People leave before they have played |
-
 ### Gods and heroes
 
 - [x] **Maren Keld, Bram Holst, Tamsin Orlo, Oswin Rell, Nora Senn and Simeon Varr** are painted. One optional touch-up is left, to the lamp in Maren's chest
@@ -199,11 +143,11 @@ Nothing left here. Add whatever you find while playing.
 
 *You asked for this on 27 December. The map is for looking, and everything you press is in one tray by your thumb. It is live. [The plan](design/phone-plan.md).*
 
-- [x] A plan for the whole phone experience: where thumbs reach, what one screen shows, and how you move around · Decide, then Build · medium
-- [x] The home page, saved games, choosing a crew, Settings and Rules · Build · medium
-- [x] The Market, the shrines, the chest and the guild hall · Build · big
-- [x] The map and everything you do on it: walking, searching, fighting, trading · Build · big
-- [x] The morning, the omens, playing with friends, and the endings · Build · medium
+- [x] A plan for the whole phone experience: where thumbs reach, what one screen shows, and how you move around
+- [x] The home page, saved games, choosing a crew, Settings and Rules
+- [x] The Market, the shrines, the chest and the guild hall
+- [x] The map and everything you do on it: walking, searching, fighting, trading
+- [x] The morning, the omens, playing with friends, and the endings
 
 ### Pictures, sound and getting it online
 
@@ -211,3 +155,69 @@ Nothing left here. Add whatever you find while playing.
 - [x] **New music and sound, made by Gemini:** every tune now runs more than 3 minutes before it repeats, the opening has its own background sound, and the sounds you hear most have several versions. The boss, clues, key, gate and the three hard choices each have their own sound. [Its report](../antigravity/reports/sound.md)
 - [x] First version online, and the link added to ShipYard
 - [x] **A small test first.** Gemini made it: Ring 1 in six layers with light, fog and flickering lamps, and a Ravener who stands, walks, attacks and gets hurt. It is on its own page, and is not in the game
+
+## Details
+
+### The order we're working in
+
+*Decided 27 December 2026.*
+
+1. **The name** comes first.
+2. **Graphics and monsters** happen at the same time: Claude on graphics, gRPC on monsters and research.
+3. **The storyline.**
+4. **Rings 2 and 3,** then everything under Later.
+
+Testing goes on alongside all of it.
+
+### How we work through it
+
+- **New bugs and ideas** go at the bottom of the open list, under "Found along the way". It is empty today, so it isn't shown.
+- **The only exception** is when you say it must be fixed now.
+- **Finished items** move down to [Done](#done). Only open ones stay at the top.
+
+### How big each job is
+
+- **Small** (one sitting): the blazing sun, and trying it on real phones and a TV.
+- **Medium** (a few sittings): the end of Ring 1, its hidden extras, the huge things you avoid, the view of the whole world, music, and voices.
+- **Big** (a project of its own): graphics, each new ring, the story across all rings, the endings, and the opening film.
+
+### The three ways to do graphics
+
+| Way | What you'd see | Cost |
+|---|---|---|
+| **Layered paintings** *(my pick, with the next one)* | Each map split into layers that move with depth, plus real light, fog and weather | Lowest. Keeps today's art, and should still suit phones |
+| **Animated heroes and monsters** *(my pick)* | They breathe, walk, fight and fall, using a tool such as Spine or Rive | Medium. Every character must be cut into parts |
+| **A full 3D world** that keeps the hand-carved look | A camera that moves through the rings. Closest to a PS5 game | Highest. Every place and character is modelled again, and phones may struggle |
+
+### The mood for the monsters
+
+The Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tibetan spirits. They are our own creatures, never copies.
+
+### What computer players found
+
+They tested every crew. A hero alone opens Ring 1's gate 56 to 92 times in 100, pairs 75 to 98, and crews of three 82 to 100.
+
+### When a hero is lost for good
+
+| When the dark takes a ring | What happens to a hero there |
+|---|---|
+| The sun still lights that ring | The dark can't take it. A fallen hero is found in the morning |
+| Standing, with a gem | The gem lights their way, and they get out |
+| Standing, without a gem | They get out hurt, and lose what they carry. If that hit drops them, a friend must carry them, or they are lost |
+| Fallen, and a friend carries them out | Safe |
+| Fallen, and nobody carries them | **Gone for good** |
+
+### Signing in
+
+**The choice you made on signing in, 26 December:** invite codes first, and an optional sign-in later.
+
+| Choice | Good | Bad |
+|---|---|---|
+| **Invite code only** | Nothing to sign up for. Friends join in seconds | Clear your browser or change phone, and your place is lost |
+| **Invite code, and an optional sign-in** *(my pick)* | Start in seconds. Sign in later to keep your campaigns on every device | A little more to build |
+| **Account first** | Safest, and simplest to understand | People leave before they have played |
+
+### More reading
+
+- [Every choice you approved on 26 December](design/approval-b-to-d.md)
+- [The brainstorm, with all the ideas](brainstorm.md)
