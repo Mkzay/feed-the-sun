@@ -8,7 +8,9 @@
 
 *Claude does this part.*
 
-- [ ] The nine heroes, then the gods, then the enemies and the boss
+- [ ] **Your TV game showed the old maps:** find out why, and prove the new boards show in a multiplayer game on a TV
+- [ ] The nine heroes in moving pieces: the Ravener is done and the Bearer is painted. Then the gods, the enemies and the boss, in single player and multiplayer
+- [ ] Your feedback from watching on the TV, once you send it
 - [ ] After the last paintings: a full shared night on the new boards, with a TV and two phones, and a look at the dark coming right up to the wall
 
 ## C. Monsters and better campaigns

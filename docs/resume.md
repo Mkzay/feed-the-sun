@@ -2,9 +2,21 @@
 
 *27 December 2026, 10:10. Written so a new chat can carry on. Delete this page when the job is done.*
 
-## Next job, no approval needed: the nine heroes
+## Where things stand
 
-The Market is finished: nine temples, stalls, houses and street goods. Next, paint each hero in parts, like the Ravener in `art/source/full/stage/ravener-parts.png`, so they can walk and fight on the boards (`src/stage/carved/ravener.ts`). Then the gods, the enemies and the boss, as in [the checklist](checklist.md).
+The user's limit was running out, so work stopped here on 27 December, just after 12:25. Everything is saved and pushed.
+
+- **Live:** the finished Market (all nine temples, street goods), and boards that load late now change over by themselves.
+- **Painted, not cut out yet:** the Bearer in twelve pieces, `art/source/full/stage/bearer-parts.png`. The pin places still need measuring, like `BODY` in `tools/art-prep/carved_stage.py`.
+- **Not painted yet:** Lacuna, the Warden, the Surety, the Gambit, the Prism, the Lull and the Heir.
+
+## Next jobs, in this order, no approval needed
+
+1. **Paint the other seven heroes in pieces.** Attach one picture with the hero's portrait on the left and `ravener-parts.png` on the right. The prompt that worked is under "The Bearer in pieces" in `docs/art/prompts.md`; change only the hero's own details. If Gemini says it hit a limit on tools, ask again in the same chat with one short sentence.
+2. **Find out why the user's TV game showed the old maps.** On 27 December the user watched a multiplayer game on a TV and the new boards were not there. Multiplayer opens the same board as single player (`startBoard` in `src/ui/board/board.ts`), so suspect the loading: a board that took over 20 seconds left the whole game flat. That is fixed since 12:17, but **not yet proven on a TV game**. An old page left open is the other suspect.
+3. **Make the heroes walk on the boards, in single player and multiplayer.** `src/stage/carved/ravener.ts` is the pattern.
+4. The gods, the enemies and the boss, as in [the checklist](checklist.md).
+5. **Work through the user's feedback** as a spectator on the TV. They have it written down and will send it. The AI players' reports may come too.
 
 Paint only with the user’s own Gemini account, never "another account".
 
