@@ -8,6 +8,7 @@
 
 *Claude does this part.*
 
+- [ ] **Old look or new look? You decide after testing.** You liked the old painted maps on the TV. We may mix the best of both, make them more alike, or go back. The old maps stay in the game until you choose
 - [ ] **Your TV game showed the old maps:** find out why, and prove the new boards show in a multiplayer game on a TV
 - [ ] The nine heroes in moving pieces: the Ravener is done and the Bearer is painted. Then the gods, the enemies and the boss, in single player and multiplayer
 - [ ] Your feedback from watching on the TV, once you send it

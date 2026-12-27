@@ -10,6 +10,16 @@ The user's limit was running out, so work stopped here on 27 December, just afte
 - **Painted, not cut out yet:** the Bearer in twelve pieces, `art/source/full/stage/bearer-parts.png`. The pin places still need measuring, like `BODY` in `tools/art-prep/carved_stage.py`.
 - **Not painted yet:** Lacuna, the Warden, the Surety, the Gambit, the Prism, the Lull and the Heir.
 
+## Remind the user first: old look or new look?
+
+On 27 December the user watched a multiplayer game on the TV with the **old flat painted maps**, and said they "actually looked pretty good". Nothing is decided. The choices they named:
+
+- **A mix** (what they lean towards): keep the new boards, and add the things they liked in the old maps.
+- **Make the two look more alike.**
+- **Go back to the old maps.** They think this may not be a good idea after all these changes.
+
+They will test the new boards a lot first, then give their full feedback. **When they are back, remind them of this and ask what they liked in the old maps.** Don't remove the old maps or their paintings before they decide. The old maps are still in the game: set the `localStorage` key `godmarket.flat` to 1 to see them, so both can be compared side by side.
+
 ## Next jobs, in this order, no approval needed
 
 1. **Paint the other seven heroes in pieces.** Attach one picture with the hero's portrait on the left and `ravener-parts.png` on the right. The prompt that worked is under "The Bearer in pieces" in `docs/art/prompts.md`; change only the hero's own details. If Gemini says it hit a limit on tools, ask again in the same chat with one short sentence.
