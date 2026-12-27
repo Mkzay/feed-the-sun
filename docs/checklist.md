@@ -8,8 +8,10 @@
 
 *Claude does this part.*
 
-- [ ] The Market, with the same level of detail
+- [ ] The last two temples of the Market, debts and the stopped hour, and the goods in its streets. Everything else there is done
 - [ ] The nine heroes, then the gods, then the enemies and the boss
+- [ ] **Move the new boards into the main game.** *You asked for this, 27 December.* They're still on the /corner/ test page, so tasks, friends and saved games are missing there
+- [ ] Check how tasks, clues, the bag and friends fit over the new map on a phone, without covering it
 
 ## C. Monsters and better campaigns
 
@@ -26,12 +28,21 @@
 - [ ] Hidden extras and leftover story in Ring 1
 - [ ] The endings of the story
 
-## E. Rings 2 and 3
+## E. Traps, ambushes and monsters
+
+*Your idea, 27 December. This comes before Rings 2 and 3, so every ring uses the same system. I'll write a short plan with the numbers first.*
+
+- [ ] **Traps that block a road.** You can't walk through them, so the shortest way may be shut and you have to take a longer one. There must always be some way home
+- [ ] **Dismantle a trap.** Some can be taken apart, at a cost. Others can't. Today no trap can be: they go off once and then they're gone
+- [ ] **One system for the chances:** how likely a trap, an ambush or a monster is, set for each ring by a few numbers. Today Ring 1 has a fixed number of each every night
+- [ ] Tested with thousands of quick games, so it's fair alone and with friends
+
+## F. Rings 2 and 3
 
 - [ ] Ring 2 as a full chapter: a bigger map, its own clues, key and boss, and at least three kinds of enemy
 - [ ] Ring 3 as a full chapter, the same way
 
-## F. Later
+## G. Later
 
 - [ ] Rings 4 to 10: maps, enemies and bosses
 - [ ] Rare, huge things you can't fight, only avoid
@@ -43,9 +54,10 @@
 
 ### The very last thing
 
-- [ ] **Redesign the whole phone view again.** You tried it: some screens are fine, and some aren't. Until then, phones stay as they are
+- [ ] **Redesign the whole phone view again.** You tried it: some screens are fine, and some aren't. Until then, phones stay as they are. On the smallest phones, large text runs off the edge in places
+  - **Don't touch how Ring 1's new map looks on a phone.** You tested it, and it looked perfect. Rings 2 and 3 use the same look, each with its own map
 
-## G. Testing
+## H. Testing
 
 - [ ] You play Ring 1
 - [ ] Someone new plays Ring 1, without any help
@@ -54,6 +66,7 @@
 - [ ] The phone version on a real Android phone
 - [ ] The game on a real TV
 - [ ] [The rough board of Ring 1](https://godmarket.pages.dev/corner/) on a real phone and TV: can you tell the 27 signs apart with a thumb, is it smooth, and does the phone get hot?
+- [ ] [The Market board](https://godmarket.pages.dev/corner/market.html) on a computer, a phone and a TV
 - [ ] The QR code, scanned with a real phone
 - [ ] Five people who have never seen it play it, and we watch
 - [ ] Rings 2 and 3 get the same tests when they are built
@@ -62,6 +75,9 @@
 
 ### Working today
 
+- [x] **The Market is a carved board:** *27 December.* Nine temples, the guild hall, home, stalls, lamps, houses and a walking crowd. You can go up to every temple, open or shut. It's a test page for now, like Ring 1's board
+- [x] **The gods' boxes look like temples:** *You asked for this, 27 December.* Vessa's, Ansel's, Ilien's and Bram's are new
+- [x] **Closed gods explain themselves:** *You found this, 27 December.* On a phone, pressing a closed god did nothing useful. Now each one has a card that says it's closed tonight, and that different gods open each night
 - [x] **The graphics plan is agreed:** *you chose the carved stage, 27 December.* The first corner is built, on its own page
 - [x] **The first corner is judged:** *27 December.* You like the look, but it stopped being a board game. You couldn't see the whole map, or go anywhere far
 - [x] **Ring 1's board is refined:** *27 December.* About three times the land, curving roads with cart ruts, and a camera that travels with him. A Hurry button shortens long walks

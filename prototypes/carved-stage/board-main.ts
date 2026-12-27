@@ -49,7 +49,7 @@ function plan(focus = false) {
     return choose([n <= acts ? { name: 'Walk here', note: plural(n, 'action'), go: go(w) } : acts ? { name: 'Walk towards it', note: `${plural(acts, 'action')} now, ${n - acts} more later`, go: go(short) } : { name: 'End the round', note: 'Get your actions back', go: endRound }, look(aim), { name: 'Never mind', stay: true, quiet: true, go: () => { aim = null; plan(true); } }], focus);
   }
   B.line([]); const p = PLACE[at], list: Choice[] = [];
-  if (at === MARKET) { tell(round === 1 && !gems ? 'Press any place on the board, near or far, to see the way there.' : 'The gate to the city is open behind you.', 'The city gate'); if (gems) list.push({ name: 'Go in', note: `Bring ${plural(gems, 'gem')} home`, go: goHome }); }
+  if (at === MARKET) { tell(round === 1 && !gems ? 'Press any place on the board, near or far, to see the way there.' : 'The gate to the city is open behind you.', 'The city gate'); if (gems) list.push({ name: 'Go in', note: `Bring ${plural(gems, 'gem')} home`, go: goHome }); else if (round === 1) list.push({ name: 'Visit the Market', note: 'Looking costs nothing', quiet: true, go: toMarket }); }
   else { tell(foe?.at === at ? 'The Hollow Guest is waiting.' : searched.has(at) ? 'You have searched here. Press any place to see the way there.' : p.look, p.name); if (foe?.at === at && acts) list.push({ name: 'Fight the Hollow Guest', note: '1 action a try', go: () => fight(true) }); else if (!searched.has(at) && acts) list.push({ name: 'Search', note: '1 action', go: search }); }
   list.push({ name: 'End the round', note: acts ? `${plural(acts, 'action')} left` : 'Get your actions back', go: endRound, quiet: acts > 0 }, look(at)); choose(list, focus);
 }
@@ -106,7 +106,8 @@ async function endRound() {
   if (aim && lost(aim)) aim = null; plan(true);
 }
 async function goHome() { tell(''); B.aim({ x: 0, z: 0, zoom: .78 }, 2); await wait(900); hurry = 1; await travel([SPOT[MARKET], [0, -3], [0, -9]], 4, false); sound('home'); sound('victory', .3); B.man.visible = false; music({ city: .8 }); await wait(500); B.home(1.6); return finish(`He is home, with ${plural(gems, 'gem')} for the sun.`); }
-function finish(words: string) { over = true; aim = null; show(); pinsNow(); tell(words); choose([{ name: 'Set the board again', go: start }]); }
+function finish(words: string) { over = true; aim = null; show(); pinsNow(); tell(words); choose([{ name: 'Set the board again', go: start }, { name: 'Visit the Market', quiet: true, go: toMarket }]); }
+const toMarket = () => { sound('open'); location.href = 'market.html'; };
 async function start() {
   at = MARKET; gems = 0; health = 3; acts = ACTIONS; round = 1; searched = new Set(); foe = null; aim = peek = null; over = false; rolls = 0; radius = OUTSIDE; B.state.dark = OUTSIDE; B.guest.sit = 0; B.guest.plate.visible = false; B.man.visible = true; B.man.position.set(SPOT[MARKET][0], 0, SPOT[MARKET][1]); B.ravener.hold(null); show(); tell(''); app.classList.add('scene'); B.reopen(); B.home(9); sound('page'); music({ city: .4, deep: .4 }); await wait(2600); B.rest(SPOT[MARKET], 1.5); await wait(900); app.classList.remove('scene'); sound('open'); plan(true);
 }

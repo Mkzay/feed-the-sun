@@ -701,6 +701,14 @@ The tall one followed in the same chat: the same room, with the room in the top 
 
 Superb, exactly right. Edit this image and keep all six scenes exactly as they are, with only two changes, because there is no water anywhere in this town. Top right: take away all the water and the boats. The stone dock simply ends at an edge, and behind it there is only plain solid black, empty night. Bottom left: take away the water in front of the gate, and draw dry old paving stones with a little grass there instead. Everything else stays the same.
 
+## The Market's temples, stalls and crowd
+
+The sheets are `art/source/full/stage/market-*.png`. Each is one picture with a few things side by side, so the style stays the same. Every follow-up in the same chat began like this, then named what to draw from left to right:
+
+Superb, exactly right. Create the next sheet, wide 16:9, in exactly the same woodcut style, inks, line thickness, viewing angle and light from the upper right, on the same flat solid magenta #FF00FF background. No crosses, no people, no text, no letters, no border.
+
+For temples, asking for "a grand ancient temple with wide steps, columns and a great roof" fixed the first try, where the shrines looked like boxes.
+
 ## Notes
 
 - **Works:** a fresh chat for each hero, with that hero's own portrait attached. Long chats start to stall.

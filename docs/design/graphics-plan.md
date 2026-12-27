@@ -1,6 +1,6 @@
 # The graphics plan
 
-*27 December 2026. **You said yes to B, the carved stage. You liked how the first corner looked, but it stopped being a board game. So there is now a rough board of all of Ring 1, waiting for you to judge it:** [open the board](https://godmarket.pages.dev/corner/). Nothing else here is built.*
+*27 December 2026. **You said yes to B, the carved stage. You liked how the first corner looked, but it stopped being a board game. Then you approved the board of all of Ring 1.** Now built, on test pages: [Ring 1](https://godmarket.pages.dev/corner/) and [the Market](https://godmarket.pages.dev/corner/market.html). The heroes, gods and enemies come next.*
 
 ## In short
 
@@ -145,6 +145,20 @@ The code is in `prototypes/carved-stage/`: `board-world.ts` (the board), `board-
 
 To paint and cut more: put a sheet in `art/source/full/stage/`, then run `python tools/art-prep/carved_stage.py places` or `country`. The list of which painting stands where is in `prototypes/carved-stage/pieces.ts`.
 
+## Step 3: the Market
+
+*27 December. https://godmarket.pages.dev/corner/market.html*
+
+- **One round city inside the walls:** nine temples in a ring, the sun over its castle in the middle, the guild hall, home, stalls, lamps on strings, houses and a crowd that walks about.
+- **Every god has a temple, not a box.** Each keeps the god's own sign: a mouth, a hand, a mirror, a bolted door.
+- **You can go up to every temple, open or shut.** An open one glows in its god's colour. A shut one is darker and says that different gods open each night. "Next night" lights three others.
+- **The words come from the game.** Nothing is bought or saved here, because this is only the look.
+- **The two boards are joined:** the city gate leads to the Market in the first round, and the Market's gate leads back.
+- **Checked** on nine screen sizes: every sign can be pressed, and no words or buttons cover each other. `node tools/playtest/market-board.mjs <screen> <part>` runs it again.
+- **Still to paint:** the temples of debts and of the stopped hour, and the goods in the streets.
+
+The code is in `market-world.ts` (the city) and `market-main.ts` (the visits). To cut a new sheet: `python tools/art-prep/carved_stage.py market:<sheet>`.
+
 ## What I need from you
 
-**Play the board on your computer, phone and TV. Does it feel like a board game?** Yes means I paint all 27 places properly, then the heroes, then the enemies.
+**Walk round the Market on your computer, phone and TV. Do the temples feel right?** Heroes, gods and enemies come next.

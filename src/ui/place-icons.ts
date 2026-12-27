@@ -19,6 +19,22 @@ const SIGNS: string[][] = [[],
 ];
 export const placeIcon = (depth: number, site: number) => `<svg viewBox="0 0 40 40"><path class="seal" d="M20.500.8 32.800 5.700 39 18.600 34.500 32 21.200 39.200 7.300 35 .9 21.500 5.600 7.200z"/><g transform="translate(20 20) scale(.8) translate(-20 -20)">${SIGNS[depth]?.[site] ?? ''}</g></svg>`;
 export const seal = (inner: string) => `<svg viewBox="0 0 40 40"><path class="seal" d="M20.500.8 32.800 5.700 39 18.600 34.500 32 21.200 39.200 7.300 35 .9 21.500 5.600 7.200z"/><g transform="translate(9 9) scale(.92)">${inner.replace(/<\/?svg[^>]*>/g, '')}</g></svg>`;
+/** The signs of the Market: the nine gods' houses, the guild hall, the sun, home and the gate. */
+export const MARKET_SIGN = Object.fromEntries(Object.entries({
+  V: '<path d="M9 15q11-7 22 0-2 12-11 14Q11 27 9 15z" fill="currentColor"/><path class="cut" d="M12 14.500l2.500 5 2.500-6 3 6.500 3-6.500 2.500 6 2.500-5" stroke-width="2"/>',
+  A: '<path d="M13 31V17M17.500 29V10M22 29V9M26.500 30V13M13 24q-5-1-5-6M13 31h13.500" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/>',
+  I: '<path d="M20 8c7 0 9 6 9 12s-4 12-9 12-9-6-9-12 2-12 9-12z" fill="currentColor"/>',
+  crew: '<circle cx="15" cy="15" r="4" fill="currentColor"/><circle cx="26" cy="15" r="4" fill="currentColor"/><path d="M8.500 30q0-9 6.500-9 4 0 5.500 3.500Q22 21 26 21q6 0 6 9z" fill="currentColor"/>',
+  sun: '<circle cx="20" cy="20" r="6" fill="currentColor"/><path d="M20 7v4M20 29v4M7 20h4M29 20h4M11 11l3 3M26 26l3 3M29 11l-3 3M14 26l-3 3" stroke="currentColor" stroke-width="2.600"/>',
+  home: '<path d="M8 21 20 9l12 12h-3v10H11V21z" fill="currentColor"/><path class="cut" d="M20 31v-6" stroke-width="4"/>',
+  out: '<path d="M11 31V18q0-9 9-9t9 9v13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 15v11M15.500 22l4.500 5 4.500-5" fill="none" stroke="currentColor" stroke-width="2.600"/>',
+  G: '<path d="M20 9q7 6 7 12a7 7 0 0 1-14 0q0-6 7-12z" fill="currentColor"/><path class="cut" d="M20 17q3 3 3 5a3 3 0 0 1-6 0q0-2 3-5z" stroke-width="1.6"/><path d="M14 31.500h12" stroke="currentColor" stroke-width="3"/>',
+  K: '<path d="M12 32V16q0-8 8-8t8 8v16z" fill="currentColor"/><path class="cut" d="M10 21h15M22 18v6" stroke-width="2.800"/>',
+  T: '<path d="M20 31V22M20 22c-9-1-9-13 0-13s9 12 0 13M20 22q6 2 8 8M20 22q-6 2-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+  O: '<path d="M20 8v22M13 31h14M10 13h20" fill="none" stroke="currentColor" stroke-width="2.800"/><path d="M6.500 23 10 13l3.500 10a3.500 3.500 0 0 1-7 0zM26.500 23 30 13l3.500 10a3.500 3.500 0 0 1-7 0z" fill="currentColor"/>',
+  N: '<circle cx="20" cy="20" r="11" fill="currentColor"/><path class="cut" d="M20 13v7.500h-6" stroke-width="2.600"/>',
+  S: '<path d="M9 28 8 13l7 6 5-9 5 9 7-6-1 15z" fill="currentColor"/>',
+}).map(([k, inner]) => [k, `<svg viewBox="0 0 40 40"><path class="seal" d="M20.500.8 32.800 5.700 39 18.600 34.500 32 21.200 39.200 7.300 35 .9 21.500 5.600 7.200z"/>${inner}</svg>`])) as Record<'V' | 'A' | 'I' | 'G' | 'K' | 'T' | 'O' | 'N' | 'S' | 'crew' | 'sun' | 'home' | 'out', string>;
 /** What a god's price leaves on a hero's portrait. */
 export const SCAR: Record<string, string> = {
   V: '<svg viewBox="0 0 42 50" preserveAspectRatio="none"><path d="M0 50V36l4 8 4-10 5 11 4-12 5 12 4-11 5 10 4-10 4 9 3-8v15zM0 0h42v8l-4-7-4 9-5-9-5 10-4-10-5 9-4-9-5 8-3-8-3 7z" fill="currentColor"/></svg>',

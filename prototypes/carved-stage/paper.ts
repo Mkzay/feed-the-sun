@@ -29,7 +29,7 @@ export function ink<M extends THREE.Material>(m: M, glow = { value: 0 }, own = 0
         if (uRing.z > .5) { vec2 d = vAt.xz-uRing.xy; float a = atan(d.x,d.y); float claw = smoothstep(.5,1.,noise(vec2(a*34.,uTime*.12))) + .5*smoothstep(.55,1.,noise(vec2(a*90.,3.+uTime*.2))); reach = length(d) + (fbm(vAt.xz*.13+vec2(uTime*.05,-uTime*.04))-.5)*8. + claw*6. - vAt.y*.35; }
         float deep = smoothstep(uDark-.9,uDark+.9,reach), rim = smoothstep(.0,.35,deep)*(1.-smoothstep(.35,.95,deep));
         float grain = step(.55,noise(vec2(reach*7.,vAt.x*1.7+vAt.y*3.)));
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.0015,.004,.004), deep) + rim*grain*vec3(.018,.05,.045);`);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.0008,.002,.002), deep) + rim*grain*vec3(.018,.05,.045);`);
   };
   return m;
 }

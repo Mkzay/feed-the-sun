@@ -43,7 +43,7 @@ export const TEAM: Record<HeroId, { name: string; text: string }> = {
 };
 /** `empty` shrines have nobody in them. The gift lies on the step, and the price is left in its place. Never explain why. */
 export const GOD: Record<GodId, { name: string; title: string; art: string; colour: string; shrine: string; shut: string; empty?: true }> = {
-  V: { name: 'Vessa', title: 'the Open Mouth', art: 'vessa', colour: '#c4553f', shrine: 'The Open Mouth', shut: 'The mouth is closed tonight.' },
+  V: { name: 'Vessa', title: 'the Open Mouth', art: 'vessa', colour: '#c4553f', shrine: 'The Open Mouth', shut: 'The mouth is shut tight.' },
   A: { name: 'Ansel', title: 'the Soft Hand', art: 'ansel', colour: '#6f9489', shrine: 'The Soft Hand', shut: 'The hand is folded. He is resting.' },
   I: { name: 'Ilien', title: 'the Empty Mask', art: 'ilien', colour: '#9a7fa6', shrine: 'The Empty Mask', shut: 'The mask is turned to the wall.' },
   G: { name: 'Maren', title: 'the Bare Lamp', art: 'maren', colour: '#5b9cc4', shrine: 'The Bare Lamp', shut: 'The light is on. Nobody answers.' },

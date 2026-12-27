@@ -59,6 +59,29 @@ def country():
     for i, name in enumerate(COUNTRY[0] + COUNTRY[1]):
         ys, xs = np.where((own == i + 1) & (a[..., 3] > .5)); piece(a, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, i + 1), name, 1, own)
 
+# The Market: sheets of pieces in one or two rows, saved in their own folder so the Ring 1 board doesn't load them.
+MARKET = {'mask': ['', 'G'], 'door': ['', 'T'], 'temple1': ['V', 'A'], 'temple2': ['I', 'K'], 'temple3': ['O', 'N'], 'crown': ['S', 'hall'], 'sun': ['tower', 'tree'],
+    'stalls': ['bread', 'jars', 'masks', 'lamps', 'keys', 'ropes', 'wax', 'clocks'], 'homes': ['home1', 'home2', 'home3', 'home4'], 'goods': ['post', 'banner', 'crates', 'barrels', 'fruit', 'bench', 'flowers', 'brazier'], 'crowd': ['folk1', 'folk2', 'folk3', 'folk4', 'folk5', 'folk6', 'folk7', 'folk8']}
+def market(only=''):
+    """market cuts every sheet; market:crown cuts only that one, so several can run side by side."""
+    global OUT
+    was, OUT = OUT, OUT + 'market/'; os.makedirs(OUT, exist_ok=True)
+    for src, names in MARKET.items():
+        if only and src != only: continue
+        if not os.path.exists(f'{SRC}market-{src}.png'): print('not painted yet:', src); continue
+        im = sheet('market-' + src)
+        a = cut.key(im); near = (nd.distance_transform_edt(a[..., 3] > .9) < 3)[..., None]; r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        pink = ((r > g * 1.5) & (b > g * 1.5) & (np.abs(r - b) < .25))[..., None]; a[..., :3] = np.where(near & pink & (nd.distance_transform_edt(a[..., 3] > .5) < 3)[..., None], np.stack([g, g, g], -1), a[..., :3])
+        lab, n = nd.label(a[..., 3] > .5); size = nd.sum_labels(np.ones_like(lab), lab, np.arange(n + 1)); size[0] = 0; a[..., 3] *= (size > 60)[lab] | (lab == 0)
+        big = list(np.argsort(size)[::-1][:len(names)]); mid = {i: nd.center_of_mass(lab == i) for i in big}
+        if len(names) == 8: rows = sorted(big, key=lambda i: mid[i][0]); big = [*sorted(rows[:4], key=lambda i: mid[i][1]), *sorted(rows[4:], key=lambda i: mid[i][1])]
+        else: big = sorted(big, key=lambda i: mid[i][1])
+        own = np.stack([nd.distance_transform_edt(lab != i) for i in big]).argmin(0) + 1
+        for i, name in enumerate(names):
+            if not name: continue  # an older painting that was drawn again on a later sheet
+            ys, xs = np.where((own == i + 1) & (a[..., 3] > .5)); piece(a, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, i + 1), name, 1, own)
+    print('market', only, {k: (v['w'], v['h']) for k, v in info.items()}); info.clear(); OUT = was
+
 def seamless(im, edge=150):
     """Lets a texture repeat: each edge is melted into the picture shifted by half."""
     a = np.asarray(im, np.float32); h, w = a.shape[:2]; b = np.roll(a, (h // 2, w // 2), (0, 1)); y, x = np.mgrid[:h, :w]
@@ -118,10 +141,10 @@ GUEST = {
     'plate': ((823, 316, 1057, 440), [], {'pin': (940, 420)}),
     'napkin': ((1094, 328, 1274, 447), [], {'pin': (1186, 440)}),
 }
-GROUPS = {'props': props, 'places': places, 'country': country, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
+GROUPS = {'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
 if __name__ == '__main__':
     # each group can run by itself: python tools/art-prep/carved_stage.py ravener
     os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(GROUPS)
     for g in names:
-        info.clear(); GROUPS[g]()
+        info.clear(); g, _, one = g.partition(':'); GROUPS[g](*([one] if one else []))
         if info: json.dump(info, open(OUT + g + '.json', 'w'), indent=1); print(g, {k: (v['w'], v['h']) for k, v in info.items()})
