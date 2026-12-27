@@ -1,4 +1,4 @@
-/* Shared acoustic synthesis engine and mastering chain for The Godmarket.
+/* Shared acoustic synthesis engine and mastering chain for Feed the Sun.
  * Everything is synthesized in code: no external recordings, nothing to license.
  * Tuning: D Phrygian / Dorian-Phrygian centered on D2 = 73.42 Hz.
  */

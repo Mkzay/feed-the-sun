@@ -152,6 +152,7 @@ def logo(src, path):
     def word(text, size, x, y, gouge):
         out = []; k = size / H
         for i, ch in enumerate(text):
+            if ch == ' ': x += 260 * k; continue
             s, adv = src[ch]; s = chip(s, rnd, 1.25)
             if gouge:
                 shade = s.difference(affinity.translate(s, -34, 26)); cuts = []; yy = -30
@@ -162,8 +163,14 @@ def logo(src, path):
             s = affinity.scale(s, k, k, origin=(0, 0)); s = affinity.rotate(s, rnd.uniform(-.7, .7)); out.append(affinity.translate(s, x, y + rnd.uniform(-3, 3))); nxt = text[i + 1] if i + 1 < len(text) else ''
             x += (adv + KERN.get((ch, nxt), 0) - 8) * k
         return unary_union(out), x
-    big, end = word('GODMARKET', 300, 0, 0, True); small, _ = word('THE', 96, 6, 350, False)
-    all_ = unary_union([big, small]); x0, y0, x1, y1 = all_.bounds
+    sun, end = word('SUN', 430, 0, 0, True)
+    _, w = word('FEED THE', 100, 0, 0, False); feed, _ = word('FEED THE', 100 * (end - 14) / w, 0, 478, False)
+    # a gem drops into the open U, like food into a mouth
+    s_adv = (src['S'][1] + KERN.get(('S', 'U'), 0) - 8) * 430 / H; u_x0, _, u_x1, _ = src['U'][0].bounds; cx = s_adv + (u_x0 + u_x1) / 2 * 430 / H; gy, gh = 446, 208
+    gem = lambda pts: Polygon([(cx + (x - 12) * gh / 24, gy - y * gh / 24) for x, y in pts])
+    outer, inner = gem([(12, 0), (19.6, 8.5), (12, 24), (4.4, 8.5)]), gem([(12, 0), (14.6, 8.5), (12, 24), (9.4, 8.5)])
+    sun = sun.difference(outer.buffer(9, join_style=2)); feed = feed.difference(outer.buffer(9, join_style=2))
+    all_ = unary_union([sun, feed, outer]); x0, y0, x1, y1 = all_.bounds
     def d(shape):
         o = ''
         for p in (shape.geoms if hasattr(shape, 'geoms') else [shape]):
@@ -171,7 +178,7 @@ def logo(src, path):
             for r in [p.exterior, *p.interiors]: o += 'M' + 'L'.join(f'{x - x0 + 6:.1f} {y1 - y + 6:.1f}' for x, y in list(r.coords)[:-1]) + 'Z'
         return o
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    open(path, 'w', encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {x1 - x0 + 12:.0f} {y1 - y0 + 12:.0f}" role="img" aria-label="The Godmarket"><path fill="#d29b55" fill-rule="evenodd" d="{d(small)}"/><path fill="#e2d9bf" fill-rule="evenodd" d="{d(big)}"/></svg>')
+    open(path, 'w', encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {x1 - x0 + 12:.0f} {y1 - y0 + 12:.0f}" role="img" aria-label="Feed the Sun"><path fill="#d29b55" fill-rule="evenodd" d="{d(feed)}"/><path fill="#e2d9bf" fill-rule="evenodd" d="{d(sun)}"/><path fill="#d29b55" d="{d(outer)}"/><path fill="#fcdcab" d="{d(inner)}"/></svg>')
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); g = glyphs()

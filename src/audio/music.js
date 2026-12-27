@@ -1,4 +1,4 @@
-/* Evolving procedural music engine for The Godmarket.
+/* Evolving procedural music engine for Feed the Sun.
  * Every main mood spans over 3 minutes before repeating:
  *   - Title (`theme`):   ~224s (3:44), 8 movements
  *   - Market (`market`): ~241s (4:01), 160 bars of uneven 7/8 (3+2+2), 8 chapters

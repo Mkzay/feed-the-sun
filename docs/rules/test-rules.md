@@ -1,4 +1,4 @@
-# The Godmarket: one Ebb
+# Feed the Sun: one Ebb
 
 **These are the first paper rules, kept for the record.** The game now plays by [these](big-board.md).
 

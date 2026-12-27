@@ -1,4 +1,4 @@
-# The Godmarket: three nights (parked)
+# Feed the Sun: three nights (parked)
 
 **No longer on the menu.** There is now one game, with [these rules](big-board.md). It took the three nights, the debts and the morning from here. The omens, heroes' ranks and later gifts came over too, with new numbers. Everything here is kept only as a record.
 

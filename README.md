@@ -1,6 +1,6 @@
-# The Godmarket
+# Feed the Sun
 
-*Working title.* A story-driven digital board game about a world swallowed by darkness, a sun that burns gems, and gods who sell you everything at the worst possible price.
+A story-driven digital board game about a world swallowed by darkness, a sun that burns gems, and gods who sell you everything at the worst possible price.
 
 **Now:** one full single-player game, for phone, tablet, computer and TV, with touch, mouse, keyboard or controller.
 

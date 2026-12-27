@@ -15,10 +15,10 @@
 .phone .page:has(> .ph-dock).leaving .ph-dock { opacity: 1; }
 
 /* the home page: the painting is the page */
-.phone .title { justify-content: space-between; align-items: center; padding: calc(var(--pad-t) + 7vh) 1.2rem calc(var(--pad-b) + 11vh); text-align: center; } .phone .title .logo { width: 88vw; } .phone .press { font-size: 1.6rem; }
+.phone .title { justify-content: space-between; align-items: center; padding: calc(var(--pad-t) + 7vh) 1.2rem calc(var(--pad-b) + 4.5vh); text-align: center; } .phone .title .logo { width: min(60vw, 31vh); } .phone .press { font-size: 1.6rem; }
 .phone .phone-home { justify-content: space-between; align-items: center; padding: calc(var(--pad-t) + 2.2vh) 0 calc(var(--dock) + 1rem); }
 .phone .phone-home::before { background: linear-gradient(#050505c0, transparent 24%, transparent 46%, #050505d9 76%, #050505); }
-.phone .phone-home .logo { width: 80vw; margin: 0; } .phone .phone-home > .ph-dock { position: absolute; }
+.phone .phone-home .logo { width: min(44vw, 22vh); margin: 0; } .phone .phone-home > .ph-dock { position: absolute; }
 .phone .ph-play { display: grid; gap: .8rem; width: 100%; padding-inline: 1.1rem; }
 .phone .ph-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1rem 1rem; align-items: center; min-height: 8.4rem; padding: 1.1rem 1.2rem; color: #1c1006; background: linear-gradient(105deg, #ffe2ae, #f0b765 62%, #d08d3d); clip-path: polygon(0 3%, 36% 0, 99% 2.500%, 100% 50%, 98.6% 98%, 52% 100%, 1.4% 97%); transition: transform .16s var(--snap); }
 .phone .ph-card:active { transform: scale(.975); } .phone .ph-card .faces { display: flex; } .phone .ph-card .faces i { width: 3.5rem; height: 5rem; margin-right: -1rem; background-size: cover; background-position: 50% 12%; border: .16rem solid #1c1006; border-bottom: .34rem solid var(--c); clip-path: polygon(0 2%, 97% 0, 100% 98%, 3% 100%); } .phone .ph-card .faces i.gone { filter: grayscale(1) brightness(.55); } .phone .ph-card .faces i:last-child { margin-right: 0; }

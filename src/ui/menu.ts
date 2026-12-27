@@ -18,7 +18,7 @@ import { introSeen } from './intro.ts';
 import { invitedTo, lastRoom, openTogether } from './online-screen.ts';
 import { serverUrl } from '../online/server.ts';
 
-const logo = () => h('h1', { class: 'logo' }, h('img', { src: import.meta.env.BASE_URL + 'logo.svg', alt: 'The Godmarket' }));
+const logo = () => h('h1', { class: 'logo' }, h('img', { src: import.meta.env.BASE_URL + 'logo.svg', alt: 'Feed the Sun' }));
 export async function boot(stage: Stage) {
   const wedges = Array.from({ length: 24 }, (_, i) => `<path class="w" d="M50 ${i % 2 ? 9 : 5} L${i % 2 ? 53 : 54.5} 24 L${i % 2 ? 47 : 45.5} 24Z" transform="rotate(${i * 15} 50 50)"/>`).join('');
   const sun = svg(`<svg viewBox="0 0 100 100">${wedges}<circle class="core" cx="50" cy="50" r="20"/></svg>`, 'sun'); const tip = h('p', { class: 'tip' }, TIPS[Math.floor(Math.random() * TIPS.length)]);
@@ -29,7 +29,7 @@ export async function boot(stage: Stage) {
 }
 const TITLE = { sun: 1, art: 'title', dark: .1, warm: .45, silt: .35, embers: .5, sea: 0 };
 async function title(stage: Stage) {
-  void stage.travel(TITLE, 'cut', { cam: stage.upright ? { x: .5, y: .5, zoom: 1 } : stage.narrow ? { x: .74, y: .5, zoom: 1 } : { x: .5, y: .5, zoom: 1.04 } }); stage.setLamps([]); if (!introSeen()) void loadOpening(stage);
+  void stage.travel(TITLE, 'cut', { cam: stage.upright ? { x: .5, y: .41, zoom: 1 } : stage.narrow ? { x: .74, y: .5, zoom: 1 } : { x: .5, y: .5, zoom: 1.04 } }); stage.setLamps([]); if (!introSeen()) void loadOpening(stage);
   const hint = h('p', { class: 'press' }); onDevice(() => { hint.textContent = device === 'touch' ? 'Tap to begin' : device === 'mouse' ? 'Click or press any key' : 'Press any button'; });
   const layer = openLayer('title', [logo(), hint]);
   await new Promise<void>(r => { const f = () => { anyKey.delete(f); r(); }; anyKey.add(f); });
@@ -37,7 +37,7 @@ async function title(stage: Stage) {
 }
 /** `list` opens the saved games on top, for coming back from a new game that was not started. `invited` is the code from a friend's link. */
 export function mainMenu(stage: Stage, list = false, invited: string | null = null) {
-  music({ city: .35, sea: .2, theme: .6 }); stage.look_({ ...TITLE, warm: .6 }); stage.aim(stage.upright ? { x: .5, y: .66, zoom: 1 } : stage.narrow ? { x: .74, y: .42, zoom: 1 } : { x: .54, y: .46, zoom: 1.05 });
+  music({ city: .35, sea: .2, theme: .6 }); stage.look_({ ...TITLE, warm: .6 }); stage.aim(isPhone() && stage.upright ? { x: .5, y: .48, zoom: 1 } : stage.upright ? { x: .5, y: .66, zoom: 1 } : stage.narrow ? { x: .74, y: .42, zoom: 1 } : { x: .54, y: .46, zoom: 1.05 });
   let layer: Layer; const about = h('p', { class: 'about', 'aria-live': 'polite' }); const saves = savedGames(), last = saves[0];
   const items: { label: string; about: string; run: () => void; locked?: boolean; look: { x: number; y: number; zoom: number } }[] = [
     ...(last ? [{ label: 'Continue', about: `${crewOf(last.state)}. ${nightOf(last.state)}, ${whereOf(last.state)}.`, look: { x: .56, y: .5, zoom: 1.12 }, run: () => void begin(last.slot) }] : []),

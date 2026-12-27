@@ -1,4 +1,4 @@
-/* Sound effects bank for The Godmarket.
+/* Sound effects bank for Feed the Sun.
  * - Preserves all 61 existing sound names so nothing in the game breaks.
  * - Adds all 13 new sound names listed in antigravity/GEMINI-JOBS.md.
  * - Gives the 8 most-heard sounds 4 to 5 distinct versions each, never repeating

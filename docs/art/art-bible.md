@@ -1,4 +1,4 @@
-# The Godmarket: art bible
+# Feed the Sun: art bible
 
 *v1, 25 December 2026. Companion to [the brief](../world/brief.md), [the pathways](../world/pathways.md) and [the tested prompts](prompts.md).*
 

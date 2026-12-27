@@ -1,4 +1,4 @@
-# The Godmarket: the rules
+# Feed the Sun: the rules
 
 *Rules v10, 27 December 2026. This is the one game. Play it alone with one to three heroes under "Single player", or with one to eight friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
 
