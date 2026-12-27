@@ -49,10 +49,9 @@ Nothing left here. Add whatever you find while playing.
 
 ## E. Test it all together
 
-- [ ] Every crew through the Market and Ring 1, with all nine gods and heroes, alone and with friends, and the numbers balanced again. Rings 2 and 3 get the same test when they are built · Build · medium
-- [ ] A real iPhone, a real Android phone and a real TV · small
+- [ ] Computer players have tested every crew: each hero alone opens Ring 1's gate 56 to 92 times in 100, pairs 75 to 98, and crews of three 82 to 100. Now check that it also feels fair to real people · small
+- [ ] The phone version on a real iPhone and a real Android phone, and the game on a real TV · small
 - [ ] Five people who have never seen it play it, and we watch · medium
-- [ ] The new phone version, tested on small, large and sideways phones, then on real ones · medium
 
 ## F. Story and expansion
 
@@ -121,6 +120,7 @@ Nothing left here. Add whatever you find while playing.
 - [x] **Going back out.** *You asked for this, 26 December.* After you pay and feed the sun, you can go out again for the last 2 rounds of the same night. Nobody heals first, and the ruins are as you left them. With friends, everyone has to agree
 - [x] **Waking an enemy is bad news again.** Beating one pays 1 gem, not 2, so nobody wakes one for profit
 - [x] **Walking pace.** Heroes cross the board more slowly, and the Pace setting now controls walking too
+- [x] **Bigger pictures on Characters** when a tablet is held upright
 - [x] **Messages no longer cover the place's name** on computers, tablets and TV
 - [x] **A beaten enemy always leaves the screen,** even when another one arrives in the same moment
 - [x] **Three hard choices:** dig deeper where you found gems, listen to an enemy instead of fighting it, or burn a gem for 1 more action or a harder hit. Nine short enemy stories. [The plan](design/choices-plan.md)
