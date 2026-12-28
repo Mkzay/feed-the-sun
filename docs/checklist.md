@@ -15,9 +15,8 @@
 
 ## C. Your feedback on Ring 1 and the Market
 
-*Started 28 December. [Everything so far, in one list](playtests/round-5.md).*
+*Started 28 December. [Everything, in one list](playtests/round-5.md).*
 
-- [ ] Add Muse's reports to the list
 - [ ] Agree what to fix first, then improve the game from it
 
 ## Done
@@ -26,7 +25,7 @@
 
 ### Working today
 
-- [x] **Your notes, Claude's and Gemini's reports are in one list,** checked against today's game: *28 December.* [The list](playtests/round-5.md)
+- [x] **Your notes and the reports from Claude, Gemini and Muse are in one list,** checked against today's game: *28 December.* [The list](playtests/round-5.md)
 - [x] **The new boards show on your TV:** *You confirmed this, 28 December.* An earlier multiplayer game had shown the old maps there
 - [x] **All nine gods in moving pieces:** *28 December.* Walk up to a temple and the god rises in front of it, huge, in the style of the heroes. They breathe, lean down to look at your hero, and reach out when you pay. Nora and Simeon are gone, so only their things stand there, and nothing moves
 - [x] **We went through this list together:** *28 December.* You kept it as it is, and chose the gods next
