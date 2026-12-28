@@ -5,6 +5,7 @@ import {
   newBoard,
   play,
   resting,
+  roundDone,
   strangers,
   offer,
   openGods,
@@ -14,21 +15,31 @@ import {
   type BEvent,
   type BState,
 } from '../../src/engine/board.ts';
+import { asideLegal, playAside } from '../../src/engine/aside.ts';
+import { plansFor, type PlanId } from '../../src/engine/plans.ts';
 import { HEROES } from '../../src/engine/rules.ts';
 import type { GiftId, GodId, HeroId, Kind, RelicId } from '../../src/engine/types.ts';
 import {
+  CALLS,
   HEARTBEAT_TIMEOUT_MS,
-  LANTERN_IDLE_MS,
+  QUIET_MS,
   LOBBY_EVICT_MS,
   MAX_PRIVATE_NOTE_CHARS,
   MAX_ROOMS_PER_DEVICE_PER_HOUR,
+  MAX_SAY_CHARS,
   READY_GATED_ACTION_TYPES,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
   ROOM_TTL_MS,
+  TALK_BURST,
+  TALK_BURST_MS,
+  TALK_KEPT,
+  VOTE_MS,
+  type CallId,
+  type Clock,
+  type TalkLine,
   type ClientRole,
   type Happened,
-  type Lantern,
   type PrivateMessage,
   type PublicBoardState,
   type PublicPlayer,
@@ -60,8 +71,13 @@ export interface RoomRecord {
   roster: string[];
   players: SeatRecord[];
   ready: ReadyVote[];
-  /** Missing in rooms made before there was a lantern. */
-  lantern?: Lantern | null;
+  /** When the wait for whoever is next began, who has gone quiet, and when the first voice of a vote was heard. */
+  turnAt?: number;
+  idle?: string[];
+  voteAt?: number | null;
+  talk?: TalkLine[];
+  talkAt?: Record<string, number[]>;
+  nextTalkNum?: number;
   state: BState | null;
   createdAt: number;
   lastActivityAt: number;
@@ -81,21 +97,22 @@ const READY_GATED_SET = new Set<string>(READY_GATED_ACTION_TYPES);
 
 const SHARED_ACTIONS = new Set<BAction['type']>([
   'setOut',
-  'endRound',
   'burn',
   'fetch',
   'pay',
   'sell',
   'resetChoice',
   'finish',
-  'backOut',
   'nextNight',
   'stop',
   'restore',
 ]);
 
 /** Crew choices that change the numbers everybody is looking at, so they must be made on the newest board. */
-const COUNTED = new Set<BAction['type']>(['burn', 'fetch', 'pay', 'sell', 'resetChoice', 'restore', 'finish', 'backOut']);
+const COUNTED = new Set<BAction['type']>(['burn', 'fetch', 'pay', 'sell', 'resetChoice', 'restore']);
+
+/** How to spend the gems is the whole crew's choice, so it is voted on. Nobody can reach into the pile alone. */
+const VOTED = new Set<BAction['type']>(['burn', 'fetch', 'resetChoice', 'finish']);
 
 const ENGINE_HERO_SET = new Set<string>(HEROES);
 
@@ -144,7 +161,6 @@ export function createRoomRecord(opts: {
     roster: cleanRoster,
     players: [],
     ready: [],
-    lantern: null,
     state: null,
     createdAt: now,
     lastActivityAt: now,
@@ -174,6 +190,7 @@ export function touchSeat(room: RoomRecord, playerId: string | null, now = Date.
   const seat = findSeat(room, playerId);
   if (seat) {
     seat.lastSeenAt = now;
+    if (room.idle?.includes(seat.seatId)) room.idle = room.idle.filter((id) => id !== seat.seatId);
     if (seat.connected) seat.disconnectedAt = null;
   }
 }
@@ -264,16 +281,17 @@ function removeSeatFromReady(room: RoomRecord, seatId: string, onlyKey?: string)
   return changed;
 }
 
-const seatById = (room: RoomRecord, seatId: string) => room.players.find((p) => p.seatId === seatId);
-
 /** Who really plays a hero right now. Two friends can share one hero after a loss. */
 export function playerOf(room: RoomRecord, hero: string): SeatRecord | undefined {
   return room.players.find((p) => p.hero === hero && p.connected);
 }
 
-/** Heroes in the crew with nobody at the controls. Their friends can move them, and the dark never takes them. */
+/** Whoever is here and plays this hero. Two friends can share one. */
+const seatsOf = (room: RoomRecord, k: string) => room.players.filter((p) => p.connected && p.hero === k);
+
+/** Heroes in the crew with nobody at the controls, or only somebody who has gone quiet. The dark never takes them. */
 export function awayHeroes(room: RoomRecord): HeroId[] {
-  return room.state ? room.state.crew.filter((k) => !playerOf(room, k)) : [];
+  return room.state ? room.state.crew.filter((k) => !playerOf(room, k) || seatsOf(room, k).every((p) => room.idle?.includes(p.seatId))) : [];
 }
 
 /** Somebody whose hero was lost for good, and who has not chosen another. */
@@ -282,29 +300,44 @@ function isLost(room: RoomRecord, seat: SeatRecord): boolean {
   return !!s && s.phase === 'bargain' && !s.crew.includes(seat.hero as HeroId);
 }
 
-/** Everyone a crew decision has to wait for. Only a round's end is quicker: it does not wait for anyone who is home, lost or fallen. */
-function needsFor(room: RoomRecord, action: BAction): string[] {
-  const here = room.players.filter((p) => p.connected);
-  if (action.type !== 'endRound' || !room.state) return here.map((p) => p.seatId);
-  const standing = here.filter((p) => up(room.state!, p.hero as HeroId));
-  return (standing.length ? standing : here).map((p) => p.seatId);
+/** Everyone a crew decision has to wait for. */
+const needsFor = (room: RoomRecord): string[] => room.players.filter((p) => p.connected).map((p) => p.seatId);
+
+/** Heroes who keep the round going: they have moves left, and somebody here to use them. A friend who is quiet or away holds nobody up, unless nobody else is still standing. */
+function holding(room: RoomRecord): HeroId[] {
+  const s = room.state;
+  if (!s) return [];
+  const played = (k: HeroId) => seatsOf(room, k).some((p) => !room.idle?.includes(p.seatId));
+  const left = s.crew.filter((k) => !roundDone(s, k));
+  return s.crew.some((k) => up(s, k) && played(k)) ? left.filter(played) : left;
+}
+
+/** The dark takes its turn as soon as nobody has moves left. */
+function endRounds(room: RoomRecord, now: number): { fired: boolean; happened: Happened } {
+  let happened = NOTHING_HAPPENED, fired = false;
+  // A night always ends, but a mistake here must never hang the server.
+  for (let i = 0; i < 40 && room.status === 'playing' && room.state?.phase === 'dive' && !holding(room).length; i++) {
+    const next = advance(room, { type: 'endRound' }, null, now);
+    happened = { ...next, events: [...happened.events, ...next.events] };
+    fired = true;
+  }
+  return { fired, happened };
 }
 
 const NOTHING_HAPPENED: Happened = { action: null, events: [], bySeatId: null };
 
 /** Plays one move on the board, and tidies up everything around it. */
-function advance(room: RoomRecord, action: BAction, bySeatId: string | null, now: number): Happened {
+function advance(room: RoomRecord, action: BAction, bySeatId: string | null, now: number, ready?: ReturnType<typeof playAside>): Happened {
   const before = room.state!;
   const away = awayHeroes(room);
-  const { state: next, events } = play({ ...before, away }, action);
+  const { state: next, events } = ready ?? play({ ...before, away }, action);
   room.state = next;
   room.seq++;
   room.lastActivityAt = now;
   if (next.phase === 'end') room.status = 'ended';
-  const over = next.phase === 'bargain' || next.phase === 'choose' || next.phase === 'dawn' || next.phase === 'end';
-  const lit = room.lantern;
-  if (over || next.round !== before.round || (lit && !up(next, lit.hero))) room.lantern = null;
   if (next.night !== before.night) settleSeats(room);
+  if (next.phase !== before.phase) room.voteAt = null;
+  if (!isSecret(action)) room.turnAt = now;
   return { action, events, bySeatId };
 }
 
@@ -378,68 +411,106 @@ export function chooseSeat(
   return { ok: true, happened: { action: null, events, bySeatId: seat.seatId } };
 }
 
-/** Whether the lantern can be picked up. A holder who went away, ran out of actions or fell asleep does not keep it. */
-function lanternIsFree(room: RoomRecord, now: number): boolean {
-  const l = room.lantern, s = room.state;
-  if (!l || !s) return true;
-  const holder = seatById(room, l.seatId);
-  if (!holder?.connected) return true;
-  if (s.phase !== 'dive') return false;
-  return !s.heroes[l.hero]?.actions || now - l.at >= LANTERN_IDLE_MS;
+/** Choices a crew can split on. Most votes win. With as many on both sides, the first one here wins. */
+const SPLITS: Partial<Record<BState['phase'], { is: (key: string) => boolean; tie: string; timed: boolean }>> = {
+  choose: { is: (key) => key.startsWith('plan:'), tie: 'plan:sun', timed: true },
+  bargain: { is: (key) => key.startsWith('setOut'), tie: 'setOut', timed: false },
+  dawn: { is: (key) => key === 'nextNight' || key === 'stop', tie: 'nextNight', timed: true },
+};
+/** A vote that closes by itself. Nobody is hurried past growing stronger. */
+const splitNow = (room: RoomRecord) => {
+  const s = room.state, split = s && SPLITS[s.phase];
+  return !split ? null : { ...split, timed: split.timed && !(s.phase === 'dawn' && legal(s).some((a) => a.type === 'rise')) };
+};
+
+/** The vote that won, once everyone has spoken or the time is up. */
+function winner(room: RoomRecord, now: number): ReadyVote | null {
+  const split = splitNow(room);
+  if (!split) return null;
+  const here = room.players.filter((p) => p.connected).map((p) => p.seatId);
+  const said = room.ready.filter((r) => split.is(r.key)).map((r) => ({ r, n: r.seats.filter((id) => here.includes(id)).length })).filter((x) => x.n);
+  if (!said.length) return null;
+  const voices = said.reduce((n, x) => n + x.n, 0), late = split.timed && room.voteAt != null && now >= room.voteAt + VOTE_MS;
+  if (voices < here.length && !late) return null;
+  const most = Math.max(...said.map((x) => x.n)), top = said.filter((x) => x.n === most);
+  if (top.length === 1) return top[0].r;
+  // A draw goes to the usual choice, even if nobody asked for it.
+  const usual = said.find((x) => x.r.key === split.tie)?.r;
+  return usual ?? (split.tie.startsWith('plan:') ? { key: split.tie, action: { type: 'finish' }, seats: [] } : top[0].r);
 }
 
-/** Heroes this player could pick the lantern up for. */
-export function lanternFor(room: RoomRecord, seat: SeatRecord, now = Date.now()): HeroId[] {
+/** Who the crew is waiting for in the middle of a night. */
+function waitedFor(room: RoomRecord): string[] {
   const s = room.state;
-  if (!s || s.phase !== 'dive' || !seat.connected) return [];
-  const mine = room.lantern?.seatId === seat.seatId;
-  if (!mine && !lanternIsFree(room, now)) return [];
-  return s.crew.filter((k) => up(s, k) && k !== (mine ? room.lantern!.hero : null) && (k === seat.hero || !playerOf(room, k)));
+  if (room.status !== 'playing' || !s) return [];
+  const here = room.players.filter((p) => p.connected && !room.idle?.includes(p.seatId));
+  if (s.phase === 'dive') {
+    const left = holding(room), seats = room.players.filter((p) => p.connected && left.includes(p.hero as HeroId)).map((p) => p.seatId);
+    // Only heroes whose players are away: anybody can move them.
+    if (left.length && !seats.length) return here.map((p) => p.seatId);
+    // Nobody is hurried while nobody is waiting.
+    return here.some((p) => !seats.includes(p.seatId)) ? seats : [];
+  }
+  if (s.phase !== 'fight' && s.phase !== 'pain' && s.phase !== 'page') return [];
+  const asked = legal(s).filter((a) => !isSecret(a));
+  return here.filter((p) => asked.some((a) => checkOwnership(room, p.playerId, a).ok)).map((p) => p.seatId);
 }
 
-export function moveLantern(
-  room: RoomRecord,
-  playerId: string,
-  what: { do: 'take' | 'pass' | 'free'; hero?: string },
-  now = Date.now(),
-): { ok: true } | LogicError {
-  const seat = findSeat(room, playerId), s = room.state;
+/** What everybody is waiting for, and until when. */
+function clockOf(room: RoomRecord): { kind: Clock['kind']; until: number; seats: string[] } | null {
+  const split = splitNow(room);
+  if (room.status === 'playing' && split?.timed && room.voteAt != null) {
+    const said = room.ready.filter((r) => split.is(r.key)).flatMap((r) => r.seats);
+    if (said.length) return { kind: 'vote', until: room.voteAt + VOTE_MS, seats: room.players.filter((p) => p.connected && !said.includes(p.seatId)).map((p) => p.seatId) };
+  }
+  const seats = waitedFor(room);
+  // Alone at the table, nobody is waiting.
+  if (!seats.length || room.players.filter((p) => p.connected).length < 2) return null;
+  return { kind: 'turn', until: (room.turnAt ?? room.lastActivityAt) + QUIET_MS, seats };
+}
+
+/** Time is up: the crew stops waiting for whoever was quiet. Their hero stays put, or takes the hit they were asked about. */
+function passOn(room: RoomRecord, now: number): Happened {
+  const s = room.state!;
+  room.idle = [...new Set([...(room.idle ?? []), ...waitedFor(room)])];
+  room.turnAt = now;
+  if (s.phase === 'fight') return advance(room, { type: 'takeWounds' }, null, now);
+  if (s.phase === 'pain') return advance(room, { type: 'skipPain' }, null, now);
+  if (s.phase === 'dive') for (const k of s.crew) if (!roundDone(s, k)) s.heroes[k]!.passed = true;
+  return NOTHING_HAPPENED;
+}
+
+/** Still thinking: the clock starts again for whoever it waits for. */
+export function moreTime(room: RoomRecord, playerId: string, now = Date.now()): { ok: true } | LogicError {
+  const seat = findSeat(room, playerId);
   if (!seat) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
-  if (!s || s.phase !== 'dive') return { ok: false, code: 'not_allowed', message: 'Nobody needs the lantern now.' };
+  if (!waitedFor(room).includes(seat.seatId)) return { ok: false, code: 'not_allowed', message: 'Nobody is waiting for you.' };
   touchSeat(room, playerId, now);
-  if (what.do === 'take') {
-    if (!lanternFor(room, seat, now).includes(what.hero as HeroId)) {
-      return { ok: false, code: 'not_allowed', message: 'Somebody else has the lantern.' };
-    }
-    room.lantern = { hero: what.hero as HeroId, seatId: seat.seatId, at: now };
-    removeSeatFromReady(room, seat.seatId);
-    return { ok: true };
-  }
-  if (room.lantern?.seatId !== seat.seatId) {
-    return { ok: false, code: 'not_allowed', message: 'You don’t have the lantern.' };
-  }
-  if (what.do === 'free') {
-    room.lantern = null;
-    return { ok: true };
-  }
-  const hero = what.hero as HeroId;
-  if (!s.crew.includes(hero) || !up(s, hero) || hero === room.lantern.hero) {
-    return { ok: false, code: 'not_allowed', message: 'That hero can’t take the lantern.' };
-  }
-  const to = playerOf(room, hero) ?? seat;
-  room.lantern = { hero, seatId: to.seatId, at: now };
-  removeSeatFromReady(room, to.seatId);
+  room.turnAt = now;
   return { ok: true };
 }
 
 function tryFireReady(room: RoomRecord, now = Date.now()): { fired: boolean; happened: Happened } {
   const no = { fired: false, happened: NOTHING_HAPPENED };
-  if (room.status !== 'playing' || !room.state || room.ready.length === 0) return no;
+  if (room.status !== 'playing' || !room.state) return no;
   if (!room.players.some((p) => p.connected)) return no;
+  if (room.state.phase === 'dive') return endRounds(room, now);
+  if (room.ready.length === 0) return no;
 
+  if (splitNow(room)) {
+    const won = winner(room, now);
+    if (!won) return no;
+    room.ready = [];
+    room.voteAt = null;
+    if (!won.key.startsWith('plan:')) return { fired: true, happened: advance(room, won.action, null, now) };
+    const plans = plansFor(room.state), plan = plans.find((p) => `plan:${p.id}` === won.key) ?? plans[0], events: BEvent[] = [];
+    for (const step of plan.moves) events.push(...advance(room, step, null, now).events);
+    const end = advance(room, won.action, null, now);
+    return { fired: true, happened: { ...end, events: [...events, ...end.events] } };
+  }
   const allowed = legal(room.state);
   for (const entry of room.ready) {
-    if (!needsFor(room, entry.action).every((id) => entry.seats.includes(id))) continue;
+    if (!needsFor(room).every((id) => entry.seats.includes(id))) continue;
     if (!allowed.some((a) => sameAction(a, entry.action))) continue;
     room.ready = [];
     return { fired: true, happened: advance(room, entry.action, null, now) };
@@ -448,11 +519,16 @@ function tryFireReady(room: RoomRecord, now = Date.now()): { fired: boolean; hap
 }
 
 /** A move changes the board, but not everybody's mind: a friend who is done for the round stays done. */
-function trimReady(room: RoomRecord, action: BAction, seatId: string): void {
+function trimReady(room: RoomRecord, seatId: string): void {
   removeSeatFromReady(room, seatId);
-  if (COUNTED.has(action.type)) room.ready = [];
   const allowed = room.state ? legal(room.state) : [];
   room.ready = room.ready.filter((r) => allowed.some((a) => sameAction(a, r.action)));
+  // Selling a relic can leave a plan with nothing of its own to do. A voice for it has to choose again.
+  if (room.ready.some((r) => r.key.startsWith('plan:'))) {
+    const plans = plansFor(room.state!).map((p) => `plan:${p.id}`);
+    room.ready = room.ready.filter((r) => plans.includes(r.key));
+  }
+  if (!room.ready.length) room.voteAt = null;
 }
 
 export function disconnectSeat(
@@ -467,6 +543,7 @@ export function disconnectSeat(
   seat.connected = false;
   seat.disconnectedAt = now;
   removeSeatFromReady(room, seat.seatId);
+  if (!room.ready.length) room.voteAt = null;
   return { changed: true, happened: tryFireReady(room, now).happened };
 }
 
@@ -504,6 +581,7 @@ export function unreadySeat(
   if (!seat) return { ok: false, code: 'not_seated', message: 'You are not seated in this room.' };
   touchSeat(room, playerId, now);
   const changed = removeSeatFromReady(room, seat.seatId, key);
+  if (!room.ready.length) room.voteAt = null;
   return { ok: true, changed };
 }
 
@@ -553,7 +631,7 @@ export function startRoomGame(
   room.state = newBoard(seed, crew as HeroId[], '', crew.length > 1);
   room.status = 'playing';
   room.ready = [];
-  room.lantern = null;
+  room.turnAt = now;
   room.seq++;
   room.lastActivityAt = now;
   return { ok: true, state: room.state };
@@ -563,14 +641,22 @@ function checkOwnership(
   room: RoomRecord,
   playerId: string,
   action: BAction,
-  now: number,
 ): { ok: true } | LogicError {
   const seat = findSeat(room, playerId);
   if (!seat) {
     return { ok: false, code: 'not_seated', message: 'You are not seated in this room.' };
   }
 
-  if (SHARED_ACTIONS.has(action.type) || (action.type === 'pay' && room.state?.phase === 'choose')) {
+  if (room.state?.phase === 'choose' && (VOTED.has(action.type) || action.type === 'pay')) {
+    return { ok: false, code: 'not_allowed', message: 'The crew votes on the gems together.' };
+  }
+  // A relic is only sold by whoever carries it, or by anybody when its carrier is away.
+  if (action.type === 'sell' && room.state) {
+    const owner = room.state.crew.find((k) => room.state!.heroes[k]!.relics.includes(action.relic));
+    return !owner || owner === seat.hero || !playerOf(room, owner) ? { ok: true } : { ok: false, code: 'not_your_hero', message: 'A friend carries that relic.' };
+  }
+  if (action.type === 'endRound') return { ok: false, code: 'not_allowed', message: 'The round ends by itself, when everybody has moved.' };
+  if (SHARED_ACTIONS.has(action.type)) {
     return { ok: true };
   }
 
@@ -589,7 +675,7 @@ function checkOwnership(
   const notYours: LogicError = { ok: false, code: 'not_your_hero', message: 'A friend plays that hero.' };
   /** Whoever plays the hero answers. If they are away, anybody can, so a question never stops the game. */
   const answers = (hero: string | undefined): { ok: true } | LogicError =>
-    !hero || seat.hero === hero || !playerOf(room, hero) ? { ok: true } : notYours;
+    !hero || seat.hero === hero || !playerOf(room, hero) || room.idle?.includes(playerOf(room, hero)!.seatId) ? { ok: true } : notYours;
 
   if (action.type === 'sharedBreath' || action.type === 'takePain' || action.type === 'skipPain') return answers('B');
   if (action.type === 'neverFull' || action.type === 'again' || action.type === 'takeWounds') return answers(state.fight?.hero);
@@ -598,15 +684,8 @@ function checkOwnership(
   if (action.type === 'join' || action.type === 'stay') return notYours;
 
   if ('hero' in action) {
-    if (state.phase === 'dive') {
-      const l = room.lantern;
-      if (l?.seatId === seat.seatId) return l.hero === action.hero ? { ok: true } : notYours;
-      if (action.hero !== seat.hero) return notYours;
-      // Nobody holds it: the first to move picks it up.
-      return lanternFor(room, seat, now).includes(seat.hero as HeroId)
-        ? { ok: true }
-        : { ok: false, code: 'not_allowed', message: 'Somebody else has the lantern.' };
-    }
+    // Everybody moves their own hero whenever they like, and anybody can move one whose player is away.
+    if (state.phase === 'dive' || state.phase === 'fight') return action.hero === seat.hero || !playerOf(room, action.hero) ? { ok: true } : notYours;
     return answers(action.hero);
   }
 
@@ -625,7 +704,7 @@ export function applyRoomMove(
     return { ok: false, code: 'bad_message', message: 'Malformed move.' };
   }
 
-  const own = checkOwnership(room, opts.playerId, opts.action, now);
+  const own = checkOwnership(room, opts.playerId, opts.action);
   if (!own.ok) return own;
 
   touchSeat(room, opts.playerId, now);
@@ -639,8 +718,10 @@ export function applyRoomMove(
     };
   }
 
-  const allowed = legal(room.state);
-  if (!allowed.some((a) => sameAction(a, opts.action))) {
+  // While one hero decides how a fight ends, the others play on.
+  const beside = asideLegal(room.state).some((a) => sameAction(a, opts.action)) ? playAside({ ...room.state, away: awayHeroes(room) }, opts.action) : undefined;
+  if (beside === null) return { ok: false, code: 'not_allowed', message: 'A friend’s fight has to end first. Try again in a moment.' };
+  if (!beside && !legal(room.state).some((a) => sameAction(a, opts.action))) {
     return {
       ok: false,
       code: 'not_allowed',
@@ -650,9 +731,9 @@ export function applyRoomMove(
 
   const seat = findSeat(room, opts.playerId)!;
 
-  // A secret changes nothing anybody else can see: not the lantern, and not who is ready.
+  // A secret changes nothing anybody else can see, not even who is ready.
   if (isSecret(opts.action)) {
-    return { ok: true, applied: true, happened: advance(room, opts.action, seat.seatId, now) };
+    return { ok: true, applied: true, happened: advance(room, opts.action, seat.seatId, now, beside) };
   }
 
   // Ready-gated actions wait until every currently connected player agrees.
@@ -664,7 +745,8 @@ export function applyRoomMove(
       entry = { key, action: opts.action, seats: [] };
       room.ready.push(entry);
     }
-    if (room.lantern?.seatId === seat.seatId) room.lantern = null;
+    room.turnAt = now;
+    if (splitNow(room)) room.voteAt ??= now;
     if (!entry.seats.includes(seat.seatId)) {
       entry.seats.push(seat.seatId);
     }
@@ -676,14 +758,51 @@ export function applyRoomMove(
     };
   }
 
-  if (room.state.phase === 'dive' && 'hero' in opts.action) {
-    room.lantern = { hero: opts.action.hero, seatId: seat.seatId, at: now };
-  }
-  const happened = advance(room, opts.action, seat.seatId, now);
-  trimReady(room, opts.action, seat.seatId);
-  // Walking home, or falling, can leave nobody to wait for. Then the round ends as part of the same move.
+  const happened = advance(room, opts.action, seat.seatId, now, beside);
+  trimReady(room, seat.seatId);
+  // The last move of all ends the round, as part of the same move.
   const then = tryFireReady(room, now);
   return { ok: true, applied: true, happened: then.fired ? { ...happened, events: [...happened.events, ...then.happened.events] } : happened };
+}
+
+/** One voice for how to spend what came home. */
+export function votePlan(
+  room: RoomRecord,
+  opts: { playerId: string; plan: PlanId; now?: number },
+): { ok: true; applied: boolean; happened: Happened } | LogicError {
+  const now = opts.now ?? Date.now(), seat = findSeat(room, opts.playerId);
+  if (!seat) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
+  if (room.status !== 'playing' || room.state?.phase !== 'choose') return { ok: false, code: 'not_allowed', message: 'The gems are already spent.' };
+  if (!plansFor(room.state).some((p) => p.id === opts.plan)) return { ok: false, code: 'not_allowed', message: 'That can’t be done with these gems.' };
+  touchSeat(room, opts.playerId, now);
+  removeSeatFromReady(room, seat.seatId);
+  const key = `plan:${opts.plan}`, entry = room.ready.find((r) => r.key === key);
+  if (entry) entry.seats.push(seat.seatId);
+  else room.ready.push({ key, action: { type: 'finish' }, seats: [seat.seatId] });
+  room.voteAt ??= now;
+  const res = tryFireReady(room, now);
+  return { ok: true, applied: res.fired, happened: res.happened };
+}
+
+/** Something a player says to the whole crew: a quick call, or a few words of their own. */
+export function say(
+  room: RoomRecord,
+  opts: { playerId: string; text?: unknown; call?: unknown; now?: number },
+): { ok: true; line: TalkLine } | LogicError {
+  const now = opts.now ?? Date.now(), seat = findSeat(room, opts.playerId);
+  if (!seat) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
+  const call = typeof opts.call === 'string' && Object.hasOwn(CALLS, opts.call) ? (opts.call as CallId) : undefined;
+  // Control marks and text that runs backwards can break a friend's screen.
+  const text = call ? CALLS[call] : typeof opts.text === 'string' ? [...opts.text.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim()].slice(0, MAX_SAY_CHARS).join('') : '';
+  if (!text) return { ok: false, code: 'bad_message', message: 'There is nothing to say yet.' };
+  const lately = (room.talkAt?.[seat.seatId] ?? []).filter((t) => now - t < TALK_BURST_MS);
+  if (lately.length >= TALK_BURST) return { ok: false, code: 'rate_limited', message: 'Wait a moment before you say more.' };
+  (room.talkAt ??= {})[seat.seatId] = [...lately, now];
+  seat.lastSeenAt = now;
+  room.lastActivityAt = now;
+  const line: TalkLine = { id: (room.nextTalkNum = (room.nextTalkNum ?? 0) + 1), seatId: seat.seatId, nickname: seat.nickname, hero: seat.hero, ...(call ? { call } : {}), text };
+  room.talk = [...(room.talk ?? []), line].slice(-TALK_KEPT);
+  return { ok: true, line };
 }
 
 export function sweepRoomTimeouts(
@@ -747,9 +866,12 @@ export function sweepRoomTimeouts(
   }
 
   let happened = NOTHING_HAPPENED;
-  if (room.status === 'playing' && timedOutSeats.length > 0) {
+  const clock = clockOf(room), rang = !!clock && now >= clock.until;
+  const passed = rang && clock.kind === 'turn' ? passOn(room, now) : NOTHING_HAPPENED;
+  if (rang) changed = true;
+  if (room.status === 'playing' && (timedOutSeats.length > 0 || rang)) {
     const res = tryFireReady(room, now);
-    happened = res.happened;
+    happened = res.fired ? { ...res.happened, events: [...passed.events, ...res.happened.events] } : passed;
   }
 
   return { expired: false, changed, timedOutSeats, evictedSeats, happened };
@@ -768,7 +890,8 @@ export function nextDeadlineForRoom(room: RoomRecord, opts: TimeoutOptions = {})
       next = Math.min(next, seat.disconnectedAt + lobbyEvictMs);
     }
   }
-  return next;
+  const clock = clockOf(room);
+  return clock ? Math.min(next, clock.until) : next;
 }
 
 /** The board with every secret blanked out. It keeps its shape, so the same screens can draw it. */
@@ -813,11 +936,10 @@ export function actionsForRecipient(
   room: RoomRecord,
   role: ClientRole,
   playerId: string | null,
-  now = Date.now(),
 ): BAction[] {
   if (role !== 'player' || !playerId || room.status !== 'playing' || !room.state) return [];
-  const all = legal(room.state);
-  return all.filter((action) => checkOwnership(room, playerId, action, now).ok);
+  const all = [...legal(room.state), ...asideLegal(room.state)];
+  return all.filter((action) => checkOwnership(room, playerId, action).ok);
 }
 
 export function buildSnapshotFor(
@@ -832,7 +954,9 @@ export function buildSnapshotFor(
     hero: p.hero,
     connected: p.connected,
     isHost: p.isHost,
+    ...(room.idle?.includes(p.seatId) ? { idle: true } : {}),
   }));
+  const clock = clockOf(room);
 
   return {
     code: room.code,
@@ -842,20 +966,19 @@ export function buildSnapshotFor(
     maxPlayers: room.maxPlayers,
     roster: [...room.roster],
     players,
-    ready: room.ready.map((r) => ({ key: r.key, action: r.action, seats: [...r.seats], needs: needsFor(room, r.action) })),
-    lantern: room.lantern ?? null,
+    ready: room.ready.map((r) => ({ key: r.key, action: r.action, seats: [...r.seats], needs: needsFor(room) })),
+    clock: clock && { kind: clock.kind, left: Math.max(0, clock.until - now), seats: clock.seats },
     displayCount: opts.displayCount ?? 0,
     you: {
       role: opts.role,
       seatId: seat?.seatId ?? null,
       hero: seat?.hero ?? null,
       isHost: seat?.isHost ?? false,
-      canTake: seat && room.status === 'playing' ? lanternFor(room, seat, now) : [],
       canPlay: seat && room.status === 'playing' ? heroesToPlay(room, seat) : [],
       lost: !!seat && isLost(room, seat),
     },
     state: room.state ? sanitizeState(room.state, (opts.role === 'player' && seat?.hero as HeroId) || null) : null,
-    yourActions: actionsForRecipient(room, opts.role, opts.playerId, now),
+    yourActions: actionsForRecipient(room, opts.role, opts.playerId),
   };
 }
 

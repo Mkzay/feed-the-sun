@@ -57,7 +57,7 @@ function pickDiveAction(snap) {
     if (walks.length) return walks[0];
   }
 
-  return actions.find((a) => a.type === 'endRound') ?? null;
+  return actions.find((a) => a.type === 'wait' && a.hero === heroId) ?? null;
 }
 
 async function runCoreChecks() {
@@ -213,7 +213,7 @@ async function playThreeNightLiveGame() {
         // Connected player advances round alone without waiting for away player!
         const beforeRound = stayWho.getSnapshot().state.round;
         const beforeSeq = stayWho.getSnapshot().seq;
-        const stayAct = stayWho.getSnapshot().yourActions.find((a) => a.type === 'endRound');
+        const stayAct = stayWho.getSnapshot().yourActions.find((a) => a.type === 'wait' && a.hero === stayWho.getSnapshot().you.hero);
         if (stayAct) {
           stayWho.sendMove(stayAct);
           await waitFor(
@@ -246,8 +246,8 @@ async function playThreeNightLiveGame() {
       } else if (phase === 'dive') {
         const m1 = pickDiveAction(sn1);
         const m2 = sn2?.state ? pickDiveAction(sn2) : null;
-        if (m1 && m1.type !== 'endRound') p1.sendMove(m1);
-        else if (m2 && m2.type !== 'endRound') p2.sendMove(m2);
+        if (m1 && m1.type !== 'wait') p1.sendMove(m1);
+        else if (m2 && m2.type !== 'wait') p2.sendMove(m2);
         else {
           if (m1) p1.sendMove(m1);
           if (m2) p2.sendMove(m2);
@@ -258,12 +258,8 @@ async function playThreeNightLiveGame() {
         if (a1) p1.sendMove(a1);
         else if (a2) p2.sendMove(a2);
       } else if (phase === 'choose') {
-        const burn = sn1.yourActions.find((a) => a.type === 'burn');
-        if (burn) p1.sendMove(burn);
-        else {
-          p1.sendMove({ type: 'finish' });
-          p2.sendMove({ type: 'finish' });
-        }
+        p1.votePlan('sun');
+        p2.votePlan('sun');
       } else if (phase === 'dawn') {
         const r1 = sn1.yourActions.find((a) => a.type === 'rise');
         if (r1) p1.sendMove(r1);

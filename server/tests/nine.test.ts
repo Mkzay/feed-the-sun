@@ -1,9 +1,11 @@
 /** Four to nine players in one room, for whole games: people drop out, come back, lose their heroes, and choose others. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { BAction } from '../../src/engine/board.ts';
+import { legal, type BAction } from '../../src/engine/board.ts';
+import { plansFor } from '../../src/engine/plans.ts';
+import type { HeroId } from '../../src/engine/types.ts';
 import { heroesPlan } from '../../tests/heroes-plan.ts';
-import { applyRoomMove, buildSnapshotFor, chooseSeat, createRoomRecord, disconnectSeat, heroesToPlay, joinRoomSeat, moveLantern, startRoomGame } from '../src/room-logic.ts';
+import { applyRoomMove, buildSnapshotFor, chooseSeat, createRoomRecord, disconnectSeat, heroesToPlay, joinRoomSeat, startRoomGame, votePlan } from '../src/room-logic.ts';
 
 function game(players: number, seed: number) {
   const room = createRoomRecord({ code: 'N1N3P', mode: 'remote' });
@@ -24,14 +26,13 @@ function game(players: number, seed: number) {
       // Everybody plays somebody who is really here.
       for (const seat of room.players) if (seat.connected) assert.ok(room.state!.crew.includes(seat.hero as never), `${seat.playerId} plays nobody`);
     }
+    if (room.state!.phase === 'choose') { const s = room.state!, sold = legal(s).find((x) => x.type === 'sell'); if (sold && steps % 5 === 0) for (const p of room.players) if (legal(room.state!).some((x) => x.type === 'sell' && x.relic === sold.relic)) applyRoomMove(room, { playerId: p.playerId, action: sold }); for (const [i, p] of room.players.entries()) if (p.connected && room.state!.phase === 'choose') { const list = plansFor(room.state!); votePlan(room, { playerId: p.playerId, plan: list[(i + steps) % list.length].id }); } assert.notEqual(room.state!.phase, 'choose', 'a full vote always settles it'); continue; }
     const seq = room.seq, a: BAction = heroesPlan(room.state!, { dig: 'wise', listen: 'wise', gem: 'wise' }, { spoon: 'keep', people: 'wise', ways: 'wise' });
     const here = room.players.filter((p) => p.connected);
-    // Whoever has the lantern hands it to the hero who should act next.
-    const lit = room.lantern;
-    if (lit && 'hero' in a && lit.hero !== a.hero) for (const p of here) if (p.seatId === lit.seatId) moveLantern(room, p.playerId, { do: 'pass', hero: a.hero });
+    if (a.type === 'endRound') for (const k of room.state!.crew) if (room.seq === seq && !room.players.some((p) => p.connected && p.hero === k)) applyRoomMove(room, { playerId: here[0].playerId, action: { type: 'wait', hero: k } });
     const own = 'hero' in a ? here.filter((p) => p.hero === a.hero) : here;
     for (const p of [...own, ...here]) if (room.seq === seq) applyRoomMove(room, { playerId: p.playerId, action: a });
-    if (room.seq === seq) for (const p of here) if (room.seq === seq) applyRoomMove(room, { playerId: p.playerId, action: { type: 'endRound' } });
+    if (room.seq === seq) for (const p of here) if (room.seq === seq) applyRoomMove(room, { playerId: p.playerId, action: { type: 'wait', hero: p.hero as HeroId } });
     if (room.seq === seq) stuck++; else stuck = 0;
     assert.ok(stuck < 60, `stuck on ${JSON.stringify(a)} in ${room.state!.phase}`);
     if (steps % 50 === 0) biggest = Math.max(biggest, JSON.stringify(buildSnapshotFor(room, { role: 'player', playerId: 'p1' })).length);

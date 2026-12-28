@@ -1,3 +1,4 @@
+import { Pace } from './pace.ts';
 import { FRAG, VERT } from './shader.ts';
 import { settings } from '../platform/settings.ts';
 import type { GodId } from '../engine/types.ts';
@@ -46,7 +47,7 @@ export class Stage {
   private tween: { from: Cam; to: Cam; start: number; ms: number; done: () => void } | null = null;
   private lamps: Lamp[] = [0, 1, 2, 3].map(() => ({ x: .5, y: .5, r: .2, s: 0 })); private lampGoal: Lamp[] = this.lamps.map(l => ({ ...l }));
   private lean = { x: 0, y: 0 }; private leanGoal = { x: 0, y: 0 }; private shake = 0;
-  private last = 0; private slow = 0; private frames = 0; private quality = 1; private size = { w: 1, h: 1 };
+  private last = 0; private pace = new Pace(); private size = { w: 1, h: 1 };
   /** Whoever stands in front of the player, drawn inside the scene. */
   private figure: { name: string; box: () => { x: number; y: number; w: number; h: number }; here: number; goal: number; blow: number; apart: number; falling: boolean; lunge: number } | null = null;
   private held = 0; private sunNow = 1; private flareNow = 0;
@@ -62,7 +63,7 @@ export class Stage {
   carve() {
     return this.loading ??= (async () => { const gl = this.gl; if (!gl || localStorage.getItem('godmarket.flat')) return false; this.lent = true; try { const { makeDeep } = await import('./carved/deep.ts'), d = await makeDeep(gl, this.canvas); d.size(this.canvas.width, this.canvas.height); d.level(this.detail()); for (const w of [d.ring, d.market]) { w.size(this.size.w, this.size.h, 0, 0); w.update(.001, { ...this.metres(w.home(), w) }); } await d.warm(); this.deep = d; this.resize(); return true; } catch (e) { console.error('The carved boards did not load', e); return false; } })();
   }
-  private detail() { const phone = matchMedia('(pointer: coarse)').matches, most = settings.detail === 'low' ? 0 : phone || settings.detail !== 'high' ? 2 : 3; return Math.max(0, most - (this.quality < .5 ? 2 : this.quality < .7 ? 1 : 0)); }
+  private detail() { const phone = matchMedia('(pointer: coarse)').matches, most = settings.detail === 'low' ? 0 : phone || settings.detail !== 'high' ? 2 : 3; return Math.max(0, most - this.pace.less); }
   /** The carved board for a ring, or null where the map is still flat. 0 is the Market. */
   worldOf(ring: number): World | null { return this.deep && ring < 2 ? ring ? this.deep.ring : this.deep.market : null; }
   /** The carved board on screen now. */
@@ -104,10 +105,10 @@ export class Stage {
   }
   private texture2(name: string) { const gl = this.gl!; const t = this.texture(name); gl.bindTexture(gl.TEXTURE_2D, this.world ? this.deep!.picture : this.texture(this.art)); return t; }
   private resize() {
-    const scale = Math.min(devicePixelRatio || 1, settings.detail === 'high' ? 2 : 1) * (settings.detail === 'low' ? .6 : 1) * this.quality;
+    const scale = Math.min(devicePixelRatio || 1, settings.detail === 'high' ? 2 : 1) * (settings.detail === 'low' ? .7 : 1) * this.pace.sharp;
     this.size = { w: innerWidth, h: innerHeight }; this.canvas.width = Math.min(2560, Math.round(innerWidth * scale)); this.canvas.height = Math.round(this.canvas.width * innerHeight / Math.max(1, innerWidth)); this.deep?.size(this.canvas.width, Math.max(1, this.canvas.height)); const n = this.detail(); if (this.deep && n !== this.level) this.deep.level(this.level = n);
   }
-  refresh() { this.quality = 1; this.resize(); }
+  refresh() { this.pace.reset(); this.resize(); }
   get draws() { return !!this.gl; }
   /** Sends every picture to the graphics card before play, so the first visit to a place never stutters. */
   async warm() { if (this.gl) for (const name of this.images.keys()) { this.texture(name); await new Promise(r => setTimeout(r, 0)); } }
@@ -201,11 +202,8 @@ export class Stage {
     if (how !== 'cut' && opts.to) { this.jump(opts.to); void this.fly(cam, 1300 * slow); } else { this.jump({ ...cam, zoom: cam.zoom * 1.06 }); void this.fly(cam, 1400 * slow); }
     await this.wipe(0, 750 * slow);
   }
-  /** If the device can't keep up, draw the map a little softer instead of dropping frames. */
-  private keepUp(dt: number) {
-    if (document.hidden || dt >= .05) return; this.frames++; if (dt > .023) this.slow++;
-    if (this.frames < 120) return; if (this.slow > 70 && this.quality > .4) { this.quality *= .75; this.resize(); } this.frames = this.slow = 0;
-  }
+  /** If the device can't keep up, the extras go first. The map stays sharp, and everything comes back when it can. */
+  private keepUp(dt: number) { if (document.hidden || dt >= .1) return; if (this.pace.frame(dt)) this.resize(); }
   /** The surface is lent to the carved boards, so everything they may have changed is put back before the picture is drawn. */
   private takeBack(gl: WebGL2RenderingContext) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.program); gl.bindVertexArray(this.sheet); for (const x of [gl.DEPTH_TEST, gl.CULL_FACE, gl.BLEND, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.POLYGON_OFFSET_FILL]) gl.disable(x); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.activeTexture(gl.TEXTURE0); }
   private frame(ms: number) {

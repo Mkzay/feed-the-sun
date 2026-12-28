@@ -17,13 +17,34 @@
 
 *Started 28 December. [Everything, in one list](playtests/round-5.md).*
 
-- [ ] Agree what to fix first, then improve the game from it
+- [ ] **The left side, the place cards and the Market signs.** Smaller and calmer on the left, solid cards, and a sign on every temple
+- [ ] **The boss, and one bad morning ruining the next nights**
+- [ ] **The new address:** build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`
+- [ ] Look at the map on your laptop again. It was blocky because the game lowered its sharpness when the laptop was busy and never put it back. *Fixed 28 December, needs your eyes*
+- [ ] **Show the opening to friends too.** A multiplayer game starts without it. *Noted 28 December. First in the queue, together with teaching new players*
+- [ ] **Teach people while they play.** Most people won't read the rules. My suggestion: a 30-second opening that shows the goal, one short tip when each new thing first happens, lessons on every friend's own phone, and one line that always says what to do now. *Noted 28 December. Waiting for your view*
+- [ ] **A tutorial for first-time players.** The user's own idea, 28 December. Goes together with teaching people while they play
+- [ ] **Heroes on the map smaller than the buildings, on TV and desktop only.** Phones stay as they are. The pictures only shrink, so they stay sharp. *Decided 28 December. Start after everything now in the queue is finished and live*
+- [ ] **Make the opening itself better.** *Noted 28 December*
+- [ ] **Make the dark matter more.** You noticed that a round ending, and the dark coming in or not, hardly changes anything. *Noted 28 December. To work out together with the boss and the bad mornings, and test over thousands of quick computer games*
 
 ## Done
 
 - **The new Ring 1 and Market boards are in the main game**, 27 December: walking, tasks, saved games, fights and phones all use them. Rings 2 and 3 are still flat paintings. A device that can’t show the new boards keeps the flat ones
 
 ### Working today
+
+**Fixed from your feedback, 28 December**
+
+- [x] **Everybody plays at the same time.** *You decided this.* No turns and no lantern. A burned gem only helps the hero who burned it, and nobody waits
+- [x] **Rounds end by themselves** when everyone has used their actions. There is no End round button any more. “Stay here” uses up what you have left, if you want to stay. A friend who does nothing for 45 seconds holds nobody up
+- [x] **The crew votes on the gems.** *You decided this.* The sun first, debts first, or save some. Most votes win, and a draw feeds the sun
+- [x] **After a raid you go straight to the Market** and stay as long as you like. Going back out in the same night is gone
+- [x] **The big screen says who did what,** in one clear line
+- [x] **Talking.** Quick calls, and typed messages for friends who are far apart
+- [x] **Choosing a hero with friends shows the whole painting** and what the hero can do
+- [x] **Heroes only move when you say so,** buttons no longer cover each other, no more lost clicks, and the wrong messages are right
+- [x] **The map stays sharp on a busy laptop**
 
 - [x] **Your notes and the reports from Claude, Gemini and Muse are in one list,** checked against today's game: *28 December.* [The list](playtests/round-5.md)
 - [x] **The new boards show on your TV:** *You confirmed this, 28 December.* An earlier multiplayer game had shown the old maps there
@@ -66,7 +87,7 @@
 - [x] **Clear a shut street.** Wire and carts, for 2 actions. Walls and holes stay until morning
 - [x] **One system for the chances.** Every night has a number of danger points, and spends them on a mix that changes
 - [x] **Checked with thousands of quick games,** alone, with friends, and with every hero. Crews open the gate about as often as before. `node tools/playtest/road-odds.ts 400` runs it
-- [x] **Going back out.** *You asked for this, 26 December.* After you pay and feed the sun, you can go out again for the last 2 rounds of the same night. Nobody heals first, and the ruins are as you left them. With friends, everyone has to agree
+- [x] **Going back out.** *You asked for this, 26 December.* After you pay and feed the sun, you can go out again for the last 2 rounds of the same night. Nobody heals first, and the ruins are as you left them. With friends, everyone has to agree. *Taken out on 28 December. It is easy to bring back*
 - [x] **Waking an enemy is bad news again.** Beating one pays 1 gem, not 2, so nobody wakes one for profit
 - [x] **Walking pace.** Heroes cross the board more slowly, and the Pace setting now controls walking too
 - [x] **Bigger pictures on Characters** when a tablet is held upright
@@ -104,8 +125,8 @@
 
 - [x] **Invite codes for now.** *You decided this, 26 December.* Signing in can come later, to keep your campaigns on every device. Friends will still join with an invite code even then
 - [x] **One hero for each player.** *You decided this, 26 December.* Playing two or three heroes is only for a campaign alone. If your hero is lost for good, you choose any hero nobody plays, or share a friend's
-- [x] **Turns are taken by passing a lantern.** *You decided this, 26 December.* Only the hero holding it can act, and the big screen follows them. The crew chooses who goes next. You can pass it before your actions run out, and take it again later in the round. In the Market everyone chooses at once. The round ends when everyone is ready, and nobody waits for a player who has lost connection
-- [x] **The lantern is built.** Take it, pass it early, or leave it for anyone. If the holder does nothing for 45 seconds, a friend can take it
+- [x] **Turns are taken by passing a lantern.** *You decided this, 26 December.* Only the hero holding it can act, and the big screen follows them. The crew chooses who goes next. You can pass it before your actions run out, and take it again later in the round. In the Market everyone chooses at once. The round ends when everyone is ready, and nobody waits for a player who has lost connection. *Replaced on 28 December: everyone now plays at the same time*
+- [x] **The lantern is built.** Take it, pass it early, or leave it for anyone. If the holder does nothing for 45 seconds, a friend can take it. *Taken out on 28 December*
 - [x] **How far betrayal can go.** *You decided this, 26 December.* It is always on, with no switch, because the game is about free will. Saying yes to a deal is always a choice. Nobody can attack a friend or take their gems, and no deal asks you to lose somebody
 - [x] **The connection.** Gemini built the rooms and codes, and made seven fixes. It is now in the main game, rebuilt around the lantern
 - [x] **Safe for others to use.** The limit on new rooms counts by internet address too, wrong codes store nothing, and "still here" messages no longer use up the free allowance

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { legal } from '../../src/engine/board.ts';
+import type { HeroId } from '../../src/engine/types.ts';
 import {
   HEARTBEAT_TIMEOUT_MS,
   LOBBY_EVICT_MS,
@@ -29,6 +30,7 @@ import {
   sweepRoomTimeouts,
   touchSeat,
   unreadySeat,
+  votePlan,
 } from '../src/room-logic.ts';
 
 function pickAction(room: ReturnType<typeof createRoomRecord>, hero?: string) {
@@ -122,9 +124,9 @@ test('Fix 1: ready-gate waits for every connected player, shows who is ready, an
   assert.equal(room.state?.phase, 'dive');
   assert.equal(room.ready.length, 0);
 
-  // endRound waits, and fires immediately if the other player disconnects
-  const e1 = applyRoomMove(room, { playerId: 'p1', action: { type: 'endRound' } });
-  assert.equal(e1.ok && e1.applied, false);
+  // The round waits for the other player's moves, and ends at once if they disconnect
+  const e1 = applyRoomMove(room, { playerId: 'p1', action: { type: 'wait', hero: room.players[0].hero as HeroId } });
+  assert.equal(e1.ok && e1.applied, true);
   assert.equal(room.state?.round, 1);
 
   const drop = disconnectSeat(room, 'p2');
@@ -134,16 +136,16 @@ test('Fix 1: ready-gate waits for every connected player, shows who is ready, an
   // Reconnect p2 and finish night -> finish, then nextNight both gated too
   joinRoomSeat(room, { playerId: 'p2', role: 'player' });
   while (room.state?.phase === 'dive') {
-    applyRoomMove(room, { playerId: 'p1', action: { type: 'endRound' } });
+    applyRoomMove(room, { playerId: 'p1', action: { type: 'wait', hero: room.players[0].hero as HeroId } });
     if (room.state?.phase === 'dive') {
-      applyRoomMove(room, { playerId: 'p2', action: { type: 'endRound' } });
+      applyRoomMove(room, { playerId: 'p2', action: { type: 'wait', hero: room.players[1].hero as HeroId } });
     }
   }
   assert.equal(room.state?.phase, 'choose');
-  const f1 = applyRoomMove(room, { playerId: 'p1', action: { type: 'finish' } });
+  const f1 = votePlan(room, { playerId: 'p1', plan: 'sun' });
   assert.equal(f1.ok && f1.applied, false);
   assert.equal(room.state?.phase, 'choose');
-  const f2 = applyRoomMove(room, { playerId: 'p2', action: { type: 'finish' } });
+  const f2 = votePlan(room, { playerId: 'p2', plan: 'sun' });
   assert.equal(f2.ok && f2.applied, true);
   assert.ok(room.state?.phase === 'dawn' || room.state?.phase === 'end');
 
@@ -188,17 +190,17 @@ test('Fix 3: silent phone times out after 30s without a ping and unblocks ready 
   applyRoomMove(room, { playerId: 'p1', action: { type: 'setOut' }, now: t0 });
   applyRoomMove(room, { playerId: 'p2', action: { type: 'setOut' }, now: t0 });
 
-  // p1 votes endRound at t0+25s, p2 has sent NO ping since t0
+  // p1 has no more moves at t0+25s, p2 has sent NO ping since t0
   touchSeat(room, 'p1', t0 + 25_000);
-  const vote = applyRoomMove(room, { playerId: 'p1', action: { type: 'endRound' }, now: t0 + 25_000 });
-  assert.equal(vote.ok && vote.applied, false);
+  const vote = applyRoomMove(room, { playerId: 'p1', action: { type: 'wait', hero: room.players[0].hero as HeroId }, now: t0 + 25_000 });
+  assert.equal(vote.ok && vote.applied, true);
   assert.equal(room.state?.round, 1);
 
   const sweep = sweepRoomTimeouts(room, t0 + HEARTBEAT_TIMEOUT_MS + 100);
   assert.equal(sweep.expired, false);
   assert.deepEqual(sweep.timedOutSeats, ['s2']);
   assert.equal(room.players[1].connected, false);
-  // endRound fired automatically once p2 timed out!
+  // The round ended by itself once p2 timed out!
   assert.equal(room.state?.round, 2);
   assert.ok(sweep.happened.events.length > 0);
 });
@@ -410,9 +412,9 @@ test('two moves at the same moment resolve safely with no double-apply', () => {
   assert.equal(applyRoomMove(room, { playerId: 'p1', action: { type: 'setOut' } }).ok, true);
   assert.equal(applyRoomMove(room, { playerId: 'p2', action: { type: 'setOut' } }).ok, true);
   const diveSeq = room.seq;
-  const e1 = applyRoomMove(room, { playerId: 'p1', action: { type: 'endRound' }, expectedSeq: diveSeq });
-  const e2 = applyRoomMove(room, { playerId: 'p2', action: { type: 'endRound' }, expectedSeq: diveSeq });
-  assert.equal(e1.ok && e1.applied, false);
+  const e1 = applyRoomMove(room, { playerId: 'p1', action: { type: 'wait', hero: room.players[0].hero as HeroId }, expectedSeq: diveSeq });
+  const e2 = applyRoomMove(room, { playerId: 'p2', action: { type: 'wait', hero: room.players[1].hero as HeroId }, expectedSeq: diveSeq });
+  assert.equal(e1.ok && e1.applied, true);
   assert.equal(e2.ok && e2.applied, true);
   assert.equal(room.state?.round, 2);
 });
@@ -481,14 +483,13 @@ test('full two-player game runs from lobby to end with ready-gates and disconnec
       s.phase === 'bargain'
         ? list.find((a) => a.type === 'setOut')
         : s.phase === 'dive'
-          ? list.find((a) => a.type === 'endRound') ?? list[0]
-          : s.phase === 'choose'
-            ? list.find((a) => a.type === 'finish') ?? list[0]
+          ? list.find((a) => a.type === 'wait') ?? list[0]
             : s.phase === 'dawn'
               ? list.find((a) => a.type === 'nextNight') ?? list[0]
               : list[0] ?? pickAction(room);
 
     for (const p of connected) {
+      if (room.state!.phase === 'choose') { votePlan(room, { playerId: p.playerId, plan: 'sun' }); continue; }
       const choice = pick(p.playerId === 'p1' ? a1 : a2);
       if (choice) applyRoomMove(room, { playerId: p.playerId, action: choice });
     }

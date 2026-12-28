@@ -22,7 +22,7 @@ a press on a phone → src/online/client.ts → server/src/room-do.ts → room-l
 | `src/ui/online-screen.ts` | "Play together": making a game, typing a code, the waiting room |
 | `src/ui/board/net.ts` | A shared game as the board sees it. It keeps changes in order until the board has shown them |
 | `src/ui/board/board.ts` | The one board for everybody. `net` is empty in a game alone |
-| `server/src/room-logic.ts` | Who may do what: the lantern, being ready, friends who are away, lost heroes. No Cloudflare code, so it is easy to test |
+| `server/src/room-logic.ts` | Who may do what: playing at once, when a round ends, votes, chat, being ready, friends who are away, lost heroes. No Cloudflare code, so it is easy to test |
 | `server/src/room-do.ts` | One room on Cloudflare: connections and saving |
 | `server/src/quota-do.ts` | How many rooms one device, or one internet address, can make in an hour |
 
@@ -67,7 +67,15 @@ Live since 27 December 2026 at `https://godmarket-online.mkzay.workers.dev`, on 
 
 Hidden goals, kept gems and a god's whisper live in the game state under `hidden`. The server never sends a player anyone else's: `sanitizeState` removes them from the state, and `heardIn` removes secret moves and events from what just happened. The big screen gets none of them. When the chapter ends the engine sets `bared`, and from then on everyone gets everything.
 
-Secret moves never take the lantern or change who is ready.
+Secret moves never change who is ready.
+
+## Everybody plays at once
+
+There are no turns. Any player can send a move for their own hero at any time, or for a hero whose player is away. The server ends the round itself, in `endRounds`, as soon as `holding(room)` is empty: no connected player has a hero with moves left. Players can't send `endRound`.
+
+- **Somebody goes quiet.** When they are the only thing the round waits for, they have 45 seconds (`QUIET_MS`). The `more` message starts it again. After that the round goes on without them, and any move brings them back.
+- **A fight that needs an answer.** Only the hero in it is asked. Everyone else plays on through `src/engine/aside.ts`, which leaves that fight alone.
+- **Votes.** In the morning and at dawn most votes win. Once somebody has voted, the others have 20 seconds. A tie feeds the sun.
 
 ## Trying one moment
 

@@ -25,7 +25,7 @@ export const WHISPER: Record<FirstGod, string> = {
 };
 export const ASK: Record<AskId, { want: string; did: string }> = {
   keep: { want: `Keep ${ASKS.keep} gems back tonight.`, did: 'to keep gems back' },
-  idle: { want: `End a round outside the city with ${ASKS.idle} actions you didn’t use.`, did: 'to stand still' },
+  idle: { want: `Be outside the city when a round ends, with ${ASKS.idle} actions you didn’t use. “Stay here” keeps them.`, did: 'to stand still' },
   last: { want: 'Be the last one home tonight.', did: 'to come home last' },
 };
 export const BREAK = `If you say yes and don’t do it, you owe ${HIDE.broken} more.`;

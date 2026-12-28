@@ -1,35 +1,36 @@
 /** Opens a shared game at any moment you like, on real screens, with a small server of its own. Nothing is saved.
  *  Usage: node tools/playtest/scene.mjs <scene> <player screens> <big screen, or none> <picture folder>. Scenes are at the bottom of this file.
- *  PRESS=1:2 makes the first player press that, or a list of things, and takes a second picture of every screen while it happens. */
+ *  MODE=remote is a game between friends who are far apart. PRESS=1:2 makes the first player press that, or a list of things, and takes a second picture of every screen while it happens. */
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { HEROES } from '../../src/engine/rules.ts';
 import { WHISPERS, legal, play } from '../../src/engine/board.ts';
 import { generateDeviceToken } from '../../src/online/identity.ts';
 import { resolveIdentity } from '../../server/src/auth.ts';
-import { applyRoomMove, buildSnapshotFor, chooseSeat, createRoomRecord, disconnectSeat, heardIn, joinRoomSeat, moveLantern, startRoomGame, unreadySeat } from '../../server/src/room-logic.ts';
+import { applyRoomMove, buildSnapshotFor, chooseSeat, createRoomRecord, disconnectSeat, heardIn, joinRoomSeat, moreTime, say, startRoomGame, sweepRoomTimeouts, unreadySeat, votePlan } from '../../server/src/room-logic.ts';
 import { open, wait, layout } from './browser.mjs';
 
 const NAMES = ['Ada', 'Bo', 'Cleo', 'Dev', 'Esi', 'Finn', 'Gia', 'Hal', 'Ivo'], CODE = 'K7M4P', PORT = 8799;
 export async function serve(scene, count) {
-  const room = createRoomRecord({ code: CODE, mode: 'table', maxPlayers: count }), tokens = []; for (let i = 0; i < count; i++) { const token = generateDeviceToken(); tokens.push(token); const r = joinRoomSeat(room, { playerId: (await resolveIdentity(token)).playerId, nickname: NAMES[i], role: 'player' }); if (r.ok === false) throw new Error(r.message); }
+  const room = createRoomRecord({ code: CODE, mode: process.env.MODE ?? 'table', maxPlayers: count }), tokens = []; for (let i = 0; i < count; i++) { const token = generateDeviceToken(); tokens.push(token); const r = joinRoomSeat(room, { playerId: (await resolveIdentity(token)).playerId, nickname: NAMES[i], role: 'player' }); if (r.ok === false) throw new Error(r.message); }
   startRoomGame(room, { playerId: room.players[0].playerId, isDisplay: false, seed: 11 }); room.state = scene(structuredClone(room.state)); if (room.state.phase === 'end') room.status = 'ended';
   const http = createServer((q, r) => { r.setHeader('access-control-allow-origin', '*'); r.setHeader('content-type', 'application/json'); r.end(JSON.stringify({ code: CODE, mode: room.mode, status: room.status, maxPlayers: room.maxPlayers, roster: room.roster, playerCount: count, displayCount: 1 })); }), wss = new WebSocketServer({ server: http }), who = new Map();
   const see = m => buildSnapshotFor(room, { ...m, displayCount: 1 }), all = happened => { for (const [ws, m] of who) { const snapshot = see(m), heard = happened && heardIn(happened, m.role === 'player' ? snapshot.you.hero : null); ws.send(JSON.stringify({ type: 'state', snapshot, ...(heard && (heard.action || heard.events.length) ? { happened: heard } : {}) })); } };
   wss.on('connection', ws => {
     ws.on('message', async raw => {
-      if (String(raw) === 'ping') return ws.send('pong'); const msg = JSON.parse(String(raw)); if (msg.type === 'hello') { const playerId = msg.role === 'player' ? (await resolveIdentity(msg.token)).playerId : null, m = { role: msg.role, playerId }; if (playerId) joinRoomSeat(room, { playerId, role: 'player', nickname: msg.nickname }); who.set(ws, m); ws.send(JSON.stringify({ type: 'welcome', snapshot: see(m), privateInbox: [] })); return all(); }
+      if (String(raw) === 'ping') return ws.send('pong'); const msg = JSON.parse(String(raw)); if (msg.type === 'hello') { const playerId = msg.role === 'player' ? (await resolveIdentity(msg.token)).playerId : null, m = { role: msg.role, playerId }; if (playerId) joinRoomSeat(room, { playerId, role: 'player', nickname: msg.nickname }); who.set(ws, m); ws.send(JSON.stringify({ type: 'welcome', snapshot: see(m), privateInbox: [], talk: room.talk ?? [] })); return all(); }
       const m = who.get(ws); if (!m?.playerId) return; const playerId = m.playerId; let r;
-      if (msg.type === 'move') r = applyRoomMove(room, { playerId, action: msg.action, expectedSeq: msg.expectedSeq }); else if (msg.type === 'unready') r = unreadySeat(room, playerId, msg.key); else if (msg.type === 'seat') r = chooseSeat(room, playerId, msg); else if (msg.type === 'lantern') r = moveLantern(room, playerId, msg); if (r && r.ok === false) return ws.send(JSON.stringify({ type: 'error', code: r.code, message: r.message })); all(r?.happened);
+      if (msg.type === 'move') r = applyRoomMove(room, { playerId, action: msg.action, expectedSeq: msg.expectedSeq }); else if (msg.type === 'plan') r = votePlan(room, { playerId, plan: msg.plan }); else if (msg.type === 'say') { const t = say(room, { playerId, text: msg.text, call: msg.call }); if (t.ok) for (const [c] of who) c.send(JSON.stringify({ type: 'talk', line: t.line })); return; } else if (msg.type === 'unready') r = unreadySeat(room, playerId, msg.key); else if (msg.type === 'seat') r = chooseSeat(room, playerId, msg); else if (msg.type === 'more') r = moreTime(room, playerId); if (r && r.ok === false) return ws.send(JSON.stringify({ type: 'error', code: r.code, message: r.message })); all(r?.happened);
     });
     ws.on('close', () => { const m = who.get(ws); who.delete(ws); if (m?.playerId) { disconnectSeat(room, m.playerId); all(); } });
   });
-  await new Promise(r => http.listen(PORT, r)); return { room, tokens, stop: () => { wss.close(); http.close(); for (const c of wss.clients) c.terminate(); } };
+  const ring = setInterval(() => { for (const p of room.players) if (p.connected) p.lastSeenAt = Date.now(); const r = sweepRoomTimeouts(room, Date.now()); if (r.changed) all(r.happened); }, 400);
+  await new Promise(r => http.listen(PORT, r)); return { room, tokens, push: happened => all(happened), stop: () => { clearInterval(ring); wss.close(); http.close(); for (const c of wss.clients) c.terminate(); } };
 }
 /** One screen, already back in the game. */
 export async function enter(screen, token) {
   const p = await open(screen, { settings: { speed: 'quick', motion: false } }); await p.page.evaluate((t, c, port) => { if (t) localStorage.setItem('godmarket.playerToken', t); localStorage.setItem('godmarket.port', port); localStorage.setItem('godmarket.room', JSON.stringify({ code: c, role: t ? 'player' : 'display', at: Date.now() })); }, token ?? '', CODE, String(PORT)); await p.page.reload({ waitUntil: 'load' }); await p.page.waitForSelector('.title');
-  if (p.touch) await p.page.touchscreen.tap(150, 300); else await p.page.keyboard.press('Enter'); await p.page.waitForSelector('.menu'); await wait(500); await p.page.evaluate(() => [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(x => /Multiplayer/.test(x.dataset.menu ?? x.innerText)).click()); await wait(500); await p.page.evaluate(() => document.querySelector('[data-key=again]').click()); await p.page.waitForSelector('.board-game:not(.busy)', { timeout: 20000 }); await wait(900); return p;
+  if (p.touch) await p.page.touchscreen.tap(150, 300); else await p.page.keyboard.press('Enter'); await p.page.waitForSelector('.menu'); await wait(500); await p.page.evaluate(() => [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(x => /Multiplayer/.test(x.dataset.menu ?? x.innerText)).click()); await wait(500); await p.page.evaluate(() => document.querySelector('[data-key=again]').click()); await p.page.waitForSelector('.board-game:not(.busy)', { timeout: 40000 }); await wait(900); return p;
 }
 const out = s => play(s, { type: 'setOut' }).state, home = s => { for (const k of s.crew) Object.assign(s.heroes[k], { at: 'M', home: true }); return play(s, { type: 'endRound' }).state; }, feed = s => { for (let i = 0; i < 12; i++) { const a = legal(s).find(x => x.type === 'burn'); if (!a) break; s = play(s, a).state; } return play(s, { type: 'finish' }).state; };
 export const SCENES = {

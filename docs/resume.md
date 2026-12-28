@@ -12,10 +12,18 @@
 
 ## Next jobs, in this order, no approval needed
 
-1. The enemies and the boss, as in [the checklist](checklist.md). The user went through the list on 28 December and kept it as it is.
-2. No shared test games until the user says so.
-3. The TV showing the old maps is **sorted**: the user confirmed on 28 December that their TV shows the new boards.
-4. **Work through the user's feedback** as a spectator on the TV. They have it written down and will send it. The AI players' reports may come too.
+**Not published yet** (28 December, evening): all of this is saved on the branch `feedback`. The usage limit was reached before the last checks. Still to do, in order: run `node tools/playtest/board-controls.mjs keys`, then `thumbs`, then `pad`, one at a time (two lines failed while the computer was very slow: “the Walk button walks there” and “a round ends by itself”); look at the new walking speed (`walkTime` in `src/ui/board/board.ts`; the user said heroes must not run); run `tools/playtest/together-bot.mjs phone,phone none 1` and `lost-hero.mjs`; `npm run build`; merge into `main` and push; `npx wrangler deploy` in `server/` **at the same time**, because the old server and the new game don’t understand each other; check both live.
+
+Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, playing at once, votes, chat and the big screen’s line. What is left, in the order the user agreed:
+
+1. Show the opening in shared games, and teach first-time players while they play (notes on [the checklist](checklist.md)). Tell the user the plan first.
+2. The left side, place cards and Market signs (points 16, 17, 19 to 27).
+3. The boss, bad mornings, and making the dark matter more (points 28 to 33), tested over thousands of quick games.
+4. The enemies and the boss in moving pieces.
+5. Heroes smaller than the buildings, on TV and desktop only, once all of this is live.
+6. The new address: build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`.
+
+No shared test games with the user’s people until the user says so.
 
 Paint only with the user’s own Gemini account, never "another account".
 

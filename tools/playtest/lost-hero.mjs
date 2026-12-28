@@ -10,16 +10,16 @@ const step = async (c, x) => { const n = c.getSnapshot().seq; c.sendMove(x); awa
 /** Ada fills her bag close to home. Bo fights until he can't stand. */
 async function turn(c, k, bold) {
   for (let i = 0; i < 14; i++) {
-    const r = c.getSnapshot(), g = r.state, me = g.heroes[k]; if (g.phase === 'dive' && g.crew.some(x => x !== k) && r.lantern && r.lantern.seatId !== r.you.seatId) (r.you.seatId === s().you.seatId ? b : a).freeLantern(), await wait(40); const L = c.getSnapshot().yourActions, f = t => L.find(x => x.type === t && !('gem' in x));
-    if (g.phase === 'fight') { const x = f('takeWounds') ?? L[0]; if (!x) return; await step(c, x); continue; } if (g.phase === 'pain') { const x = f('skipPain'); if (!x) return; await step(c, x); continue; } if (g.phase !== 'dive' || me.hp < 1 || !me.actions) return;
+    const r = c.getSnapshot(), g = r.state, me = g.heroes[k]; const L = c.getSnapshot().yourActions, f = t => L.find(x => x.type === t && !('gem' in x));
+    if (g.phase === 'fight') { const x = f('takeWounds'); if (!x) return; await step(c, x); continue; } if (g.phase === 'pain') { const x = f('skipPain'); if (!x) return; await step(c, x); continue; } if (g.phase !== 'dive' || me.hp < 1 || !me.actions) return;
     const home = L.find(x => x.type === 'walk' && x.to === 'M'), out = L.filter(x => x.type === 'walk' && x.to !== 'M'); let x = f('fight') ?? f('search'); if (!bold && (me.gems > 2 || me.hp < 3 || (g.round > 4 && me.gems))) { if (me.at === 'M') return; x = home ?? any(out); } x ??= f('dig') ?? any(out.filter(o => bold || !g.awake.includes(o.to))); if (!x) return; await step(c, x);
   }
 }
-/** On the first morning the sun only gets 1 gem, so the second night is dark all the way to the city. */
+/** On the first morning the debts come first, so the second night is dark all the way to the city. */
 for (let night = 1; night < 5 && !s().state.gone.includes('B'); night++) {
   if (night > 1) await both('setOut', () => s().state.phase === 'dive');
-  for (let i = 0; i < 90 && !/choose|dawn|end/.test(s().state.phase); i++) { await turn(a, 'R', false); await turn(b, 'B', night > 1 || s().state.round < 4); if (s().state.phase === 'fight' || s().state.phase === 'pain') { await wait(30); continue; } if (s().state.phase !== 'dive') break; const r = s().state.round; await both('endRound', () => s().state.phase !== 'dive' || s().state.round > r); }
-  console.log(`night ${night}, round ${s().state.round}:`, s().state.crew.map(k => `${k} ${s().state.heroes[k].hp} health, ${s().state.heroes[k].gems} gems${s().state.heroes[k].lost ? ', lost' : ''}`).join('; ')); if (s().state.phase === 'choose') { for (let x, n = 0; n < (night > 1 ? 4 : 1) && (x = a.getSnapshot().yourActions.find(q => q.type === 'burn')); n++) await step(a, x); await both('finish', () => s().state.phase !== 'choose'); }
+  for (let i = 0; i < 90 && !/choose|dawn|end/.test(s().state.phase); i++) { await turn(a, 'R', false); await turn(b, 'B', night > 1 || s().state.round < 4); if (s().state.phase === 'fight' || s().state.phase === 'pain') { await wait(30); continue; } if (s().state.phase !== 'dive') break; const r = s().state.round; for (const c of [a, b]) { const x = c.getSnapshot().yourActions.find(q => q.type === 'wait'); if (x) await step(c, x); } await until(() => s().state.phase !== 'dive' || s().state.round > r, 'the round to end'); }
+  console.log(`night ${night}, round ${s().state.round}:`, s().state.crew.map(k => `${k} ${s().state.heroes[k].hp} health, ${s().state.heroes[k].gems} gems${s().state.heroes[k].lost ? ', lost' : ''}`).join('; ')); if (s().state.phase === 'choose') { for (const c of [a, b]) c.votePlan(night > 1 ? 'sun' : 'debts'); await until(() => s().state.phase !== 'choose', 'the vote'); }
   if (s().state.phase === 'end') { console.log('the game ended'); process.exit(2); } await both('nextNight', () => s().state.night === night + 1 && b.getSnapshot().state.night === night + 1);
 }
 console.log('gone for good:', s().state.gone.join() || 'nobody');

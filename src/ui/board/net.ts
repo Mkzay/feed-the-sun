@@ -1,7 +1,7 @@
 import type { BAction, BState } from '../../engine/board.ts';
 import type { HeroId } from '../../engine/types.ts';
 import type { OnlineClient } from '../../online/client.ts';
-import type { Happened, PublicPlayer, RoomSnapshot } from '../../online/protocol.ts';
+import type { Clock, Happened, PublicPlayer, RoomSnapshot } from '../../online/protocol.ts';
 
 /** One change to a shared game: how the room is now, and the move that led there, if there was one. */
 export interface Update { room: RoomSnapshot; happened?: Happened }
@@ -13,18 +13,23 @@ export interface Net {
   /** The big screen: it shows everything, and plays nobody. */
   watching: boolean;
   take(): Update | undefined;
+  /** How many changes are still waiting to be shown. */
+  behind(): number;
+  /** What the crew is waiting for right now, whatever the board is still showing. `until` is on this device's own clock. */
+  clock: { kind: Clock['kind']; until: number; seats: string[] } | null;
   /** Called when there is something to take. */
   onNews: (() => void) | null; onTrouble: ((text: string) => void) | null; onLine: ((there: boolean) => void) | null;
   stop(): void;
 }
+const timed = (room: RoomSnapshot) => room.clock ? { kind: room.clock.kind, seats: room.clock.seats, until: performance.now() + room.clock.left } : null;
 export function makeNet(client: OnlineClient): Net {
   const queue: Update[] = [], off = [
-    client.onChange((room, happened) => { queue.push({ room, happened }); net.onNews?.(); }),
+    client.onChange((room, happened) => { net.clock = timed(room); queue.push({ room, happened }); net.onNews?.(); }),
     client.onError(e => { if (e.code !== 'network_error') net.onTrouble?.(e.code === 'stale_state' ? '' : e.message); }),
     client.onStatus(s => net.onLine?.(s === 'open')),
   ];
-  const net: Net = { client, room: client.getSnapshot()!, watching: client.getSnapshot()!.you.role === 'display', onNews: null, onTrouble: null, onLine: null,
-    take() { const u = queue.shift(); if (u) net.room = u.room; return u; }, stop() { for (const f of off) f(); client.disconnect(); } };
+  const net: Net = { client, room: client.getSnapshot()!, watching: client.getSnapshot()!.you.role === 'display', clock: timed(client.getSnapshot()!), onNews: null, onTrouble: null, onLine: null,
+    take() { const u = queue.shift(); if (u) net.room = u.room; return u; }, behind: () => queue.length, stop() { for (const f of off) f(); client.disconnect(); } };
   return net;
 }
 
@@ -36,15 +41,14 @@ export const playersOf = (net: Net, k: HeroId): PublicPlayer[] => net.room.playe
 export const isAway = (net: Net, k: HeroId) => !playersOf(net, k).some(p => p.connected);
 export const namesOf = (net: Net, k: HeroId) => { const all = playersOf(net, k), here = all.filter(p => p.connected); return joined((here.length ? here : all).map(p => p.nickname)); };
 export const joined = (list: string[]) => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
-export const holder = (net: Net) => { const l = net.room.lantern; return l ? net.room.players.find(p => p.seatId === l.seatId) ?? null : null; };
 /** Things the whole crew has to agree on. */
-const TOGETHER = ['endRound', 'setOut', 'nextNight', 'backOut', 'finish', 'stop'];
+const TOGETHER = ['setOut', 'nextNight', 'stop'];
 export const isShared = (a: BAction) => TOGETHER.includes(a.type);
 export const keyOf = (a: BAction) => a.type === 'setOut' && 'far' in a ? 'setOut:far' : a.type;
 /** What this player has already said yes to, if anything. */
 export const saidYes = (net: Net, key: string) => { const me = net.room.you.seatId; return !!me && !!net.room.ready.find(r => r.key === key)?.seats.includes(me); };
-/** Whether whoever plays this hero is done for the round. */
-export const isDone = (net: Net, k: HeroId) => { const yes = net.room.ready.find(r => r.key === 'endRound')?.seats ?? []; return playersOf(net, k).some(p => p.connected && yes.includes(p.seatId)); };
+/** Choices the crew can split on belong together: a voice for one of them has spoken. */
+const about = (key: string) => key.startsWith('plan:') ? 'plan' : key.startsWith('setOut') ? 'setOut' : key === 'nextNight' || key === 'stop' ? 'dawn' : key;
 /** Everybody a decision still waits for, by name. */
-export function waitingFor(net: Net, key: string): string[] { const r = net.room.ready.find(x => x.key === key); return !r ? [] : (r.needs ?? []).filter(id => !r.seats.includes(id)).map(id => net.room.players.find(p => p.seatId === id)?.nickname ?? ''); }
+export function waitingFor(net: Net, key: string): string[] { const r = net.room.ready.find(x => x.key === key), said = net.room.ready.filter(x => about(x.key) === about(key)).flatMap(x => x.seats); return !r ? [] : (r.needs ?? []).filter(id => !said.includes(id)).map(id => net.room.players.find(p => p.seatId === id)?.nickname ?? ''); }
 export const agreed = (net: Net, key: string): string[] => (net.room.ready.find(x => x.key === key)?.seats ?? []).map(id => net.room.players.find(p => p.seatId === id)?.nickname ?? '');

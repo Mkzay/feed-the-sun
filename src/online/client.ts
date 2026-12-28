@@ -1,10 +1,11 @@
 import type { BAction, BEvent } from '../engine/board.ts';
-import type { HeroId } from '../engine/types.ts';
+import type { PlanId } from '../engine/plans.ts';
 import { defaultIdentity, type IdentityProvider } from './identity.ts';
 import {
   HEARTBEAT_INTERVAL_MS,
   HEARTBEAT_TIMEOUT_MS,
   PING,
+  TALK_KEPT,
   normalizeRoomCode,
   type ClientMsg,
   type ClientRole,
@@ -14,6 +15,8 @@ import {
   type RoomMode,
   type RoomSnapshot,
   type ServerMsg,
+  type CallId,
+  type TalkLine,
 } from './protocol.ts';
 import { qrToSvg } from './qr.ts';
 
@@ -79,9 +82,14 @@ export interface OnlineClient {
   unready(key?: string): void;
   /** Another hero or name: anything in the lobby, and a hero in the Market. */
   chooseSeat(choice: { hero?: string; nickname?: string }): void;
-  takeLantern(hero: HeroId): void;
-  passLantern(hero: HeroId): void;
-  freeLantern(): void;
+  /** Still thinking: the clock starts again. */
+  moreTime(): void;
+  /** One voice for how to spend what came home. */
+  votePlan(plan: PlanId): void;
+  /** A quick call, or a few words, for the whole crew. */
+  say(what: { call: CallId } | { text: string }): void;
+  getTalk(): TalkLine[];
+  onTalk(fn: (line: TalkLine) => void): () => void;
   sendPrivate(toSeatId: string, kind: string, payload: unknown): void;
   leave(): void;
   /** Drops the socket WITHOUT releasing your hero seat so reconnect() can reclaim it. */
@@ -131,6 +139,8 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
   let status: ConnectionState = 'idle';
   let snapshot: RoomSnapshot | null = null;
   let privateInbox: PrivateMessage[] = [];
+  let talk: TalkLine[] = [];
+  const talkListeners = new Set<(line: TalkLine) => void>();
   let activeJoin: { code: string; role: ClientRole; nickname?: string; hero?: string } | null = null;
   let shouldReconnect = false;
   let reconnectAttempt = 0;
@@ -289,6 +299,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
         if (msg.type === 'welcome') {
           snapshot = msg.snapshot;
           privateInbox = [...msg.privateInbox];
+          talk = [...(msg.talk ?? [])];
           for (const fn of changeListeners) fn(snapshot);
           if (!settled) {
             settled = true;
@@ -301,6 +312,9 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
             const { events, bySeatId } = msg.happened;
             for (const fn of eventListeners) fn({ seq: snapshot.seq, events, bySeatId });
           }
+        } else if (msg.type === 'talk') {
+          talk = [...talk, msg.line].slice(-TALK_KEPT);
+          for (const fn of talkListeners) fn(msg.line);
         } else if (msg.type === 'private') {
           privateInbox.push(msg.message);
           for (const fn of privateListeners) fn(msg.message);
@@ -419,18 +433,6 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
       sendRaw({ type: 'seat', ...choice });
     },
 
-    takeLantern(hero) {
-      sendRaw({ type: 'lantern', do: 'take', hero });
-    },
-
-    passLantern(hero) {
-      sendRaw({ type: 'lantern', do: 'pass', hero });
-    },
-
-    freeLantern() {
-      sendRaw({ type: 'lantern', do: 'free' });
-    },
-
     sendPrivate(toSeatId, kind, payload) {
       sendRaw({ type: 'private', to: toSeatId, kind, payload });
     },
@@ -452,6 +454,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
       activeJoin = null;
       snapshot = null;
       privateInbox = [];
+      talk = [];
       setStatus('closed');
     },
 
@@ -486,6 +489,20 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
     getSnapshot: () => snapshot,
     getPrivateInbox: () => [...privateInbox],
     getStatus: () => status,
+    getTalk: () => [...talk],
+    moreTime() {
+      sendRaw({ type: 'more' });
+    },
+    votePlan(plan) {
+      sendRaw({ type: 'plan', plan });
+    },
+    say(what) {
+      sendRaw({ type: 'say', ...what });
+    },
+    onTalk(fn) {
+      talkListeners.add(fn);
+      return () => talkListeners.delete(fn);
+    },
 
     onChange(fn) {
       changeListeners.add(fn);

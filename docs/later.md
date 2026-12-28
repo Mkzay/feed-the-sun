@@ -29,6 +29,7 @@
 - [ ] Rare, huge things you can't fight, only avoid
 - [ ] The blazing sun, which lights as far as Ring 4
 - [ ] The view of the whole world, with all ten rings
+- [ ] **Accounts and save slots.** Add sign-in, and with it save slots. Signed in: 3 for single player and 5 for multiplayer. Not signed in: 1 for single player and 2 for multiplayer. *Agreed 28 December. Not now: the slots come together with sign-in*
 
 ## 5. Sound, voices and film
 

@@ -1,6 +1,6 @@
 # Round 5: everybody's feedback, in one list
 
-*28 December 2026. From your own notes, and from Claude, Gemini and Muse, who each played one shared game and one alone. Nothing here has been changed in the game yet.*
+*28 December 2026. From your own notes, and from Claude, Gemini and Muse, who each played one shared game and one alone. Points marked **Fixed** were fixed on 28 December. The rest are still to do.*
 
 **How sure we are:** **Found** means the cause is in today's game. **Seen** means a photo of today's game shows it. **Reported** means a player said it, and it isn't checked yet.
 
@@ -22,29 +22,29 @@ Claude gave no scores for the game alone. All three would play again tomorrow, M
 
 | # | Problem | Who | How sure |
 |---|---|---|---|
-| 1 | **Your hero does something you didn't ask for.** Choose a far place, then click your own hero, and the game does the first button for the far place: it walks there, goes home, or goes through a gate. A second click on the same place also walks there at once. It probably explains Gemini's "I was moved back and lost my action" | Everyone | Found |
-| 2 | **A stalled turn never moves on.** After 45 seconds a friend is allowed to take the lantern, but it doesn't pass by itself, and no countdown shows | Claude, Muse | Found |
-| 3 | **After a raid, a split vote waits forever.** Everybody must choose the same thing. Who chose what is only in small text | You, Gemini | Found |
-| 4 | **"End round" covers "Walk here"** in a narrow window | Claude twice, Muse twice | Seen at 943 wide with three heroes, and at 800 |
-| 5 | **"Gate: guarded" has no Walk or Fight button.** The boss stands at the Gate Houses, and nothing says so | Gemini | Found |
-| 6 | **Ring 2's "beat enemies" task can become impossible for the night.** With no gems left in the ring, you can't search, so nothing new wakes | Gemini | Found |
-| 7 | **Wrong words.** "Your bag is full" when a beaten enemy simply had nothing. The lighthouse says nobody has lit it, after you light it. "You have 1 action" counts the hero who is moving, not yours | Claude, Gemini | Found |
+| 1 | *Fixed.* **Your hero does something you didn't ask for.** Choose a far place, then click your own hero, and the game does the first button for the far place: it walks there, goes home, or goes through a gate. A second click on the same place also walks there at once. It probably explains Gemini's "I was moved back and lost my action" | Everyone | Found |
+| 2 | *Fixed.* **A stalled turn never moves on.** After 45 seconds a friend is allowed to take the lantern, but it doesn't pass by itself, and no countdown shows | Claude, Muse | Found |
+| 3 | *Fixed.* **After a raid, a split vote waits forever.** Everybody must choose the same thing. Who chose what is only in small text | You, Gemini | Found |
+| 4 | *Fixed.* **"End round" covers "Walk here"** in a narrow window | Claude twice, Muse twice | Seen at 943 wide with three heroes, and at 800 |
+| 5 | *Fixed.* **"Gate: guarded" has no Walk or Fight button.** The boss stands at the Gate Houses, and nothing says so | Gemini | Found |
+| 6 | *Fixed.* **Ring 2's "beat enemies" task can become impossible for the night.** With no gems left in the ring, you can't search, so nothing new wakes | Gemini | Found |
+| 7 | *Fixed.* **Wrong words.** "Your bag is full" when a beaten enemy simply had nothing. The lighthouse says nobody has lit it, after you light it. "You have 1 action" counts the hero who is moving, not yours | Claude, Gemini | Found |
 | 8 | **Tall boxes show white scroll bars** and cut off "Step back" | Gemini | Reported |
-| 9 | **Clicking a place can choose its neighbour.** Clicking a name chooses the building drawn behind it. The map also moves when you choose, so the next click lands somewhere else | Muse twice, Gemini | Found for names. The rest is reported |
-| 10 | **Clicks get lost.** The game ignores them while something is moving, and for a moment after it changes hero | Muse, Gemini | Found |
-| 11 | **Numbers and messages lag.** The bag still says 0 after "+2 gems", and "Your turn" stays on screen in a friend's turn | Muse twice | Reported |
+| 9 | *Fixed.* **Clicking a place can choose its neighbour.** Clicking a name chooses the building drawn behind it. The map also moves when you choose, so the next click lands somewhere else | Muse twice, Gemini | Found for names. The rest is reported |
+| 10 | *Fixed.* **Clicks get lost.** The game ignores them while something is moving, and for a moment after it changes hero | Muse, Gemini | Found |
+| 11 | *Fixed.* **Numbers and messages lag.** The bag still says 0 after "+2 gems", and "Your turn" stays on screen in a friend's turn | Muse twice | Reported |
 | 12 | **"Look closer" in Ring 3** did nothing for the place next door | Gemini | Reported |
 
 ## 2. Playing together
 
 | # | Problem | Who | How sure |
 |---|---|---|---|
-| 13 | **No way to talk** when friends are far apart | You, Gemini, Muse. Claude asked for quick calls such as "Come to the gate" | Found: there is none |
-| 14 | **Nobody decides how the gems are spent.** Anyone can spend the shared pile, and the first press wins | You, Muse, Gemini | Found |
-| 15 | **People watching the TV can't follow the game.** It should say who is doing what, and what came of it | You | Found: it only names the hero who is playing |
+| 13 | *Fixed.* **No way to talk** when friends are far apart | You, Gemini, Muse. Claude asked for quick calls such as "Come to the gate" | Found: there is none |
+| 14 | *Fixed.* **Nobody decides how the gems are spent.** Anyone can spend the shared pile, and the first press wins | You, Muse, Gemini | Found |
+| 15 | *Fixed.* **People watching the TV can't follow the game.** It should say who is doing what, and what came of it | You | Found: it only names the hero who is playing |
 | 16 | **A god's whisper, "keep 2 gems back", is hard to follow.** You choose it on your secrets page before the night ends, but players look for it in the morning | Gemini | Found |
 | 17 | **Names are cut short:** "Cla..." and "Skye (..." | Gemini | Reported |
-| 18 | **You choose a hero without knowing what they do.** The waiting room shows no abilities, but the game alone does | Muse | Found |
+| 18 | *Fixed.* **You choose a hero without knowing what they do.** The waiting room shows no abilities, but the game alone does | Muse | Found |
 
 ## 3. Hard to read
 

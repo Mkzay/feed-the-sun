@@ -29,8 +29,8 @@ export function makePeople(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
     for (const p of list) { let one = all.get(p.id); if (!one) all.set(p.id, one = make(p)); const { g, hero } = one;
       if (!one.seen) { one.rx = p.rx; one.rz = p.rz; one.quick = 0; one.size = p.size; one.seen = true; }
       const dx = p.rx - one.rx, dz = p.rz - one.rz, far = Math.hypot(dx, dz); one.rx = p.rx; one.rz = p.rz; one.size += (p.size - one.size) * (1 - Math.exp(-dt * 9));
-      // the legs move at the pace the feet really cover, for a figure of this size
-      const pace = far > 9 || dt < .001 ? 0 : Math.min(4.4, far / dt / one.size); one.quick += (pace - one.quick) * (1 - Math.exp(-dt * (pace > one.quick ? 12 : 7)));
+      // the legs move at the pace the feet really cover, for a figure of this size, but never break into a run
+      const pace = far > 9 || dt < .001 ? 0 : Math.min(2.3, far / dt / one.size); one.quick += (pace - one.quick) * (1 - Math.exp(-dt * (pace > one.quick ? 12 : 7)));
       g.position.set(p.x, 0, p.z); g.scale.setScalar(one.size * (p.chosen ? 1.12 : 1)); one.ring.visible = p.chosen; one.wide.value = (p.chosen ? 2 : 1.3) * dots; one.pale.value.set(p.chosen ? 0xfff0c8 : PALE); g.visible = !!hero; if (!hero) continue;
       if (Math.abs(dx) > .012 * one.size && far <= 9) hero.face = Math.sign(dx); one.fall += ((p.down ? 1 : 0) - one.fall) * (1 - Math.exp(-dt * 6)); hero.speed = p.down || one.quick < .08 ? 0 : one.quick; hero.rotation.set(lean, 0, -1.42 * one.fall * hero.face); hero.position.y = .16 * one.fall; hero.update(dt);
     }

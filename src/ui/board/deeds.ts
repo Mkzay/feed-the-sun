@@ -1,0 +1,35 @@
+import type { BAction, BEvent } from '../../engine/board.ts';
+import type { HeroId } from '../../engine/types.ts';
+import { MARKET } from '../../engine/board-map.ts';
+import { PLACE, RING } from '../../content/board-text.ts';
+import { GOD, HERO, RELICS } from '../../content/text.ts';
+import { plural } from '../dom.ts';
+import { joined } from './net.ts';
+
+const the = (s: string) => s.replace(/^The /, 'the ');
+/** What just happened, in one line for the big screen: who did it, and how it went. Nothing, if it was small or private. */
+export function deedOf(a: BAction | null, events: BEvent[], who: string | undefined, at: string | null): string | null {
+  const find = <T extends BEvent['type']>(type: T) => events.find((e): e is Extract<BEvent, { type: T }> => e.type === type);
+  const place = !at || at === MARKET ? 'the Market' : the(PLACE[at]?.name ?? 'a dark place'), hurt = (k: HeroId) => the(HERO[k].name);
+  const after = () => { const out: string[] = []; for (const e of events) { if (e.type === 'clue') out.push('They found a clue.'); if (e.type === 'keyFound') out.push('They found the key!'); if (e.type === 'fell') out.push(`${HERO[e.hero].name} has fallen.`); if (e.type === 'bossFalls') out.push('The gate is free!'); if (e.type === 'opened') out.push(`The way to ${RING[e.ring]} is open!`); } return out.length ? ' ' + [...new Set(out)].join(' ') : ''; };
+  const lost = () => { const sum = new Map<HeroId, number>(); for (const e of events) if (e.type === 'wound') sum.set(e.hero, (sum.get(e.hero) ?? 0) + e.count); return [...sum].map(([k, n]) => `${HERO[k].name} lost ${n} health.`).join(' '); };
+  if (!a || a.type === 'endRound') {
+    if (!events.length || !(find('round') || find('ebbEnds') || find('seaRises'))) return null;
+    const rose = find('seaRises'), held = find('lightHolds'); return [rose ? `The dark took ${RING[rose.ring]}.` : held ? 'The dark came, and the light held it back.' : find('ebbEnds') ? 'The night is over.' : 'A new round begins.', lost()].filter(Boolean).join(' ') + after();
+  }
+  if (a.type === 'setOut') return 'The crew sets out.';
+  if (!who || !('hero' in a)) return null;
+  const me = `${who}, ${the(HERO[a.hero].name)},`, said = (() => { switch (a.type) {
+    case 'walk': return a.to === MARKET ? 'is back in the Market.' : `walked to ${the(PLACE[a.to]?.name ?? 'a dark place')}.`;
+    case 'search': case 'dig': { const g = find('gems'), r = find('relic'), did = a.type === 'dig' ? 'dug deeper at' : 'searched'; return r ? `${did} ${place} and found ${the(RELICS[r.relic].name)}.` : find('enemy') || find('stirs') ? `${did} ${place} and woke an enemy.` : g?.count ? `${did} ${place} and found ${plural(g.count, 'gem')}.` : g?.reason === 'hands-full' ? `found gems at ${place}, but can’t carry more.` : `${did} ${place} and found nothing.`; }
+    case 'fight': return find('fightWon') || find('bossFalls') ? `won a fight at ${place}.` : find('bossHit') ? `hit the enemy at the gate.` : `missed in a fight at ${place}.`;
+    case 'give': return `gave ${plural(a.gems, 'gem')} to ${hurt(a.to)}.`; case 'pass': return `gave ${the(RELICS[a.relic].name)} to ${hurt(a.to)}.`;
+    case 'lift': return `is carrying ${hurt(a.friend)}.`; case 'guard': return 'stands guard.'; case 'light': return 'lit the way.'; case 'rest': return `rested at ${place}.`; case 'take': return `took something from ${place}.`;
+    case 'help': case 'deliver': case 'lead': return `is helping somebody at ${place}.`; case 'listen': return 'listened to the enemy.';
+    case 'buy': return `took a gift from ${GOD[a.god].name}.`; case 'favour': return `bought a favour from ${GOD[a.god].name}.`; case 'rise': return 'grew stronger.';
+    default: return null; } })();
+  const dark = find('seaRises'), night = dark ? `Then the dark took ${RING[dark.ring]}.` : find('ebbEnds') ? 'The night is over.' : '';
+  if (!said) return null; const more = [lost(), after().trim(), night].filter(Boolean).join(' '); return `${me} ${said}${more ? ` ${more}` : ''}`;
+}
+/** Everybody a line is about, by name. Long lists become a number. */
+export const few = (list: string[]) => list.length > 3 ? `${list.length} players` : joined(list);

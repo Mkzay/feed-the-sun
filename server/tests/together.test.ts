@@ -4,7 +4,7 @@ import { hero, isSecret, legal, lit, type BAction, type BState } from '../../src
 import { MARKET } from '../../src/engine/board-map.ts';
 import type { HeroId } from '../../src/engine/types.ts';
 import { HEROES } from '../../src/engine/rules.ts';
-import { LANTERN_IDLE_MS } from '../../src/online/protocol.ts';
+import { asideLegal, playAside } from '../../src/engine/aside.ts';
 import {
   applyRoomMove,
   buildSnapshotFor,
@@ -13,7 +13,6 @@ import {
   heardIn,
   disconnectSeat,
   joinRoomSeat,
-  moveLantern,
   startRoomGame,
   type RoomRecord,
 } from '../src/room-logic.ts';
@@ -27,75 +26,128 @@ function outside(players = 2, seed = 11): RoomRecord {
   assert.equal(room.state!.phase, 'dive');
   return room;
 }
-const holder = (room: RoomRecord) => room.lantern?.hero ?? null;
 const act = (room: RoomRecord, i: number, action: BAction, now = 1) => applyRoomMove(room, { playerId: `p${i}`, action, now });
 const see = (room: RoomRecord, i: number, now = 1) => buildSnapshotFor(room, { role: 'player', playerId: `p${i}`, now });
 const walkOf = (room: RoomRecord, k: 'R' | 'B' | 'L') => legal(room.state!).find((a) => a.type === 'walk' && a.hero === k)!;
 
-test('the first hero to move picks up the lantern, and then nobody else can move', () => {
-  const room = outside();
-  assert.equal(holder(room), null);
-  assert.ok(see(room, 1).yourActions.some((a) => a.type === 'walk') && see(room, 2).yourActions.some((a) => a.type === 'walk'));
-  assert.equal(act(room, 1, walkOf(room, 'R')).ok, true);
-  assert.equal(holder(room), 'R');
-  assert.equal(act(room, 2, walkOf(room, 'B')).ok, false);
-  assert.deepEqual(see(room, 2).yourActions.filter((a) => 'hero' in a && !isSecret(a)), []);
-});
+/** Uses up everything a hero has left. */
+const stay = (room: RoomRecord, i: number, k: HeroId, now = 1) => act(room, i, { type: 'wait', hero: k }, now);
 
-test('the lantern can be passed early, taken again later, or left for anybody', () => {
+test('everybody can move at any time, and nobody waits for a turn', () => {
   const room = outside(3);
-  act(room, 1, walkOf(room, 'R'));
-  assert.equal(moveLantern(room, 'p2', { do: 'pass', hero: 'L' }, 1).ok, false, 'only the holder passes it');
-  assert.equal(moveLantern(room, 'p1', { do: 'pass', hero: 'L' }, 1).ok, true);
-  assert.deepEqual([room.lantern?.hero, room.lantern?.seatId], ['L', 's3']);
-  assert.equal(act(room, 1, walkOf(room, 'R')).ok, false);
-  assert.equal(moveLantern(room, 'p3', { do: 'free' }, 1).ok, true);
-  assert.equal(act(room, 1, walkOf(room, 'R')).ok, true, 'it comes back to somebody who still has actions');
+  for (const [i, k] of [[1, 'R'], [2, 'B'], [3, 'L'], [2, 'B'], [1, 'R']] as const) assert.equal(act(room, i, walkOf(room, k)).ok, true, k);
+  assert.equal(act(room, 1, legal(room.state!).find((a) => 'hero' in a && a.hero === 'L' && !isSecret(a))!).ok, false, 'but only their own hero');
 });
 
-test('a holder with no actions left, or who has gone quiet, does not keep the lantern', () => {
-  const room = outside();
-  act(room, 1, walkOf(room, 'R'));
-  assert.deepEqual(see(room, 2, 2).you.canTake, []);
-  assert.deepEqual(see(room, 2, LANTERN_IDLE_MS + 1).you.canTake, ['B']);
-  hero(room.state!, 'R').actions = 0;
-  assert.deepEqual(see(room, 2, 2).you.canTake, ['B']);
-});
-
-test('being ready lasts while friends finish their turns, and only waits for heroes still standing', () => {
-  const room = outside();
-  act(room, 1, { type: 'endRound' });
-  assert.equal(act(room, 2, walkOf(room, 'B')).ok, true);
-  assert.deepEqual(room.ready.map((r) => r.seats), [['s1']], 'the first player does not have to say it again');
-  act(room, 2, { type: 'endRound' });
-  assert.equal(room.state!.round, 2);
-  hero(room.state!, 'R').hp = 0;
-  act(room, 2, { type: 'endRound' });
-  assert.equal(room.state!.round, 3, 'a fallen friend holds nobody up');
-});
-
-test('the round ends by itself when the last friend it was waiting for goes home', () => {
+test('a burned gem gives more moves to whoever burned it, and holds nobody else up', () => {
   const room = outside(), s = room.state!;
-  hero(s, 'R').at = '1:5';
-  act(room, 1, { type: 'endRound' });
-  hero(s, 'B').at = '1:12';
-  hero(room.state!, 'B').at = legalStart(room);
-  const home = legal(room.state!).find((a) => a.type === 'walk' && a.hero === 'B' && a.to === MARKET)!;
-  assert.equal(act(room, 2, home).ok, true);
-  assert.equal(hero(room.state!, 'B').home, true);
+  Object.assign(hero(s, 'R'), { at: '1:12', gems: 2, actions: 1 });
+  const had = hero(s, 'B').actions;
+  assert.equal(act(room, 1, { type: 'spend', hero: 'R' }).ok, true, 'from the last move on');
+  assert.equal(hero(room.state!, 'R').actions, 2);
+  assert.equal(hero(room.state!, 'B').actions, had);
+  assert.equal(act(room, 2, walkOf(room, 'B')).ok, true);
+  assert.equal(act(room, 1, { type: 'spend', hero: 'R' }).ok, false, 'once a round');
+});
+
+test('the round ends by itself with the last move, and nobody can end it by hand', () => {
+  const room = outside();
+  assert.equal(act(room, 1, { type: 'endRound' }).ok, false);
+  assert.ok(!see(room, 1).yourActions.some((a) => a.type === 'endRound'));
+  hero(room.state!, 'R').actions = 1; hero(room.state!, 'B').actions = 1;
+  const one = (k: 'R' | 'B') => legal(room.state!).find((a) => a.type === 'walk' && a.hero === k)!;
+  assert.equal(act(room, 1, one('R')).ok, true);
+  assert.equal(room.state!.round, 1, 'the Bearer still has a move');
+  const last = act(room, 2, one('B'));
+  assert.equal(room.state!.round, 2);
+  assert.ok(last.ok && last.happened.events.some((e) => e.type === 'round') && last.happened.action?.type === 'walk', 'the dark takes its turn as part of the same move');
+  assert.ok(hero(room.state!, 'R').actions > 0 && hero(room.state!, 'B').actions > 0);
+});
+
+test('staying put uses up what is left, and can be changed while others still move', () => {
+  const room = outside();
+  assert.equal(stay(room, 1, 'R').ok, true);
+  assert.equal(room.state!.round, 1);
+  assert.equal(act(room, 1, walkOf(room, 'R')).ok, true, 'they changed their mind');
+  assert.equal(stay(room, 2, 'B').ok, true);
+  assert.equal(room.state!.round, 1, 'so the round still waits for them');
+  stay(room, 1, 'R');
   assert.equal(room.state!.round, 2);
 });
 
-test('the crew can move a friend who is away, and gives the hero back when they return', () => {
+test('a fallen friend, or one who goes home, holds nobody up', () => {
+  const room = outside();
+  hero(room.state!, 'R').hp = 0;
+  stay(room, 2, 'B');
+  assert.equal(room.state!.round, 2);
+  const home = outside(), s = home.state!;
+  hero(s, 'R').at = '1:5';
+  stay(home, 1, 'R');
+  hero(home.state!, 'B').at = legalStart(home);
+  assert.equal(act(home, 2, legal(home.state!).find((a) => a.type === 'walk' && a.hero === 'B' && a.to === MARKET)!).ok, true);
+  assert.equal(hero(home.state!, 'B').home, true);
+  assert.equal(home.state!.round, 2);
+});
+
+test('a friend who is away holds nobody up, anybody can move their hero, and they get it back', () => {
   const room = outside();
   disconnectSeat(room, 'p2', 1);
-  assert.ok(see(room, 1).you.canTake.includes('B'));
-  assert.equal(moveLantern(room, 'p1', { do: 'take', hero: 'B' }, 1).ok, true);
   assert.equal(act(room, 1, walkOf(room, 'B')).ok, true);
   joinRoomSeat(room, { playerId: 'p2', role: 'player', now: 2 });
   assert.equal(see(room, 2, 2).you.hero, 'B');
-  moveLantern(room, 'p1', { do: 'free' }, 2);
-  assert.equal(moveLantern(room, 'p1', { do: 'take', hero: 'B' }, 2).ok, false);
+  assert.equal(act(room, 1, walkOf(room, 'B')).ok, false);
+  disconnectSeat(room, 'p2', 3);
+  stay(room, 1, 'R');
+  assert.equal(room.state!.round, 2);
+});
+
+test('the round ends when the only friend with moves left loses the connection', () => {
+  const room = outside();
+  stay(room, 1, 'R');
+  assert.equal(room.state!.round, 1);
+  const left = disconnectSeat(room, 'p2', 1);
+  assert.equal(room.state!.round, 2);
+  assert.ok(left.happened.events.some((e) => e.type === 'round'));
+});
+
+/** The Ravener has just missed, and can still eat a gem and win. */
+function missed(players = 3): RoomRecord {
+  for (let seed = 1; seed < 400; seed++) {
+    const room = outside(players, seed), s = room.state!, at = '1:12';
+    s.awake = [at]; s.kinds[at] = 'enemy' as never; Object.assign(hero(s, 'R'), { at, gems: 2 });
+    for (const k of s.crew) if (k !== 'R') hero(s, k).at = '1:5';
+    const fight = legal(s).find((a) => a.type === 'fight' && a.hero === 'R');
+    if (fight && act(room, 1, fight).ok && room.state!.phase === 'fight') return room;
+  }
+  throw new Error('no fight was lost');
+}
+
+test('while a friend decides how their fight ends, everybody else plays on', () => {
+  const room = missed(), fight = structuredClone(room.state!.fight);
+  assert.ok(see(room, 3).yourActions.some((a) => a.type === 'walk'));
+  assert.equal(act(room, 3, asideLegal(room.state!).find((a) => a.type === 'walk' && a.hero === 'L')!).ok, true);
+  assert.equal(room.state!.phase, 'fight');
+  assert.deepEqual(room.state!.fight, fight, 'the fight is as it was');
+  assert.ok(!see(room, 3).yourActions.some((a) => a.type === 'fight' || a.type === 'takeWounds'));
+  stay(room, 2, 'B'); stay(room, 3, 'L');
+  assert.equal(room.state!.round, 1, 'the round waits for the fight');
+  assert.equal(act(room, 1, { type: 'takeWounds' }).ok, true);
+  assert.equal(room.state!.phase, 'dive');
+  assert.equal(act(room, 1, walkOf(room, 'R')).ok, hero(room.state!, 'R').hp > 0 && hero(room.state!, 'R').actions > 0);
+});
+
+test('every move the others are offered during a fight leaves it alone', () => {
+  const room = missed();
+  let n = 0;
+  for (const a of asideLegal(room.state!)) {
+    const r = playAside(room.state!, a);
+    if (!r) continue;
+    n++;
+    assert.equal(r.state.phase, 'fight');
+    assert.deepEqual(r.state.fight, room.state!.fight);
+    assert.deepEqual(hero(r.state, 'R'), hero(room.state!, 'R'), JSON.stringify(a));
+  }
+  assert.ok(n > 3);
 });
 
 /** A place one step from the Market. */
@@ -109,7 +161,7 @@ function legalStart(room: RoomRecord): string {
 /** Plays rounds until the dark has taken Ring 1, with everybody standing still. */
 function untilDark(room: RoomRecord, voters: number[]) {
   const s = room.state!; s.sun = 'guttering'; s.round = 20;
-  for (let i = 0; i < 12 && room.state!.phase === 'dive'; i++) for (const v of voters) act(room, v, { type: 'endRound' });
+  for (let i = 0; i < 12 && room.state!.phase === 'dive'; i++) for (const v of voters) stay(room, v, room.players[v - 1].hero as HeroId);
 }
 
 test('the dark never takes a hero whose player is away', () => {
@@ -180,7 +232,6 @@ test('a secret reaches its own player, and leaves no trace for anybody else', ()
   assert.equal(act(room, 2, walkOf(room, 'B')).ok, true);
   const res = act(room, 1, { type: 'keep', hero: 'R', gems: 2 });
   assert.ok(res.ok && res.applied);
-  assert.equal(holder(room), 'B', 'keeping a gem back never touches the lantern');
   if (res.ok) {
     assert.deepEqual(heardIn(res.happened, 'B'), { action: null, events: [], bySeatId: null });
     assert.deepEqual(heardIn(res.happened, null).events, []);
@@ -194,19 +245,4 @@ test('a secret reaches its own player, and leaves no trace for anybody else', ()
   }
   disconnectSeat(room, 'p1', 2);
   assert.ok(!see(room, 2, 3).yourActions.some((a) => a.type === 'keep' && a.hero === 'R'), 'not even while they are away');
-});
-
-test('going back out needs everybody, and the same night goes on for the whole crew', () => {
-  const room = outside(), s = room.state!; s.round = 3;
-  for (const k of ['R', 'B'] as HeroId[]) { const h = hero(s, k); h.at = '1:0'; h.gems = 2; h.actions = 2; }
-  assert.equal(act(room, 1, { type: 'walk', hero: 'R', to: MARKET }).ok, true);
-  moveLantern(room, 'p1', { do: 'free' }, 1);
-  assert.equal(act(room, 2, { type: 'walk', hero: 'B', to: MARKET }).ok, true);
-  assert.equal(room.state!.phase, 'choose');
-  const night = room.state!.night, round = room.state!.round;
-  assert.equal(act(room, 1, { type: 'backOut' }).ok, true);
-  assert.equal(room.state!.phase, 'choose', 'one voice is not enough');
-  assert.equal(act(room, 2, { type: 'backOut' }).ok, true);
-  assert.equal(room.state!.phase, 'dive'); assert.equal(room.state!.night, night); assert.ok(room.state!.round > round);
-  assert.ok(see(room, 1).yourActions.some((a) => a.type === 'walk') && see(room, 2).yourActions.some((a) => a.type === 'walk'));
 });

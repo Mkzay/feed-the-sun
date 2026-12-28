@@ -22,13 +22,15 @@ import {
   disconnectSeat,
   joinRoomSeat,
   leaveRoomSeat,
-  moveLantern,
+  moreTime,
   nextDeadlineForRoom,
   recordPrivateMessage,
+  say,
   startRoomGame,
   sweepRoomTimeouts,
   touchSeat,
   unreadySeat,
+  votePlan,
   type RoomRecord,
 } from './room-logic.ts';
 
@@ -367,7 +369,7 @@ export class GameRoom extends DurableObject<Env> {
         playerId: meta.playerId,
         displayCount: this.countDisplays(),
       });
-      this.send(ws, { type: 'welcome', snapshot, privateInbox: inbox });
+      this.send(ws, { type: 'welcome', snapshot, privateInbox: inbox, talk: this.room.talk ?? [] });
       this.broadcastSnapshots(ws);
       await this.scheduleNextAlarm();
       return;
@@ -406,7 +408,7 @@ export class GameRoom extends DurableObject<Env> {
       return;
     }
 
-    if (msg.type === 'seat' || msg.type === 'lantern') {
+    if (msg.type === 'seat' || msg.type === 'more') {
       if (meta.role !== 'player' || !meta.playerId) {
         this.send(ws, { type: 'error', code: 'not_seated', message: 'Only players can do that.' });
         return;
@@ -414,7 +416,7 @@ export class GameRoom extends DurableObject<Env> {
       const res =
         msg.type === 'seat'
           ? chooseSeat(this.room, meta.playerId, { hero: msg.hero, nickname: msg.nickname }, now)
-          : moveLantern(this.room, meta.playerId, msg, now);
+          : moreTime(this.room, meta.playerId, now);
       if (!res.ok) {
         this.send(ws, { type: 'error', code: res.code, message: res.message, seq: this.room.seq });
         this.sendLatest(ws, meta);
@@ -442,17 +444,31 @@ export class GameRoom extends DurableObject<Env> {
       return;
     }
 
-    if (msg.type === 'move') {
+    if (msg.type === 'say') {
+      if (meta.role !== 'player' || !meta.playerId) {
+        this.send(ws, { type: 'error', code: 'not_seated', message: 'Only players can talk.' });
+        return;
+      }
+      const res = say(this.room, { playerId: meta.playerId, text: msg.text, call: msg.call, now });
+      if (!res.ok) {
+        this.send(ws, { type: 'error', code: res.code, message: res.message, seq: this.room.seq });
+        return;
+      }
+      this.saveRoom();
+      for (const other of this.ctx.getWebSockets()) if (this.metaOf(other)) this.send(other, { type: 'talk', line: res.line });
+      await this.scheduleNextAlarm();
+      return;
+    }
+
+    if (msg.type === 'move' || msg.type === 'plan') {
       if (meta.role !== 'player' || !meta.playerId) {
         this.send(ws, { type: 'error', code: 'not_seated', message: 'A display screen cannot make moves.' });
         return;
       }
-      const res = applyRoomMove(this.room, {
-        playerId: meta.playerId,
-        action: msg.action,
-        expectedSeq: msg.expectedSeq,
-        now,
-      });
+      const res =
+        msg.type === 'plan'
+          ? votePlan(this.room, { playerId: meta.playerId, plan: msg.plan, now })
+          : applyRoomMove(this.room, { playerId: meta.playerId, action: msg.action, expectedSeq: msg.expectedSeq, now });
       if (!res.ok) {
         this.send(ws, { type: 'error', code: res.code, message: res.message, seq: this.room.seq });
         this.sendLatest(ws, meta);
