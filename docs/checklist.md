@@ -11,7 +11,6 @@
 *Claude does this part, in this order.*
 
 - [ ] **Your TV game showed the old maps:** find out why, and prove the new boards show in a multiplayer game on a TV
-- [ ] **The nine heroes in moving pieces,** walking on the boards. The Ravener and the Bearer are done and walk on both boards. Seven are left to paint
 - [ ] **The gods**
 - [ ] **The enemies and the boss**
 - [ ] **Go through this list together,** after the heroes and before any gameplay testing. *You asked for this, 28 December*
@@ -31,6 +30,7 @@
 
 ### Working today
 
+- [x] **All nine heroes in moving pieces:** *28 December.* Each one is painted to match their portrait. They stand, breathe and walk on Ring 1 and in the Market, alone or with friends, and each carries their own thing, such as the Heir's hammer or the Lull's pendulum
 - [x] **The new look for Ring 1 and the Market:** *28 December.* The sun, the city and the whole wall are in view, light fades into the dark, and the town is full. The sun on the board shrinks and goes out with the real one
 - [x] **Tested on real phones:** *28 December.* You tried it, and everything worked fine
 - [x] **Old look or new look:** *you chose, 28 December.* The new boards stay, with the life of the old maps brought into them
