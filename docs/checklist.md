@@ -11,7 +11,7 @@
 *Claude does this part, in this order.*
 
 - [ ] **Your TV game showed the old maps:** find out why, and prove the new boards show in a multiplayer game on a TV
-- [ ] **The nine heroes in moving pieces,** walking on the boards. The Ravener is done, the Bearer is painted, and seven are left
+- [ ] **The nine heroes in moving pieces,** walking on the boards. The Ravener and the Bearer are done and walk on both boards. Seven are left to paint
 - [ ] **The gods**
 - [ ] **The enemies and the boss**
 - [ ] **Go through this list together,** after the heroes and before any gameplay testing. *You asked for this, 28 December*

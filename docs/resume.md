@@ -5,16 +5,16 @@
 ## Where things stand
 
 - **The look is decided** (28 December): the new boards stay, with the life of the old maps in them. The six things that do it: the sun and city in view, light that falls into black, full ground, quiet roads, the wall all round, and cool stone with red roofs. Every new ring gets the same six.
-- **The work is on the branch `look/alive`** until Ring 1 and the Market are published together. If `main` already has "The new look" in its history, that is done.
+- **The new look is published**, 28 December, on `main` and on godmarket.pages.dev.
 - **The order after that** is on [the checklist](checklist.md): heroes, gods, enemies and the boss, then the user's testing feedback. Everything else waits in [To be done later](later.md).
-- **Painted, not cut out yet:** the Bearer in twelve pieces, `art/source/full/stage/bearer-parts.png`. The pin places still need measuring, like `BODY` in `tools/art-prep/carved_stage.py`.
-- **Not painted yet:** Lacuna, the Warden, the Surety, the Gambit, the Prism, the Lull and the Heir.
+- **The heroes are on the branch `heroes`**, not published yet. The Ravener and the Bearer are cut out, and they stand and walk on both boards as figures, with a pale paper edge. A hero without a figure keeps the old round picture.
+- **Not painted yet:** Lacuna, the Prism, the Warden, the Gambit, the Surety, the Lull and the Heir.
 
 ## Next jobs, in this order, no approval needed
 
-1. **Paint the other seven heroes in pieces.** Attach one picture with the hero's portrait on the left and `ravener-parts.png` on the right. The prompt that worked is under "The Bearer in pieces" in `docs/art/prompts.md`; change only the hero's own details. If Gemini says it hit a limit on tools, ask again in the same chat with one short sentence.
+1. **Paint the other seven heroes in pieces.** All seven prompts are ready in `docs/art/prompts.md`, under “The other seven heroes in pieces”. Attach one picture with the hero’s portrait on the left and `ravener-parts.png` on the right. Then measure the pieces and pins for `tools/art-prep/carved_stage.py`, and add the hero to `BUILDS` in `src/stage/carved/ravener.ts`. `prototypes/carved-stage/heroes.html` shows them all. The game picks a new figure up by itself.
 2. **Find out why the user's TV game showed the old maps.** On 27 December the user watched a multiplayer game on a TV and the new boards were not there. Multiplayer opens the same board as single player (`startBoard` in `src/ui/board/board.ts`), and nothing in the code gives a TV or a watcher the old maps on purpose, so suspect the loading: a board that took over 20 seconds left the whole game flat. That is fixed since 12:17, but **not yet proven on a TV game**. An old page left open is the other suspect.
-3. **Make the heroes walk on the boards, in single player and multiplayer.** `src/stage/carved/ravener.ts` is the pattern.
+3. **Publish the heroes**, then go through [the checklist](checklist.md) with the user **before any gameplay testing**. They asked for this on 28 December, and for no shared test games until then.
 4. The gods, the enemies and the boss, as in [the checklist](checklist.md).
 5. **Work through the user's feedback** as a spectator on the TV. They have it written down and will send it. The AI players' reports may come too.
 
