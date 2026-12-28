@@ -277,3 +277,7 @@
 .bd-shut.gone { opacity: 0; } .bd-shut.fresh svg { animation: bd-shut .5s var(--snap) 2; } @keyframes bd-shut { 40% { scale: 1.35; } } @media (prefers-reduced-motion: reduce) { .bd-shut.fresh svg { animation: none; } }
 /* carved boards: a sign that slides under the words in a top corner fades out of their way */
 .bd-pins .under { opacity: .12; }
+
+/* A hero with a walking figure: the picture is a small badge over the head, and the figure itself does the moving. */
+.bd-token.figure { --t: calc(1.55rem * var(--k)); } .bd-token.figure.chosen { --t: calc(1.9rem * var(--k)); } .bd-token.figure .body { top: calc(var(--high, 5rem) * -1.02 - var(--t) * 1.12); } .bd-token.figure.chosen .body { top: calc(var(--high, 5rem) * -1.14 - var(--t) * 1.12); } .bd-token.figure .body::after { display: none; }
+.bd-token.figure.walking .body { animation: none; } .bd-token.figure.down .body { transform: none; top: calc(var(--high, 5rem) * -.42 - var(--t) * 1.1); }

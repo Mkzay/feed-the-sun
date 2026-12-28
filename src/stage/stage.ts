@@ -8,9 +8,11 @@ export interface Lamp { x: number; y: number; r: number; s: number }
 /** `at` is a spot on a carved board, in metres. It counts instead of x and y. */
 export interface Cam { x: number; y: number; zoom: number; at?: XZ }
 type XZ = [number, number];
+/** A hero on a carved board: which painting, where on the map, and where their feet are on the screen. */
+export interface Person { id: string; p: [number, number]; foot: [number, number]; chosen: boolean; down: boolean; colour: string }
 /** One carved board. Points of the flat map go in, and metres on the board come out. */
 export interface World {
-  at(x: number, y: number): XZ; look(l: Look, now: boolean): void; trace(p: [number, number][], far: boolean): void; lamps(l: Lamp[]): void; enter(motion: boolean): void;
+  at(x: number, y: number): XZ; look(l: Look, now: boolean): void; trace(p: [number, number][], far: boolean): void; lamps(l: Lamp[]): void; /** Puts the walking figures on the board, and says how tall they are on the screen. */ people(l: Person[]): number; enter(motion: boolean): void;
   /** The view of the whole board, and the closest one allowed. */ home(): Cam; readonly max: number;
   /** The zoom that shows this many metres across the screen: held upright, or wide. */ across(upright: number, wide: number): number;
   /** Keeps the view over the board. */ keep(p: XZ, zoom: number): XZ;
@@ -172,6 +174,7 @@ export class Stage {
   look_(l: Partial<Look>) { Object.assign(this.look, l); }
   aim(c: Partial<Cam>) { const at = c.at || (c.x !== undefined && c.y !== undefined) ? this.place(c as Cam) : c; this.goal = this.clampCam({ ...this.goal, ...at, zoom: c.zoom ?? this.goal.zoom }); }
   jump(c: Cam) { this.tween = null; this.cam = this.clampCam(this.place(c)); this.goal = { ...this.cam }; }
+  /** The heroes' figures on a carved board. The answer is their height on the screen. */ setPeople(l: Person[]) { return this.world?.people(l) ?? 0; }
   setLamps(l: Lamp[], snap = false) { this.lampGoal = [0, 1, 2, 3].map(i => l[i] ?? { ...this.lampGoal[i], s: 0 }); if (snap) this.lamps = this.lampGoal.map(x => ({ ...x })); }
   shakeBy(n: number) { if (settings.motion) this.shake = Math.max(this.shake, n); }
   flash() { this.now.flash = 1; }

@@ -16,6 +16,7 @@ import { hold, music, sound } from '../../audio/audio.ts';
 import { device, glyph, leanFromStick, onDevice, refocus, rumble } from '../../platform/input.ts';
 import { beat, stroll, settings } from '../../platform/settings.ts';
 import type { Cam, Lamp, Look, Stage } from '../../stage/stage.ts';
+import { inPieces } from '../../stage/carved/figures.ts';
 import { artUrl, faceUrl, grownArt } from '../art.ts';
 import { h, plural, svg, wait } from '../dom.ts';
 import { odds, rollDie } from '../dice.ts';
@@ -151,7 +152,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     drawShut();
     if (market()) { const { wait: [x, y], gap } = square(); if (deep) { G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, 58); stand.set(token[k], { on: 0, p: [x, y], dx, dy }); }); lights(); return; } G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, gap); stand.set(token[k], { on: 0, p: [x + dx, y + dy * (upright() ? .7 : 1.5)], dx: 0 }); }); lights(); return; }
     const by: Record<string, HeroId[]> = {}; for (const k of G.crew) (by[where[k]] ??= []).push(k);
-    for (const [id, list] of Object.entries(by)) list.forEach((k, i) => { const [dx, dy] = spread(i, list.length, 44); stand.set(token[k], { ...spotOf(id), dx: dx - (awake.includes(id) ? 30 : 0), dy }); });
+    for (const [id, list] of Object.entries(by)) list.forEach((k, i) => { const [dx, dy] = carved() && ring && id === MARKET ? [(i % 2 ? 1 : -1) * (16 + 40 * ((i >> 1) + 1)), 34] /* on both sides of the sign at the gate, never under it */ : spread(i, list.length, 44); stand.set(token[k], { ...spotOf(id), dx: dx - (awake.includes(id) ? 30 : 0), dy }); });
     for (const [id, el] of foes) if (!awake.includes(id)) { foes.delete(id); el.classList.add('gone'); setTimeout(() => { el.remove(); stand.delete(el); }, 400); }
     for (const id of awake) { let el = foes.get(id); if (!el) { el = h('div', { class: `bd-foe ${id === boss ? 'boss' : foeAt(id).kind ?? ''}`, style: `--face:url(${faceUrl(foeAt(id).face)})` }, h('span', { class: 'body' }, h('i'))); pieces.append(el); foes.set(id, el); } stand.set(el, { ...spotOf(id), dx: Object.values(where).includes(id) ? 34 : 0 }); }
     lights();
@@ -169,13 +170,15 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     const q = list.map(([, , p]) => stage.project(p[0], p[1])); for (let n = 0; n < 4; n++) for (let i = 1; i < q.length; i++) for (let j = 0; j < i; j++) { const dx = q[i].x - q[j].x, dy = q[i].y - q[j].y, d = Math.hypot(dx, dy) || 1; if (d < room) { const s = (room - d) / 2 / d; q[i].x += dx * s; q[i].y += dy * s; q[j].x -= dx * s; q[j].y -= dy * s; } }
     signs.clear(); list.forEach(([id, el], i) => { signs.set(id, q[i]); const { x, y } = q[i]; el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; el.classList.toggle('under', words.some(r => x > r.left - 26 && x < r.right + 26 && y > r.top - 22 && y < r.bottom + 22)); });
   }
+  /** The heroes stand on the carved boards as figures. Their picture then becomes a small badge over the head. */ let tallWas = -1;
+  function figures(k: number) { const list = carved() ? G.crew.filter(h_ => { const s = stand.get(token[h_]), x = hero(G, h_); return s && s.on === ring && !token[h_].hidden && !x.lost && !token[h_].classList.contains('lost') && !token[h_].classList.contains('home'); }) : [], high = stage.setPeople(list.map(h_ => { const s = stand.get(token[h_])!, q = stage.project(s.p[0], s.p[1]); return { id: HERO[h_].art, p: s.p, foot: [q.x + s.dx * k, q.y + (s.dy ?? 0) * k], chosen: h_ === sel, down: token[h_].classList.contains('down'), colour: HERO[h_].colour }; })); for (const h_ of G.crew) token[h_].classList.toggle('figure', list.includes(h_) && high > 0 && inPieces(HERO[h_].art)); if (Math.abs(high - tallWas) > .5) map.style.setProperty('--high', (tallWas = high).toFixed(1) + 'px'); }
   let em = 16; const frame = () => {
     if (gone) return; const m = MAPS[ring], k = Math.max(.78, Math.min(1.45, Math.sqrt(stage.scale / .42))), put = (el: HTMLElement, p: Point, dx = 0, dy = 0) => { const q = stage.project(p[0], p[1]); el.style.transform = `translate(${(q.x + dx * k).toFixed(1)}px,${(q.y + dy * k).toFixed(1)}px)`; }; if (Math.abs(k - k0) > .01) map.style.setProperty('--k', (k0 = k).toFixed(3));
     if (!(tick % 30)) { em = parseFloat(getComputedStyle(document.documentElement).fontSize); words = [...layer.el.querySelectorAll('.bd-round, .bd-tasks, .bd-need')].map(e => e.getBoundingClientRect()).filter(r => r.width); }
     if (carved() && ring) apart([...SPOTS.filter(s => s.ring === ring && s.id !== MARKET).map((s): [string, HTMLElement, Point] => [s.id, pin[s.id], m.spot[s.id].ground]), [MARKET, pin[MARKET], m.inn!.sign], ['gate', gate, m.out!.sign]], 2.2 * k * em);
     else for (const s of SPOTS) if (s.ring === ring && s.id !== MARKET) put(pin[s.id], m.spot[s.id].ground); if (ring && !carved()) { if (m.inn) put(pin[MARKET], m.inn.sign); if (m.out) put(gate, m.out.sign); }
     if (market()) { const at = square().stall; for (const g of IDS) put(stall[g], at[g].ground); }
-    for (const [el, s] of stand) { el.hidden = s.on !== ring || (!ring && !market()); if (!el.hidden) put(el, s.p, s.dx, s.dy); }
+    for (const [el, s] of stand) { el.hidden = s.on !== ring || (!ring && !market()); if (!el.hidden) put(el, s.p, s.dx, s.dy); } figures(k);
     if (carved()) { way.querySelector('g')!.removeAttribute('transform'); if (shortcuts.length) way.querySelector('path')!.setAttribute('d', shortcuts.map(pts => 'M' + pts.map(p => { const q = stage.project(p[0], p[1]); return `${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join('L')).join('')); }
     else { const o = stage.project(0, 0), e = stage.project(1, 1); way.querySelector('g')!.setAttribute('transform', `matrix(${(e.x - o.x) / 1000} 0 0 ${(e.y - o.y) / 1000} ${o.x} ${o.y})`); } if (!(++tick % 2)) life(ring);
   };
