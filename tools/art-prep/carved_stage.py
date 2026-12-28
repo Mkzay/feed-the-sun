@@ -104,10 +104,26 @@ BODY = {
     'foreFar': ((747, 262, 810, 468), [], {'pin': (781, 283), 'end': (778, 432)}),
     'thighNear': ((132, 441, 250, 678), [], {'pin': (213, 466), 'end': (161, 656)}),
     'thighFar': ((621, 452, 733, 687), [], {'pin': (657, 477), 'end': (697, 665)}),
-    'bootNear': ((304, 502, 422, 724), [[(329, 541), (326, 495), (386, 495), (382, 541), (362, 548), (345, 546)]], {'pin': (354, 525), 'end': (350, 716)}),
-    'bootFar': ((779, 507, 920, 721), [[(802, 546), (799, 500), (859, 500), (855, 546), (835, 553), (818, 551)]], {'pin': (827, 530), 'end': (823, 716)}),
-    'cloak': ((833, 57, 1110, 488), [], {'pin': (872, 92)}),
+    'bootNear': ((304, 502, 422, 724), [[(329, 541), (326, 495), (386, 495), (382, 541), (362, 548), (345, 546)]], {'pin': (354, 542), 'end': (350, 716)}),
+    'bootFar': ((779, 507, 920, 721), [[(802, 546), (799, 500), (859, 500), (855, 546), (835, 553), (818, 551)]], {'pin': (827, 547), 'end': (823, 716)}),
+    'cloak': ((833, 57, 1110, 488), [[(828, 52), (880, 52), (880, 84), (876, 104), (828, 108)]], {'pin': (872, 92)}),
     'hook': ((1072, 35, 1242, 731), [], {'pin': (1150, 330), 'tip': (1228, 610)}),
+}
+# The Bearer. The fourth entry holds places to darken: pale tabs that show through the open skirt become its lining.
+BEARER = {
+    'head': ((55, 44, 299, 234), [[(204, 199), (232, 196), (252, 204), (264, 204), (268, 240), (200, 240)]], {'on': (226, 196), 'pin': (232, 180)}),
+    'body': ((386, 45, 612, 501), [[(411, 477), (466, 480), (466, 506), (411, 506)], [(539, 478), (567, 478), (594, 470), (594, 506), (539, 506)]], {'neck': (503, 132), 'near': (424, 152), 'far': (572, 162), 'hipNear': (437, 474), 'hipFar': (566, 474), 'gem': (490, 160), 'cloak': (500, 118)},
+        [[(413, 452), (433, 438), (460, 417), (489, 413), (477, 450), (466, 482), (413, 480)], [(519, 392), (546, 390), (560, 410), (575, 421), (591, 432), (593, 480), (541, 482)]]),
+    'armNear': ((104, 261, 226, 424), [[(196, 276), (232, 276), (232, 318), (192, 318), (194, 300)]], {'pin': (170, 292), 'end': (126, 402)}),
+    'foreNear': ((277, 224, 372, 462), [], {'pin': (331, 244), 'end': (340, 424)}),
+    'armFar': ((604, 226, 715, 389), [], {'pin': (640, 256), 'end': (689, 368)}),
+    'foreFar': ((728, 264, 809, 460), [], {'pin': (781, 284), 'end': (764, 426)}),
+    'thighNear': ((137, 443, 248, 678), [], {'pin': (213, 467), 'end': (161, 656)}),
+    'thighFar': ((622, 454, 724, 687), [], {'pin': (657, 478), 'end': (698, 666)}),
+    'bootNear': ((316, 504, 417, 722), [[(324, 500), (384, 500), (381, 548), (352, 548), (328, 543)]], {'pin': (354, 543), 'end': (350, 716)}),
+    'bootFar': ((791, 510, 914, 720), [[(799, 500), (858, 500), (855, 552), (826, 554), (801, 549)]], {'pin': (827, 548), 'end': (823, 716)}),
+    'cloak': ((834, 59, 1109, 540), [[(828, 52), (880, 52), (880, 84), (876, 104), (828, 108)]], {'pin': (872, 92)}),
+    'hook': ((1130, 47, 1243, 702), [[(1166, 40), (1206, 40), (1206, 84), (1198, 94), (1174, 94), (1166, 84)]], {'pin': (1186, 84), 'tip': (1186, 530)}),
 }
 def fill_pins(a):
     """Closes the painted pin holes with the colour around them."""
@@ -121,8 +137,10 @@ def fill_pins(a):
     return a
 def puppet(name, src, parts, width=1024):
     im = sheet(src); a = cut.key(im); _, lab = cut.pieces(a, least=.0005, grow=2); out = []
-    for n, (box, off, at) in parts.items():
+    for n, (box, off, at, *dark) in parts.items():
         x0, y0, x1, y1 = box; ids = lab[y0:y1, x0:x1]; big = np.bincount(ids[ids > 0]).argmax(); p = a.copy(); p[..., 3] *= lab == big; pad = 4; x0, y0, x1, y1 = x0 - pad, y0 - pad, x1 + pad, y1 + pad; p = fill_pins(p[y0:y1, x0:x1].copy())
+        for poly in dark[0] if dark else []:
+            m = Image.new('L', (p.shape[1], p.shape[0]), 0); ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in poly], fill=255); k = (np.asarray(m, np.float32) / 255)[..., None]; p[..., :3] *= 1 - k * (1 - np.array([.16, .2, .22]))
         if off:
             m = Image.new('L', (p.shape[1] * 4, p.shape[0] * 4), 255); d = ImageDraw.Draw(m)
             for poly in off: d.polygon([((x - x0) * 4, (y - y0) * 4) for x, y in poly], fill=0)
@@ -141,7 +159,7 @@ GUEST = {
     'plate': ((823, 316, 1057, 440), [], {'pin': (940, 420)}),
     'napkin': ((1094, 328, 1274, 447), [], {'pin': (1186, 440)}),
 }
-GROUPS = {'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
+GROUPS = {'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
 if __name__ == '__main__':
     # each group can run by itself: python tools/art-prep/carved_stage.py ravener
     os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(GROUPS)
