@@ -201,6 +201,34 @@ SURETY = {
     'cloak': ((834, 59, 1132, 523), [[(826, 52), (940, 52), (930, 72), (880, 80), (860, 112), (826, 112)]], {'pin': (876, 92)}),
     'hook': ((1134, 37, 1204, 722), [], {'pin': (1167, 296), 'tip': (1188, 712)}),
 }
+# The Lull. Both her arms are the same two pieces: the other upper arm was painted without its sleeve. She holds a clock's pendulum by its ring.
+SLEEVE = ((614, 234, 728, 409), [[(608, 228), (650, 228), (654, 262), (658, 280), (652, 292), (608, 292)]], {'pin': (674, 260), 'end': (699, 368)}); PALM = ((769, 263, 876, 473), [], {'pin': (791, 284), 'end': (842, 428)})
+LULL = {
+    'head': ((100, 42, 319, 235), [[(214, 204), (222, 198), (240, 204), (256, 200), (264, 194), (274, 198), (274, 240), (210, 240)]], {'on': (242, 194), 'pin': (244, 176)}),
+    'body': ((389, 44, 624, 502), [[(422, 503), (422, 454), (434, 444), (450, 436), (468, 432), (482, 420), (490, 416), (480, 468), (470, 503)], [(532, 412), (548, 408), (560, 420), (572, 430), (588, 438), (603, 446), (603, 503), (542, 503), (538, 450)]], {'neck': (515, 130), 'near': (430, 149), 'far': (576, 149), 'hipNear': (446, 466), 'hipFar': (576, 466), 'gem': (531, 160), 'cloak': (510, 118)}),
+    'armNear': SLEEVE, 'foreNear': PALM, 'armFar': SLEEVE, 'foreFar': PALM,
+    'thighNear': ((139, 442, 259, 678), [], {'pin': (222, 466), 'end': (170, 656)}),
+    'thighFar': ((629, 454, 745, 687), [], {'pin': (666, 478), 'end': (709, 665)}),
+    'bootNear': ((325, 503, 435, 724), [], {'pin': (363, 526), 'end': (358, 712)}),
+    'bootFar': ((803, 509, 924, 720), [], {'pin': (838, 530), 'end': (833, 712)}),
+    'cloak': ((845, 58, 1127, 510), [[(838, 50), (914, 50), (912, 84), (908, 102), (890, 116), (838, 116)]], {'pin': (888, 86)}),
+    'hook': ((1113, 36, 1275, 718), [], {'pin': (1160, 58), 'tip': (1194, 638)}),
+}
+# The Heir. She carries her stone hammer on her shoulder.
+HEIR = {
+    'head': ((79, 27, 310, 256), [[(210, 200), (222, 192), (236, 200), (250, 206), (260, 194), (266, 240), (208, 240)]], {'on': (234, 192), 'pin': (236, 176)}),
+    'body': ((387, 44, 629, 509), [[(410, 503), (410, 466), (424, 450), (450, 434), (474, 418), (481, 430), (466, 476), (466, 503)], [(528, 503), (546, 485), (566, 474), (584, 462), (596, 456), (596, 503)]], {'neck': (506, 130), 'near': (421, 149), 'far': (572, 149), 'hipNear': (437, 468), 'hipFar': (567, 468), 'gem': (504, 170), 'cloak': (503, 118)}),
+    'armNear': ((104, 264, 226, 424), [[(192, 270), (234, 270), (234, 324), (186, 324), (191, 312)]], {'pin': (169, 292), 'end': (126, 403)}),
+    'foreNear': ((276, 224, 356, 460), [], {'pin': (331, 244), 'end': (324, 434)}),
+    'armFar': ((605, 230, 712, 390), [], {'pin': (658, 256), 'end': (689, 368)}),
+    'foreFar': ((749, 264, 810, 468), [], {'pin': (781, 284), 'end': (775, 432)}),
+    'thighNear': ((137, 443, 249, 678), [], {'pin': (212, 467), 'end': (161, 656)}),
+    'thighFar': ((623, 455, 725, 687), [], {'pin': (657, 477), 'end': (698, 666)}),
+    'bootNear': ((305, 504, 422, 724), [[(324, 498), (384, 498), (381, 543), (354, 550), (328, 543)]], {'pin': (354, 543), 'end': (350, 716)}),
+    'bootFar': ((780, 510, 920, 721), [[(799, 504), (859, 504), (856, 548), (829, 553), (802, 547)]], {'pin': (828, 547), 'end': (824, 716)}),
+    'cloak': ((835, 59, 1110, 489), [[(826, 52), (892, 52), (886, 78), (876, 106), (866, 114), (826, 114)]], {'pin': (876, 92)}),
+    'hook': ((1087, 63, 1272, 708), [], {'pin': (1156, 200), 'tip': (1184, 648)}),
+}
 def fill_pins(a):
     """Closes the painted pin holes with the colour around them."""
     pink = (a[..., 0] - a[..., 1] > .22) & (a[..., 2] - a[..., 1] > .2); lab, n = nd.label((a[..., 3] < .5) | pink)
@@ -235,7 +263,7 @@ GUEST = {
     'plate': ((823, 316, 1057, 440), [], {'pin': (940, 420)}),
     'napkin': ((1094, 328, 1274, 447), [], {'pin': (1186, 440)}),
 }
-GROUPS = {'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'lacuna': lambda: puppet('lacuna', 'lacuna-parts', LACUNA), 'prism': lambda: puppet('prism', 'prism-parts', PRISM), 'warden': lambda: puppet('warden', 'warden-parts', WARDEN), 'gambit': lambda: puppet('gambit', 'gambit-parts', GAMBIT), 'surety': lambda: puppet('surety', 'surety-parts', SURETY), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
+GROUPS = {'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'lacuna': lambda: puppet('lacuna', 'lacuna-parts', LACUNA), 'prism': lambda: puppet('prism', 'prism-parts', PRISM), 'warden': lambda: puppet('warden', 'warden-parts', WARDEN), 'gambit': lambda: puppet('gambit', 'gambit-parts', GAMBIT), 'surety': lambda: puppet('surety', 'surety-parts', SURETY), 'lull': lambda: puppet('lull', 'lull-parts', LULL), 'heir': lambda: puppet('heir', 'heir-parts', HEIR), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
 if __name__ == '__main__':
     # each group can run by itself: python tools/art-prep/carved_stage.py ravener
     os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(GROUPS)
