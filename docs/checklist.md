@@ -10,7 +10,6 @@
 
 *Claude does this part, in this order.*
 
-- [ ] **Your TV game showed the old maps:** find out why, and prove the new boards show in a multiplayer game on a TV
 - [ ] **The enemies and the boss**
 - [ ] After that: a full shared night with a TV and two phones, and a look at the dark coming right up to the wall
 
@@ -28,6 +27,7 @@
 
 ### Working today
 
+- [x] **The new boards show on your TV:** *You confirmed this, 28 December.* An earlier multiplayer game had shown the old maps there
 - [x] **All nine gods in moving pieces:** *28 December.* Walk up to a temple and the god rises in front of it, huge, in the style of the heroes. They breathe, lean down to look at your hero, and reach out when you pay. Nora and Simeon are gone, so only their things stand there, and nothing moves
 - [x] **We went through this list together:** *28 December.* You kept it as it is, and chose the gods next
 - [x] **All nine heroes in moving pieces:** *28 December.* Each one is painted to match their portrait. They stand, breathe and walk on Ring 1 and in the Market, alone or with friends, and each carries their own thing, such as the Heir's hammer or the Lull's pendulum

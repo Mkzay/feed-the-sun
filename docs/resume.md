@@ -14,7 +14,7 @@
 
 1. The enemies and the boss, as in [the checklist](checklist.md). The user went through the list on 28 December and kept it as it is.
 2. No shared test games until the user says so.
-3. **Find out why the user's TV game showed the old maps.** On 27 December the user watched a multiplayer game on a TV and the new boards were not there. Multiplayer opens the same board as single player (`startBoard` in `src/ui/board/board.ts`), and nothing in the code gives a TV or a watcher the old maps on purpose, so suspect the loading: a board that took over 20 seconds left the whole game flat. That is fixed, but **not yet proven on a TV game**. An old page left open is the other suspect.
+3. The TV showing the old maps is **sorted**: the user confirmed on 28 December that their TV shows the new boards.
 4. **Work through the user's feedback** as a spectator on the TV. They have it written down and will send it. The AI players' reports may come too.
 
 Paint only with the user’s own Gemini account, never "another account".
