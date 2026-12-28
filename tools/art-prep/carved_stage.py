@@ -186,6 +186,21 @@ GAMBIT = {
     'cloak': ((838, 59, 1113, 488), [[(828, 52), (912, 52), (906, 78), (892, 100), (888, 116), (828, 116)]], {'pin': (882, 92)}),
     'hook': ((1139, 77, 1238, 689), [], {'pin': (1187, 100), 'tip': (1190, 640)}),
 }
+# The Surety. He walks with his notched staff upright, his hand at the height of his waist.
+SURETY = {
+    'head': ((119, 50, 314, 235), [[(212, 206), (224, 196), (238, 199), (258, 196), (264, 240), (204, 240)]], {'on': (234, 194), 'pin': (236, 178)}),
+    'body': ((388, 45, 611, 555), [[(414, 486), (414, 458), (424, 446), (446, 434), (474, 418), (470, 452), (456, 490), (456, 503), (410, 503)], [(561, 420), (580, 428), (590, 440), (594, 462), (594, 503), (561, 503)]], {'neck': (505, 132), 'near': (422, 150), 'far': (572, 150), 'hipNear': (437, 474), 'hipFar': (567, 474), 'gem': (524, 175), 'cloak': (502, 118)}),
+    'armNear': ((104, 264, 226, 425), [[(192, 270), (234, 270), (234, 324), (186, 324), (191, 312)]], {'pin': (169, 292), 'end': (125, 403)}),
+    'foreNear': ((276, 224, 356, 461), [], {'pin': (331, 244), 'end': (324, 434)}),
+    'armFar': ((604, 230, 712, 390), [], {'pin': (658, 256), 'end': (689, 368)}),
+    'foreFar': ((748, 264, 810, 468), [], {'pin': (781, 284), 'end': (775, 432)}),
+    'thighNear': ((132, 443, 249, 679), [], {'pin': (213, 467), 'end': (161, 656)}),
+    'thighFar': ((622, 455, 733, 688), [], {'pin': (656, 478), 'end': (698, 666)}),
+    'bootNear': ((305, 504, 422, 724), [[(324, 498), (384, 498), (381, 543), (354, 550), (328, 543)]], {'pin': (354, 543), 'end': (350, 716)}),
+    'bootFar': ((780, 510, 919, 721), [[(798, 504), (858, 504), (855, 548), (828, 553), (801, 547)]], {'pin': (827, 547), 'end': (823, 716)}),
+    'cloak': ((834, 59, 1132, 523), [[(826, 52), (940, 52), (930, 72), (880, 80), (860, 112), (826, 112)]], {'pin': (876, 92)}),
+    'hook': ((1134, 37, 1204, 722), [], {'pin': (1167, 296), 'tip': (1188, 712)}),
+}
 def fill_pins(a):
     """Closes the painted pin holes with the colour around them."""
     pink = (a[..., 0] - a[..., 1] > .22) & (a[..., 2] - a[..., 1] > .2); lab, n = nd.label((a[..., 3] < .5) | pink)
@@ -220,7 +235,7 @@ GUEST = {
     'plate': ((823, 316, 1057, 440), [], {'pin': (940, 420)}),
     'napkin': ((1094, 328, 1274, 447), [], {'pin': (1186, 440)}),
 }
-GROUPS = {'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'lacuna': lambda: puppet('lacuna', 'lacuna-parts', LACUNA), 'prism': lambda: puppet('prism', 'prism-parts', PRISM), 'warden': lambda: puppet('warden', 'warden-parts', WARDEN), 'gambit': lambda: puppet('gambit', 'gambit-parts', GAMBIT), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
+GROUPS = {'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'lacuna': lambda: puppet('lacuna', 'lacuna-parts', LACUNA), 'prism': lambda: puppet('prism', 'prism-parts', PRISM), 'warden': lambda: puppet('warden', 'warden-parts', WARDEN), 'gambit': lambda: puppet('gambit', 'gambit-parts', GAMBIT), 'surety': lambda: puppet('surety', 'surety-parts', SURETY), 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
 if __name__ == '__main__':
     # each group can run by itself: python tools/art-prep/carved_stage.py ravener
     os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(GROUPS)
