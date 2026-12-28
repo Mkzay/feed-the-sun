@@ -152,7 +152,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     drawShut();
     if (market()) { const { wait: [x, y], gap } = square(); if (deep) { G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, 58); stand.set(token[k], { on: 0, p: [x, y], dx, dy }); }); lights(); return; } G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, gap); stand.set(token[k], { on: 0, p: [x + dx, y + dy * (upright() ? .7 : 1.5)], dx: 0 }); }); lights(); return; }
     const by: Record<string, HeroId[]> = {}; for (const k of G.crew) (by[where[k]] ??= []).push(k);
-    for (const [id, list] of Object.entries(by)) list.forEach((k, i) => { const [dx, dy] = spread(i, list.length, 44); stand.set(token[k], { ...spotOf(id), dx: dx - (awake.includes(id) ? 30 : 0), dy }); });
+    for (const [id, list] of Object.entries(by)) list.forEach((k, i) => { const [dx, dy] = spread(i, list.length, 44); stand.set(token[k], { ...spotOf(id), dx: dx - (awake.includes(id) ? 30 : 0), dy: dy + (carved() && id === MARKET ? 40 : 0) /* in front of the sign at the gate, not under it */ }); });
     for (const [id, el] of foes) if (!awake.includes(id)) { foes.delete(id); el.classList.add('gone'); setTimeout(() => { el.remove(); stand.delete(el); }, 400); }
     for (const id of awake) { let el = foes.get(id); if (!el) { el = h('div', { class: `bd-foe ${id === boss ? 'boss' : foeAt(id).kind ?? ''}`, style: `--face:url(${faceUrl(foeAt(id).face)})` }, h('span', { class: 'body' }, h('i'))); pieces.append(el); foes.set(id, el); } stand.set(el, { ...spotOf(id), dx: Object.values(where).includes(id) ? 34 : 0 }); }
     lights();
