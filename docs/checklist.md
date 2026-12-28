@@ -1,74 +1,29 @@
 # The checklist
 
+*Only what we are doing now: finishing Ring 1 and the Market. Everything else waits in [To be done later](later.md).*
+
 ## A. The web address
 
 - [ ] Choose the new web address, and move saved games to it
 
 ## B. Graphics
 
-*Claude does this part.*
+*Claude does this part, in this order.*
 
-- [ ] **Old look or new look? You decide after testing.** You liked the old painted maps on the TV. We may mix the best of both, make them more alike, or go back. The old maps stay in the game until you choose
 - [ ] **Your TV game showed the old maps:** find out why, and prove the new boards show in a multiplayer game on a TV
-- [ ] The nine heroes in moving pieces: the Ravener is done and the Bearer is painted. Then the gods, the enemies and the boss, in single player and multiplayer
-- [ ] Your feedback from watching on the TV, once you send it
-- [ ] After the last paintings: a full shared night on the new boards, with a TV and two phones, and a look at the dark coming right up to the wall
+- [ ] **The nine heroes in moving pieces,** walking on the boards. The Ravener is done, the Bearer is painted, and seven are left
+- [ ] **The gods**
+- [ ] **The enemies and the boss**
+- [ ] **Go through this list together,** after the heroes and before any gameplay testing. *You asked for this, 28 December*
+- [ ] After that: a full shared night with a TV and two phones, and a look at the dark coming right up to the wall
 
-## C. Monsters and better campaigns
+## C. Your feedback on Ring 1 and the Market
 
-*Antigravity does this part, at the same time as B.*
+*Starts once the graphics are finished.*
 
-- [ ] Design the monsters and bosses for Rings 1 to 6
-- [ ] Study other board games, and suggest how to make each ring's campaign better
-- [ ] Go through the ideas together, and choose which ones to build
-
-## D. The storyline
-
-- [ ] One story across all the rings
-- [ ] A proper end to Ring 1: a short moving scene before the gate painting
-- [ ] Hidden extras and leftover story in Ring 1
-- [ ] The endings of the story
-
-## E. Traps, ambushes and monsters
-
-*Built on 27 December for Ring 1, and now under Done. Rings 2 and 3 use the same system, and only need their own numbers.*
-
-- [ ] **Set the numbers for Rings 2 and 3** once their maps are drawn. This is also where enemies start already walking about
-
-## F. Rings 2 and 3
-
-- [ ] Ring 2 as a full chapter: a bigger map, its own clues, key and boss, and at least three kinds of enemy
-- [ ] Ring 3 as a full chapter, the same way
-
-## G. Later
-
-- [ ] Rings 4 to 10: maps, enemies and bosses
-- [ ] Rare, huge things you can't fight, only avoid
-- [ ] The blazing sun, which lights as far as Ring 4
-- [ ] The view of the whole world, with all ten rings
-- [ ] Recorded music and sound, if you find some you like
-- [ ] A more expressive narrator, and voices for the gods
-- [ ] A full opening film
-
-### The very last thing
-
-- [ ] **Redesign the whole phone view again.** You tried it: some screens are fine, and some aren't. Until then, phones stay as they are. On the smallest phones, large text runs off the edge in places
-  - **Don't touch how Ring 1's new map looks on a phone.** You tested it, and it looked perfect. Rings 2 and 3 use the same look, each with its own map
-
-## H. Testing
-
-- [ ] You play Ring 1
-- [ ] Someone new plays Ring 1, without any help
-- [ ] **Several AI players** play one shared game on the live address, and report back. *Put off on 27 December: you want to test it yourself first*
-- [ ] It feels fair to real people, alone and with friends
-- [ ] The phone version on a real iPhone
-- [ ] The phone version on a real Android phone
-- [ ] The game on a real TV
-- [ ] [The new Ring 1](https://godmarket.pages.dev) on a real phone and TV: can you tell the 27 signs apart with a thumb, is it smooth, and does the phone get hot?
-- [ ] The new Market in the same game, on a computer, a phone and a TV
-- [ ] The QR code, scanned with a real phone
-- [ ] Five people who have never seen it play it, and we watch
-- [ ] Rings 2 and 3 get the same tests when they are built
+- [ ] Your own notes from watching on the TV
+- [ ] What Claude, Gemini and Muse found when they tested it
+- [ ] Put it all in one list, and improve the game from it
 
 ## Done
 
@@ -76,6 +31,9 @@
 
 ### Working today
 
+- [x] **The new look for Ring 1 and the Market:** *28 December.* The sun, the city and the whole wall are in view, light fades into the dark, and the town is full. The sun on the board shrinks and goes out with the real one
+- [x] **Tested on real phones:** *28 December.* You tried it, and everything worked fine
+- [x] **Old look or new look:** *you chose, 28 December.* The new boards stay, with the life of the old maps brought into them
 - [x] **A slow TV or phone still gets the new boards:** *27 December.* If a board took more than 20 seconds to load, that whole game stayed on the old flat map. Now it changes over by itself at the first quiet moment
 - [x] **The Market is finished:** *27 December.* Oswin has a pillared hall of debts with great brass scales, and Nora has a broken temple with a stopped clock. The streets now have lamp posts, banners, carts of fruit, benches, flowers, fire bowls, crates and barrels
 - [x] **The Market is a carved board:** *27 December.* Nine temples, the guild hall, home, stalls, lamps, houses and a walking crowd. You can go up to every temple, open or shut. It's a test page for now, like Ring 1's board
@@ -194,14 +152,12 @@
 
 ### The order we're working in
 
-*Decided 27 December 2026.*
+*Decided 28 December 2026.*
 
-1. **The name** is chosen: Feed the Sun. The web address still has the old one.
-2. **Graphics and monsters** happen at the same time: Claude on graphics, Antigravity on monsters and research.
-3. **The storyline.**
-4. **Rings 2 and 3,** then everything under Later.
-
-Testing goes on alongside all of it.
+1. **The new look** for Ring 1 and the Market: done.
+2. **The rest of the graphics:** the heroes first, then we go through this list together, then the gods, the enemies and the boss.
+3. **Your testing feedback,** to make Ring 1 and the Market better to play.
+4. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
 ### How we work through it
 
@@ -224,10 +180,6 @@ Testing goes on alongside all of it.
 | **Layered paintings** | Each map split into layers that move with depth, plus real light, fog and weather | Lowest. Keeps today's art, and should still suit phones |
 | **Animated heroes and monsters** *(my pick)* | They breathe, walk, fight and fall, using a tool such as Spine or Rive | Medium. Every character must be cut into parts |
 | **A full 3D world** that keeps the hand-carved look | A camera that moves through the rings. Closest to a PS5 game | Highest. Every place and character is modelled again, and phones may struggle |
-
-### The mood for the monsters
-
-The Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tibetan spirits. They are our own creatures, never copies.
 
 ### What computer players found
 

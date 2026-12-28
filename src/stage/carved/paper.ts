@@ -5,7 +5,7 @@ export interface Part { x: number; y: number; w: number; h: number; at: At }
 export interface Atlas { w: number; h: number; parts: Record<string, Part> }
 
 /** Shared by every material: the time, how far the dark has come in, and how strongly amber parts glow. */
-export const shared = { uTime: { value: 0 }, uDark: { value: 9 }, uDarkX: { value: 40 }, /** On the whole board the dark is a circle that closes in: its middle, and 1 to switch it on. */ uRing: { value: new THREE.Vector3(0, 0, 0) } };
+export const shared = { uTime: { value: 0 }, uDark: { value: 9 }, uDarkX: { value: 40 }, /** On the whole board the dark is a circle that closes in: its middle, and 1 to switch it on. */ uRing: { value: new THREE.Vector3(0, 0, 0) }, /** 1 where the light comes from the sun over the city, and falls away with the distance from it. */ uFall: { value: 0 } };
 const NOISE = `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
@@ -16,12 +16,13 @@ export function ink<M extends THREE.Material>(m: M, glow = { value: 0 }, own = 0
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, { uGlow: glow, uOwn: { value: own } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 inkAt = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\ninkAt = instanceMatrix * inkAt;\n#endif\nvAt = (modelMatrix * inkAt).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt; uniform float uTime, uDark, uDarkX, uGlow, uOwn; uniform vec3 uRing;${NOISE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt; uniform float uTime, uDark, uDarkX, uGlow, uOwn, uFall; uniform vec3 uRing;${NOISE}`)
       .replace('#include <opaque_fragment>', `float amber = smoothstep(.16,.42,diffuseColor.r-diffuseColor.b)*smoothstep(.5,.85,diffuseColor.r)*smoothstep(.2,.45,diffuseColor.g);
         // strong light is held back, so the carved lines never burn out
         { vec3 lit = outgoingLight/max(diffuseColor.rgb,vec3(.02)); float top = max(lit.r,max(lit.g,lit.b)); if(top>.8) outgoingLight *= (.8+(top-.8)/(1.+(top-.8)*1.1))/top; }
         // figures keep a little light of their own, so their paint never sinks into brown
         outgoingLight = mix(outgoingLight, diffuseColor.rgb*.86, uOwn);
+        if (uFall > 0.) { float f = length((vAt.xz-vec2(0.,-4.))*vec2(.92,1.1)), close = exp(-f*f/2300.), edge = smoothstep(52.,122.,f); outgoingLight *= mix(vec3(1.), mix(vec3(1.02,1.10,1.08), vec3(1.58,1.27,.92), close)*(1.-.5*edge)*(1.-.86*(1.-smoothstep(-108.,-60.,vAt.z))), uFall); }
         outgoingLight += diffuseColor.rgb*amber*uGlow;
         #include <opaque_fragment>
         float reach = vAt.z + (fbm(vAt.xz*.55+vec2(uTime*.10,-uTime*.16))-.5)*3.4 - vAt.y*.62;

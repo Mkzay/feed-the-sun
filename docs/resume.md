@@ -1,44 +1,14 @@
 # Where we stopped
 
-*27 December 2026, 10:10. Written so a new chat can carry on. Delete this page when the job is done.*
+*28 December 2026. Written so a new chat can carry on. Delete this page when the job is done.*
 
 ## Where things stand
 
-The user's limit was running out, so work stopped here on 27 December, just after 12:25. Everything is saved and pushed.
-
-- **Live:** the finished Market (all nine temples, street goods), and boards that load late now change over by themselves.
+- **The look is decided** (28 December): the new boards stay, with the life of the old maps in them. The six things that do it: the sun and city in view, light that falls into black, full ground, quiet roads, the wall all round, and cool stone with red roofs. Every new ring gets the same six.
+- **The work is on the branch `look/alive`** until Ring 1 and the Market are published together. If `main` already has "The new look" in its history, that is done.
+- **The order after that** is on [the checklist](checklist.md): heroes, gods, enemies and the boss, then the user's testing feedback. Everything else waits in [To be done later](later.md).
 - **Painted, not cut out yet:** the Bearer in twelve pieces, `art/source/full/stage/bearer-parts.png`. The pin places still need measuring, like `BODY` in `tools/art-prep/carved_stage.py`.
 - **Not painted yet:** Lacuna, the Warden, the Surety, the Gambit, the Prism, the Lull and the Heir.
-
-## Remind the user first: old look or new look?
-
-On 27 December the user watched a multiplayer game on the TV with the **old flat painted maps**, and said they "actually looked pretty good". Nothing is decided. The choices they named:
-
-- **A mix** (what they lean towards): keep the new boards, and add the things they liked in the old maps.
-- **Make the two look more alike.**
-- **Go back to the old maps.** They think this may not be a good idea after all these changes.
-
-They will test the new boards a lot first, then give their full feedback. **When they are back, remind them of this and ask what they liked in the old maps.** Don't remove the old maps or their paintings before they decide. The old maps are still in the game: set the `localStorage` key `godmarket.flat` to 1 to see them, so both can be compared side by side.
-
-### What the user said about the two pictures (27 December)
-
-Pictures: [the old map](design/look/old-map.webp) and [the new board](design/look/new-board.webp).
-
-- **New:** "nice in the sense that it's more 3D", "actually looks very nice", takes the whole screen, "the buildings are more real". But it has fewer details.
-- **Old:** "looks more alive". Better details, but not high quality. They can't name what it is: maybe the colour, or how different the buildings look.
-
-Claude's reading of why the old map feels alive (not yet agreed by the user):
-
-1. **The sun and the city are in view.** The old map has one bright thing to look at, with the Market's doors behind the wall. The new camera looks down, so neither shows.
-2. **Light falls away into black.** The new board is one even sandy tone, so nothing stands out.
-3. **The ground is full.** Clusters of small houses, courtyards, walls, wells and boats touch and overlap. On the new board single buildings stand apart on empty ground.
-4. **The roads are quiet.** The new roads are bright, thick and yellow, and pull the eye from the buildings.
-5. **The wall goes all the way round**, so it reads as one city. The new one shows it only in two corners.
-6. **Colour:** cool grey-green stone, with red roofs and warm lamps as the only bright spots.
-
-**Suggested mix:** keep the new board, its sharp buildings and the full screen, and bring those six things over. Try it on Ring 1 first and show the user one picture before touching the Market.
-
-Also seen in the new picture: the School's name sits behind the ring buttons on the right.
 
 ## Next jobs, in this order, no approval needed
 
@@ -63,4 +33,5 @@ The user asked on 27 December to publish first and check these later: a full sha
 - This computer slows down a lot when it’s hot (a 1-second test can take 15). Check with one browser at a time before blaming the game. `late-board.mjs` tests a board that loads too late.
 - After adding new picture files, save `src/stage/carved/market-world.ts` again, or the running dev server won’t notice them.
 - The game runs on this computer with `npm run dev`. The test boards are at `/prototypes/carved-stage/index.html` and `market.html`.
+- `node tools/playtest/look.mjs <screen> <folder> [ring|market]` photographs a board at every closeness, and times it. Other programs on this computer can make it several times slower.
 - `SHOTS=<folder> node tools/playtest/corner.mjs laptop "~,=name" "market.html"` takes a photo of a board.

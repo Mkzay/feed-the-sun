@@ -160,7 +160,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   function lamps(): Lamp[] { const r = ring === 1 ? .062 : .14; return [sel, ...G.crew.filter(k => k !== sel)].filter(k => stand.get(token[k])?.on === ring && !hero(G, k).lost && !hero(G, k).home).filter((k, i, all) => all.findIndex(q => where[q] === where[k]) === i || all.length < 5).slice(0, 4).map(k => { const p = stand.get(token[k])!.p; return { x: p[0], y: p[1] - .012, r: k === sel ? r * 1.25 : r, s: ring === 1 ? k === sel ? .5 : .25 : k === sel ? .95 : .65 }; }); }
   const lights = () => stage.setLamps(ring ? lamps() : []);
   /** The dark creeps over the outermost ring as it gets ready to come in, but never over a ring the sun is lighting. A lit ring is brighter, too. */
-  function lookOf(r: Ring): Look { const m = MAPS[r], safe = r <= lit(G), late = r && r === G.edge && !safe && !over_() ? Math.max(0, Math.min(1, (G.round - (law(G).darkAt - 7)) / 6)) : 0; return { art: r ? m.art : square().art, carved: !!carved(r), open: r > 0 && G.open > r, gods: r ? undefined : openGods(G), ...m.look, ...(r === 0 ? { sun: GLOW[G.sun] } : { dark: r === 1 ? safe ? .1 : .46 : safe ? m.look.dark * .45 : m.look.dark }), tide: late * .42 }; }
+  function lookOf(r: Ring): Look { const m = MAPS[r], safe = r <= lit(G), late = r && r === G.edge && !safe && !over_() ? Math.max(0, Math.min(1, (G.round - (law(G).darkAt - 7)) / 6)) : 0; return { art: r ? m.art : square().art, carved: !!carved(r), open: r > 0 && G.open > r, gods: r ? undefined : openGods(G), ...m.look, ...(r === 0 ? { sun: GLOW[G.sun] } : { ...(carved(r) ? { sun: GLOW[G.sun] } : {}), dark: r === 1 ? safe ? .1 : .46 : safe ? m.look.dark * .45 : m.look.dark }), tide: late * .42 }; }
   const GLOW = { out: 0, guttering: .38, dimming: .7, bright: 1, blazing: 1 };
   let k0 = 0, tick = 0;
   /** Where each sign is on a carved board. Signs that would sit on top of each other are pushed a little apart, so a thumb can tell them apart. */
@@ -185,7 +185,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   const close = (r: Ring = ring) => carved(r) ? carved(r)!.across(62, 104) : tall() ? r === 1 ? 1.25 : 1.05 : r === 1 ? 1.14 : 1.02;
   /** On a phone the tray covers the bottom, so the hero is kept in the middle of what is left. */
   const low = (zoom: number) => isPhone() ? stage.lift(zoom) : 0;
-  const camOf = (r: Ring): Cam => { const k = r && r === ringFor(sel) && up(G, sel) ? ground(hero(G, sel).at, r) : null; if (carved(r) && !k) return carved(r)!.home(); return r === 0 ? stage.fit(square().art) : k ? { x: k[0], y: k[1] + low(close(r)), zoom: close(r) } : { x: .5, y: .5, zoom: tall() ? close(r) : 1 }; };
+  const camOf = (r: Ring): Cam => { const k = r && r === ringFor(sel) && up(G, sel) ? ground(hero(G, sel).at, r) : null; if (carved(r) && (!k || (r === 1 && !tall()))) return carved(r)!.home(); return r === 0 ? stage.fit(square().art) : k ? { x: k[0], y: k[1] + low(close(r)), zoom: close(r) } : { x: .5, y: .5, zoom: tall() ? close(r) : 1 }; };
   /** Tells the camera which parts of the screen the controls cover, so no place can hide behind them for good. */
   function room() { layer.el.style.setProperty('--tray', dock.offsetHeight + 'px'); const H = innerHeight, dive = market() || G.phase === 'dive' || G.phase === 'fight' || G.phase === 'pain' || G.phase === 'page', d = dock.getBoundingClientRect(); stage.cover = dive && d.height ? { top: tall() ? Math.min(.3, left.getBoundingClientRect().bottom / H) : .03, bottom: Math.min(isPhone() ? .66 : .5, (H - d.top) / H) } : { top: 0, bottom: 0 }; if (deep && inside) stage.cover = upright() ? { top: 0, bottom: isPhone() ? .8 : .55 } : { top: 0, bottom: 0, right: .46 }; }
   /** The screen changed size, or the phone was turned: use the painting that fits, and show all of it. */
@@ -521,7 +521,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   }
   /** A walk is one steady movement, with a footstep for every place passed. */
   async function glide(els: HTMLElement[], path: string[], from: string, cam = true) {
-    for (const e of els) e.classList.add('walking'); /* on the carved board the view comes down and travels along, then goes back up */ const from_ = stage.aimed.zoom, low_ = cam && settings.motion && carved() && from_ > 1.08 ? carved()!.across(40, 66) : 0; if (low_ > from_) stage.aim({ zoom: low_ });
+    for (const e of els) e.classList.add('walking'); /* on the carved board the view comes down and travels along, then goes back up */ const from_ = stage.aimed.zoom, low_ = cam && settings.motion && carved() && (from_ > 1.08 || (ring === 1 && !tall())) ? carved()!.across(40, from_ > 1.08 ? 66 : 112) : 0; if (low_ > from_) stage.aim({ zoom: low_ });
     const parts = journey(from, path), feet = Math.max(1, Math.round(path.length / parts.length));
     for (const part of parts) {
       if (part.on !== ring) { for (const e of els) { const s = stand.get(e); if (s) { s.on = part.on; s.p = part.pts[0]; } } await view(part.on); for (const e of els) stand.set(e, { on: part.on, p: part.pts[0], dx: 0 }); }

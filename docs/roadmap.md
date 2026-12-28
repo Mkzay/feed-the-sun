@@ -8,7 +8,7 @@
 - **A spoken opening:** ten lines, read by the narrator over moving pictures. See [the story](world/opening-story.md).
 
 ## Next
-Ring 1 and the Market first, then the other gods and heroes, then multiplayer. New rings come last. Everything left to do is on [the checklist](checklist.md), in one place.
+Ring 1 and the Market first, then the other gods and heroes, then multiplayer. New rings come last. What we are doing now is on [the checklist](checklist.md), and the rest waits in [To be done later](later.md).
 
 ## Ideas from testers, waiting for a decision
 These are still open:

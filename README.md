@@ -23,7 +23,8 @@ A story-driven digital board game about a world swallowed by darkness, a sun tha
 | Rules on paper | [the game](docs/rules/big-board.md). Older versions: [one night](docs/rules/test-rules.md), [three nights](docs/rules/three-nights.md) |
 | What testers said and what changed | [docs/playtests](docs/playtests/) |
 | How it's built, and other platforms | [docs/tech/architecture.md](docs/tech/architecture.md) |
-| **Everything left to do** | [docs/checklist.md](docs/checklist.md) |
+| **What we are doing now** | [docs/checklist.md](docs/checklist.md) |
+| **What waits until later** | [docs/later.md](docs/later.md) |
 | What's next | [docs/roadmap.md](docs/roadmap.md) |
 
 The interactive rules are inside the game: **Rules** on the main menu, or while paused.
