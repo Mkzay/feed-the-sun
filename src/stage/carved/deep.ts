@@ -17,11 +17,11 @@ interface Board {
 export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanvasElement): Promise<Deep> {
   const gl = new THREE.WebGLRenderer({ canvas, context, antialias: false }), target = new THREE.WebGLRenderTarget(4, 4, { samples: 4, generateMipmaps: false }); target.texture.colorSpace = THREE.SRGBColorSpace; target.texture.internalFormat = 'RGBA8'; /* the colours are finished here, not later */ (target as unknown as { isXRRenderTarget: boolean }).isXRRenderTarget = true;
   const host: Host = { gl, paint(scene, cam) { gl.resetState(); gl.setRenderTarget(target); gl.render(scene, cam); gl.setRenderTarget(null); } }, [ring, city] = await Promise.all([makeBoard(host), makeMarket(host)]); ring.mark(() => 0x2a332e);
-  const world = (b: Board, o: { at(x: number, y: number): XZ; middle(tall: boolean): XZ; reach: XZ; look(l: Look, now: boolean): void; trace?(p: XZ[], far: boolean): void; most: number; up: number }): World => {
+  const world = (b: Board, o: { at(x: number, y: number): XZ; middle(tall: boolean): XZ; reach: XZ; look(l: Look, now: boolean): void; trace?(p: XZ[], far: boolean): void; call?: World['call']; most: number; up: number }): World => {
     /** How far the whole board is from the camera, and how close it may come. */
     const full = () => b.distAt(0), near = () => b.distAt(1), tall = () => b.size.w < b.size.h, log = (zoom: number) => Math.log(Math.max(1e-6, zoom)) / Math.log(full() / near()), max = () => full() / near() * o.most;
     return {
-      at: o.at, look: o.look, trace: (p, far) => o.trace?.(p.map(q => o.at(...q)), far), get max() { return max(); },
+      at: o.at, look: o.look, call: (g, paid) => o.call?.(g, paid) ?? false, trace: (p, far) => o.trace?.(p.map(q => o.at(...q)), far), get max() { return max(); },
       home: () => { const [x, z] = o.middle(tall()); return { x: .5, y: .5, zoom: 1, at: [x, z] }; },
       across: (upright, wide) => clamp(full() * V * Math.min(1.75, b.size.w / b.size.h) / (tall() ? upright : wide), 1, max()),
       keep: ([x, z], zoom) => { const k = clamp(1 - 1 / Math.max(1, zoom)) ** .6, [mx, mz] = o.middle(tall()); return [clamp(x, mx - o.reach[0] * k, mx + o.reach[0] * k), clamp(z, mz - o.reach[1] * k, mz + o.reach[1] * k)]; },
@@ -38,7 +38,7 @@ export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanv
   };
   return {
     ring: world(ring, { at: layOut, middle: tall => [0, tall ? 22 : 28], reach: [98, 74], most: 1, up: 0, trace: (p, far) => ring.line(p, far), look: (l, now) => { const t = l.tide ?? 0; ring.state.open = !!l.open; ring.state.sun = l.sun ?? 1; ring.state.dark = t <= .42 ? OUTSIDE - 45 * t : Math.max(12, 112 - (t - .42) * 120); if (now) ring.dark(ring.state.dark); } }),
-    market: world(city, { at: (x, y) => metres([x, y]), middle: tall => [0, tall ? 0 : 25], reach: [74, 74], most: 1.2, up: 9, look: l => { city.state.sun = l.sun ?? 1; if (l.gods) city.lightUp(l.gods); } }),
+    market: world(city, { at: (x, y) => metres([x, y]), middle: tall => [0, tall ? 0 : 25], reach: [74, 74], most: 1.2, up: 9, look: l => { city.state.sun = l.sun ?? 1; if (l.gods) city.lightUp(l.gods); }, call: city.call }),
     get picture() { return (gl.properties.get(target.texture) as { __webglTexture: WebGLTexture }).__webglTexture; },
     size: (w, h) => target.setSize(w, h), level: n => { ring.setLevel(n); city.setLevel(n); const s = n ? 4 : 0; if (target.samples !== s) { target.samples = s; target.dispose(); } },
     warm: async () => { for (const b of [ring, city]) { gl.resetState(); gl.setRenderTarget(target); await gl.compileAsync(b.scene, b.cam); gl.setRenderTarget(null); } },

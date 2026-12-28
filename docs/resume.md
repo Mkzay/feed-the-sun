@@ -8,11 +8,12 @@
 - **The new look is published**, 28 December, on `main` and on godmarket.pages.dev.
 - **The order after that** is on [the checklist](checklist.md): heroes, gods, enemies and the boss, then the user's testing feedback. Everything else waits in [To be done later](later.md).
 - **All nine heroes are painted in pieces and published**, 28 December. They stand and walk on both boards as figures, with a pale paper edge. `prototypes/carved-stage/heroes.html` shows them all.
+- **All nine gods are painted in pieces**, 28 December. They rise in front of their temples when somebody visits. `src/stage/carved/god.ts` says how each one is put together, `god-visit.ts` calls them up, and `prototypes/carved-stage/gods.html` shows them all (`?only=vessa&take`). `python tools/art-prep/carved_stage.py gods:vessa` cuts one again. A god who is closed tonight, and the old flat map, still use the portrait in the box.
 
 ## Next jobs, in this order, no approval needed
 
-1. **Go through [the checklist](checklist.md) with the user, before any gameplay testing.** They asked for this on 28 December, and for no shared test games until then.
-2. The gods, the enemies and the boss, as in [the checklist](checklist.md).
+1. The enemies and the boss, as in [the checklist](checklist.md). The user went through the list on 28 December and kept it as it is.
+2. No shared test games until the user says so.
 3. **Find out why the user's TV game showed the old maps.** On 27 December the user watched a multiplayer game on a TV and the new boards were not there. Multiplayer opens the same board as single player (`startBoard` in `src/ui/board/board.ts`), and nothing in the code gives a TV or a watcher the old maps on purpose, so suspect the loading: a board that took over 20 seconds left the whole game flat. That is fixed, but **not yet proven on a TV game**. An old page left open is the other suspect.
 4. **Work through the user's feedback** as a spectator on the TV. They have it written down and will send it. The AI players' reports may come too.
 

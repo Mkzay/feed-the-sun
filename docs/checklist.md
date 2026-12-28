@@ -11,9 +11,7 @@
 *Claude does this part, in this order.*
 
 - [ ] **Your TV game showed the old maps:** find out why, and prove the new boards show in a multiplayer game on a TV
-- [ ] **The gods**
 - [ ] **The enemies and the boss**
-- [ ] **Go through this list together,** after the heroes and before any gameplay testing. *You asked for this, 28 December*
 - [ ] After that: a full shared night with a TV and two phones, and a look at the dark coming right up to the wall
 
 ## C. Your feedback on Ring 1 and the Market
@@ -30,6 +28,8 @@
 
 ### Working today
 
+- [x] **All nine gods in moving pieces:** *28 December.* Walk up to a temple and the god rises in front of it, huge, in the style of the heroes. They breathe, lean down to look at your hero, and reach out when you pay. Nora and Simeon are gone, so only their things stand there, and nothing moves
+- [x] **We went through this list together:** *28 December.* You kept it as it is, and chose the gods next
 - [x] **All nine heroes in moving pieces:** *28 December.* Each one is painted to match their portrait. They stand, breathe and walk on Ring 1 and in the Market, alone or with friends, and each carries their own thing, such as the Heir's hammer or the Lull's pendulum
 - [x] **The new look for Ring 1 and the Market:** *28 December.* The sun, the city and the whole wall are in view, light fades into the dark, and the town is full. The sun on the board shrinks and goes out with the real one
 - [x] **Tested on real phones:** *28 December.* You tried it, and everything worked fine
@@ -155,7 +155,7 @@
 *Decided 28 December 2026.*
 
 1. **The new look** for Ring 1 and the Market: done.
-2. **The rest of the graphics:** the heroes first, then we go through this list together, then the gods, the enemies and the boss.
+2. **The rest of the graphics:** the heroes and the gods are done. The enemies and the boss are next.
 3. **Your testing feedback,** to make Ring 1 and the Market better to play.
 4. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
