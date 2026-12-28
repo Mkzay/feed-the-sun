@@ -21,7 +21,7 @@ export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanv
     /** How far the whole board is from the camera, and how close it may come. */
     const full = () => b.distAt(0), near = () => b.distAt(1), tall = () => b.size.w < b.size.h, log = (zoom: number) => Math.log(Math.max(1e-6, zoom)) / Math.log(full() / near()), max = () => full() / near() * o.most;
     return {
-      at: o.at, look: o.look, call: (g, paid) => o.call?.(g, paid) ?? false, trace: (p, far) => o.trace?.(p.map(q => o.at(...q)), far), get max() { return max(); },
+      at: o.at, look: o.look, call: (g, paid, lost) => o.call?.(g, paid, lost) ?? false, trace: (p, far) => o.trace?.(p.map(q => o.at(...q)), far), get max() { return max(); },
       home: () => { const [x, z] = o.middle(tall()); return { x: .5, y: .5, zoom: 1, at: [x, z] }; },
       across: (upright, wide) => clamp(full() * V * Math.min(1.75, b.size.w / b.size.h) / (tall() ? upright : wide), 1, max()),
       keep: ([x, z], zoom) => { const k = clamp(1 - 1 / Math.max(1, zoom)) ** .6, [mx, mz] = o.middle(tall()); return [clamp(x, mx - o.reach[0] * k, mx + o.reach[0] * k), clamp(z, mz - o.reach[1] * k, mz + o.reach[1] * k)]; },

@@ -13,7 +13,7 @@ export interface Person { id: string; p: [number, number]; foot: [number, number
 /** One carved board. Points of the flat map go in, and metres on the board come out. */
 export interface World {
   at(x: number, y: number): XZ; look(l: Look, now: boolean): void; trace(p: [number, number][], far: boolean): void; lamps(l: Lamp[]): void; /** Puts the walking figures on the board, and says how tall they are on the screen. */ people(l: Person[]): number; enter(motion: boolean): void;
-  /** Calls a god up in front of their temple, or sends them away with null. `paid` has them take a price first. False if there is no figure for them. */ call(g: GodId | null, paid?: boolean): boolean;
+  /** Calls a god up in front of their temple, or sends them away with null. `paid` has them take a price first. False if there is no figure for them, and `lost` is told if it can't be loaded. */ call(g: GodId | null, paid?: boolean, lost?: () => void): boolean;
   /** The view of the whole board, and the closest one allowed. */ home(): Cam; readonly max: number;
   /** The zoom that shows this many metres across the screen: held upright, or wide. */ across(upright: number, wide: number): number;
   /** Keeps the view over the board. */ keep(p: XZ, zoom: number): XZ;

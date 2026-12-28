@@ -15,9 +15,9 @@ export function makeGods(scene: THREE.Scene, at: (g: GodId) => [number, number])
     const n = NAME[g], t = await texture(urls[`./art/gods/${n}.webp`]); if (all.has(g)) return; const god = new God(t, (atlas as unknown as Record<string, Atlas>)[n], GODS[n]), [x, z] = at(g), under = new THREE.Mesh(flat, shade); god.position.set(x, 0, z + 5); god.scale.setScalar(1.26); under.scale.set(god.high * 1.15, 1, god.high * .42); under.position.y = .12; under.renderOrder = 1; god.add(under); scene.add(god); all.set(g, god); if (now === g) god.here = 1;
   };
   return {
-    call(g: GodId | null, paid = false) {
+    call(g: GodId | null, paid = false, lost?: () => void) {
       const was = now && all.get(now); if (g === now) return !!g; if (was) { if (paid) { was.take(); gone = 1.3; } else was.here = 0; } now = g; if (!g || !GODS[NAME[g]] || !urls[`./art/gods/${NAME[g]}.webp`]) { now = null; return false; }
-      for (const [k, v] of all) v.here = k === g ? 1 : 0; void come(g).catch(() => { /* the temple is still there without its god */ }); return true;
+      for (const [k, v] of all) v.here = k === g ? 1 : 0; void come(g).catch(() => { if (now === g) { now = null; lost?.(); } }); return true;
     },
     /** How far this god has risen, from 0 to 1. */ up: (g: GodId) => all.get(g)?.risen ?? 0,
     update(dt: number, visitor?: number) { if (gone > 0 && (gone -= dt) <= 0) for (const [k, v] of all) if (k !== now) v.here = 0; for (const v of all.values()) { if (visitor !== undefined) v.side = Math.max(-1, Math.min(1, (visitor - v.position.x) / 9)); v.update(dt); } },
