@@ -8,7 +8,7 @@ const lean = ([x, y]: [number, number], [u, v]: [number, number]) => -Math.atan2
 export const STAND: Pose = { body: 0, head: 0, armNear: -.34, foreNear: .34, armFar: -.1, foreFar: .25, thighNear: -.1, bootNear: -.05, thighFar: .16, bootFar: -.1, hook: -.62 };
 /** What sets one hero apart from the next: how they stand, and how large and how loose the thing in their hand is. */
 export interface Build { stand?: Partial<Pose>; held?: number; loose?: boolean }
-export const BUILDS: Record<string, Build> = { bearer: { stand: { armNear: .5, foreNear: .75, hook: 0, armFar: -.05, foreFar: .15 }, held: .44, loose: true } };
+export const BUILDS: Record<string, Build> = { bearer: { stand: { armNear: .5, foreNear: .75, hook: 0, armFar: -.05, foreFar: .15 }, held: .44, loose: true }, lacuna: { stand: { armNear: .42, foreNear: .8, hook: 0, armFar: .15, foreFar: .7 }, held: .5, loose: true }, prism: { stand: { armNear: .1, foreNear: .45, hook: 0, armFar: .1, foreFar: .5 }, held: .62, loose: true }, warden: { stand: { armNear: .05, foreNear: .3, hook: 0, armFar: -.05, foreFar: .3 }, held: .6, loose: true } };
 export class Ravener extends THREE.Group {
   glow = { value: .9 }; speed = 0; face = 1; private turned = 1; private step = 0; private now: Pose; private stand: Pose; private loose: boolean; private held: Partial<Pose> | null = null; private stiff = 14; private t = 0;
   private root = new THREE.Group(); private j = {} as Record<Joint, THREE.Group>; private zero = {} as Record<Joint, number>; private cloak: THREE.Mesh; private cloth: Float32Array; private wind = 0; readonly gem = new THREE.Object3D(); readonly tip = new THREE.Object3D(); readonly palm = new THREE.Object3D(); private leg: Record<'Near' | 'Far', [number, number]>;
