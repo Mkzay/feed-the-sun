@@ -64,7 +64,7 @@ export const GODS: Record<string, GodBuild> = {
     { part: 'maskLeft', on: 'head', at: 'openLeft', z: .35, size: .86, sway: [.025, .5, 0], take: .4 }, { part: 'maskRight', on: 'head', at: 'openRight', z: .35, size: .86, sway: [-.025, .5, 0], take: -.4 },
     { part: 'sleeveLeft', at: 'left', z: .4, sway: [.03, .6, 0], take: -.35 }, { part: 'chain', on: 'sleeveLeft', at: 'hand', z: -.06, sway: [.12, 1.5, 0] }, { part: 'sleeveRight', at: 'right', z: .4, sway: [.03, .55, 2], take: .35 },
   ] },
-  tamsin: { tall: 12.5, bow: 1.8, hover: .9, limbs: [
+  tamsin: { tall: 11, bow: 1.8, hover: .9, limbs: [
     { part: 'halo', at: 'halo', z: -.9, size: 1.05, spin: 1.6, sway: [.1, .4, 0] }, { part: 'wingBig', at: 'wing', z: -.5, turn: -.62, size: 1.08, sway: [.09, 1, 0], take: -.35 }, { part: 'wingLow', at: 'low', z: -.4, turn: -.12, sway: [.08, 1, .6], take: -.25 },
     { part: 'ropeB', at: 'waist', z: -.3, sway: [.07, .7, 1] }, { part: 'ropeA', at: 'hem', z: -.35, sway: [.06, .6, 3] }, { part: 'armDie', at: 'right', z: -.1, sway: [.05, .8, 0], take: .3 }, { part: 'anchor', at: 'anchor', z: .3, float: .35, sway: [.13, .6, 2] },
     { part: 'armKnife', at: 'left', z: .5, sway: [.05, .7, 2], take: .3 }, { part: 'head', at: 'neck', z: .7, sway: [.04, .5, 0], look: .1 },
