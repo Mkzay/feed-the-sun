@@ -4,13 +4,14 @@ import { metres } from '../../content/world.ts';
 import type { Deep, Look, World } from '../stage.ts';
 import { clamp, layOut, makeBoard, OUTSIDE, type XZ } from './board-world.ts';
 import { makeMarket } from './market-world.ts';
+import type { Standing } from './people.ts'; import { inPieces } from './figures.ts';
 import type { Host } from './host.ts';
 /** The camera's opening angle, as a share of the distance. */
 const V = 2 * Math.tan(Math.PI / 12);
 /** What the stage needs from either board. */
 interface Board {
   size: { w: number; h: number }; view: { x: number; z: number; zoom: number; up?: number }; to: { x: number; z: number; zoom: number; up?: number };
-  state: { lamps: { x: number; z: number; s: number }[] }; distAt(z: number): number; resize(w: number, h: number, under: number, left?: number): void; update(dt: number): void; reopen(from?: number): void; still(b: boolean): void;
+  state: { lamps: { x: number; z: number; s: number }[]; people: Standing[] }; distAt(z: number): number; resize(w: number, h: number, under: number, left?: number): void; update(dt: number): void; reopen(from?: number): void; still(b: boolean): void;
   onScreen(x: number, y: number, z: number): { x: number; y: number }; floorAt(x: number, y: number): XZ | null; hit(x: number, y: number): string | null;
 }
 export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanvasElement): Promise<Deep> {
@@ -25,6 +26,11 @@ export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanv
       across: (upright, wide) => clamp(full() * V * Math.min(1.75, b.size.w / b.size.h) / (tall() ? upright : wide), 1, max()),
       keep: ([x, z], zoom) => { const k = clamp(1 - 1 / Math.max(1, zoom)) ** .6, [mx, mz] = o.middle(tall()); return [clamp(x, mx - o.reach[0] * k, mx + o.reach[0] * k), clamp(z, mz - o.reach[1] * k, mz + o.reach[1] * k)]; },
       size: (w, h, under, left) => b.resize(w, h, under, left), lamps: l => { b.state.lamps = l.filter(x => x.s > .01).map(x => { const [X, Z] = o.at(x.x, x.y); return { x: X, z: Z, s: x.s }; }); },
+      people: l => {
+        // seen from far away a figure is drawn larger, so it can always be found; close by it has its true size
+        const near_ = b.size.h / (V * b.distAt(b.view.zoom)), high = clamp(b.size.h * (tall() ? .085 : .1), 58, 118), size = Math.max(1.1, high / 1.95 / near_);
+        b.state.people = l.filter(p => inPieces(p.id)).map(p => { const [rx, rz] = o.at(...p.p), [x, z] = b.floorAt(...p.foot) ?? [rx, rz]; return { ...p, x, z, rx, rz, size }; }); return size * 1.95 * near_;
+      },
       enter: motion => { b.still(!motion); b.reopen(motion ? .5 : 9); },
       update: (dt, c) => { for (const v of [b.view, b.to]) { v.x = c.x; v.z = c.y; v.zoom = log(c.zoom); if (o.up) v.up = o.up; } b.update(dt); },
       onScreen: ([x, z]) => b.onScreen(x, 0, z), floorAt: (x, y) => b.floorAt(x, y), hit: (x, y) => b.hit(x, y), perMetre: () => b.size.h / (V * b.distAt(b.view.zoom)),
