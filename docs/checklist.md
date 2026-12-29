@@ -7,7 +7,7 @@
 ## To do now, in this order
 
 - [ ] **1. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
-  - [ ] [The script](design/opening-script.md), rewritten. *Waits for your yes*
+  - [ ] [The script](design/opening-script.md). *Second version, from your ideas. Waits for your yes*
   - [ ] New pictures for all ten lines, made to match the script. First one, then the other nine
   - [ ] Gemini animates them, one clip for each line
   - [ ] Record the voice
