@@ -1,0 +1,20 @@
+/** How the nights of Ring 1 go for a careful player and for a clumsy one: the sun each morning, the way back after a bad one, the boss, and what the dark does.
+ *  Usage: node tools/playtest/nights-odds.ts <crew, like RBP> <games> [slip: how often a move is a random one, like .2] [first seed]. Put SET=name=value,... in front to try other numbers in CHAPTER. */
+import { chapterPlan } from '../../tests/chapter-plan.ts';
+import { CHAPTER, hero, legal, newBoard, play, sunNeeds, type BAction } from '../../src/engine/board.ts';
+import type { HeroId } from '../../src/engine/types.ts';
+const [, , crew = 'RB', n = '40', slip = '0', from = '1'] = process.argv, N = +n, C = CHAPTER as unknown as Record<string, unknown>;
+for (const x of (process.env.SET ?? '').split(',').filter(Boolean)) { const [k, v] = x.split('='); if (k === 'hits') CHAPTER.boss[crew.length].hits = +v; else if (k === 'need') CHAPTER.boss[crew.length].need = +v; else C[k] = v.includes(':') ? v.split(':').map(Number) : +v; }
+const LIMIT = 14, mornings = { bright: 0, dimming: 0, guttering: 0, out: 0 } as Record<string, number>, after = { bad: 0, up: 0, out: 0 }; let opened = 0, key = 0, lost = 0, ended = 0, rounds = 0, nights = 0, darks = 0, tries = 0, sweeps = 0, lamp = 0, debts = 0, fell = 0, held = 0, took = 0, hits = 0, soon = 0; const when: number[] = [], wait: number[] = [];
+for (let g = 0; g < N; g++) {
+  let s = newBoard(+from + g, crew.split('') as HeroId[]), x = (+from + g) * 7919 % 2147483647, found = 0, fought = 0; const rnd = () => (x = x * 48271 % 2147483647) / 2147483647;
+  for (let i = 0; i < 9000 && s.phase !== 'end' && s.night <= LIMIT && !s.chapter!.opened; i++) {
+    let a: BAction = chapterPlan(s, 'none'); if (s.phase === 'dive' && rnd() < +slip) { const all = legal(s).filter(q => ['walk', 'search', 'fight', 'dig', 'listen', 'rest', 'stay', 'pass'].includes(q.type)); if (all.length) a = all[Math.floor(rnd() * all.length)]; }
+    if (a.type === 'finish') { rounds += s.round; nights++; const was = s.sun; const r = play(s, a); mornings[r.state.sun]++; if (was === 'guttering') { after.bad++; if (r.state.sun === 'out') after.out++; else if (r.state.sun !== 'guttering') after.up++; } lost += r.state.dawn?.taken.length ?? 0; debts += r.state.crew.reduce((q, k) => q + hero(r.state, k).debt, 0) / r.state.crew.length; s = r.state; continue; }
+    const r = play(s, a); for (const e of r.events) { if (e.type === 'dark') darks++; if (e.type === 'light' && !e.free) lamp += e.cost; if (e.type === 'swept' || e.type === 'gemLight') sweeps++; if (e.type === 'lost') fell++; if (e.type === 'lightHolds') held++; if (e.type === 'seaRises') took++; if (e.type === 'keyFound') { found = s.night; } if (e.type === 'bossHit') { hits++; if (fought !== s.night) { fought = s.night; tries++; } } } s = r.state;
+  }
+  if (found) key++; if (s.chapter!.opened) { opened++; when.push(s.night); wait.push(s.night - found); if (s.night - found < 2) soon++; } else if (s.phase === 'end') ended++;
+}
+when.sort((a, b) => a - b); const pc = (a: number, b = N) => `${Math.round(a / Math.max(1, b) * 100)}%`, avg = (l: number[]) => (l.reduce((a, b) => a + b, 0) / Math.max(1, l.length)).toFixed(1);
+console.log(`${crew.padEnd(6)} slip ${slip} ${JSON.stringify(CHAPTER.boss[crew.length])} opened ${pc(opened)} night ${avg(when)} (mid ${when[when.length >> 1]}) nights from key ${avg(wait)} (at once or next night ${pc(soon, opened)}, hits a visit ${(hits / Math.max(1, tries)).toFixed(1)}) | key ${pc(key)} | game over ${pc(ended)} heroes lost ${(lost / N).toFixed(2)} | mornings bright ${pc(mornings.bright, nights)} dim ${pc(mornings.dimming, nights)} low ${pc(mornings.guttering, nights)} out ${pc(mornings.out, nights)} | after a low sun: back up ${pc(after.up, after.bad)} out ${pc(after.out, after.bad)} (${after.bad}) | rounds ${(rounds / nights).toFixed(1)} gems for light ${(lamp / nights).toFixed(2)} hurt by dark ${(darks / nights).toFixed(2)} swept ${(sweeps / nights).toFixed(2)} streets taken ${(took / nights).toFixed(2)} held ${(held / nights).toFixed(2)} lost to the dark ${(fell / N).toFixed(2)} debt ${(debts / nights).toFixed(1)}`);
+void sunNeeds;

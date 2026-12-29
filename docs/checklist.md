@@ -17,12 +17,10 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 *Started 28 December. [Everything, in one list](playtests/round-5.md).*
 
-- [ ] **The boss, and one bad morning ruining the next nights**
 - [ ] **The new address:** build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`
 - [ ] Look at the map on your laptop again. It was blocky because the game lowered its sharpness when the laptop was busy and never put it back. *Fixed 28 December, needs your eyes*
 - [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *Everything is live except the new opening, which comes last*
 - [ ] **Heroes on the map smaller than the buildings, on TV and desktop only.** Phones stay as they are. The pictures only shrink, so they stay sharp. *Decided 28 December. Start after everything now in the queue is finished and live*
-- [ ] **Make the dark matter more.** You noticed that a round ending, and the dark coming in or not, hardly changes anything. *Noted 28 December. To work out together with the boss and the bad mornings, and test over thousands of quick computer games*
 - [ ] **Last here: the new opening.** *You moved it to the end, 29 December.* Rework all its pictures first. The story must match the map, because the rings still stand, and it should move like a proper animation. One scene is made as a test in paper pieces and as a Gemini video. The four new voice lines wait too
 
 ## D. Before Ring 2
@@ -36,6 +34,15 @@ Nothing to do here now. The move of saved games comes later (section C).
 - **The new web address is set up**, 29 December: feedthesun.pages.dev runs the same game. Keep sharing godmarket.pages.dev until saved games can move
 
 ### Working today
+
+**The dark, the boss and bad mornings, 29 December**
+
+- [x] **The dark matters now.** *You asked for this.* While Ring 1’s gate is shut, the dark takes the ring in three parts: the streets by the wall, then the middle, then the ones close to the city. You see it close in on the map. Nobody can walk or search in streets it has. A bright sun stops it after the first part, a dimming one after the second
+- [x] **The boss can be finished another night.** Every hit counts until the gate opens, and three heroes need 12 hits, not 26. But the dark takes the gate first, so go there early
+- [x] **One bad morning can’t end the game.** The sun never goes out from one bad night. While it is low, the gods wait: no lost health and no new debts. Debts never leave a hero below 3 health
+- [x] **The Hollow Guest leaves you the gem you just found** for one round
+- [x] **Clearing a street** costs 1 action and pays a gem
+- [x] **Shorter waits.** A line you have read twice goes by in half the time
 
 **Easier to read, 29 December**
 

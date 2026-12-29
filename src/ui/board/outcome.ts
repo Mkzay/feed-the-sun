@@ -2,7 +2,7 @@ import type { BEvent, BState } from '../../engine/board.ts';
 import type { HeroId } from '../../engine/types.ts';
 
 /** What the screen calls things: a hero, an enemy at a place, a relic. */
-export interface Words { hero: (k: HeroId) => string; foe: (spot: string) => string; relic: (r: string) => string; ring: (r: number) => string; /** What a look ahead showed at a place. */ look: (spot: string) => string }
+export interface Words { hero: (k: HeroId) => string; foe: (spot: string) => string; relic: (r: string) => string; /** A part of Ring 1, or a whole ring. */ ring: (r: number, streets?: boolean) => string; /** What a look ahead showed at a place. */ look: (spot: string) => string }
 const plural = (n: number, w: string) => `${n} ${n === 1 ? w : w + 's'}`, cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** One short line about what just happened, and why. It stays on the card until the next move, so a result is never missed. */
 export function outcome(events: BEvent[], before: BState, say: Words): string {
@@ -20,7 +20,7 @@ export function outcome(events: BEvent[], before: BState, say: Words): string {
   if (events.some(e => e.type === 'round' || e.type === 'steals' || e.type === 'seaRises')) {
     const took = of('steals'), guest = before.awake.some(id => before.still?.[id]?.kind === 'guest');
     if (took.length) out.push(`The Hollow Guest took ${plural(took.length, 'gem')} from ${[...new Set(took.map(e => say.hero(e.hero)))].join(' and ')}`); else if (guest && !before.calm) out.push('The Hollow Guest found nobody close by with gems');
-    out.push(...lost('strike'), ...of('guarded').map(e => `${say.hero(e.hero)}’s guard held`), ...lost('dark').slice(0, 1).map(t => `${t} without light`)); const paid = of('light').reduce((n, e) => n + (e.free ? 0 : e.cost), 0); if (paid) out.push(`${plural(paid, 'gem')} burned for light`); for (const e of of('seaRises')) out.push(`The dark took ${say.ring(e.ring)}`);
+    out.push(...lost('strike'), ...of('guarded').map(e => `${say.hero(e.hero)}’s guard held`), ...lost('dark').slice(0, 1).map(t => `${t} without light`)); const paid = of('light').reduce((n, e) => n + (e.free ? 0 : e.cost), 0); if (paid) out.push(`${plural(paid, 'gem')} burned for light`); for (const e of of('seaRises')) out.push(`The dark took ${say.ring(e.ring, e.streets)}`);
   }
   return out.slice(0, 2).map(cap).join('. ');
 }

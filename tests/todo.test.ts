@@ -16,7 +16,8 @@ const rich = (s: BState) => { for (const k of s.crew) hero(s, k).gems = 1; const
 test('it counts the gems that are missing, and then names the next thing', () => {
   const s = night(); assert.match(say(s), /^Find \d+ more gems for the sun and your debts$/);
   assert.match(say(rich(s)), /^You have enough gems\. Search \d more places? for a clue$/);
-  s.chapter!.found = true; assert.match(say(s), /^You have enough gems\. Beat .+ at the gate, or rest first$/);
+  s.chapter!.found = true; assert.equal(say(s), 'Go to the gate first, before the dark takes it'); s.round = 3; assert.match(say(s), /^You have enough gems\. Beat .+ at the gate, or rest first$/);
+  s.edge = 2; assert.equal(say(s), 'You have enough gems. The dark has the gate. Go there early tomorrow');
 });
 test('danger comes before gems, and friends before both of them', () => {
   const s = night(); hero(s, 'R').at = '1:3'; s.awake = ['1:3']; assert.equal(say(s), 'Fight it, or walk away');

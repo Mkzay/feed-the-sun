@@ -64,12 +64,23 @@ Claude gave no scores for the game alone. All three would play again tomorrow, M
 
 | # | Problem | Who | How sure |
 |---|---|---|---|
-| 28 | **The boss needs 26 hits with three heroes,** but only 9 with two, and the count starts again every night. If you find the key halfway through a night, there isn't time | Claude, Gemini, Muse twice | Found |
-| 29 | **One bad morning ruins the next nights.** The sun goes low, the dark costs a gem or health every round, debts grow, and at 4 debts the gods take a hero. There's no way back. This made Muse stop playing | Muse | Rules found. How often it happens isn't measured |
-| 30 | **The Hollow Guest takes the gem you just found,** when you have no actions left to stop it | Muse | Reported |
-| 31 | **Long waits** after actions and between screens. Settings has a Quick pace, but nobody mentioned it | Claude twice, Gemini, Muse | Reported |
-| 32 | **Clearing a shut street** didn't feel worth it | Claude | Reported. Gemini cleared one and never needed it. Muse found it useful alone, and never noticed one in the shared game |
-| 33 | **The same things again:** the long walk from Ring 1 to Ring 2, and searching and digging with bad rolls | Claude, Muse | Reported |
+| 28 | **The boss needs 26 hits with three heroes,** but only 9 with two, and the count starts again every night. If you find the key halfway through a night, there isn't time | Claude, Gemini, Muse twice | Found. **Fixed 29 December:** fewer hits, and they count every night |
+| 29 | **One bad morning ruins the next nights.** The sun goes low, the dark costs a gem or health every round, debts grow, and at 4 debts the gods take a hero. There's no way back. This made Muse stop playing | Muse | Measured, and **fixed 29 December** |
+| 30 | **The Hollow Guest takes the gem you just found,** when you have no actions left to stop it | Muse | Reported. **Fixed 29 December** |
+| 31 | **Long waits** after actions and between screens. Settings has a Quick pace, but nobody mentioned it | Claude twice, Gemini, Muse | Reported. **Better since 29 December:** a line you have read twice goes by in half the time, and a tip says that any press skips ahead |
+| 32 | **Clearing a shut street** didn't feel worth it | Claude | Reported. Gemini cleared one and never needed it. Muse found it useful alone, and never noticed one in the shared game. **Fixed 29 December:** 1 action instead of 2, and a gem lies underneath |
+| 33 | **The same things again:** the long walk from Ring 1 to Ring 2, and searching and digging with bad rolls | Claude, Muse | Reported. You can start a night at the open gate, after a bright sun. The rest waits for Ring 2 |
+
+**Measured, 29 December.** Whole chapters played by the computer, with some clumsy moves, about 2,000 games:
+
+| Crew | Gate opened, before | Now | City fell, before | Now |
+|---|---|---|---|---|
+| One hero (Ravener) | 30% | 62% | over 70% | 38% |
+| Two (Ravener, Bearer) | 31% | 73% | 69% | 27% |
+| Three | 16% | 88% | 84% | 11% |
+| Four to six | not measured | 96% to 100% | not measured | 0% to 4% |
+
+After a night with a low sun, the sun got bright again in 8% to 19% of games before, and 36% to 69% now. Without clumsy moves, one hero opens the gate 83% of the time and three heroes 99%. Playing alone is still the hardest.
 
 ## Keep these
 

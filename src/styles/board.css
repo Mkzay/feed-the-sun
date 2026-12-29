@@ -362,3 +362,8 @@
 .board-game .bd-panel, .board-game .bd-marks.clues, .board-game .talk-list { scrollbar-width: thin; scrollbar-color: #7a5a34 transparent; }
 /* giving goes one way, taking the other */
 .trade-side > b { display: flex; gap: .5rem; align-items: baseline; } .trade-side > b small { font: 700 .95rem/1 var(--body); color: #ff9a6b; } .trade-side { position: relative; } .trade-side:has([data-f])::after { content: ''; position: absolute; top: 2.9rem; width: 1.6rem; height: 1.5rem; background: var(--amber); } .trade-side.right::after { right: .5rem; clip-path: polygon(0 32%, 52% 32%, 52% 0, 100% 50%, 52% 100%, 52% 68%, 0 68%); } .trade-side.left::after { left: .5rem; clip-path: polygon(100% 32%, 48% 32%, 48% 0, 0 50%, 48% 100%, 48% 68%, 100% 68%); }
+
+/* ---- the dark takes Ring 1 street by street: what is gone, and what goes next ---- */
+.bd-pin.sunk .sign { opacity: .22; filter: grayscale(1) brightness(.6); } .bd-pin.sunk:not(.aim, :focus) :is(.label, em, .bd-find, .bd-told) { opacity: 0 !important; } .bd-pin.sunk:is(.job, .maybe, .ruled)::after, .bd-pin.sunk .sign::before, .bd-pin.sunk .sign::after { display: none !important; }
+.bd-pin.risk:not(.here) .seal { stroke: #7fb4c4; stroke-width: 4; stroke-dasharray: 5 4; }
+.phone .board-game .bd-side > .bd-now:has(.dots) { grid-column: 2 !important; }

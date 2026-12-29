@@ -48,6 +48,14 @@ export const SUNS: Record<Sun, { name: string; short: string; lights: string; no
   guttering: { name: 'Guttering', short: 'The sun lights only the city', lights: 'Only the city', now: 'It is almost out. No ring is lit.', title: 'The sun is almost out', says: 'The first ring went dark last night. Some of the neighbours didn’t come to breakfast.', next: 'Tonight, no ring is lit. You burn gems from your first step, and the dark can take them all.' },
   out: { name: 'Out', short: 'The sun is out', lights: 'Nothing', now: 'It is out.', title: 'The sun is out', says: 'The sun went out at noon. Hold on to someone.', next: '' },
 };
+/** While the gate of Ring 1 is shut, the dark takes that ring in three parts, from the wall inwards. */
+export const STREETS: Record<number, string> = { 3: 'the streets by the wall', 2: 'the middle streets', 1: 'the last streets' };
+/** What the sun means while there is only Ring 1. */
+export const SUNS_SHUT: Partial<Record<Sun, Partial<(typeof SUNS)[Sun]>>> = {
+  bright: { short: 'The sun is bright', lights: 'Holds most of Ring 1', now: 'It is bright. The dark can only take the streets by the wall.', says: 'The light reaches the wall. Children are playing in the street.', next: 'Tonight, the dark can only take the streets by the wall.' },
+  dimming: { short: 'The sun is dim', lights: 'Holds the streets close by', now: 'It is dimming. The dark can take all but the streets close to the city.', next: 'Tonight, the dark can take everything except the streets close to the city.' },
+  guttering: { short: 'The sun is almost out', lights: 'Holds nothing', now: 'It is almost out. Only the streets close to the city still have light.', says: 'Most of the streets went dark last night. Some of the neighbours didn’t come to breakfast.', next: 'Tonight, only the streets close to the city have light. Go further, and you burn gems. The dark can take it all.' },
+};
 /** What each size of crew is like. */
 export const CREW: Record<number, { title: string; good: string[]; bad: string[] }> = {
   1: { title: 'Alone', good: ['4 actions a round', `You carry up to ${BOARD.size[1].carry} gems`, 'Enemies notice you less'], bad: ['Nobody can help you or carry you home'] },
@@ -63,8 +71,9 @@ export const HINT = {
   guest: { text: 'The Hollow Guest takes a gem every round. Beat it, or move away.', glow: '.bd-foe.guest' },
   turned: { text: 'The Turned Away slows you down. End your round away from it.', glow: '.bd-foe.turned' },
 
+  hurry: { text: 'Press anywhere to skip ahead. There is a Quick pace in Settings, too.', glow: '' },
   dark: { text: 'The sun can’t reach here. Every round burns gems, or costs you 2 health.', glow: '' },
-  lit: { text: 'The sun lights this ring. You burn no gems, and the dark can’t come.', glow: '.bd-ring.lit' },
+  lit: { text: 'The sun lights this ring, so nobody burns gems for light here.', glow: '.bd-ring.lit' },
   deeper: { text: 'Ring 1 has no gems left. More wait through the gate.', glow: '' },
   full: { text: 'Your bag is full, so new gems stay behind. You can still find clues.', glow: '' },
   fallen: { text: 'A hero has fallen. Walk to them and carry them home.', glow: '.bd-token.down' },
@@ -77,10 +86,10 @@ export const HINT = {
   meet: { text: 'You found somebody. Talking to them is free.', glow: '[data-key=meet]' },
   glint: { text: 'You saw something out there. A star marks it, and it will wait.', glow: '.bd-pin:has([data-kind=glint])' },
   open: { text: 'This shortcut opens for good, for 1 action. Enemies can use it too.', glow: '[data-key=open]' },
-  shut: { text: 'This street is shut tonight. Clear it, or walk round. Enemies can’t pass either.', glow: '.bd-shut, [data-key^=dismantle]' },
+  shut: { text: 'This street is shut tonight. Clear it for a gem, or walk round.', glow: '.bd-shut, [data-key^=dismantle]' },
   spoon: { text: 'You can take what is on the table, but somebody will want it back.', glow: '[data-key=take]' },
   gate: { text: 'The gate is open. More gems wait out there, and worse things too.', glow: '.bd-pin.gate' },
-  sea: { text: 'The dark can come in now. It takes the outermost ring first.', glow: '.bd-round' },
+  sea: { text: 'The dark can come in now. The streets farthest from the city go first.', glow: '.bd-round' },
   dig: { text: 'You can dig here once for more gems, but it wakes things more easily.', glow: '[data-key=dig]' },
   listen: { text: 'You don’t have to fight. Listen for 2 actions, and it leaves in peace.', glow: '[data-key=listen]' },
   gem: { text: 'Once a round, burn a gem for 1 more action. The sun won’t get it.', glow: '[data-key=spend]' },

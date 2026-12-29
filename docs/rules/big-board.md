@@ -1,6 +1,6 @@
 # Feed the Sun: the rules
 
-*Rules v10, 27 December 2026. This is the one game. Play it alone with one to three heroes under "Single player", or with one to eight friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
+*Rules v11, 29 December 2026. This is the one game. Play it alone with one to three heroes under "Single player", or with one to eight friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
 
 **Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
 
@@ -19,7 +19,7 @@ The screen shows one goal at a time.
 | | One hero | Two | Three |
 |---|---|---|---|
 | Roll needed for a hit | 4 | 6 | 6 |
-| Hits needed, in one night | 5 | 9 | 26 |
+| Hits needed, on as many nights as you like | 4 | 6 | 12 |
 | Health it takes from one hero beside it, every round | 2 | 2 | 2 |
 
 - Every hit sends somebody in the queue home, and the picture shows it.
@@ -27,7 +27,7 @@ The screen shows one goal at a time.
 - **As the line gets shorter, it does two new things.** Each happens once a night, and the boss's card marks both in red.
   - When a third have gone home, **somebody steps out of the line**: an Unnamed wakes on the side road by the gate.
   - When two thirds have gone home, it asks **"Have you anything to eat?"** Every hero there gives 1 gem, or is pushed back one place.
-- You can always walk away. **You keep the key**, and the boss **heals between nights**.
+- You can always walk away. **You keep the key, and every hit counts until the gate opens.** But the gate is by the wall, so the dark takes it early in a night. Go there first.
 
 **4. Go through the gate.** It stays open for good. Everyone who made it home that night can climb a rank. When the sun lights Ring 1, a night can start at the open gate. You can go on into Ring 2, or end the story any morning.
 
@@ -67,7 +67,7 @@ Each morning you share out the gems. What the sun gets decides how far it shines
 | All it asks for | Bright | 1 and 2 |
 | Half or more | Dimming | 1 |
 | Less than half | Guttering | None |
-| Nothing | Out | The city falls, and the game ends |
+| Nothing | Guttering. If it was guttering already: out | None. When it is out, the city falls, and the game ends |
 
 A ring in the light:
 - burns no gems for light
@@ -152,6 +152,16 @@ Each hero has one relic made for them. **A game hides the relics of the heroes i
 
 Each ring is its own full-screen map. The sea of darkness is outside them all. It takes the outermost ring first, and stops where the sun's light begins.
 
+**While Ring 1's gate is shut, the dark takes Ring 1 in three parts:**
+
+| | Places | Comes in on | Stops here if the sun is |
+|---|---|---|---|
+| 1. The streets by the wall | 8, and the gate | die + round of 9 or more | |
+| 2. The middle streets | 11 | 11 or more | bright |
+| 3. The streets close to the city | 8 | 12 or more | dimming |
+
+Nobody can walk or search in streets the dark has, and enemies there are gone too. The streets close to the city always have light, even under a guttering sun. It never needs less than 9, so it can't come before round 3. Once the gate is open, whole rings count, as below.
+
 | | Ring 1 | Ring 2 | Ring 3 |
 |---|---|---|---|
 | Name | The Bread Harbour | The Pale Ward | The Blank Archives |
@@ -188,7 +198,7 @@ Quiet places never wake an enemy. Risky places pay 1 more gem and wake more. Bot
 | Roll needed to win a fight, by ring | 4, 5, 6 | 4, 5, 6 | 5, 6, 7 | 5, 6, 7 | 5, 6, 7 | 5, 6, 7 |
 | The dark comes sooner by | 1 round | 2 | 2 | 3 | 3 | 3 |
 | Roll needed to hit the boss | 7 | 7 | 7 | 7 | 7 | 7 |
-| Hits the boss needs, in one night | 28 | 36 | 46 | 54 | 68 | 82 |
+| Hits the boss needs, on as many nights as you like | 16 | 18 | 20 | 22 | 24 | 26 |
 | Heroes the boss hits every round | 2 | 2 | 2 | 3 | 3 | 3 |
 
 - A big crew does more in each round, so the dark comes sooner. That keeps a night from getting long when nine people take turns.
@@ -232,7 +242,7 @@ Also from the second night, some streets are blocked until morning. Nobody can w
 
 - **You find out at either end of it.** Then the whole crew sees it on the map for the rest of the night. Maren's light shows one from a street farther away.
 - **If you walk into one you didn't know about,** you stop in front of it, and only pay for the places you walked.
-- **Clearing one costs 2 actions, and always works.** You must stand beside it, with no enemy there.
+- **Clearing one costs 1 action, always works, and pays a gem.** You must stand beside it, with no enemy there.
 
 | What | Can you clear it? |
 |---|---|
@@ -356,6 +366,7 @@ Each place always wakes the same kind, and says which before you search. The rol
 | **If you lose a fight** | 1 health | 1 health | 1 health |
 
 - **Beat a Guest, or send it away with a power, and you get back every gem it took.** What doesn't fit in your bag goes back to the ring.
+- The Guest never takes a gem you found in the same round.
 - The Guest and the Turned Away can't be called over. You have to go to them.
 - While one of them is awake, a bad roll within 3 places wakes nothing new.
 
@@ -365,7 +376,7 @@ Each place always wakes the same kind, and says which before you search. The rol
 2. An awake enemy beside a hero hits for 1, 2 or 3, by ring.
 3. Enemies near a hero move up to 2 places towards them.
 4. Each ring **beyond the sun's light** with heroes on it burns 1 gem they carry. With no gem, they lose 2 health.
-5. The dark rolls a die and adds the round number. On 12 or more (sooner for a crew of four or more), it comes in and takes the outermost ring. What happens to a hero there is in the table below. If the sun lights that ring, the light holds instead.
+5. The dark rolls a die and adds the round number. On 12 or more (sooner for a crew of four or more, and while Ring 1's gate is shut), it comes in and takes the outermost ring, or the next part of Ring 1. What happens to a hero there is in the table below. If the sun lights that ring, the light holds instead.
 6. **The third time the dark comes in, the night is over.** Everyone standing in the light walks home with what they carry. A hero who fell in the light is found, with empty hands. A hero who fell beyond it is lost.
 
 | When the dark takes a ring | What happens to a hero there |
@@ -373,7 +384,7 @@ Each place always wakes the same kind, and says which before you search. The rol
 | Standing, with a gem | The gem burns, and lights their way back one ring. They aren't hurt, and keep the rest |
 | Standing, without a gem | They lose 2 health and drop everything, but get back one ring. If that drops them, a friend has to carry them |
 | Fallen, and a friend is carrying them | Safe, wherever the friend goes |
-| Fallen, and nobody is carrying them | **Gone for good** |
+| Fallen, and nobody is carrying them | **Gone for good.** In the first two parts of Ring 1, they are only dragged to the next streets, with empty hands |
 
 The game warns you a round before this can happen, and says who would be gone.
 
@@ -381,6 +392,7 @@ The game warns you a round before this can happen, and says who would be gone.
 
 - Each hero owes **1 more gem every night**.
 - A hero who still owes anything loses 1 health. After a bright morning, a hero who owes nothing gets 1 back. One who owes **4 or more** is taken by the gods.
+- **There is a way back after a bad morning.** The sun is never out after one bad night: it gutters first. While it gutters, the gods take no health for a debt, and nobody owes more for that night. Debts and sold years never leave a hero with less than 3 health for good.
 - **You can go back out.** After you pay, you may go out again for the last 2 rounds of the same night, once. Nobody heals first, and the ruins are as you left them. With friends, everyone has to agree.
 - Kept for the next night: clues, the key, open gates, the sun, debts, sold years and memories, and relics. Health, gifts, tasks and the places in each ring start fresh.
 - After you open a gate, everyone who made it home may climb a rank (see below).

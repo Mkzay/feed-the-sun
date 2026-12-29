@@ -1,11 +1,13 @@
 import type { BAction, BEvent } from '../../engine/board.ts';
 import type { HeroId } from '../../engine/types.ts';
 import { MARKET } from '../../engine/board-map.ts';
-import { PLACE, RING } from '../../content/board-text.ts';
+import { PLACE, RING, STREETS } from '../../content/board-text.ts';
 import { GOD, HERO, RELICS } from '../../content/text.ts';
 import { plural } from '../dom.ts';
 import { joined } from './net.ts';
 
+/** What the dark took: a part of Ring 1, or a whole ring. */
+export const taken = (e: { ring: number; streets?: boolean }) => e.streets ? STREETS[e.ring] : RING[e.ring];
 const the = (s: string) => s.replace(/^The /, 'the ');
 /** What just happened, in one line for the big screen: who did it, and how it went. Nothing, if it was small or private. */
 export function deedOf(a: BAction | null, events: BEvent[], who: string | undefined, at: string | null): string | null {
@@ -15,7 +17,7 @@ export function deedOf(a: BAction | null, events: BEvent[], who: string | undefi
   const lost = () => { const sum = new Map<HeroId, number>(); for (const e of events) if (e.type === 'wound') sum.set(e.hero, (sum.get(e.hero) ?? 0) + e.count); return [...sum].map(([k, n]) => `${HERO[k].name} lost ${n} health.`).join(' '); };
   if (!a || a.type === 'endRound') {
     if (!events.length || !(find('round') || find('ebbEnds') || find('seaRises'))) return null;
-    const rose = find('seaRises'), held = find('lightHolds'); return [rose ? `The dark took ${RING[rose.ring]}.` : held ? 'The dark came, and the light held it back.' : find('ebbEnds') ? 'The night is over.' : 'A new round begins.', lost()].filter(Boolean).join(' ') + after();
+    const rose = find('seaRises'), held = find('lightHolds'); return [rose ? `The dark took ${taken(rose)}.` : held ? 'The dark came, and the light held it back.' : find('ebbEnds') ? 'The night is over.' : 'A new round begins.', lost()].filter(Boolean).join(' ') + after();
   }
   if (a.type === 'setOut') return 'The crew sets out.';
   if (!who || !('hero' in a)) return null;
@@ -28,7 +30,7 @@ export function deedOf(a: BAction | null, events: BEvent[], who: string | undefi
     case 'help': case 'deliver': case 'lead': return `is helping somebody at ${place}.`; case 'listen': return 'listened to the enemy.';
     case 'buy': return `took a gift from ${GOD[a.god].name}.`; case 'favour': return `bought a favour from ${GOD[a.god].name}.`; case 'rise': return 'grew stronger.';
     default: return null; } })();
-  const dark = find('seaRises'), night = dark ? `Then the dark took ${RING[dark.ring]}.` : find('ebbEnds') ? 'The night is over.' : '';
+  const dark = find('seaRises'), night = dark ? `Then the dark took ${taken(dark)}.` : find('ebbEnds') ? 'The night is over.' : '';
   if (!said) return null; const more = [lost(), after().trim(), night].filter(Boolean).join(' '); return `${me} ${said}${more ? ` ${more}` : ''}`;
 }
 /** Everybody a line is about, by name. Long lists become a number. */

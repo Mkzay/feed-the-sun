@@ -18,8 +18,8 @@ test('the boss hits two or three different heroes in a big crew, and a guard goe
   const s = night(9); s.chapter!.found = true; for (const k of s.crew) if (k !== 'R') hero(s, k).at = '1:4'; assert.equal(coming(s).filter(x => x.type === 'strike').length, 1, 'nobody is hit twice');
 });
 test('the dark comes sooner for a big crew, and at the usual time for a small one', () => {
-  for (const n of [1, 2, 3]) assert.equal(law(newBoard(1, crew(n))).darkAt, BOARD.seaRisesAt);
-  for (const n of sizes) { const s = newBoard(1, crew(n)); assert.equal(law(s).darkAt, BOARD.seaRisesAt - sizeOf(s).soon!); assert.ok(seaNeeds(s) > 6, 'never in the first round'); }
+  for (const n of [1, 2, 3]) assert.equal(law(newBoard(1, crew(n))).darkAt, BOARD.seaRisesAt - CHAPTER.sooner[0]);
+  for (const n of sizes) { const s = newBoard(1, crew(n)); assert.equal(law(s).darkAt, CHAPTER.calm); assert.ok(seaNeeds(s) > 6, 'never in the first round'); s.round = 2; assert.ok(seaNeeds(s) > 6, 'or the second'); s.chapter!.opened = 1; assert.equal(law(s).darkAt, BOARD.seaRisesAt - sizeOf(s).soon!); }
 });
 test('enough shrines open for everyone, and nobody shares a secret goal', () => {
   for (const n of sizes) { const { hidden } = newBoard(5, crew(n), '', true); assert.equal(new Set(Object.values(hidden!).map(x => x.aim)).size, n); }

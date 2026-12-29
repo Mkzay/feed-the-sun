@@ -17,7 +17,7 @@
 Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, playing at once, votes, chat and the big screen’s line. What is left, in the order the user agreed:
 
 1. *Done and live, 29 December:* the left side, place cards and Market signs. `src/ui/board/outcome.ts` writes the line that says what just happened.
-2. The boss, bad mornings, and making the dark matter more (points 28 to 33), tested over thousands of quick games.
+2. *Done and live, 29 December:* the boss, bad mornings, and a dark that matters. `CHAPTER` in `src/engine/board.ts` holds the numbers: `wall` and `middle` (the three parts of Ring 1), `sooner`, `ember`, `mercy`, `least` and `boss`. While the gate is shut, `edge` counts those parts, not rings. `tests/dusk.test.ts` checks the rules, and `node tools/playtest/nights-odds.ts <crew> <games> [slip]` measures whole chapters.
 3. The enemies and the boss in moving pieces.
 4. Heroes smaller than the buildings, on TV and desktop only, once all of this is live.
 5. The new address: build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`.

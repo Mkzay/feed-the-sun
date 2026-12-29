@@ -13,8 +13,8 @@ export function practiceNight(): BState {
   const s = play(newBoard(1, [LEARNER]), { type: 'setOut' }).state, h = hero(s, LEARNER), c = s.chapter!;
   Object.assign(s, { sun: 'guttering', edge: 1, round: 11, omen: null, tasks: [], rests: [], snares: null, shut: null, relicDeck: [], awake: [], still: {} } satisfies Partial<BState>);
   s.kinds[LAMPS] = 'quiet'; s.kinds[WELL] = 'risky'; s.seen = [LAMPS, WELL];
-  /* the light and the way out cost a gem each. What is left makes the sun bright */
-  Object.assign(h, { actions: 6, gems: 7, debt: 0 }); Object.assign(c.finds!, { hid: {}, ways: [], person: null }); return s;
+  /* the way out costs a gem. What is left makes the sun bright */
+  Object.assign(h, { actions: 6, gems: 6, debt: 0 }); Object.assign(c.finds!, { hid: {}, ways: [], person: null }); return s;
 }
 
 export type StepId = 'walk' | 'search' | 'next' | 'wake' | 'fight' | 'back' | 'dark' | 'sun' | 'end';

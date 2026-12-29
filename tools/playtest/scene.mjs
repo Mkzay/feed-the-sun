@@ -44,6 +44,8 @@ export const SCENES = {
   night: s => { s = out(s); const at = ['1:4', '1:4', '1:4', '1:4', '1:9', '1:9', '1:13', '1:20', '1:26']; s.crew.forEach((k, i) => { s.heroes[k].at = at[i]; s.heroes[k].gems = i % 4; if (i % 3 === 2) s.heroes[k].hp -= 3; }); return s; },
   /** Streets that are shut: two the crew has found, and one nobody has. */
   shut: s => { s = out(s); s.night = 2; s.snares = {}; s.awake = []; s.scouted = ['1:4']; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.shut = [['1:3|1:4', 'net', true], ['1:23|1:4', 'wall', true], ['1:0|1:2', 'carts', false]].map(([road, what, found]) => ({ road, what, found })); for (const k of s.crew) s.heroes[k].at = '1:4'; return s; },
+  /** The dark has the streets by the wall, and wants the middle next. */
+  dusk: s => { s = out(s); s.edge = 2; s.rises = 1; s.round = 5; const at = ['1:4', '1:9', '1:14', '1:0']; s.crew.forEach((k, i) => { s.heroes[k].at = at[i % 4]; s.heroes[k].gems = i % 3; }); return s; },
   /** The Market, before anybody leaves. */
   market: s => s,
   /** Everyone owes, and somebody has the Spoon. */

@@ -44,8 +44,8 @@ test('a trap on the way still springs, and stops the walk before the shut road d
   const t = shut('1:0', '1:2'); t.snares = { '1:2': 'nails' }; const y = walk(t, '1:2'); assert.equal(hero(y.state, 'R').at, '1:0'); assert.ok(!y.events.some(q => q.type === 'sprung'), 'nothing behind a shut road can be stepped on');
 });
 test('a friend carried on your back stops there too', () => { const s = shut('1:2', '1:13', 'wall', ['R', 'B']); hero(s, 'B').hp = 0; hero(s, 'R').back = 'B'; const x = walk(s, '1:13'); assert.equal(hero(x.state, 'R').at, '1:2'); assert.equal(hero(x.state, 'B').at, '1:2'); });
-test('taking one apart costs 2 actions, always works, and only from beside it', () => {
-  const s = found(shut('1:0', '1:2', 'carts')); assert.deepEqual(dismantlable(s, 'R'), []); hero(s, 'R').at = '1:0'; const a = legal(s).find(q => q.type === 'dismantle')!; assert.ok(a); hero(s, 'R').actions = 1; assert.ok(!legal(s).some(q => q.type === 'dismantle')); hero(s, 'R').actions = 2;
+test('taking one apart costs an action, pays a gem, always works, and only from beside it', () => {
+  const s = found(shut('1:0', '1:2', 'carts')); assert.deepEqual(dismantlable(s, 'R'), []); hero(s, 'R').at = '1:0'; const a = legal(s).find(q => q.type === 'dismantle')!; assert.ok(a); hero(s, 'R').actions = 0; assert.ok(!legal(s).some(q => q.type === 'dismantle')); hero(s, 'R').actions = 1;
   const x = play(s, a); assert.equal(hero(x.state, 'R').actions, 0); assert.deepEqual(x.state.shut, []); assert.ok(x.events.some(q => q.type === 'dismantled')); assert.equal(steps('1:0', '1:2', roadsOf(x.state)), 1);
   for (const what of ['wall', 'hole'] as BlockId[]) { const t = found(shut('1:0', '1:2', what, ['R'], '1:0')); assert.ok(!legal(t).some(q => q.type === 'dismantle'), what); } const foe = found(shut('1:0', '1:2', 'net', ['R'], '1:0')); foe.awake = ['1:0']; assert.ok(!legal(foe).some(q => q.type === 'dismantle'), 'not with an enemy there');
 });

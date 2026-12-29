@@ -25,8 +25,8 @@ test('all nine heroes and relics have everything they need to be shown', () => {
 
 /* the Prism */
 test('nobody beside the Prism needs light, and everyone else still does', () => {
-  const s = out(['P', 'B', 'R'], s => { s.sun = 'out'; put(s, 'P', '1:4', { gems: 0 }); put(s, 'B', NEXT['1:4'].find(x => x.startsWith('1:'))!, { gems: 0 }); put(s, 'R', '1:7', { gems: 0, hp: 5 }); }); const dark = coming(s).find(x => x.type === 'dark'); assert.ok(dark?.type === 'dark'); assert.deepEqual(dark.heroes, ['R']);
-  put(s, 'R', '1:4'); assert.ok(!coming(s).some(x => x.type === 'dark')); assert.ok(coming(s).some(x => x.type === 'light' && x.free)); const r = play(s, end).state; for (const k of s.crew) assert.equal(hero(r, k).hp, hero(s, k).hp);
+  const s = out(['P', 'B', 'R'], s => { s.sun = 'out'; put(s, 'P', '1:18', { gems: 0 }); put(s, 'B', '1:8', { gems: 0 }); put(s, 'R', '1:7', { gems: 0, hp: 5 }); }); const dark = coming(s).find(x => x.type === 'dark'); assert.ok(dark?.type === 'dark'); assert.deepEqual(dark.heroes, ['R']);
+  put(s, 'R', '1:18'); assert.ok(!coming(s).some(x => x.type === 'dark')); assert.ok(coming(s).some(x => x.type === 'light' && x.free)); const r = play(s, end).state; for (const k of s.crew) assert.equal(hero(r, k).hp, hero(s, k).hp);
 });
 test('the Prism sees what a search will find, and it comes true', () => {
   for (let seed = 1; seed < 30; seed++) { const s = out(['P', 'B'], s => { put(s, 'P', '1:14'); put(s, 'B', '1:4'); s.kinds['1:14'] = 'plain'; s.gems[1] = 20; }, seed); const a = play(s, { type: 'peek', hero: 'P', spot: '1:14' }).state, told = foretold(a, '1:14', 'P'); assert.ok(told); assert.equal(hero(a, 'P').actions, hero(s, 'P').actions); assert.equal(acts(a, 'peek').length, 0); const r = play(a, { type: 'search', hero: 'P' }); assert.equal(told, r.events.some(e => e.type === 'enemy' || e.type === 'stirs') ? 'enemy' : r.events.some(e => e.type === 'gems') ? 'gems' : 'nothing'); }

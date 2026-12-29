@@ -54,9 +54,9 @@ test('the boss takes as many hits as it should, then the gate opens for good and
     s.phase = 'dawn'; assert.deepEqual(risers(s), crew); assert.ok(legal(s).some(a => a.type === 'stop'));
   }
 });
-test('the boss heals between nights, and the crew keeps the key and the clues', () => {
+test('the boss never heals between nights, and the crew keeps the key and the clues', () => {
   const s = facing(); s.chapter!.landed = 3; s.chapter!.clues = [{ id: 'left', at: '1:0' }]; s.phase = 'dawn'; s.dawn = { rose: null } as never; const next = play(s, { type: 'nextNight' }).state;
-  assert.equal(next.chapter!.landed, 0); assert.ok(next.chapter!.found); assert.equal(next.chapter!.clues.length, 1); assert.equal(bossAt(next), CHAPTER.gate); assert.equal(next.night, 2);
+  assert.equal(next.chapter!.landed, 3); assert.ok(next.chapter!.found); assert.equal(next.chapter!.clues.length, 1); assert.equal(bossAt(next), CHAPTER.gate); assert.equal(next.night, 2);
 });
 test('no trick makes the boss vanish: each one lands a single hit', () => {
   const l = facing(['L']); hero(l, 'L').forgetMe = 1; const a = play(l, legal(l).find(x => x.type === 'forgetMe')!).state; assert.equal(a.chapter!.landed, 1); assert.equal(bossAt(a), CHAPTER.gate);

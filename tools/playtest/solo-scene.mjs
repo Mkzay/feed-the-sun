@@ -17,6 +17,11 @@ export const SCENES = {
   shut: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = '1:4'; h.B.at = '1:2'; s.scouted = ['1:4', '1:2']; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3', '1:2']; s.snares = {}; s.shut = [['1:3|1:4', 'net'], ['1:23|1:4', 'wall'], ['1:0|1:2', 'carts'], ['1:21|1:3', 'hole']].map(([r, what]) => ({ road: r.split('|').sort().join('|'), what, found: true })); }), press: ['1:3', '1:23', 'dismantle-1:3!'] },
   /* the dark at the wall of Ring 1, the gate to Ring 2 standing open, and Ring 2 itself, which is still a flat painting */
   dusk: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:0'; s.sun = 'out'; s.fed = 0; s.edge = 1; s.round = 12; }), press: ['1:2'] },
+  /* the dark takes Ring 1 street by street: about to come, just come, and the gate already gone */
+  streets: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = '1:20'; h.B.at = '1:9'; h.R.gems = 2; s.round = 9; h.R.actions = 1; h.B.actions = 1; s.sun = 'bright'; }), press: ['1:7', 'hero-R!', 'wait!', 'hero-B!', 'wait!', 'hero-R!', 'hero-B!'] },
+  taken: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; s.edge = 2; s.rises = 1; s.round = 9; h.R.at = h.B.at = '1:14'; s.chapter.found = true; s.chapter.landed = 2; h.R.gems = 3; }), press: ['1:1', 'quest!'] },
+  last: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; s.sun = 'guttering'; s.edge = 1; s.rises = 2; s.round = 11; h.R.at = '1:4'; h.B.at = '1:0'; h.B.hp = 0; h.R.gems = 1; }), press: ['1:0'] },
+  lowdawn: { state: () => { let s = crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:4'; h.R.debt = 2; s.round = 3; }); for (const hero of ['R', 'B']) s = play(s, { type: 'walk', hero, to: 'M' }).state; return s; }, press: ['finish!'] },
   gate: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; s.open = 2; s.chapter.opened = 2; h.R.at = h.B.at = '1:20'; }), press: ['gate', 'gate!'] },
   shutwalk: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:4'; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.scouted = ['1:4']; s.snares = {}; s.shut = [{ road: '1:0|1:2', what: 'carts', found: false }]; }), press: ['1:2', 'walk!'] },
   /* what a search did stays on the card, and what moves between two heroes when one of them has fallen */
