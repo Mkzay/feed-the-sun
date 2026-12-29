@@ -87,7 +87,7 @@ The tutorial uses a small corner of the real Ring 1. You can't lose it, and it c
 - **With friends:** the question comes in the waiting room, before the game starts, so nobody has to wait for somebody else's tutorial. It closes when the game starts.
 - **If you skip it,** you still get the short lessons on your first night. In a shared game, each new player gets them on their own screen.
 - The dice are only fixed in the practice. The real game stays honest.
-- Three minutes is my goal. I'd time it before publishing.
+- Three minutes was my goal. Timed on 29 December: about 50 seconds without any reading, so about two minutes for a person. The game says two.
 
 ## 5. Learning while you play
 
@@ -120,7 +120,7 @@ The tutorial uses a small corner of the real Ring 1. You can't lose it, and it c
 *Changed 29 December: the new opening comes last, after everything else on the checklist's list for Ring 1 and the Market.*
 
 1. **Done, 29 December: the opening in shared games,** each player's own lessons, the "what to do now" line and the shorter tips. Until the new opening is ready, friends see today's one.
-2. **The practice.**
+2. **Done, 29 December: the tutorial.** In the main menu, after the story, and in the waiting room with friends.
 3. **Last: the new opening.** All its pictures are reworked first. Then you choose paper pieces or video, Gemini records the four new lines, and it replaces the old one everywhere. Scene 3 is already made both ways as a test.
 
 Each step goes live by itself once it's tested. Step 1 changes the game server too, so both are published together.

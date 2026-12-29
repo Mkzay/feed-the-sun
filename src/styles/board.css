@@ -313,3 +313,9 @@
 /* the big screen: nothing there can be pressed, so nothing looks chosen, and the line about the last move has the room to itself */
 .bd-panel.open ~ .bd-deed { display: none; } .watching[data-phase=dive] .bd-card { display: none; } .watching .bd-panel .bd-act { background: #1d2724 !important; color: var(--bone) !important; pointer-events: none; } .watching .bd-panel .bd-act :is(b, small, span) { color: inherit !important; } .watching .plan .bad { color: #ff9b85 !important; }
 .watching .bd-hero.chosen .dots { display: flex; }
+/* the tutorial: only what the step needs. Everything else waits for the real game */
+.practice :is(.bd-need .bd-goal, .bd-end, .bd-now small, .bd-more, .bd-tools) { display: none !important; }
+.bd-learn .kicker { margin: 0; }
+.practice[data-step=dark] .bd-card, .practice:is([data-phase=choose], [data-phase=dawn]) :is(.bd-pieces, .bd-pins, .bd-dock) { display: none !important; }
+@media (max-width: 560px) and (max-aspect-ratio: 1/1) { .bd-learn > .bd-row { grid-template-columns: 1fr !important; } .bd-learn > .bd-row > .bd-act { min-height: 3.4rem; text-align: center; } }
+@media (max-height: 480px) and (orientation: landscape) { .bd-panel.bd-learn.open { grid-template-columns: 1fr; gap: .6rem; } .bd-panel.bd-learn > * { grid-column: 1; } }

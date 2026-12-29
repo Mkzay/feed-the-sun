@@ -9,7 +9,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true,
 async function person(name, screen, at = url) {
   const [width, height, deviceScaleFactor, touch] = SCREENS[screen], box = await browser.createBrowserContext(), page = await box.newPage(); await page.setViewport({ width, height, deviceScaleFactor, isMobile: touch, hasTouch: touch });
   page.on('pageerror', e => errors.push(`${name}: ${e.stack ?? e}`)); page.on('console', m => { if (m.type() === 'error' && !/WebSocket|status of 404/.test(m.text())) errors.push(`${name}: ${m.text()}`); });
-  await page.evaluateOnNewDocument((n, p) => { localStorage.setItem('godmarket.intro.3', '1'); localStorage.setItem('godmarket.port', p); if (n) localStorage.setItem('godmarket.name', JSON.stringify(n)); localStorage.setItem('godmarket.settings', JSON.stringify({ speed: 'quick', motion: false })); }, name === 'big' ? '' : name, port);
+  await page.evaluateOnNewDocument((n, p) => { localStorage.setItem('godmarket.intro.3', '1'); localStorage.setItem('godmarket.tutorial', '1'); localStorage.setItem('godmarket.port', p); if (n) localStorage.setItem('godmarket.name', JSON.stringify(n)); localStorage.setItem('godmarket.settings', JSON.stringify({ speed: 'quick', motion: false })); }, name === 'big' ? '' : name, port);
   const p = { name, screen, page, touch, box }; await begin(p, at); return p;
 }
 async function begin(p, at) { await p.page.goto(at, { waitUntil: 'load' }); await p.page.waitForSelector('.title', { timeout: 30000 }); if (p.touch) await p.page.touchscreen.tap(150, 300); else await p.page.keyboard.press('Enter'); await p.page.waitForSelector('.menu', { timeout: 8000 }); await wait(500); }

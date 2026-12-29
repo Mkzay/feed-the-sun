@@ -21,8 +21,7 @@ Nothing to do here now. The move of saved games comes later (section C).
 - [ ] **The boss, and one bad morning ruining the next nights**
 - [ ] **The new address:** build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`
 - [ ] Look at the map on your laptop again. It was blocky because the game lowered its sharpness when the laptop was busy and never put it back. *Fixed 28 December, needs your eyes*
-- [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *The first part is live: the opening for friends, lessons for each player, and the line that says what to do now. The new opening comes last*
-  - [ ] A tutorial for first-time players: its own choice in the main menu, and offered once after the story. *Your own idea*
+- [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *Everything is live except the new opening, which comes last*
 - [ ] **Heroes on the map smaller than the buildings, on TV and desktop only.** Phones stay as they are. The pictures only shrink, so they stay sharp. *Decided 28 December. Start after everything now in the queue is finished and live*
 - [ ] **Make the dark matter more.** You noticed that a round ending, and the dark coming in or not, hardly changes anything. *Noted 28 December. To work out together with the boss and the bad mornings, and test over thousands of quick computer games*
 - [ ] **Last here: the new opening.** *You moved it to the end, 29 December.* Rework all its pictures first. The story must match the map, because the rings still stand, and it should move like a proper animation. One scene is made as a test in paper pieces and as a Gemini video. The four new voice lines wait too
@@ -44,6 +43,7 @@ Nothing to do here now. The move of saved games comes later (section C).
 - [x] **Friends see the opening too.** It plays on the TV if there is one, and on each player’s own screen if not, whenever somebody hasn’t seen it. Skip only skips it for you, and nobody is hurried while a friend is watching
 - [x] **Every player gets their own lessons** in a shared game. Only your own moves finish them
 - [x] **One line always says what to do now,** in the place of the tip box. It speaks to the whole crew on the TV
+- [x] **The tutorial.** *Your own idea.* A practice night of about two minutes: walk, search, fight, see the dark take the ring, then feed the sun and watch the light come back. You can’t lose it, and it never touches a saved game. It has its own place in the main menu, and new players are asked once, after the story. With friends, the question comes in the waiting room, and the tutorial closes when the game starts
 - [x] **Fewer, shorter tips.** No tip is longer than 15 words, only one new one comes in a round unless there is danger, and none about something you have already done
 
 **Fixed from your feedback, 28 December**
@@ -186,19 +186,18 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 *Brought up to date 29 December 2026.*
 
-**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, and the first part for new players.
+**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, and the tutorial.
 
 **Next, in this order:**
 
-1. The tutorial
-2. The left side, the place cards and the Market signs
-3. The boss, the bad mornings, and making the dark matter more
-4. The enemies and the boss as moving figures
-5. Heroes smaller than the buildings, on TV and desktop only
-6. Moving saved games to the new address
-7. The new opening
-8. Before Ring 2: a full shared night, and the check on real devices
-9. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
+1. The left side, the place cards and the Market signs
+2. The boss, the bad mornings, and making the dark matter more
+3. The enemies and the boss as moving figures
+4. Heroes smaller than the buildings, on TV and desktop only
+5. Moving saved games to the new address
+6. The new opening
+7. Before Ring 2: a full shared night, and the check on real devices
+8. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
 ### How we work through it
 

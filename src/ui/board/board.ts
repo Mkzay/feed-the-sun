@@ -13,7 +13,7 @@ import { AIM, ASK, BREAK, COUNTS, WHISPER } from '../../content/secrets.ts';
 import { CREW, HINT, PLACE, POWER, RING, RING_NAME, SUNS, TASK, VOICE, type HintId } from '../../content/board-text.ts';
 import { CARVED, GATE, MAPS, SQUARE, ground, signOn, type Point, type StallId, journey, lengthOf } from '../../content/world.ts';
 import { hold, music, sound } from '../../audio/audio.ts';
-import { device, glyph, leanFromStick, onDevice, refocus, rumble } from '../../platform/input.ts';
+import { device, glyph, leanFromStick, onDevice, refocus, rumble, stepBack } from '../../platform/input.ts';
 import { beat, stroll, settings } from '../../platform/settings.ts';
 import type { Cam, Lamp, Look, Stage } from '../../stage/stage.ts';
 import { inPieces } from '../../stage/carved/figures.ts';
@@ -33,6 +33,8 @@ import { plansFor, type Plan, type PlanId } from '../../engine/plans.ts';
 import { deedOf, few } from './deeds.ts';
 import { makeFriends } from './friends.ts';
 import { todo } from './todo.ts';
+import { allowed, PARTS, practise, STEP, stepOf, type Practice } from './practice.ts';
+import { newcomer, offerTutorial, playTutorial } from '../tutorial.ts';
 import { agreed, isAway, isShared, joined, keyOf, mineIn, namesOf, playersOf, saidYes, waitingFor, type Net, type Update } from './net.ts';
 import { without } from '../../engine/aside.ts';
 import { MARKET_SIGN } from '../place-icons.ts';
@@ -48,7 +50,9 @@ const needs = (n: number) => BOARD.size[n].burns + CHAPTER.debt * n;
 
 /** Plays the saved game in `slot`, or starts a new one. With nothing saved, a returning player goes straight into the Market. With other games in the list, the heroes are chosen first, and `cancel` is where Back goes from there. */
 export async function openGame(stage: Stage, back: () => void, slot: number | null = null, cancel = back) {
-  if (!introSeen()) await playIntro(stage); const save = slot ? loadGame(slot) : null, last = read<HeroId[] | null>(LAST, null);
+  if (!introSeen()) await playIntro(stage);
+  if (!slot && newcomer()) { const yes = await offerTutorial(stage); if (yes === null) return cancel(); if (yes) await playTutorial(stage, 'Choose your heroes').over; }
+  const save = slot ? loadGame(slot) : null, last = read<HeroId[] | null>(LAST, null);
   if (save) return startBoard(stage, save.slot, save.state, back); if (last?.length && !savedGames().length) return startBoard(stage, freeSlot(), fresh(last), back); openCrew(stage, null, back, cancel, last?.length ? last : undefined);
 }
 /** A new game, with the key hidden well away from where it was last time. */
@@ -82,9 +86,9 @@ export function openCrew(stage: Stage, slot: number | null, back: () => void, ca
 
 /** The crew has just gone back out: say so once the map is there. */
 /** `slot` is where this game is saved. `waking` is the start of a new night: tonight's omen is shown before anything else. `net` is a game shared with friends: then every move goes to the server first, and nothing is saved here. */
-export async function startBoard(stage: Stage, slot: number, first: BState, leave: () => void, waking = false, net: Net | null = null) {
+export async function startBoard(stage: Stage, slot: number, first: BState, leave: () => void, waking = false, net: Net | null = null, practice: Practice | null = null) {
   /** What may be done now. In a shared game the server says. */
-  const legal = (s: BState): BAction[] => net ? net.room.yourActions : lawful(s), watching = !!net?.watching, keep = () => { if (!net) saveGame(slot, G.phase === 'end' ? null : G); };
+  const legal = (s: BState): BAction[] => net ? net.room.yourActions : practice ? lawful(s).filter(a => allowed(s, a)) : lawful(s), watching = !!net?.watching, keep = () => { if (!net && !practice) saveGame(slot, G.phase === 'end' ? null : G); };
   /** The hero to look at: your own, a friend's you are moving for them, or on the big screen, whoever did something last. */
   let helping: HeroId | null = null, lately: HeroId | null = null;
   const facingOf = (s: BState): HeroId => { const own = net && mineIn(net); if (watching && s.phase !== 'bargain' && lately && s.crew.includes(lately)) return lately; if (helping && !(net && s.phase === 'dive' && isAway(net, helping) && !roundDone(s, helping))) helping = null; return helping ?? (own && s.crew.includes(own) && (s.phase === 'bargain' || up(s, own)) ? own : s.crew.find(k => up(s, k) && !roundDone(s, k)) ?? s.crew[0]); };
@@ -92,8 +96,8 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   const seenBy = (s: BState): BState => { const who = net && !watching && s.phase === 'fight' && s.fight?.hero, own = net && mineIn(net); return !who || !net || who === own || isAway(net, who) || net.room.yourActions.some(a => a.type === 'sharedBreath') ? s : without(s); };
   let G = seenBy(first), sel: HeroId = facingOf(G), aim: string | null = null, busy = true, gone = false, hurry: (() => void) | null = null, sure = '', turnOf = '', ready = false, warned = false, ring: Ring = 0;
   const market = () => G.phase === 'bargain', over_ = () => G.phase === 'choose' || G.phase === 'dawn' || G.phase === 'end'; let stood: StallId | null = null, inside: GodId | null = null;
-  const told = new Set<string>(read<string[]>(SEEN, [])); let hintNow: HintId | null = null, /** Which lesson of the first night is on. Past the last one, there are only tips. */ lesson = first.night > 1 || watching ? LESSONS.length : read<number | null>(LESSON, null) ?? (told.size || !G.chapter || G.night > 1 || G.phase !== 'bargain' ? LESSONS.length : 0);
-  const ringFor = (k: HeroId) => Math.max(1, ringOf(hero(G, k).at)) as Ring, wanted = (): Ring => G.phase === 'bargain' || over_() ? 0 : ringFor(sel);
+  const told = new Set<string>(practice ? Object.keys(HINT) : read<string[]>(SEEN, [])); let hintNow: HintId | null = null, /** Which lesson of the first night is on. Past the last one, there are only tips. */ lesson = first.night > 1 || watching || practice ? LESSONS.length : read<number | null>(LESSON, null) ?? (told.size || !G.chapter || G.night > 1 || G.phase !== 'bargain' ? LESSONS.length : 0);
+  const ringFor = (k: HeroId) => Math.max(1, ringOf(hero(G, k).at)) as Ring, wanted = (): Ring => practice ? 1 : G.phase === 'bargain' || over_() ? 0 : ringFor(sel);
 
   /* the pieces of the screen */
   const pin: Record<string, HTMLElement> = {}, gate = h('button', { class: 'bd-pin gate', 'data-f': true, 'data-key': 'gate', onfocus: () => { const g = GATE[ring]; if (g) lookAt(g.to); }, onclick: (e: MouseEvent) => { if (!e.detail && GATE[ring]) enterPin(GATE[ring].to); } }, svg('<svg viewBox="0 0 40 40"><path class="seal" d="M4 37V18Q5 3 20 3t16 15v19z"/><path d="M11 37V20q0-9 9-9t9 9v17" fill="none" stroke="currentColor" stroke-width="2.6"/><path class="bars" d="M16 37V12M20 37V11M24 37V12M11 25h18" stroke="currentColor" stroke-width="2"/></svg>', 'sign'), h('b', { class: 'label' }));
@@ -108,7 +112,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   const left = h('div', { class: 'bd-top' }, round, h('div', { class: 'bd-tags' }, omenBtn, secretBtn), tasksEl), right = h('div', { class: 'bd-need' }, need, pauseBtn), place_ = h('div', { class: 'bd-side' }, hint, card, now, acts), dock = h('div', { class: 'bd-dock', 'data-zone': 'dock', 'data-exit': 'up' }, crewEl, place_, endBtn), hud = [left, right, side, dock];
   const tonightBtn = h('button', { class: 'ph-tonight', 'data-f': true, 'data-key': 'tonight', 'aria-label': 'Everything about tonight', onclick: () => { if (!busy) tonight(); } });
   const friends = net ? makeFriends(net) : null;
-  const lineEl = h('p', { class: 'bd-line', role: 'status', hidden: true }, 'The connection is lost. Trying again'); const layer = openLayer(`board-game busy${net ? ' together' : ''}${G.crew.length > 3 ? ' many' : ''}${watching ? ' watching' : ''}`, [map, dread, lineEl, left, right, side, dock, rollEl, says, turnEl, panel, tonightBtn, ...(friends?.els ?? []), promptBar(watching ? [{ key: 'menu', label: 'Pause' }] : [{ key: 'ok', label: 'Choose' }, { key: 'next', label: 'Change hero' }, { key: 'info', label: 'Names' }, { key: 'menu', label: 'Pause' }])], { back: () => { if (backTo) backTo(); else pause(); }, menu: () => pause(), prev: spin(-1), next: spin(1), info: () => names(), alt: () => { if (!busy && market() && !panel.classList.contains('open')) goOut(); } }, () => panel.classList.contains('open') ? panel.querySelector<HTMLElement>('[data-f]') : start());
+  const lineEl = h('p', { class: 'bd-line', role: 'status', hidden: true }, 'The connection is lost. Trying again'); const layer = openLayer(`board-game busy${net ? ' together' : ''}${G.crew.length > 3 ? ' many' : ''}${watching ? ' watching' : ''}${practice ? ' practice' : ''}`, [map, dread, lineEl, left, right, side, dock, rollEl, says, turnEl, panel, practice ? null : tonightBtn, ...(friends?.els ?? []), promptBar(watching ? [{ key: 'menu', label: 'Pause' }] : [{ key: 'ok', label: 'Choose' }, { key: 'next', label: 'Change hero' }, { key: 'info', label: 'Names' }, { key: 'menu', label: 'Pause' }])], { back: () => { if (backTo) backTo(); else pause(); }, menu: () => pause(), prev: spin(-1), next: spin(1), info: () => names(), alt: () => { if (!busy && market() && !panel.classList.contains('open')) goOut(); } }, () => panel.classList.contains('open') ? panel.querySelector<HTMLElement>('[data-f]') : start());
   let backTo: (() => void) | null = null;
   /** A place chosen while something was still moving. It is chosen as soon as that is over. */
   let wished: { id: string; ring: Ring; t: number } | null = null;
@@ -171,7 +175,8 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   function lamps(): Lamp[] { const r = ring === 1 ? .062 : .14; return [sel, ...G.crew.filter(k => k !== sel)].filter(k => stand.get(token[k])?.on === ring && !hero(G, k).lost && !hero(G, k).home).filter((k, i, all) => all.findIndex(q => where[q] === where[k]) === i || all.length < 5).slice(0, 4).map(k => { const p = stand.get(token[k])!.p; return { x: p[0], y: p[1] - .012, r: k === sel ? r * 1.25 : r, s: ring === 1 ? k === sel ? .5 : .25 : k === sel ? .95 : .65 }; }); }
   const lights = () => stage.setLamps(ring ? lamps() : []);
   /** The dark creeps over the outermost ring as it gets ready to come in, but never over a ring the sun is lighting. A lit ring is brighter, too. */
-  function lookOf(r: Ring): Look { const m = MAPS[r], safe = r <= lit(G), late = r && r === G.edge && !safe && !over_() ? Math.max(0, Math.min(1, (G.round - (law(G).darkAt - 7)) / 6)) : 0; return { art: r ? m.art : square().art, carved: !!carved(r), open: r > 0 && G.open > r, gods: r ? undefined : openGods(G), ...m.look, ...(r === 0 ? { sun: GLOW[G.sun] } : { ...(carved(r) ? { sun: GLOW[G.sun] } : {}), dark: r === 1 ? safe ? .1 : .46 : safe ? m.look.dark * .45 : m.look.dark }), tide: late * .42 }; }
+  function lookOf(r: Ring): Look { const m = MAPS[r], safe = r <= lit(G), late = r && r === G.edge && !safe && !over_() ? Math.max(0, Math.min(1, (G.round - (law(G).darkAt - 7)) / 6)) : 0; return { art: r ? m.art : square().art, carved: !!carved(r), open: r > 0 && G.open > r, gods: r ? undefined : openGods(G), ...m.look, ...(r === 0 ? { sun: GLOW[G.sun] } : { ...(carved(r) ? { sun: practice && !safe ? EMBER : GLOW[G.sun] } : {}), dark: r === 1 ? safe ? .1 : .46 : safe ? m.look.dark * .45 : m.look.dark }), tide: practice && over_() && !safe ? 1.25 : late * .42 }; }
+  /** How low the sun burns in the tutorial, before it is fed. */ const EMBER = .1;
   const GLOW = { out: 0, guttering: .38, dimming: .7, bright: 1, blazing: 1 };
   let k0 = 0, tick = 0;
   /** Where each sign is on a carved board. Signs that would sit on top of each other are pushed a little apart, so a thumb can tell them apart. */
@@ -252,7 +257,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   map.addEventListener('click', e => {
     if (busy || !e.detail) return; if (dragged) { dragged = false; return; } const id = nearest(e.clientX, e.clientY, e.target), drop_ = h('i', { class: 'bd-ripple' + (id ? ' hit' : ''), style: `left:${e.clientX}px;top:${e.clientY}px` }); map.append(drop_); setTimeout(() => drop_.remove(), 900);
     if (market()) { if (!id) { sound('ripple'); lookStall(null); return; } const g = id as StallId; if (device !== 'touch' || stood === g) return enter(g); stall[g].focus({ preventScroll: true }); lookStall(g); sound('tap'); return; }
-    if (!id) { sound('ripple'); look(null); return; } const goal_ = id === 'gate' ? GATE[ring].to : id; /* a click only chooses. Walking always takes the button, or Enter */ sound(device === 'touch' ? VOICE[id] ?? 'stone' : 'tap'); (pin[id] ?? gate).focus({ preventScroll: true }); look(goal_);
+    if (!id) { sound('ripple'); look(null); return; } const goal_ = id === 'gate' ? GATE[ring].to : id; if (practice && goal_ !== here() && goal_ !== STEP[stepOf(G)].to) { sound('locked'); tell(STEP[stepOf(G)].to ? 'Choose the place that glows.' : 'First, press the button that glows.'); return; } /* a click only chooses. Walking always takes the button, or Enter */ sound(device === 'touch' ? VOICE[id] ?? 'stone' : 'tap'); (pin[id] ?? gate).focus({ preventScroll: true }); look(goal_);
   });
 
   /* what the player is looking at */
@@ -260,7 +265,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   function lookAt(id: string) { look(id); if (device !== 'mouse' && device !== 'touch' && !busy && ready) { const m = MAPS[ring], g = id === GATE[ring]?.to ? m.out!.sign : id === MARKET ? m.inn?.sign : m.spot[id]?.ground; if (g) reveal(g); } }
   /** While the boss stands in front of the gate, choosing the gate means choosing the boss. */
   const guarded = (id: string | null) => id && ring === 1 && boss && G.open < 2 && id === GATE[1].to ? boss : id;
-  function look(to: string | null) { if (!ready) return; if (market()) return; const id = guarded(to); aim = id === here() ? null : id; if (sure && sure !== id) sure = ''; for (const s of SPOTS) pin[s.id].classList.toggle('aim', aim === s.id); gate.classList.toggle('aim', !!aim && aim === GATE[ring]?.to); drawWay(); drawCard(); drawActs(); }
+  function look(to: string | null) { if (!ready) return; if (market()) return; const id = practice && to !== here() && to !== STEP[stepOf(G)].to ? null : guarded(to); aim = id === here() ? null : id; if (sure && sure !== id) sure = ''; for (const s of SPOTS) pin[s.id].classList.toggle('aim', aim === s.id); gate.classList.toggle('aim', !!aim && aim === GATE[ring]?.to); drawWay(); drawCard(); drawActs(); if (practice) drawHint(); }
   /** The ways the crew has opened, for the carved board. */
   let shortcuts: Point[][] = [];
   function drawWay() {
@@ -367,6 +372,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     if (net && !mine()) list.length = 0;
     if ((!aim || at === MARKET) && has('wait') && x.actions) { const saves = at === MARKET || (sel !== 'Q' && !(G.crew.includes('Q') && up(G, 'Q') && hero(G, 'Q').at !== MARKET && helpers(G, 'Q').includes(sel))) ? 0 : Math.min(DOES.bank, x.actions); list.push(['wait', 'Stay here', saves ? `Saves ${plural(saves, 'action')} for the next round` : `Uses up your ${plural(x.actions, 'action')}`, () => void act({ type: 'wait', hero: sel }), false]); }
     if (net) { const own = mineIn(net); if (own && sel !== own && up(G, own)) list.push(['take-' + own, `Back to ${short(own)}`, 'Your own hero', () => choose(own), false]); if (!own || roundDone(G, own)) for (const k of G.crew) if (k !== sel && isAway(net, k) && !roundDone(G, k)) list.push(['take-' + k, `Move ${short(k)}`, `${namesOf(net, k) || 'Nobody'} is away`, () => choose(k), false]); }
+    if (practice) { const x = STEP[stepOf(G)]; list.splice(0, list.length, ...list.filter(q => q[0] === x.does && (aim ?? at) === (x.to ?? at))); }
     if (early()) list.splice(0, list.length, ...list.filter(x => (net ? EARLY_TOGETHER : EARLY).includes(x[0]) || x[0].startsWith('take-'))); const sig = JSON.stringify(list.map(x => x.slice(0, 3))) + sel; if (sig === shownActs) return; shownActs = sig; const made = list.map(a => { const b = button(...a); if (!aim && good?.move === a[0]) b.classList.add('wise'); return b; }); if (!isPhone()) { acts.replaceChildren(...made); return; }
     /* on a phone: one big button for the likely move, and the rest in a row to slide through */
     const top_ = Math.max(0, list.findIndex(a => a[4])), rest = made.filter((_, i) => i !== top_).sort((a, b) => +b.classList.contains('wise') - +a.classList.contains('wise')); acts.replaceChildren(...(made.length ? [made[top_]] : []), ...(rest.length ? [h('div', { class: 'ph-rest' + (rest.length > 2 ? ' more' : '') }, rest)] : [])); if (made.length) made[top_].classList.add('first');
@@ -374,6 +380,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   /** Where to begin: what can be done here, or the nearest place worth going to. */
   function start(): HTMLElement | null {
     if (!ready) return pauseBtn; if (market()) return watching ? pauseBtn : stall[stood ?? (openGods(G).includes('A') ? 'A' : openGods(G)[0])];
+    if (practice && STEP[stepOf(G)].to && aim !== STEP[stepOf(G)].to) return pin[STEP[stepOf(G)].to!];
     if (watching) return pauseBtn; const none = acts.querySelector<HTMLElement>('[data-f]') ?? crewEl.querySelector<HTMLElement>('[data-f]') ?? pauseBtn; if (gone || !up(G, sel)) return none; const x = hero(G, sel), first = acts.querySelector<HTMLElement>('.main'); if (first && !aim) return first; if (!x.actions || x.passed) return none;
     const best = SPOTS.filter(s => s.ring === ring && s.id !== MARKET && s.id !== here() && searchable(G, s.id) && !enemyAt(G, s.id) && (!knows(G) || !maybe(G).some(id => route(G, sel, id)) || maybe(G).includes(s.id))).map(s => ({ s, r: route(G, sel, s.id) })).filter(q => q.r).sort((a, b) => a.r!.path.length - b.r!.path.length)[0]; return best ? pin[best.s.id] : GATE[ring] && G.open > ring && G.edge > ring ? gate : here() !== MARKET && MAPS[ring].inn ? pin[MARKET] : none;
   }
@@ -393,7 +400,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     return h('button', { class: `bd-mini${on ? ' chosen' : ''}${own_h ? ' own' : ''}${live ? '' : x.home ? ' safe' : ' out'}`, 'data-f': live || undefined, 'data-key': 'hero-' + k, 'aria-pressed': String(on), 'aria-label': `${name(k)}${net ? `, ${own_h ? 'you' : namesOf(net, k)}` : ''}. ${x.hp} of ${x.max} health, ${plural(x.gems, 'gem')}. ${state}`, style: `--c:${HERO[k].colour}`, onclick: () => { if (!busy) choose(k); }, onfocus: () => look(null) }, h('i', { class: 'face', style: `background-image:url(${faceOf(k)})` }), h('b', { class: net && isAway(net, k) ? 'away' : '' }, net ? own_h ? 'You' : namesOf(net, k) || short(k) : short(k)), h('span', { class: 'nums' }, svg(HEART, 'heart'), String(Math.max(0, x.hp)), svg(GEM, 'gem'), String(x.gems)), state ? h('em', {}, state) : dive && live ? h('span', { class: 'dots' }, Array.from({ length: Math.max(x.actions, actionsOf(G, k)) }, (_, n) => h('i', { class: n < x.actions ? 'on' : '' }))) : h('em', { class: 'none' }, '\u00a0')); };
   function draw() {
     const g = goal(G), sea = seaNeeds(G), dive = G.phase === 'dive'; layer.el.dataset.phase = G.phase; layer.el.dataset.edge = String(G.edge); layer.el.classList.toggle('rich', g.have >= g.need);
-    const over = over_(), safe = G.edge <= lit(G); need.hidden = over; round.replaceChildren(h('b', {}, over ? 'Morning' : market() ? 'The Godmarket' : `Round ${G.round}`), h('span', { class: 'night' }, nightOf()), h('span', { class: 'sunlight' }, svg(SUN), SUNS[G.sun].short), over || market() ? '' : h('span', { class: 'come' + (sea > 6 ? ' far' : '') }, sea > 6 ? 'The dark is far out' : safe && G.rises >= BOARD.rises - 1 ? sea <= 1 ? 'Morning comes this round' : `Morning comes on ${sea}${sea < 6 ? ' or more' : ''}` : sea <= 1 ? 'The dark will come in' : `The dark comes in on ${sea}${sea < 6 ? ' or more' : ''}`));
+    const over = over_(), safe = G.edge <= lit(G); need.hidden = over; round.replaceChildren(h('b', {}, practice ? 'Tutorial' : over ? 'Morning' : market() ? 'The Godmarket' : `Round ${G.round}`), h('span', { class: 'night' }, practice ? 'A practice night' : nightOf()), h('span', { class: 'sunlight' }, svg(SUN), SUNS[G.sun].short), over || market() ? '' : h('span', { class: 'come' + (sea > 6 ? ' far' : '') }, sea > 6 ? 'The dark is far out' : safe && G.rises >= BOARD.rises - 1 ? sea <= 1 ? 'Morning comes this round' : `Morning comes on ${sea}${sea < 6 ? ' or more' : ''}` : sea <= 1 ? 'The dark will come in' : `The dark comes in on ${sea}${sea < 6 ? ' or more' : ''}`));
     need.replaceChildren(h('b', {}, gems(`${g.have} of ${g.need}`)), h('span', { class: possible(G) < g.need && !over ? 'bad' : '' }, possible(G) < g.need && !over ? possible(G) >= g.sun ? `Only the sun can be paid: ${g.sun}` : 'Not enough for a bright sun' : G.chapter?.chest ? `Sun ${safeSun(G)}, or ${g.sun} for bright. Debts ${g.debts}` : `${g.sun} for a bright sun, ${g.debts} for debts`), h('i', { class: 'bar', style: `--k:${Math.min(1, g.have / Math.max(1, g.need))}` }));
     drawCrew();
     omenBtn.hidden = !G.omen || over; if (G.omen) omenBtn.replaceChildren(svg(omenSign(G.omen)), h('span', {}, OMEN[G.omen].name));
@@ -518,6 +525,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   /** A lesson is over when the player has done it. Ending a round shows both what the gems are for and what a round is. */
   /** `own` is a move this player made. A friend's move teaches nothing, but the end of a round is everybody's. */
   function taught(a: BAction, events: BEvent[], own: boolean) {
+    if (practice) return;
     const ended = a.type === 'endRound' || events.some(e => e.type === 'round'), known = own && DID[a.type]; if (known) { for (const x of known) told.add(x); write(SEEN, [...told]); }
     const id = lessonId(), t = ended && !own ? 'endRound' : a.type; if (!id || watching || (!own && !ended && t !== 'setOut')) return; if (G.night > 1 || over_()) { toLesson(LESSONS.length); return; }
     if (id === 'market' ? t === 'setOut' : id === 'walk' ? t === 'walk' : id === 'search' ? t === 'search' : id === 'bag' ? t !== 'search' : ended) toLesson(lesson + (id === 'bag' && ended ? 2 : 1));
@@ -529,7 +537,14 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     hint.replaceChildren(h('small', {}, `${lesson + 1} of ${LESSONS.length}`), h('span', {}, first ? L.text : L.other!), h('button', { class: 'bd-skip', 'data-f': true, 'data-key': 'skip-lessons', onclick: () => { sound('step'); toLesson(LESSONS.length); draw(); refocus(start()); } }, 'Skip lessons'));
     hint.classList.add('on', 'lesson'); layer.el.classList.add('teaching'); layer.el.querySelectorAll('.hinted').forEach(e => e.classList.remove('hinted')); layer.el.querySelectorAll(glow).forEach(e => e.classList.add('hinted')); return true;
   }
+  /** The tutorial says one thing at a time, and lights up what to press. */
+  function drawPractice() {
+    const id = stepOf(G), x = STEP[id], text = x.text(G); layer.el.dataset.lesson = 'practice'; layer.el.dataset.step = id; layer.el.classList.add('teaching'); hint.classList.remove('todo'); hint.classList.toggle('on', !!text); hint.classList.toggle('lesson', !!text);
+    if (hint.dataset.step !== id) { hint.dataset.step = id; hint.replaceChildren(h('small', {}, `${x.part} of ${PARTS}`), h('span', {}, text), h('button', { class: 'bd-skip', 'data-f': true, 'data-key': 'skip-lessons', onclick: () => { sound('step'); quit(leave); } }, 'Skip the tutorial')); }
+    layer.el.querySelectorAll('.hinted').forEach(e => e.classList.remove('hinted')); (x.does === 'walk' && aim !== x.to ? pin[x.to!] : x.does && layer.el.querySelector(`.bd-acts [data-key="${x.does}"]`))?.classList.add('hinted');
+  }
   function drawHint() {
+    if (practice) return drawPractice();
     const glow = (where: string) => { layer.el.querySelectorAll('.hinted').forEach(e => e.classList.remove('hinted')); if (where) layer.el.querySelectorAll(where).forEach(e => e.classList.add('hinted')); };
     hint.classList.remove('lesson', 'todo'); hintNow = null; const own = !net || (!watching && mine()); if (own && drawLesson()) return;
     hintNow = own ? wants() : null; layer.el.classList.toggle('teaching', !!hintNow); if (hintNow) { if (!DANGER.includes(hintNow)) { tip = hintNow; tipIn = now_r(); } hint.classList.add('on'); hint.textContent = HINT[hintNow].text; glow(HINT[hintNow].glow); return; }
@@ -698,7 +713,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     zoom(null);
   }
   async function act(a: BAction) {
-    if (busy) return; learned(); if (net) return send(a); const before = G, r = play(G, a); G = r.state; keep(); await played(a, r.events, before);
+    if (busy) return; learned(); if (net) return send(a); const before = G, r = practice ? practise(G, a) : play(G, a); G = r.state; keep(); await played(a, r.events, before);
   }
   /** Shows what a move did, and goes on to the next question. */
   let byMe = true;
@@ -787,7 +802,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
 
   /** After anything happens: the next question, or back to the map. */
   function step() {
-    draw(); const p = G.phase; if (baring()) return bared(); if (p === 'dive' && !warned && possible(G) < goal(G).need) { warned = true; const g = goal(G), half = Math.ceil(sunNeeds(G) / 2); tell(possible(G) >= g.sun ? `There aren’t enough gems left for everything. ${plural(g.sun, 'gem')} still ${g.sun === 1 ? 'makes' : 'make'} the sun bright.` : possible(G) >= half ? `There aren’t enough gems left for a bright sun. ${half} would keep Ring 1 lit.` : 'There are hardly any gems left. Even one keeps the sun alive.', 5200); }
+    draw(); const p = G.phase; if (baring()) return bared(); if (practice && over_()) { if (p === 'choose') feeding(); else void sunrise(); return; } if (p === 'dive' && !practice && !warned && possible(G) < goal(G).need) { warned = true; const g = goal(G), half = Math.ceil(sunNeeds(G) / 2); tell(possible(G) >= g.sun ? `There aren’t enough gems left for everything. ${plural(g.sun, 'gem')} still ${g.sun === 1 ? 'makes' : 'make'} the sun bright.` : possible(G) >= half ? `There aren’t enough gems left for a bright sun. ${half} would keep Ring 1 lit.` : 'There are hardly any gems left. Even one keeps the sun alive.', 5200); }
     if (p === 'bargain') { shut(); void stage.aim(camOf(0)); refocus(start()); if (waking) { waking = false; omenCard(true); } else if (net?.room.you.lost) hall(); } else if (p === 'fight') failed(); else if (p === 'pain') painful(); else if (p === 'page') page(); else if (p === 'choose') { const bare = !G.choosing!.pool && !G.choosing!.relics.length && !G.choosing!.credit && !chestOf(G); if (net) { const id = plansFor(G)[0].id; if (bare && !watching && !saidYes(net, `plan:${id}`)) net.client.votePlan(id); ballot(); } else if (bare) void act({ type: 'finish' }); else morning(); } else if (p === 'dawn') daybreak(); else if (p === 'end') finish(); else if (cards.length) { cards.shift()!(); onBig(leaveCard); } else { shut(); if (up(G, sel) && ring) { const p = ground(here(), ring), q = stage.project(p[0], p[1]); if (q.x < W() * .12 || q.x > W() * .88 || q.y < innerHeight * .14 || q.y > innerHeight * (1 - stage.cover.bottom)) follow(p); } refocus(start()); }
   }
   /** Nobody can press anything on the big screen, so what it shows goes away by itself. */
@@ -919,6 +934,16 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     open('bd-morning', h('h2', {}, 'Who gets the gems?'), h('ol', { class: 'bd-ladder', 'aria-label': `The sun has ${G.fed} of ${full}` }, steps.map(([s, n]) => h('li', { class: (G.fed >= n ? 'on' : '') + (s === next ? ' now' : '') }, svg(SUN), h('b', {}, SUNS[s].name), h('small', {}, SUNS[s].lights, chest && s === 'bright' ? h('u', {}, `${DEALS.meal} more health each`) : null), h('em', {}, svg(GEM, 'gem'), String(n))))), h('p', { class: 'pool' }, gems(c.pool), c.credit ? ` and ${c.credit} more for debts` : ' to give'), h('div', { class: 'bd-list' }, row('burn', 'The sun', sun ? `Has ${G.fed} of ${full}` : 'Bright', sun ? L.find(a => a.type === 'burn') : undefined, '#d29b55'), chest ? h('button', { class: 'bd-pay chest' + (chest.gems ? '' : ' full'), 'data-f': !!chest.gems || undefined, disabled: !chest.gems, 'data-key': 'fetch', style: '--c:#c9a56a', onclick: () => quick({ type: 'fetch' }, () => { sound('gem'); draw(); morning(); refocus(panel.querySelector<HTMLElement>('[data-key=fetch]:not([disabled])')); }) }, h('b', {}, 'The chest'), h('small', {}, chest.gems ? `Holds ${chest.gems}. Take 1 out` : 'Empty'), chest.gems ? svg(GEM, 'gem') : null) : null, roster(G).filter(k => G.crew.includes(k) || hero(G, k).debt || c.start.debt[k]).map(k => row('pay-' + k, G.crew.length > 3 ? short(k) : `${name(k)}’s debt`, hero(G, k).debt ? `Owes ${hero(G, k).debt}` : 'Paid', L.find(a => a.type === 'pay' && a.hero === k), HERO[k].colour)), L.flatMap(a => a.type === 'sell' ? [row('sell-' + a.relic, `Sell ${RELICS[a.relic].name}`, `Pays ${plural(RELIC[a.relic].size, 'debt')}`, a, '#e2d9bf')] : [])),
       h('div', { class: 'bd-row' }, rich && !done ? pick('all', chest ? sun ? 'Fill the sun' : 'Pay the debts' : 'Pay for everything', chest ? c.pool - sun - dues ? `And pay everyone. ${c.pool - sun - dues} left` : sun && debts ? 'And pay everyone' : '' : 'You have enough', () => void all(), true) : null, thrifty ? pick('safe', `Save ${kept}`, `Ring 1 stays lit${debts ? ', everyone is paid' : ''}`, () => void all(false), !rich) : null, pick('finish', done ? 'Watch the sun rise' : 'That’s all', chest && c.pool && !out ? `${next === 'guttering' ? 'Ring 1 goes dark. ' : ''}${left_ ? `${left_} in the chest` : 'The chest is full'}${c.pool > left_ ? `, ${c.pool - left_} lost` : ''}${debts ? ', debts unpaid' : ''}` : done ? '' : chest && next === 'guttering' ? 'Ring 1 goes dark' : next === 'out' ? sure === 'out' ? 'Press again. The city will fall' : 'The sun goes out' : debts ? 'Leave the rest unpaid' : SUNS[next].short, () => { if (out && sure !== 'out') { sure = 'out'; sound('locked'); morning(); refocus(panel.querySelector<HTMLElement>('[data-key=finish]')); return; } sure = ''; void act({ type: 'finish' }); }, done || (!c.pool && !c.credit), out ? 'risk' : ''), c.pool !== c.start.pool || c.sold.length || G.fed !== (c.start.fed ?? 0) || (chest && chest.gems !== c.start.chest) ? pick('reset', 'Start again', '', () => quick({ type: 'resetChoice' }, () => { draw(); morning(); })) : null, own_()?.pocket ? pick('pocket', 'Your pocket', `${plural(own_()!.pocket, 'gem')} nobody knows about`, secrets) : null)); redo = morning;
   }
+  /** The tutorial's morning. The dark lies over the whole ring, and every gem makes the sun brighter. */
+  function feeding() {
+    const n = G.choosing!.pool, give = async () => { if (busy) return; busy = true; layer.el.classList.add('busy'); sound('good'); shut(); tell('The sun burns every gem.', 2600); for (let i = 1; i <= n && !gone; i++) { G = practise(G, { type: 'burn' }).state; sound('gem'); stage.look_({ sun: EMBER + (GLOW.bright - EMBER) * i / n }); await pauseFor(240); } if (gone) return; busy = false; void act({ type: 'finish' }); };
+    open('bd-morning bd-learn', h('p', { class: 'kicker' }, `${PARTS} of ${PARTS}`), h('h2', {}, 'It’s morning'), h('p', {}, 'The dark took all of Ring 1, and the sun is almost out. But you got out, with ', h('b', {}, plural(n, 'gem')), '.'), h('div', { class: 'bd-row' }, pick('feed', `Give the sun ${plural(n, 'gem')}`, 'It burns them, and shines', () => void give(), true, 'go')));
+  }
+  /** The whole game in one picture: the light grows, and the dark backs off. */
+  async function sunrise() {
+    busy = true; layer.el.classList.add('busy'); shut(); practice!.done = true; layer.el.dataset.edge = '3'; stage.look_(lookOf(1)); sound('ignite'); tell('The light grows, and the dark backs off.', 3600); await pauseFor(3800, true); if (gone) return; busy = false; layer.el.classList.remove('busy'); sound('victory');
+    open('bd-morning bd-learn', h('h2', {}, 'That’s the whole game'), h('p', {}, 'Find gems in the dark. Bring them to the sun. The brighter it is, the less the dark can take.'), h('p', { class: 'ask' }, 'The dice were fixed here. In the real game, they never are.'), h('div', { class: 'bd-row' }, pick('leave', practice!.after, '', () => quit(leave), true, 'go')));
+  }
   /** Who can take a step on their path, as far as this player is concerned. */
   const climbs = (k: HeroId) => !net || legal(G).some(a => a.type === 'rise' && a.hero === k);
   /** What the gods took this morning. */
@@ -948,8 +973,9 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   function quit(then: () => void, stay = false) { gone = true; friends?.stop(); clearTimeout(endTimer); if (net) { net.onNews = net.onTrouble = net.onLine = null; if (!stay) net.stop(); } stage.onFrame = null; stage.cover = { top: 0, bottom: 0 }; stage.leaveFigure(); leanFromStick.fn = null; removeEventListener('pointermove', drag); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); removeEventListener('resize', turned); offTurn(); clearTimeout(turnGone); void layer.close(); then(); }
   function pause() {
     if (busy) { hurry?.(); return; } const item = (t: string, run: () => void) => h('button', { class: 'item', 'data-f': true, onclick: () => { sound('step'); run(); } }, h('span', {}, t)), close = goBack(() => void l.close());
-    const l = openLayer('pause-menu', [h('h2', {}, 'Paused'), h('nav', {}, item('Keep playing', () => void l.close()), item('Show the tips again', () => { told.clear(); write(SEEN, null); toLesson(0); void l.close(); draw(); }), item('Rules', () => openRules()), item('Settings', () => openSettings(stage)), item('Main menu', () => { void l.close(); quit(leave); })), h('ul', { class: 'bd-gifts' }, G.crew.map(k => h('li', {}, h('b', {}, name(k)), ' ', bargained(k), hero(G, k).gift ? ` ${GIFTS[hero(G, k).gift!].text}` : '', RANKS[k].slice(0, hero(G, k).rank).map(x => h('span', { class: 'step-line' }, `${x.name}. ${x.text}`))))), h('p', { class: 'about' }, net ? `Game code ${net.room.code}. Leave whenever you like. Your place is kept for a week.` : 'Your game is saved after every move.')], { back: close, menu: close });
+    const l = openLayer('pause-menu', [h('h2', {}, 'Paused'), h('nav', {}, item('Keep playing', () => void l.close()), practice ? null : item('Show the tips again', () => { told.clear(); write(SEEN, null); toLesson(0); void l.close(); draw(); }), item('Rules', () => openRules()), item('Settings', () => openSettings(stage)), item(practice ? 'Skip the tutorial' : 'Main menu', () => { void l.close(); quit(leave); })), h('ul', { class: 'bd-gifts' }, G.crew.map(k => h('li', {}, h('b', {}, name(k)), ' ', bargained(k), hero(G, k).gift ? ` ${GIFTS[hero(G, k).gift!].text}` : '', RANKS[k].slice(0, hero(G, k).rank).map(x => h('span', { class: 'step-line' }, `${x.name}. ${x.text}`))))), h('p', { class: 'about' }, net ? `Game code ${net.room.code}. Leave whenever you like. Your place is kept for a week.` : practice ? 'This is only practice. It changes nothing in your games.' : 'Your game is saved after every move.')], { back: close, menu: close });
   }
+  if (practice) practice.stop = () => { for (let i = 0; i < 4 && layer.el.inert; i++) stepBack(); if (!gone) quit(() => {}); };
   stage.onFrame = frame; addEventListener('resize', turned); layer.el.dataset.phase = G.phase; room();
   /* the carved boards load behind the menus. If somebody is quicker than that, the game waits a little */
   { const load = stage.carve(); let quick = await Promise.race([load, wait(400).then(() => null)]); if (quick === null) { says.textContent = 'Unfolding the board'; says.classList.add('on'); quick = await Promise.race([load, wait(20000).then(() => false)]); says.classList.remove('on'); } deep = quick; if (gone) return; if (!quick) void load.then(ok => { if (ok) void unfold(); }); }

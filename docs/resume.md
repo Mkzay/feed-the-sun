@@ -16,13 +16,14 @@
 
 Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, playing at once, votes, chat and the big screen’s line. What is left, in the order the user agreed:
 
-1. The three-minute practice for first-time players: its own choice in the main menu, and offered once after the story. It is step 2 of [New players](design/new-players-plan.md), and not built yet. Step 1 (the opening for friends, own lessons, the line that says what to do now, shorter tips) was built on 29 December: `src/ui/board/todo.ts` writes the line, `room.film` on the server keeps track of who still watches, and `tools/playtest/opening-together.mjs` checks it all.
-2. The left side, place cards and Market signs (points 16, 17, 19 to 27).
-3. The boss, bad mornings, and making the dark matter more (points 28 to 33), tested over thousands of quick games.
-4. The enemies and the boss in moving pieces.
-5. Heroes smaller than the buildings, on TV and desktop only, once all of this is live.
-6. The new address: build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`.
-7. The new opening, last. The user wants all its pictures reworked first. Scene 3 is a test in `prototypes/opening-walls/`, in paper pieces and as a Gemini video; no choice made yet. `antigravity/VOICE-NEW-LINES.md` waits for it.
+1. The left side, place cards and Market signs (points 16, 17, 19 to 27).
+2. The boss, bad mornings, and making the dark matter more (points 28 to 33), tested over thousands of quick games.
+3. The enemies and the boss in moving pieces.
+4. Heroes smaller than the buildings, on TV and desktop only, once all of this is live.
+5. The new address: build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`.
+6. The new opening, last. The user wants all its pictures reworked first. Scene 3 is a test in `prototypes/opening-walls/`, in paper pieces and as a Gemini video; no choice made yet. `antigravity/VOICE-NEW-LINES.md` waits for it.
+
+**New players: steps 1 and 2 of [the plan](design/new-players-plan.md) are live,** 29 December. Step 1: `src/ui/board/todo.ts` writes the line that says what to do now, `room.film` on the server keeps track of who still watches, and `tools/playtest/opening-together.mjs` checks it. Step 2, the tutorial: `src/ui/board/practice.ts` holds the night and its fixed dice, `src/ui/tutorial.ts` opens it and asks once, and `tools/playtest/tutorial.mjs` and `tutorial-together.mjs` play it on every screen. Robots that start a new game set `godmarket.tutorial`, or they meet the question.
 
 No shared test games with the user’s people until the user says so.
 

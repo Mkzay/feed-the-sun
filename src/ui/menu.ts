@@ -15,6 +15,7 @@ import { savedGames } from '../platform/games.ts';
 import { crewOf, facesOf, nightOf, openGames, storyOf, whereOf } from './games-screen.ts';
 import { loadArt, loadOpening } from './art.ts';
 import { introSeen } from './intro.ts';
+import { playTutorial } from './tutorial.ts';
 import { invitedTo, lastRoom, openTogether } from './online-screen.ts';
 import { serverUrl } from '../online/server.ts';
 
@@ -43,6 +44,7 @@ export function mainMenu(stage: Stage, list = false, invited: string | null = nu
     ...(last ? [{ label: 'Continue', about: `${crewOf(last.state)}. ${nightOf(last.state)}, ${whereOf(last.state)}.`, look: { x: .56, y: .5, zoom: 1.12 }, run: () => void begin(last.slot) }] : []),
     { label: 'Single player', about: saves.length ? `Start a new game, or choose from your ${saves.length === 1 ? 'saved game' : `${saves.length} saved games`}.` : 'One to three heroes. Find the key to the next ring, feed the sun, and bring everyone home.', look: { x: .6, y: .56, zoom: 1.2 }, run: () => saves.length ? games() : void begin(null) },
     { label: 'Multiplayer', about: serverUrl() ? lastRoom() ? `An early test. Go back to game ${lastRoom()!.code}, or start another.` : 'An early test. Two to nine friends, one hero each, in one room or far apart.' : 'Not open yet. One crew, private debts, and secret deals from the gods.', locked: !serverUrl(), look: { x: .5, y: .62, zoom: 1.25 }, run: () => together() },
+    { label: 'Tutorial', about: 'Learn the game in about two minutes. You can’t lose, and it changes nothing in your games.', look: { x: .55, y: .44, zoom: 1.22 }, run: () => void learn() },
     { label: 'Rules', about: 'Learn by trying. Roll the dice, fight, and hold back the dark.', look: { x: .52, y: .4, zoom: 1.2 }, run: () => { stage.aim({ x: .5, y: .4, zoom: 1.35 }); openRules(); } },
     { label: 'Characters', about: 'Heroes, gods and the forgotten dead.', look: { x: .62, y: .5, zoom: 1.28 }, run: () => openCharacters() },
     { label: 'Settings', about: 'Sound, text size, motion and screen edges.', look: { x: .56, y: .5, zoom: 1.08 }, run: () => openSettings(stage) },
@@ -51,6 +53,7 @@ export function mainMenu(stage: Stage, list = false, invited: string | null = nu
   const together = (code: string | null = null) => openTogether(stage, () => { layer.el.classList.add('go'); void layer.close(); }, () => mainMenu(stage), code);
   let begun = false;
   async function begin(slot: number | null) { if (begun) return; begun = true; /* a double click must not start two games */ offTurn(); setDock(null); layer.el.classList.add('go'); await wait(200); void layer.close(); await openGame(stage, () => mainMenu(stage), slot, () => mainMenu(stage, savedGames().length > 0)); }
+  async function learn() { if (begun) return; begun = true; offTurn(); setDock(null); layer.el.classList.add('go'); await wait(200); void layer.close(); await playTutorial(stage, 'Main menu').over; mainMenu(stage); }
   const buttons = items.map(it => h('button', { class: 'item' + (it.locked ? ' locked' : ''), 'data-f': true, 'aria-disabled': it.locked, onfocus: () => { about.textContent = it.about; if (!stage.narrow) stage.aim({ x: it.look.x, y: Math.min(.5, it.look.y), zoom: 1 + (it.look.zoom - 1) * .5 }); }, onclick: (e: MouseEvent) => {
     if (it.locked) { sound('locked'); const b = e.currentTarget as HTMLElement; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } sound('step'); it.run(); } }, h('span', {}, it.label), it.locked ? svg(LOCK, 'lock') : null));
   const item = (label: string) => items.find(x => x.label === label)!, tabs: Partial<Record<Tab, string>> = { friends: 'Multiplayer', heroes: 'Characters', rules: 'Rules', settings: 'Settings' };
@@ -60,7 +63,7 @@ export function mainMenu(stage: Stage, list = false, invited: string | null = nu
     setDock(to => { hush.on = true; if (layer.el.inert) stepBack(); hush.on = false; if (to !== 'home') item(tabs[to]!).run(); });
     const card = last ? h('button', { class: 'ph-card', 'data-f': true, 'data-menu': 'Continue', onclick: () => { sound('step'); item('Continue').run(); } }, facesOf(last.state), h('span', { class: 'say' }, h('b', {}, 'Continue'), h('span', {}, crewOf(last.state)), h('small', {}, `${nightOf(last.state)}, ${whereOf(last.state)}`), h('small', {}, storyOf(last.state))))
       : h('button', { class: 'ph-card first', 'data-f': true, 'data-menu': 'Single player', onclick: () => { sound('step'); void begin(null); } }, h('span', { class: 'say' }, h('b', {}, 'Start your first night'), h('small', {}, 'One to three heroes. Find the key to the next ring, feed the sun, and bring everyone home.')));
-    const room = lastRoom(), more = h('div', { class: 'ph-more' }, last ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'New game', onclick: () => { sound('step'); void begin(null); } }, 'New game') : null, last ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'Single player', onclick: () => { sound('step'); games(); } }, saves.length > 1 ? `All ${saves.length} games` : 'Saved games') : null, room && serverUrl() ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'Room', onclick: () => { sound('step'); together(); } }, `Friends: ${room.code}`) : null);
+    const room = lastRoom(), more = h('div', { class: 'ph-more' }, last ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'New game', onclick: () => { sound('step'); void begin(null); } }, 'New game') : null, last ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'Single player', onclick: () => { sound('step'); games(); } }, saves.length > 1 ? `All ${saves.length} games` : 'Saved games') : null, room && serverUrl() ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'Room', onclick: () => { sound('step'); together(); } }, `Friends: ${room.code}`) : null, h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'Tutorial', onclick: () => { sound('step'); item('Tutorial').run(); } }, 'Tutorial'));
     layer = openLayer('menu phone-home', [logo(), h('div', { class: 'ph-play' }, card, more), dock('home')], {}, () => card); if (list) games(); if (invited) together(invited); return;
   }
   setDock(null); layer = openLayer('menu', [logo(), h('nav', { 'aria-label': 'Main menu' }, buttons), about, promptBar([{ key: 'ok', label: 'Choose' }])], {}, () => buttons[0]); if (list) games(); if (invited) together(invited);

@@ -13,6 +13,7 @@ import { qrPlate } from './qr-plate.ts';
 import { dock } from './phone-dock.ts';
 import { isPhone } from '../platform/phone.ts';
 import { introSeen, markIntroSeen, playIntro } from './intro.ts';
+import { markAsked, newcomer, playTutorial } from './tutorial.ts';
 import { startBoard } from './board/board.ts';
 import { makeNet } from './board/net.ts';
 
@@ -78,6 +79,9 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
   const look = (k: HeroId | null) => { looking = k; const at = k ?? me()?.hero as HeroId | undefined ?? room().roster[0] as HeroId; if (big || at === shown) return; shown = at; const x = HERO[at]; for (const el of [figure, about]) el.style.setProperty('--c', x.colour);
     figure.replaceChildren(h('i', { style: `background-image:url(${artUrl(x.art)})`, role: 'img', 'aria-label': x.name }), h('div', {}, h('h3', {}, x.name), h('p', {}, x.brief))); about.replaceChildren(h('ul', {}, x.powers.map(q => h('li', {}, h('b', {}, q.name), ' ', q.text)))); };
   heroes.addEventListener('pointerleave', () => look(null));
+  /* somebody new can try the tutorial while the others arrive. It closes when the game starts, so nobody waits for it */
+  let practice: ReturnType<typeof playTutorial> | null = null; const learn = async () => { sound('step'); newHere.remove(); practice = playTutorial(stage, 'Back to your friends'); await practice.over; practice = null; if (!started) refocus(); };
+  const newHere = h('div', { class: 'lobby-new' }, h('p', {}, h('b', {}, 'Do you want to play the tutorial?'), ' It takes about two minutes, and closes when the game starts.'), h('div', {}, h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'tutorial-yes', onclick: () => void learn() }, h('b', {}, 'Yes, show me')), h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'tutorial-no', onclick: () => { sound('step'); markAsked(); newHere.remove(); refocus(); } }, h('b', {}, 'No'))));
   const room = () => client.getSnapshot()!, me = () => room().players.find(p => p.seatId === room().you.seatId);
   const share = async () => { sound('step'); try { if (navigator.share) { await navigator.share({ url: link }); return; } await navigator.clipboard.writeText(link); copied.textContent = 'Copied. Send it to your friends'; } catch { copied.textContent = link; } };
   const invite = h('div', { class: 'lobby-invite' }, big || !table ? h('div', { class: 'lobby-qr', html: qrPlate(link), role: 'img', 'aria-label': `A picture code that opens the game with code ${code}` }) : null, h('div', { class: 'lobby-code' }, h('small', {}, 'Game code'), h('b', { role: 'img', 'aria-label': code.split('').join(' ') }, code.split('').map((c, i) => h('i', { style: `--i:${i}` }, c))), big ? h('p', {}, `Point a phone’s camera at the picture. Or open ${where}, choose Multiplayer, then Join a game.`) : table ? null : h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'share', onclick: () => void share() }, h('b', {}, 'Share the link'), copied)));
@@ -96,11 +100,11 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
     client.onStatus(s => { says.textContent = s === 'open' ? '' : 'The connection is lost. Trying again'; }),
   ];
   async function begin() {
-    started = true; stop(); const awake = stayAwake(client); void layer?.close(); leaveMenu(); await film(stage, client); const net = makeNet(client);
+    started = true; stop(); practice?.stop(); const awake = stayAwake(client); void layer?.close(); leaveMenu(); await film(stage, client); const net = makeNet(client);
     await startBoard(stage, 0, net.room.state!, () => { awake(); if (client.getSnapshot()?.status === 'ended') write(ROOM, null); back(); }, false, net);
   }
   if (room().status !== 'lobby') { void begin(); return; }
-  draw(); layer = openLayer(`page together-page lobby-page${big ? ' big' : ''}`, [h('header', {}, h('h2', {}, big ? 'Get your phones' : 'Choose your hero', h('small', {}, big ? 'Each player joins with their own phone.' : table ? 'The board is on the big screen.' : 'Send the code to your friends.'))), h('div', { class: 'scroll' }, invite, big ? null : figure, h('div', { class: 'lobby-crew' }, big ? null : h('label', { class: 'lobby-you' }, h('span', {}, 'Your name'), field), heroes, foot, says, big ? null : about)), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Leave', run: out }])], { back: out }, () => root.querySelector<HTMLElement>('.lobby-foot [data-f]:not([disabled]), .lobby-hero[data-f]'));
+  draw(); layer = openLayer(`page together-page lobby-page${big ? ' big' : ''}`, [h('header', {}, h('h2', {}, big ? 'Get your phones' : 'Choose your hero', h('small', {}, big ? 'Each player joins with their own phone.' : table ? 'The board is on the big screen.' : 'Send the code to your friends.'))), h('div', { class: 'scroll' }, invite, big ? null : figure, h('div', { class: 'lobby-crew' }, big ? null : h('label', { class: 'lobby-you' }, h('span', {}, 'Your name'), field), heroes, big || !newcomer() ? null : newHere, foot, says, big ? null : about)), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Leave', run: out }])], { back: out }, () => root.querySelector<HTMLElement>('.lobby-foot [data-f]:not([disabled]), .lobby-hero[data-f]'));
 }
 
 /** The opening, for everybody at once. It plays on the big screen if there is one, and on each player's own screen if not. Skipping it skips it for one player only. */
