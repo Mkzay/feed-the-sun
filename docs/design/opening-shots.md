@@ -30,7 +30,9 @@
 
 - [x] **1a** and **2a**, painted 29 December: [both together](../art/previews/film-first-two.jpg). *You liked them*
 - [x] Both animated by Gemini as a test, 29 December: `1a-land.mp4`, `2a-street.mp4` and the two cut together, in `art/source/film/`. *You look at them before anything more is painted*
-- [ ] The other eighteen. The ending, 10c, is already painted
+- [x] Thirteen more, painted 29 December: 1b, 2b, 3a, 3b, 4b, 5a, 6b, 7b, 8b, 9a, 9b, 10a, 10b. [All of them side by side](../art/previews/film-all.jpg)
+- [ ] The last five: 4a, 5b, 6a, 7a, 8a. *Gemini’s limit was reached; it opens again at 10:49 in the evening*
+- [x] The ending, 10c, was already painted
 - [ ] The same pictures for a phone held upright
 - [ ] The clips, by Gemini
 - [ ] Cutting them together with the voice, the sound and the words
