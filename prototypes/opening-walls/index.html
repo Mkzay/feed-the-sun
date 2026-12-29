@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Feed the Sun: the wall breaks</title>
+<meta name="claude:search" content="Test page for the opening of the game Feed the Sun. It plays the same ten-second scene two ways, as an AI video and as moving paper pieces, so the two can be watched and compared. Dark woodcut look, with play again, sound and full screen buttons.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;800&family=Alegreya+Sans:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#07090a;color:#e9e2d0;color-scheme:dark;font:17px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+#stage{position:relative;width:100%;height:min(56.25vw,82vh);background:#000;overflow:hidden}#stage>canvas,#stage>video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}#stage [hidden]{display:none}
+#line{position:absolute;inset:auto 0 0;margin:0;padding:64px 20px 26px;text-align:center;font:500 clamp(20px,2.3vw,38px)/1.25 Alegreya,Georgia,serif;text-wrap:balance;background:linear-gradient(#0000,#000c);opacity:0;transition:opacity .6s;pointer-events:none}#line.on{opacity:1}
+nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px}button{font:700 17px/1 'Alegreya Sans',system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:6px;border:2px solid #5d7475;background:none;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#e9e2d0;border-color:#e9e2d0;color:#0b0f10}button:focus-visible{outline:3px solid #f0a83c;outline-offset:3px}
+main{max-width:1100px;margin:auto;padding:12px 20px 56px}h1{font:800 34px/1.1 Alegreya,Georgia,serif;margin:0 0 20px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px}h2{font:800 24px/1.2 Alegreya,Georgia,serif;margin:0 0 8px}ul{margin:0;padding-left:20px}li{margin:7px 0}
+:fullscreen{background:#000}#stage:fullscreen{height:100vh}
+@media(orientation:portrait) and (max-width:700px){#stage{height:74svh}nav{display:grid;grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div id="stage"><canvas></canvas><video hidden playsinline preload="auto" src="art/gemini.mp4"></video><p id="line">Then the gods went to war with each other. The farthest wall broke, and the dark poured in over every ring.</p></div>
+<nav><button id="paper" aria-pressed="true">Paper pieces</button><button id="film" aria-pressed="false">Gemini video</button><button id="again">Play again</button><button id="full">Full screen</button></nav>
+<main><h1>Scene 3, made two ways</h1><div class="two" id="notes"></div></main>
+<script type="module">
+import { wall, noise } from './wall.js';
+const $ = id => document.getElementById(id), canvas = document.querySelector('canvas'), video = document.querySelector('video'), line = $('line');
+const NOTES = [['Paper pieces', ['The city stays exactly the same from start to finish. Only what should move moves.', 'Sharp on a TV: the pictures are 2560 × 1440.', '1.1 MB. I can change the speed or one hand without making it all again.', 'The arms are stiff: the two gods come down already locked together.', 'The sound here is a rough stand-in.']], ['Gemini video', ['Freer movement: the arms and the stones move like a real film.', 'It comes with its own sound. I can’t hear it, so that part is yours to judge.', 'The city changes by itself: a notch in the second wall comes and goes, and a broken piece of the outer wall grows back.', 'Softer on a TV: the video is 1280 × 720.', '1.8 MB. A small change means making the whole clip again, and it comes out different each time. This is the best of three.']]];
+$('notes').append(...NOTES.map(([name, points]) => { const s = document.createElement('section'), h = document.createElement('h2'), u = document.createElement('ul'); h.textContent = name; u.append(...points.map(p => { const l = document.createElement('li'); l.textContent = p; return l; })); s.append(h, u); return s; }));
+let scene = null, mode = 'paper', from = performance.now(), hush = () => {}, ctx = null;
+// On an upright phone both versions follow what happens, from side to side.
+const FOLLOW = [[0, 28], [1.2, 22], [2.6, 30], [3.4, 74], [5.4, 76], [9.5, 40]], side = t => { let i = 0; while (i < FOLLOW.length - 1 && t >= FOLLOW[i + 1][0]) i++; const a = FOLLOW[i], b = FOLLOW[Math.min(i + 1, FOLLOW.length - 1)], k = a === b ? 0 : Math.min(1, (t - a[0]) / (b[0] - a[0])); return a[1] + (b[1] - a[1]) * k * k * (3 - 2 * k); };
+function play(sound = true) {
+  hush(); hush = () => {}; from = performance.now(); canvas.hidden = mode !== 'paper'; video.hidden = mode === 'paper'; $('paper').setAttribute('aria-pressed', mode === 'paper'); $('film').setAttribute('aria-pressed', mode === 'film'); video.pause();
+  if (mode === 'film') { video.currentTime = 0; video.muted = !sound; video.play().catch(() => {}); } else if (sound && scene) { ctx ??= new AudioContext(); void ctx.resume(); hush = noise(ctx, scene.hit); }
+}
+$('paper').onclick = () => { mode = 'paper'; play(); }; $('film').onclick = () => { mode = 'film'; play(); }; $('again').onclick = () => play();
+$('full').onclick = () => { $('stage').requestFullscreen?.().catch(() => {}); play(); };
+$('stage').onclick = () => play();
+const frame = () => { const t = mode === 'film' ? video.currentTime : (performance.now() - from) / 1000; if (mode === 'paper') scene?.at(Math.min(t, 11.5)); else video.style.objectPosition = `${side(t)}% 50%`; line.classList.toggle('on', t > .5 && t < 9.4); requestAnimationFrame(frame); };
+wall(canvas).then(s => { scene = s; from = performance.now(); }).catch(() => { mode = 'film'; play(false); }); frame();
+</script></body></html>
