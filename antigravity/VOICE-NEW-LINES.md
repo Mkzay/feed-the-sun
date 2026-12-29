@@ -1,5 +1,7 @@
 # Voiceover job: four new lines for the opening
 
+**Not needed any more. The story changed: use [VOICE-FILM.md](VOICE-FILM.md).**
+
 *29 December 2026. For Gemini, in Antigravity.*
 
 You are helping on a dark fantasy board game played on a screen. Your job here is **the narrator's voice only**. Someone else is writing the code at the same time.

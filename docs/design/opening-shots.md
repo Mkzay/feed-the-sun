@@ -34,8 +34,11 @@
 - [x] The last five, painted in the night of 29 December: 4a, 5b, 6a, 7a, 8a
 - [x] The ending, 10c, was already painted
 - [ ] The same pictures for a phone held upright
-- [ ] The clips, by Gemini
-- [ ] Cutting them together with the voice, the sound and the words
+- [x] Six clips by Gemini: 1a, 2a, 3a, 5b, 6b and 8a, in `art/source/film/`. *Then its limit for the day was reached, 30 December*
+- [x] The other fifteen move without Gemini: the camera, the light and the dark are drawn over the picture by `tools/film/cut.py`
+- [x] The first whole film, with sound and words, 30 December. *You look at it now*
+- [ ] The narrator's voice. The job is written: [for Gemini, in Antigravity](../../antigravity/VOICE-FILM.md)
+- [ ] If you want them: Gemini clips of the shots with people, where real movement helps most: 9b, 7a, 10a, 6a, 4a, 1b, 2b, 5a
 
 ## What the first two clips taught us
 
@@ -44,4 +47,7 @@
 - **Say what stays the same,** person by person, and that the number of people never changes
 - **A still camera** for shots with people. The camera moves in shots of places
 - **Two pictures in one clip:** the street goes from morning to dark in one shot. So 2b can go close on one face
+- **A quick clip is ready in about two minutes.** One that takes longer than five is stuck: send it again in a new chat
+- **The middle is often the best part.** 3a rolls back at the end, 5b lets go of the crown, 8a needs its last seconds. The list `CLIP` in `tools/film/cut.py` says where each one starts
+- **Gemini barely lifted the bronze ball** (7b), so ours stays
 - **The sound comes from us.** Gemini adds its own, but it didn't go silent when it was told to

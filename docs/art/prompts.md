@@ -909,6 +909,19 @@ Animate this exact picture as a living painting: one unbroken cinematic shot, wi
 
 > Create an image, wide 16:9. The attached sheet shows the nine gods of my game, for their shapes, clothes and halos. Make one film still in the same rough hand-carved woodcut style with coarse black outlines, gouge marks and flat inks: THE GODS ROUND THE DEAD SUN. Night. All nine gods stand far away in a wide half circle, taller than mountains, seen from very low on the ground, so that they tower into the sky. They stand half in the dark: mostly huge black shapes, with thin bone white and faint coloured edges that show who is who: the red one with the broken ring halo, the bent bearded one in dark green with the ring of candles, the purple one with the smooth egg-shaped head, the blue one with the split mask, the crouching one in the green chequered cloak with the wooden door face, the one with torn pink sails and a ship's wheel, the dark red one with the scales, the grey stone one in the striped coat, and the pale one whose body is a stone tower, in a dark blue cloak. In the middle, high between them, hangs the dead sun: a plain black disc with a thin pale ring. All of them hold their open hands up towards it, and in their hands a last weak amber glow is dying: the only warm colour in the picture. At the very bottom, tiny, black hills and the roofs of a small village show how gigantic they are. Solemn, frightening, beautiful, a still from a great animated film. No text, no letters, no signs, no border, no frame, no panels.
 
+### The moving clips of the opening
+
+*30 December 2026.* Gemini, Create video, wide, ten seconds, a new chat for each. They all begin with the same words:
+
+> Animate this exact picture as one unbroken cinematic shot, wide 16:9. It is a hand-carved woodcut print come to life: keep every line, colour, gouge mark and paper grain exactly as drawn, flat inks, never realistic, never 3D. The first frame is the picture itself. THE CAMERA DOES NOT MOVE.
+
+Then WHAT MOVES, WHAT NEVER CHANGES, "No cuts, no text, no letters", and the sound, with "no music, no voice".
+
+- **3a, the dark comes.** Moves: the black rolling clouds on the ground roll slowly forward over the fields like a tide coming in, over the village on the left, then the farms on the right, then the farms on the left; when the dark covers a house its windows go out. At the end only the walled city is left. Never changes: the black sun with its pale ring, the city, its walls and tower. No people, no water
+- **5b, the crown.** The camera rises very slowly. Moves: the giant lowers the crown onto its own bowed head, about six seconds, both hands on it; a cold white light runs once along the edge. The face stays black. Never changes: the cloak, two arms, the number of figures
+- **6b, the wall breaks.** Moves: one white flash in the gap, then the dark pours in and ring after ring goes black, from the far one to the near one. Never changes: the walls, exactly three people seen from behind
+- **8a, the light.** Moves: the gems fall into the opening one after another, each time the light flares higher, and with the last one it bursts. Never changes: two hands, five fingers on each, the rim
+
 ### The last five pictures of the opening
 
 *29 December 2026, late.* Gemini, Create image, wide. All five were right the first time.
