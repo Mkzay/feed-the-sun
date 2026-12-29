@@ -6,10 +6,11 @@
 
 ## To do now, in this order
 
-- [ ] **1. The new opening.** *You moved it to the end, 29 December.* [The plan](design/new-players-plan.md)
-  - [ ] Rework all its pictures first. The story must match the map: the rings still stand
-  - [ ] Choose how it moves: paper pieces or video. One scene is made both ways as a test. It should feel like a proper animation
-  - [ ] Record the four new voice lines
+- [ ] **1. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
+  - [ ] [The script](design/opening-script.md), rewritten. *Waits for your yes*
+  - [ ] New pictures for all ten lines, made to match the script. First one, then the other nine
+  - [ ] Gemini animates them, one clip for each line
+  - [ ] Record the voice
   - [ ] Put it in the game, alone and with friends
 - [ ] **2. A full shared night** with a TV and two phones, and a look at the dark coming right up to the wall. *Waits until you say so*
 - [ ] **3. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far only the screen sizes were checked, on your laptop

@@ -25,6 +25,8 @@ The three AI testers gave "easy to understand" 6, 6, 6, 6 and 7.5 out of 10. On 
 
 ## 2. The new opening
 
+*Replaced, 29 December: [the new script](opening-script.md) takes the place of the eight lines below, and the pictures will be animated by Gemini.*
+
 ### The story
 
 The full story we agreed already has the answer: in the war, only the walls **farthest out** broke. The dark came in there and ran over all the rings. The rings still stand, but almost everyone in them is gone. The opening just never said so.

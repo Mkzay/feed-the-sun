@@ -26,7 +26,7 @@ Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, 
    - `src/ui/board/stride.ts` holds the walking pace, and the blink that skips the middle of a long walk
    - `src/platform/here.ts` remembers where a reload goes back to, and `rooms.ts` beside it keeps the games with friends
    - To measure again: `start-speed.mjs`, `freezes.mjs`, `walk-speed.mjs`, `walk-smooth.mjs`, `reload.mjs`, `reload-together.mjs`, `rooms.mjs`, `games.mjs` and `looks.mjs`, all in `tools/playtest/`
-7. The new opening, last. The user wants all its pictures reworked first. Scene 3 is a test in `prototypes/opening-walls/`, in paper pieces and as a Gemini video; no choice made yet. `antigravity/VOICE-NEW-LINES.md` waits for it.
+7. **Now: the new opening.** The user reads [the script](design/opening-script.md) first. After their yes: one picture, then the other nine, then Gemini animates them, one clip for each line. Paint nothing before that yes. `antigravity/VOICE-NEW-LINES.md` has the old wording, so rewrite it first.
 
 **New players: steps 1 and 2 of [the plan](design/new-players-plan.md) are live,** 29 December. Step 1: `src/ui/board/todo.ts` writes the line that says what to do now, `room.film` on the server keeps track of who still watches, and `tools/playtest/opening-together.mjs` checks it. Step 2, the tutorial: `src/ui/board/practice.ts` holds the night and its fixed dice, `src/ui/tutorial.ts` opens it and asks once, and `tools/playtest/tutorial.mjs` and `tutorial-together.mjs` play it on every screen. Robots that start a new game set `godmarket.tutorial`, or they meet the question.
 
