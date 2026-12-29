@@ -44,7 +44,7 @@ export const CITY_PLAN = (() => {
 /** The same places as the painted Market, for the carved one. A point is a share of 200 metres, with the sun near the middle. */
 const metre = (x: number, z: number): Point => [.5 + x / 200, .5 + z / 200];
 export const metres = ([x, y]: Point): [number, number] => [(x - .5) * 200, (y - .5) * 200];
-export const CARVED: Square = { art: 'map-0', wait: metre(0, 34), gap: 0, stall: Object.fromEntries(Object.entries(CITY_PLAN.at).map(([id, [x, z]]) => [id, { sign: metre(x, z), ground: metre(x, z + (id === 'out' ? -13 : id === 'sun' ? 4 : 5)) }])) as Record<StallId, Where> };
+export const CARVED: Square = { art: 'map-0', wait: metre(0, 45), gap: 0, stall: Object.fromEntries(Object.entries(CITY_PLAN.at).map(([id, [x, z]]) => [id, { sign: metre(x, z), ground: metre(x, z + (id === 'out' ? -13 : id === 'sun' ? 4 : 5)) }])) as Record<StallId, Where> };
 /** The turns each road takes, in the painting's own pixels, so heroes walk along the painted roads and over the bridges. */
 const TURNS: Record<string, [number, number][]> = {
   '1:4>1:0': [[712, 412], [680, 440]], '1:4>1:5': [[705, 405], [676, 435], [670, 460]], '1:4>1:23': [[830, 420], [880, 446], [925, 466]], '1:0>1:5': [[672, 464]], '1:5>1:3': [[766, 483], [810, 505], [818, 545], [800, 585]],

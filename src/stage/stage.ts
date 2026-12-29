@@ -19,7 +19,7 @@ export interface World {
   /** The zoom that shows this many metres across the screen: held upright, or wide. */ across(upright: number, wide: number): number;
   /** Keeps the view over the board. */ keep(p: XZ, zoom: number): XZ;
   size(w: number, h: number, under: number, left: number): void; update(dt: number, c: { x: number; y: number; zoom: number }): void;
-  onScreen(p: XZ): { x: number; y: number }; floorAt(x: number, y: number): XZ | null; hit(x: number, y: number): string | null; perMetre(): number;
+  onScreen(p: XZ): { x: number; y: number }; floorAt(x: number, y: number): XZ | null; hit(x: number, y: number): string | null; perMetre(): number; /** How tall a hero is at this zoom, in metres. */ figure(zoom: number): number;
 }
 export interface Deep { ring: World; market: World; readonly picture: WebGLTexture; size(w: number, h: number): void; level(n: number): void; warm(): Promise<void> }
 const ASPECT = 16 / 9;
@@ -58,10 +58,12 @@ export class Stage {
   /** On wide maps: the share of the screen covered by controls at the top and bottom, so nothing hides behind them. */
   cover: { top: number; bottom: number; right?: number } = { top: 0, bottom: 0 };
   /** The carved boards, once they are loaded. */
-  private deep: Deep | null = null; private loading: Promise<boolean> | null = null; private sheet: WebGLVertexArrayObject | null = null; private program: WebGLProgram | null = null; private level = -1; /** From the moment the boards start to load, they may change the surface's settings. */ private lent = false;
+  private deep: Deep | null = null; private loading: Promise<boolean> | null = null; private sheet: WebGLVertexArrayObject | null = null; private program: WebGLProgram | null = null; private ready: Promise<void> = Promise.resolve(); private level = -1; /** From the moment the boards start to load, they may change the surface's settings. */ private lent = false;
+  /** Waits until the graphics card has caught up, without holding the page. */
+  private async caught(gl: WebGL2RenderingContext) { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!f) return; gl.flush(); for (let n = 0; n < 200 && !gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED; n++) await new Promise(r => setTimeout(r, 25)); gl.deleteSync(f); }
   /** Loads the carved boards. False if this device can't show them, and then the flat maps stay. */
   carve() {
-    return this.loading ??= (async () => { const gl = this.gl; if (!gl || localStorage.getItem('godmarket.flat')) return false; this.lent = true; try { const { makeDeep } = await import('./carved/deep.ts'), d = await makeDeep(gl, this.canvas); d.size(this.canvas.width, this.canvas.height); d.level(this.detail()); for (const w of [d.ring, d.market]) { w.size(this.size.w, this.size.h, 0, 0); w.update(.001, { ...this.metres(w.home(), w) }); } await d.warm(); this.deep = d; this.resize(); return true; } catch (e) { console.error('The carved boards did not load', e); return false; } })();
+    return this.loading ??= (async () => { const gl = this.gl; if (!gl || localStorage.getItem('godmarket.flat')) return false; this.lent = true; try { const { makeDeep } = await import('./carved/deep.ts'); await this.caught(gl); const d = await makeDeep(gl, this.canvas); d.size(this.canvas.width, this.canvas.height); d.level(this.detail()); for (const w of [d.ring, d.market]) w.size(this.size.w, this.size.h, 0, 0); /* everything is made ready in the background first. Drawn cold, the first picture would hold the page for seconds */ await d.warm(); for (const w of [d.ring, d.market]) { await this.caught(gl); w.update(.001, { ...this.metres(w.home(), w) }); } this.deep = d; this.resize(); return true; } catch (e) { console.error('The carved boards did not load', e); return false; } })();
   }
   private detail() { const phone = matchMedia('(pointer: coarse)').matches, most = settings.detail === 'low' ? 0 : phone || settings.detail !== 'high' ? 2 : 3; return Math.max(0, most - this.pace.less); }
   /** The carved board for a ring, or null where the map is still flat. 0 is the Market. */
@@ -84,12 +86,21 @@ export class Stage {
     requestAnimationFrame(t => this.frame(t));
   }
   private setup(gl: WebGL2RenderingContext) {
-    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
-    const p = gl.createProgram()!; gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); gl.useProgram(p); this.program = p; this.sheet = gl.createVertexArray(); gl.bindVertexArray(this.sheet);
+    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    /* the graphics card prepares this in the background. Asking how it went too early would stop the whole page, so nobody asks until it's done */
+    const p = gl.createProgram()!, parts = [sh(gl.VERTEX_SHADER, VERT), sh(gl.FRAGMENT_SHADER, FRAG)]; for (const s of parts) gl.attachShader(p, s); gl.linkProgram(p); this.program = null; const far = gl.getExtension('KHR_parallel_shader_compile');
+    this.ready = (async () => { while (far && !gl.isContextLost() && !gl.getProgramParameter(p, far.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 90)); if (gl.isContextLost()) return; if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(parts.map(s => gl.getShaderInfoLog(s)).join(' ') || 'shader'); this.use(gl, p); })(); this.ready.catch(e => console.error('The picture could not be set up', e));
+  }
+  private use(gl: WebGL2RenderingContext, p: WebGLProgram) {
+    gl.useProgram(p); this.program = p; this.sheet = gl.createVertexArray(); gl.bindVertexArray(this.sheet);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     for (const k of ['art', 'res', 'view', 'lean', 't', 'dark', 'warm', 'ink', 'sea', 'silt', 'embers', 'flash', 'bright', 'lamp', 'foe', 'fr', 'fs', 'sun', 'shore', 'wide', 'pool', 'sky', 'glow', 'carved']) this.u[k] = gl.getUniformLocation(p, k);
   }
+  /** `unpacked` is the same picture, already opened in the background, so it goes to the graphics card without a hitch. */
+  async take(name: string, img: HTMLImageElement, unpacked: ImageBitmap) { this.images.set(name, img); await this.next(); if (this.gl && !this.textures.has(name)) this.texture(name, unpacked); unpacked.close(); }
+  /** One picture at a time, with room for a click in between. */
+  private queue: Promise<void> = Promise.resolve(); private next() { return this.queue = this.queue.then(() => new Promise<void>(r => setTimeout(r, 0))); }
   addImage(name: string, img: HTMLImageElement) { this.images.set(name, img); }
   /** Forgets pictures that are not needed any more, to free memory. */
   drop(names: string[]) { for (const n of names) { this.images.delete(n); const t = this.textures.get(n); if (t) { this.gl?.deleteTexture(t); this.textures.delete(n); } } }
@@ -97,9 +108,9 @@ export class Stage {
   get upright() { return this.size.h > this.size.w; }
   /** The title picture has a second, tall painting for upright screens. */
   private get art() { return this.look.art === 'title' && this.upright && this.images.has('title-tall') ? 'title-tall' : this.look.art; }
-  private texture(name: string) {
+  private texture(name: string, unpacked?: ImageBitmap) {
     const gl = this.gl!, had = this.textures.get(name); if (had) return had; const img = this.images.get(name); if (!img) return null;
-    const t = gl.createTexture()!; if (this.lent) { gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); } gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+    const t = gl.createTexture()!; if (this.lent) { gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); } gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, unpacked ?? img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.textures.set(name, t); return t;
   }
@@ -111,7 +122,7 @@ export class Stage {
   refresh() { this.pace.reset(); this.resize(); }
   get draws() { return !!this.gl; }
   /** Sends every picture to the graphics card before play, so the first visit to a place never stutters. */
-  async warm() { if (this.gl) for (const name of this.images.keys()) { this.texture(name); await new Promise(r => setTimeout(r, 0)); } }
+  async warm() { await this.ready.catch(() => {}); if (this.gl) for (const name of this.images.keys()) { this.texture(name); await new Promise(r => setTimeout(r, 0)); } }
   /** Someone steps out of the dark. `box` says where they stand on screen, in CSS pixels. */
   show(name: string, box: () => { x: number; y: number; w: number; h: number }, fresh = true) { const f = this.figure; if (f && f.name === name && !f.falling && f.goal) { f.box = box; return; } this.figure = { name, box, here: fresh ? 0 : .8, goal: 1, blow: 0, apart: 0, falling: false, lunge: 0 }; }
   leaveFigure() { if (this.figure) this.figure.goal = 0; }
@@ -220,7 +231,7 @@ export class Stage {
     const who = this.figure; if (who) { who.here = who.goal ? Math.min(1, who.here + dt * 1.25) : Math.max(0, who.here - dt * 3.4); who.blow = Math.sign(who.blow) * Math.max(0, Math.abs(who.blow) - dt * 1.9); who.lunge = Math.max(0, who.lunge - dt * 2.6); if (who.falling) who.apart = Math.min(1, who.apart + dt * .95); if (!who.goal && !who.here) this.figure = null; }
     const board = this.world; if (board) { board.size(this.size.w, this.size.h, this.cover.bottom - this.cover.top, -(this.cover.right ?? 0)); board.look(this.look, false); board.lamps(this.lamps); board.update(dt, this.cam); }
     this.onFrame?.();
-    const gl = this.gl; if (!gl || !this.look.art) return; if (this.lent) this.takeBack(gl); const t = board ? this.deep!.picture : this.texture(this.art); if (!t) return;
+    const gl = this.gl; if (!gl || !this.program || !this.look.art) return; if (this.lent) this.takeBack(gl); const t = board ? this.deep!.picture : this.texture(this.art); if (!t) return;
     const v = this.viewOf(this.cam), sh = this.shake * this.shake * .012, time = settings.motion ? ms / 1000 : ms / 5000, lean = settings.motion && !this.wide ? this.lean : { x: 0, y: 0 };
     gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.uniform2f(this.u.res, this.canvas.width, this.canvas.height); gl.uniform4f(this.u.view, this.cam.x + Math.sin(ms * .071) * sh, this.cam.y + Math.cos(ms * .093) * sh, v.w, v.h); gl.uniform2f(this.u.lean, lean.x, lean.y); gl.uniform1f(this.u.t, time % 4000); gl.uniform2f(this.u.carved, board ? 1 + Math.max(-.2, .46 - this.now.dark) * .3 : 0, sh);

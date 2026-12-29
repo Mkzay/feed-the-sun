@@ -249,7 +249,7 @@
 .bd-grow p { position: absolute; bottom: 5%; margin: 0; padding: 0 1.2rem; text-align: center; display: grid; gap: .3rem; animation: bd-grow-in .6s 1.6s both; } .bd-grow small { color: var(--c); font-weight: 800; font-size: 1.1rem; } .bd-grow b { font: 2rem/1.1 var(--head); } .bd-grow span { font-size: 1.15rem; font-weight: 700; color: var(--dim); }
 @keyframes bd-grow-in { from { opacity: 0; } } @keyframes bd-grow-new { 0% { opacity: 0; filter: brightness(4) blur(6px); } 60% { opacity: 1; filter: brightness(1.7) blur(1px); } 100% { opacity: 1; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .bd-grow i.new { animation: bd-grow-in .6s .9s both; } }
-.characters .words { position: relative; } .characters .looks { position: absolute; top: .2rem; right: .4rem; } .phone .characters .looks { position: static; margin: .2rem 0 .6rem; }
+.characters .words { position: relative; } .characters .looks { margin: .1rem 0 .3rem; } @media (max-aspect-ratio: 1/1) { .characters .looks { position: absolute; top: .2rem; right: .4rem; } } .phone .characters .looks { position: static; margin: .2rem 0 .6rem; }
 /* Ring 1's people and shortcuts, painted. The picture melts into the panel on its left side, or its lower edge when the screen is tall */
 .bd-panel.bd-scene .view { background-size: cover; background-position: 50% 50%; width: 52%; }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) { .bd-panel.bd-scene .view { width: 100%; background-size: cover; background-position: 50% 45%; } }
@@ -367,3 +367,14 @@
 .bd-pin.sunk .sign { opacity: .22; filter: grayscale(1) brightness(.6); } .bd-pin.sunk:not(.aim, :focus) :is(.label, em, .bd-find, .bd-told) { opacity: 0 !important; } .bd-pin.sunk:is(.job, .maybe, .ruled)::after, .bd-pin.sunk .sign::before, .bd-pin.sunk .sign::after { display: none !important; }
 .bd-pin.risk:not(.here) .seal { stroke: #7fb4c4; stroke-width: 4; stroke-dasharray: 5 4; }
 .phone .board-game .bd-side > .bd-now:has(.dots) { grid-column: 2 !important; }
+/* a long walk: the view blinks between the first steps and the last ones */
+.bd-blink { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: #0a0b0a; opacity: 0; transition: opacity .26s ease; } .bd-blink.on { opacity: .96; }
+/* every sign and badge on the map is a picture of its own, so moving it never means painting it again */
+:is(.bd-pin, .bd-token, .bd-foe, .bd-shut) { will-change: transform; }
+/* while somebody walks, the signs stand still: their glow and their pulse cost more than the whole 3D map */
+.bd-map.strolling .bd-pin .sign { filter: none !important; animation: none !important; } .bd-map.strolling .bd-pin .sign::before, .bd-map.strolling .bd-pin.job::after { animation: none !important; opacity: 0; } .bd-map.strolling .bd-find { animation: none !important; filter: none !important; }
+/* a tablet held upright: the heroes' cards share the width evenly, however many there are */
+@media (max-aspect-ratio: 1/1) and (min-height: 481px) { :root:not(.phone) .bd-hero, :root:not(.phone) .bd-hero.chosen { width: auto; min-width: 0; }
+  /* the heroes wait right under the sun, so its name goes above its sign */ :root:not(.phone) .bd-pin.stall[data-key=sun] .label { top: auto; bottom: calc(var(--s) * .68); } }
+/* while the map loads, nothing has a place on it yet */
+.bd-map.unfolding > * { opacity: 0 !important; }

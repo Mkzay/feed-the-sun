@@ -1,3 +1,6 @@
+import { stay } from '../platform/here.ts';
+import { dropRoom, keepRoom, roomOf, savedRooms } from '../platform/rooms.ts';
+import { openRooms } from './rooms-screen.ts';
 import { h } from './dom.ts';
 import { goBack, openLayer, promptBar, root, type Layer } from './shell.ts';
 import { artUrl, faceUrl } from './art.ts';
@@ -7,7 +10,7 @@ import type { Stage } from '../stage/stage.ts';
 import type { HeroId } from '../engine/types.ts';
 import { HERO } from '../content/text.ts';
 import { createOnlineClient, type OnlineClient } from '../online/client.ts';
-import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, ROOM_TTL_MS, isValidRoomCode, normalizeRoomCode, type ClientRole, type RoomMode } from '../online/protocol.ts';
+import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH, isValidRoomCode, normalizeRoomCode, type ClientRole, type RoomMode } from '../online/protocol.ts';
 import { gameUrl, serverUrl } from '../online/server.ts';
 import { qrPlate } from './qr-plate.ts';
 import { dock } from './phone-dock.ts';
@@ -17,12 +20,9 @@ import { markAsked, newcomer, playTutorial } from './tutorial.ts';
 import { startBoard } from './board/board.ts';
 import { makeNet } from './board/net.ts';
 
-const ROOM = 'godmarket.room', NAME = 'godmarket.name';
-/** The last shared game on this device, so a closed page or a flat battery never costs anyone their place. */
-interface Place { code: string; role: ClientRole; at: number }
+const NAME = 'godmarket.name';
 const read = <T>(key: string): T | null => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T; } catch { return null; } };
 const write = (key: string, what: unknown) => { try { if (what === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(what)); } catch { /* storage is off: they can still type the code */ } };
-export const lastRoom = (): Place | null => { const p = read<Place>(ROOM); return p && isValidRoomCode(p.code) && Date.now() - p.at < ROOM_TTL_MS ? p : null; };
 /** The code in the address, when somebody opened a friend's link. It is taken out, so a refresh does not join twice. */
 export function invitedTo(): string | null {
   const code = normalizeRoomCode(new URLSearchParams(location.search).get('join') ?? ''); if (!code) return null;
@@ -37,21 +37,24 @@ function trouble(e: unknown) {
 }
 
 /** Playing with friends: make a game, join one, or go back to one. `invited` is a code from a friend's link. */
-export function openTogether(stage: Stage, leaveMenu: () => void, back: () => void, invited: string | null = null) {
-  let busy = false; const says = h('p', { class: 'together-says', role: 'status' }), last = lastRoom(), leave = goBack(() => { void layer.close(); });
+export function openTogether(stage: Stage, leaveMenu: () => void, back: () => void, invited: string | null = null, as: ClientRole = 'player') {
+  let busy = false; const says = h('p', { class: 'together-says', role: 'status' }), leave = goBack(() => { void layer.close(); });
   const pick = (key: string, title: string, text: string, run: () => void) => h('button', { class: 'together-pick', 'data-f': true, 'data-key': key, onclick: () => { if (busy) return; sound('step'); run(); } }, h('b', {}, title), h('span', {}, text));
-  async function go(text: string, run: (client: OnlineClient) => Promise<ClientRole>, failed?: (why: string) => void) {
+  /** One game with friends: a button that goes straight back to it. More than one: a button that opens the list. */
+  const again = () => { const all = savedRooms(), [last] = all; return !last ? null : all.length > 1 ? pick('again', 'Saved games', `${all.length} games with friends. Your places are still there.`, () => openRooms(r => void join(r.code, r.role), changed => { if (changed) redo(); })) : pick('again', `Go back to game ${last.code}`, 'Your place is still there.', () => void join(last.code, last.role)); };
+  const redo = () => { const now = again(), was = layer.el.querySelector('[data-key=again]'); if (was) if (now) was.replaceWith(now); else was.remove(); refocus(); };
+  async function go(code: string | null, text: string, run: (client: OnlineClient) => Promise<ClientRole>, failed?: (why: string) => void) {
     if (busy) return; busy = true; says.textContent = text; const client = makeClient();
-    try { const role = await run(client); void layer.close(); lobby(stage, client, role, leaveMenu, back); } catch (e) { client.disconnect(); busy = false; sound('locked'); const why = trouble(e); says.textContent = why; if (String(e).includes('room_not_found') && lastRoom()) { write(ROOM, null); layer.el.querySelector('[data-key=again]')?.remove(); refocus(); } failed?.(why); }
+    try { const role = await run(client); void layer.close(); lobby(stage, client, role, leaveMenu, back); } catch (e) { client.disconnect(); busy = false; sound('locked'); const why = trouble(e); says.textContent = why; if (code && String(e).includes('room_not_found')) { dropRoom(code); redo(); } failed?.(why); }
   }
-  const join = (code: string, role: ClientRole, failed?: (why: string) => void) => go('Finding the game', async c => { await c.joinRoom(code, { role, nickname: read<string>(NAME) ?? undefined, fresh: !introSeen() }); return role; }, failed);
-  const make = (mode: RoomMode) => go('Making a game', async c => { const role: ClientRole = mode === 'table' ? 'display' : 'player', room = await c.createRoom({ mode }); await c.joinRoom(room.code, { role, nickname: read<string>(NAME) ?? undefined, fresh: !introSeen() }); return role; });
+  const join = (code: string, role: ClientRole, failed?: (why: string) => void) => go(code, 'Finding the game', async c => { await c.joinRoom(code, { role, nickname: read<string>(NAME) ?? undefined, fresh: !introSeen() }); return role; }, failed);
+  const make = (mode: RoomMode) => go(null, 'Making a game', async c => { const role: ClientRole = mode === 'table' ? 'display' : 'player', room = await c.createRoom({ mode }); await c.joinRoom(room.code, { role, nickname: read<string>(NAME) ?? undefined, fresh: !introSeen() }); return role; });
   const layer = openLayer('page together-page', [h('header', {}, h('h2', {}, 'Play together', h('small', {}, 'An early test. Two to nine friends, one hero each.'))), h('div', { class: 'scroll' }, h('div', { class: 'together-picks' },
-    last ? pick('again', `Go back to game ${last.code}`, 'Your place is still there.', () => void join(last.code, last.role)) : null,
+    again(),
     pick('table', 'In one room', 'This screen shows the board. Everyone plays on their own phone.', () => void make('table')),
     pick('remote', 'Far apart', 'Everyone plays on their own screen, wherever they are.', () => void make('remote')),
     pick('join', 'Join a game', 'Use the code on your friend’s screen.', () => typeCode((code, role, failed) => void join(code, role, failed)))), says), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Back', run: leave }]), dock('friends')], { back: leave }, () => root.querySelector<HTMLElement>(isPhone() ? '.together-pick[data-key=join]' : '.together-pick'));
-  if (invited) void join(invited, 'player');
+  if (invited) void join(invited, as);
 }
 
 /** Five letters, on keys that a controller or a TV remote can reach. A real keyboard works too. */
@@ -71,7 +74,9 @@ function typeCode(done: (code: string, role: ClientRole, failed: (why: string) =
 /** Everyone gathers here. The hero cards show who plays whom. */
 function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: () => void, back: () => void) {
   const code = client.getSnapshot()!.code, big = role === 'display', table = client.getSnapshot()!.mode === 'table', link = `${gameUrl().replace(/\/+$/, '')}/?join=${code}`, where = gameUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
-  write(ROOM, { code, role, at: Date.now() }); let started = false;
+  /* the list of saved games always knows how far this one has come */
+  let left = false; const note = () => { const s = client.getSnapshot(); if (left || !s) return; if (s.status === 'ended') dropRoom(code); else keepRoom(roomOf(s, role)); }; note(); client.onChange(note);
+  stay({ room: code, role }); let started = false;
   const heroes = h('div', { class: 'lobby-heroes' }), foot = h('div', { class: 'lobby-foot' }), says = h('p', { class: 'together-says', role: 'status' }), copied = h('small', {});
   const field = h('input', { class: 'lobby-name', type: 'text', maxlength: 16, autocomplete: 'off', spellcheck: 'false', 'data-f': true, 'data-key': 'name', 'aria-label': 'Your name', enterkeyhint: 'done', onchange: () => { const t = field.value.trim(); if (t) { write(NAME, t); client.chooseSeat({ nickname: t }); } else field.value = me()?.nickname ?? ''; }, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); field.blur(); refocus(layer.el.querySelector<HTMLElement>('.lobby-foot [data-f], .lobby-hero[data-f]')); } } });
   /* the hero being looked at, as a whole painting, with what they can do */
@@ -93,7 +98,7 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
     foot.replaceChildren(can ? h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'start', disabled: !enough, onclick: () => { sound('good'); client.startGame(); } }, h('b', {}, 'Start the game'), h('small', {}, enough ? `${here.length} players are here` : here.length ? 'Waiting for one more player' : 'Waiting for two players')) : h('p', { class: 'lobby-wait' }, `${host?.nickname ?? 'Your friend'} starts the game when everyone is here.`));
     if (document.activeElement !== field) field.value = me()?.nickname ?? ''; if (focus) { const el = layer?.el.querySelector<HTMLElement>(`[data-key="${focus}"]:not([disabled])`); if (el && el !== document.activeElement) refocus(el); }
   }
-  const stop = () => { for (const f of off) f(); }, out = goBack(() => { stop(); write(ROOM, null); if (big) client.disconnect(); else client.leave(); void layer.close(); });
+  const stop = () => { for (const f of off) f(); }, out = goBack(() => { stop(); left = true; dropRoom(code); stay(null); if (big) client.disconnect(); else client.leave(); void layer.close(); });
   let layer!: Layer; const off = [
     client.onChange(() => { if (started) return; if (room().status === 'lobby') return draw(); begin(); }),
     client.onError(e => { if (e.code !== 'network_error') says.textContent = e.message; }),
@@ -101,7 +106,7 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
   ];
   async function begin() {
     started = true; stop(); practice?.stop(); const awake = stayAwake(client); void layer?.close(); leaveMenu(); await film(stage, client); const net = makeNet(client);
-    await startBoard(stage, 0, net.room.state!, () => { awake(); if (client.getSnapshot()?.status === 'ended') write(ROOM, null); back(); }, false, net);
+    await startBoard(stage, 0, net.room.state!, () => { awake(); stay(null); note(); back(); }, false, net);
   }
   if (room().status !== 'lobby') { void begin(); return; }
   draw(); layer = openLayer(`page together-page lobby-page${big ? ' big' : ''}`, [h('header', {}, h('h2', {}, big ? 'Get your phones' : 'Choose your hero', h('small', {}, big ? 'Each player joins with their own phone.' : table ? 'The board is on the big screen.' : 'Send the code to your friends.'))), h('div', { class: 'scroll' }, invite, big ? null : figure, h('div', { class: 'lobby-crew' }, big ? null : h('label', { class: 'lobby-you' }, h('span', {}, 'Your name'), field), heroes, big || !newcomer() ? null : newHere, foot, says, big ? null : about)), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Leave', run: out }])], { back: out }, () => root.querySelector<HTMLElement>('.lobby-foot [data-f]:not([disabled]), .lobby-hero[data-f]'));

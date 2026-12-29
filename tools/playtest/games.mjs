@@ -1,7 +1,7 @@
-/** The saved games list, used like a person would: an old save, a second game, switching, going back, and deleting. Usage: node tools/playtest/games.mjs [screen,screen] [folder for pictures] */
+/** The saved games list, used like a person would: an old save, a second game, switching, going back, and deleting. For a phone use delete-phone.mjs. Usage: node tools/playtest/games.mjs [screen,screen] [folder for pictures] */
 import { open, wait, layout } from './browser.mjs';
 import { newBoard, play } from '../../src/engine/board.ts';
-const [screens = 'phone,laptop', out] = process.argv.slice(2); let bad = 0;
+const [screens = 'laptop', out] = process.argv.slice(2); let bad = 0;
 const old = JSON.stringify(play(newBoard(7, ['R', 'B']), { type: 'setOut' }).state), late = { ...newBoard(9, ['R', 'L']), night: 4, gone: ['B'], heroes: newBoard(9, ['R', 'B', 'L']).heroes, saved: Date.now() - 3 * 864e5 }; late.chapter.found = true;
 await Promise.all(screens.split(',').map(async screen => {
   const { page, browser, errors, touch } = await open(screen, { settings: { speed: 'quick', motion: false } }), fail = (ok, what) => { if (!ok) { bad++; console.log(screen, 'WRONG:', what); } }, faults = new Set(), shot = n => out && page.screenshot({ path: `${out}/games-${screen}-${n}.jpg`, type: 'jpeg', quality: 82 });
@@ -25,6 +25,7 @@ await Promise.all(screens.split(',').map(async screen => {
     await press('[data-key=bin-3]'); await press('.item', 'Delete it'); fail((await rows()).length === 2 && await get(3) === null && await get(2) === two, 'only that one is deleted'); fail(/^game-/.test(await focus()), 'something is chosen after deleting: ' + await focus());
     if (!touch) { const seen = new Set(); for (const k of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowRight']) { await page.keyboard.press(k); await wait(120); seen.add(await focus()); } for (const k of ['new', 'game-1', 'game-2']) fail(seen.has(k), 'arrow keys reach ' + k); fail([...seen].some(k => /^bin/.test(k)), 'arrow keys reach Delete'); }
     for (const n of [1, 2]) { await press(`[data-key=bin-${n}]`); await press('.item', 'Delete it'); } await wait(500); fail(!(await page.evaluate(() => document.querySelector('.menu:not(.leaving)').innerText)).includes('Continue'), 'with nothing saved, the menu has no Continue'); await shot('5none');
+    await press('[data-f]', screen === 'phone' ? 'Start your first night' : 'Single player'); await page.waitForSelector('.crew-page', { timeout: 8000 }); fail(await get(1) === null, 'after deleting everything, a new game starts with choosing heroes, not with the old ones');
   } catch (e) { bad++; console.log(screen, 'STOPPED:', String(e).slice(0, 300)); await shot('stopped'); }
   bad += errors.length + faults.size; console.log(screen, errors.length ? errors : 'no errors', faults.size ? [...faults] : 'nothing covered or cut off'); await browser.close();
 })); process.exit(bad ? 1 : 0);

@@ -1,50 +1,18 @@
 /** All of Ring 1 as a carved board on a table. Places and roads come from the game's own map, so the board can't disagree with the rules. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ground as groundOf, journey, MAPS, road } from '../../content/world.ts';
-import { LINKS, MARKET } from '../../engine/board-map.ts';
+import { canals, CITY, clamp, ease, farOut, IDS, MAIN, mix, off, OUTSIDE, RING, roads, SLIM, soft, SPOT, STANDS, type XZ } from './ring-plan.ts'; import { BUILD } from './builds.ts'; import LAND from './art/ring-land.json';
 import { card, ink, noiseCode, shared, type Atlas } from './paper.ts';
-import { BUILD, makeStuff, makeWalls, type Sinker } from './pieces.ts';
+import { makeStuff, makeWalls, type Sinker } from './pieces.ts';
 import { Guest } from './guest.ts';
-import { makeLamps, rendererOf, texture, type Host } from './host.ts';
+import { breath, makeLamps, rendererOf, texture, type Host } from './host.ts';
 import { makePeople, type Standing } from './people.ts';
 import { Ravener } from './ravener.ts';
 import ravenerAtlas from './art/ravener.json'; import guestAtlas from './art/guest.json';
 const urls = import.meta.glob(['./art/*.webp', './art/market/{home1,home2,home3,home4,A,I,K,N,T,V,crates,barrels,banner}.webp'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-export type XZ = [number, number];
-export const IDS = [MARKET, ...Array.from({ length: 27 }, (_, i) => `1:${i}`)];
-/** How much wider than the flat map this board is, and the least open ground there is between any two places. */
-const WIDE = 1.72, APART = 21;
-/** The flat map was drawn leaning back. This lays it out on the table again: 1 unit is about 1 metre. */
-const plain = (px: number, py: number): XZ => [(px - 840) * .07 * WIDE, (py - 372) * .133 * WIDE];
-/** Places that are crowded on the flat map are pushed apart, and the land between them stretches along with them, so every road still fits. */
-const PULL = (() => {
-  const from = IDS.map(id => { const [x, y] = groundOf(id, 1); return plain(x * 1680, y * 944); }), to = from.map(p => [...p] as XZ);
-  for (let n = 0; n < 400; n++) for (let i = 0; i < to.length; i++) {
-    for (let j = 0; j < i; j++) { const dx = to[i][0] - to[j][0], dz = to[i][1] - to[j][1], d = Math.hypot(dx, dz) || 1; if (d < APART) { const m = (APART - d) / d * .5, hold = j === 0; to[i][0] += dx * m * (hold ? 2 : 1); to[i][1] += dz * m * (hold ? 2 : 1); if (!hold) { to[j][0] -= dx * m; to[j][1] -= dz * m; } } }
-    if (i) { to[i][0] += (from[i][0] - to[i][0]) * .012; to[i][1] += (from[i][1] - to[i][1]) * .012; const far = Math.hypot(to[i][0], to[i][1] + 18); if (far > 101) { to[i][0] *= 101 / far; to[i][1] = (to[i][1] + 18) * 101 / far - 18; } to[i][1] = Math.max(-12, to[i][1]); }
-  }
-  return from.map((p, i) => ({ x: p[0], z: p[1], dx: to[i][0] - p[0], dz: to[i][1] - p[1] }));
-})();
-const lay = (px: number, py: number): XZ => { const [x, z] = plain(px, py); let sx = 0, sz = 0, all = 0; for (const q of PULL) { const w = 1 / ((x - q.x) ** 2 + (z - q.z) ** 2 + .05) ** 1.5; sx += q.dx * w; sz += q.dz * w; all += w; } return [x + sx / all, z + sz / all]; }, at = (p: readonly [number, number]): XZ => lay(p[0] * 1680, p[1] * 944);
-const CITY = { x: 0, z: -36, r: 36 }, RING = { x: 0, z: -18, r: 116 };
-/** The edge of the light on a calm night, and how far the view may wander. */
-export const OUTSIDE = 131;
-export const SPOT = Object.fromEntries(IDS.map(id => [id, at(groundOf(id, 1))])) as Record<string, XZ>;
-/** How far a place is from the middle of the ring. The dark comes from outside. */
-export const farOut = ([x, z]: XZ) => Math.hypot(x - RING.x, z - RING.z);
-/** The way as it is really walked: every corner is rounded off, so he never turns on the spot. */
-const round = (pts: XZ[], times = 2) => { for (let n = 0; n < times; n++) pts = [pts[0], ...pts.slice(1).flatMap((b, i) => { const a = pts[i]; return [[a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]] as XZ[]; }), pts[pts.length - 1]]; return pts; };
-export const walkLine = (from: string, path: string[]) => round(journey(from, path).flatMap(j => j.pts.map(at)));
-export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t: number) => t * t * (3 - 2 * t), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (a: number, b: number, x: number) => ease(clamp((x - a) / (b - a)));
+export { clamp, ease, farOut, IDS, layOut, mix, OUTSIDE, soft, SPOT, walkLine, type XZ } from './ring-plan.ts';
 const pop = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2, near = (a: number, b: number, k: number) => a + (b - a) * (1 - Math.exp(-k));
 export const LEVELS = [{ dots: 1, shadow: 0 }, { dots: 1.25, shadow: 1024 }, { dots: 1.6, shadow: 2048 }, { dots: 2, shadow: 2048 }];
-/** The dry canals, in the flat map's own dots. */
-const CANALS: [number, number][][] = [[[300, 346], [352, 398], [391, 424], [522, 456], [554, 486], [658, 500], [704, 476], [782, 424]], [[685, 505], [639, 554], [561, 626], [495, 704], [456, 724]], [[1441, 313], [1350, 378], [1271, 430], [1193, 463], [1076, 508], [906, 528]], [[1043, 512], [1069, 567], [1102, 600], [1160, 658], [1239, 724]]];
-
-/** The two gates of Ring 1 stand where the walls put them. Every other point of the flat map is laid out like the places are. */
-const GATES: [readonly [number, number], XZ][] = [[MAPS[1].inn!.sign, [0, .4]], [MAPS[1].out!.sign, [0, RING.z + RING.r]], [MAPS[1].out!.ground, [0, RING.z + RING.r - 6]]];
-export const layOut = (x: number, y: number): XZ => GATES.find(([g]) => g[0] === x && g[1] === y)?.[1] ?? at([x, y]);
 
 export async function makeBoard(on: HTMLCanvasElement | Host) {
   const host = 'paint' in on ? on : null, gl = rendererOf(on), T: Record<string, THREE.Texture> = {};
@@ -56,7 +24,6 @@ export async function makeBoard(on: HTMLCanvasElement | Host) {
   // ---- the ground: roads, grass and dry canals, cut with a hard edge however close you look
   const MID = 14, MAP = 272, MASK = 2048, maskArt = document.createElement('canvas'); maskArt.width = maskArt.height = MASK; const c = maskArt.getContext('2d')!; c.fillStyle = '#000'; c.fillRect(0, 0, MASK, MASK); c.globalCompositeOperation = 'lighten'; c.lineCap = c.lineJoin = 'round';
   const dot = ([x, z]: XZ): XZ => [(x / MAP + .5) * MASK, ((z - MID) / MAP + .5) * MASK], stroke = (pts: XZ[], wide: number, ch: 0 | 1 | 2) => { for (let i = 1; i <= 10; i++) { const v = Math.round(i * 25.5); c.strokeStyle = `rgb(${ch === 0 ? v : 0},${ch === 1 ? v : 0},${ch === 2 ? v : 0})`; c.lineWidth = wide * (2 - i * .2 + .02) * MASK / MAP; c.beginPath(); pts.forEach((p, k) => c[k ? 'lineTo' : 'moveTo'](...dot(p))); c.stroke(); } };
-  const MAIN: XZ[] = [[0, 0], [0, RING.z + RING.r + 1]], roads = LINKS.filter(l => (l.a === MARKET || l.a[0] === '1') && l.b[0] === '1').map(l => round(road(l.a, l.b).map(at))), canals = CANALS.map(l => l.map(p => lay(...p)));
   for (const l of canals) stroke(l, 5.4, 2); for (const r of roads) stroke(r, 3.3, 0); stroke(MAIN, 6.6, 0); for (const id of IDS) stroke([SPOT[id], [SPOT[id][0] + .1, SPOT[id][1]]], 4.6, 0);
   for (const [x, z, w] of [[-90, 6, 44], [-76, 56, 30], [86, 10, 44], [80, 60, 34], [-54, -22, 24], [60, -22, 24], [-78, -62, 58], [78, -62, 58], [0, -104, 40], [-44, 80, 18], [48, 84, 20], [-34, 26, 13], [30, 34, 15], [58, 38, 12], [-60, 34, 12], [16, 62, 11], [-18, 56, 10]]) stroke([[x, z], [x + .1, z]], w, 1);
   const mask = new THREE.CanvasTexture(maskArt); mask.flipY = false; mask.colorSpace = THREE.NoColorSpace;
@@ -73,7 +40,7 @@ export async function makeBoard(on: HTMLCanvasElement | Host) {
 
   // ---- walls: real stone, in pieces, so the ones between you and the street can sink out of the way
   const S = makeStuff(T.wall), sinkers: Sinker[] = [], { block, wallRing } = makeWalls(scene, S.stone, sinkers);
-  let bars_: THREE.Mesh | null = null; wallRing(CITY, 6.8, 3.6, 14, -Math.PI, Math.PI, 2.6); const outGate = wallRing(RING, 7, 3.6, 50, -Math.PI, Math.PI, 3); { const bars: THREE.BufferGeometry[] = []; for (let i = -4; i <= 4; i++) bars.push(new THREE.BoxGeometry(.18, 4.4, .18).translate(i * .78, 2.2, 0)); for (const y of [1.2, 2.5, 3.8]) bars.push(new THREE.BoxGeometry(6.8, .16, .16).translate(0, y, 0)); const m = new THREE.Mesh(mergeGeometries(bars), S.black); m.position.z = RING.z + RING.r; outGate.add(m); bars_ = m; }
+  let bars_: THREE.Mesh | null = null; await breath(); await wallRing(CITY, 6.8, 3.6, 14, -Math.PI, Math.PI, 2.6); const outGate = await wallRing(RING, 7, 3.6, 50, -Math.PI, Math.PI, 3); { const bars: THREE.BufferGeometry[] = []; for (let i = -4; i <= 4; i++) bars.push(new THREE.BoxGeometry(.18, 4.4, .18).translate(i * .78, 2.2, 0)); for (const y of [1.2, 2.5, 3.8]) bars.push(new THREE.BoxGeometry(6.8, .16, .16).translate(0, y, 0)); const m = new THREE.Mesh(mergeGeometries(bars), S.black); m.position.z = RING.z + RING.r; outGate.add(m); bars_ = m; }
 
   // ---- the city, its sun, and the light through its gate
   const sky = new THREE.Group(); sky.scale.setScalar(1.33); scene.add(sky); const flat = (t: THREE.Texture, col: number) => new THREE.MeshBasicMaterial({ map: t, color: col, alphaTest: .4, side: THREE.DoubleSide }), city = [[29, 0, -4.4, 0xe0c89c, 1], [43, 0, -11, 0xcbb086, -1], [48, 0, -19, 0xac9068, 1], [41, 0, -27, 0x8b704c, -1]].map(([w, y, z, col, f]) => { const g = new THREE.PlaneGeometry(w, w * 582 / 1841); g.translate(0, w * 582 / 3682, 0); const m = new THREE.Mesh(g, flat(T.city, col)); m.position.set(0, y - 4.6, z); m.scale.x = f; sky.add(m); return m; });
@@ -86,37 +53,24 @@ export async function makeBoard(on: HTMLCanvasElement | Host) {
   // ---- the 27 places
   const places: { id: string; group: THREE.Group; cards: ReturnType<typeof card>[]; x: number; z: number; half: number; from: number; hide: number }[] = [];
   const stand = (id: string, x: number, z: number, b: typeof BUILD[number], from: number) => { const c = card(T[b.art], b.wide, { thick: false, bump: 0, glow: b.glow, foot: b.foot }), group = new THREE.Group(); (c.front.material as THREE.MeshLambertMaterial).color.setRGB(1.62, 1.5, 1.3); group.add(c); group.position.set(x, 0, z); scene.add(group); places.push({ id, group, cards: [c], x, z, half: b.wide / 2, from, hide: 0 }); };
-  const NUDGE: Record<number, XZ> = { 0: [-1.4, -3.4], 1: [-6.5, -1], 2: [-4, -3.4], 3: [-3.4, -3.2], 4: [-11.2, 3.2], 5: [2, 2.4], 8: [2.4, -3], 10: [-2, -2.6], 13: [-1.4, -3.4], 17: [-2.6, -3.2], 18: [-.4, -3.4], 20: [-5.2, -3.4], 21: [5.4, -3.2], 22: [5, -4], 23: [4.6, -4], 25: [-4.2, -3.4] };
-  BUILD.forEach((b, i) => { const [x, z] = SPOT['1:' + i], [dx, dz] = NUDGE[i] ?? [i % 2 ? .8 : -.8, -3.2]; stand('1:' + i, x + dx, z + dz, b, .5 + farOut([x, z]) * .012); });
+  STANDS.forEach((s, i) => stand(s.id, s.x, s.z, BUILD[i], s.from));
   // ---- the land between the places: trees, broken walls, fences, and lamps beside the roads. All of one kind are drawn together
-  const seg = (p: XZ, q: XZ, r: XZ) => { const dx = r[0] - q[0], dz = r[1] - q[1], t = clamp(((p[0] - q[0]) * dx + (p[1] - q[1]) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(p[0] - q[0] - dx * t, p[1] - q[1] - dz * t); }, off = (p: XZ, lines: XZ[][]) => Math.min(...lines.flatMap(l => l.slice(1).map((r, i) => seg(p, l[i], r))));
-  const SLIM = new Set(['tree', 'oak', 'pine', 'birch', 'willow']); let seed = 7; const dice = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, free: XZ[] = [], land: Record<string, { x: number; z: number; w: number; f: number }[]> = {}, put = (n: string, x: number, z: number, w: number, f = 1) => { free.push([x, z]); (land[n] ??= []).push({ x, z, w, f }); };
-  for (let i = 1; i < 8; i++) for (const q of [-1, 1]) if ((i + (q > 0 ? 1 : 0)) % 2 && off([q * 5.4, i * 12.5], roads) > 2.6) put('lamp', q * 5.4, i * 12.5, 1.9, q);
-  for (const r of roads) { const m = Math.floor(r.length * .5), [x, z] = r[m], [u, v] = r[m - 1], L = Math.hypot(x - u, z - v) || 1, p: XZ = [x + (z - v) / L * 3.4, z - (x - u) / L * 3.4]; if (off(p, [...roads, MAIN]) > 2.9 && off(p, canals) > 4 && IDS.every(id => Math.hypot(SPOT[id][0] - p[0], SPOT[id][1] - p[1]) > 7)) put(dice() < .5 ? 'lamp' : 'fence', p[0], p[1], 0, dice() < .5 ? 1 : -1); }
-  for (const l of land.lamp ?? []) l.w = 1.9; for (const l of land.fence ?? []) l.w = 4.6;
-  // small homes stand close together in little groups, like a town. They never stand in front of a place or on a road
-  const HOMES: [string, number][] = [['home1', 4.1], ['home2', 3], ['home3', 4.2], ['home4', 4.6], ['house', 3.9], ['ruin', 6], ['home3', 4], ['ruin', 5.4]];
-  const homeFits = (x: number, z: number, w: number) => { const p: XZ = [x, z], r = Math.hypot(x - RING.x, z - RING.z); return r < RING.r - 6 && Math.hypot(x - CITY.x, z - CITY.z) > CITY.r + 6 && off(p, [...roads, MAIN]) > w * .5 + 2.2 && off(p, canals) > w * .45 + 3.2 && !free.some(q => Math.hypot(q[0] - x, (q[1] - z) * 1.25) < 4.1) && !IDS.some(id => { const dx = Math.abs(SPOT[id][0] - x), dz = z - SPOT[id][1]; return (dx < w * .7 + 4.2 && dz > -1 && dz < 14) || Math.hypot(dx, dz) < 6; }) && !places.some(q => Math.abs(q.x - x) < q.half * 1.42 + w * .5 - .6 && z - q.z > -8 && z - q.z < 13) && !(Math.abs(x) < 23 && z < 28) && !(Math.abs(x) < 12 && z < 60); };
-  const towns: XZ[] = []; for (let got = 0, tries = 0; got < 64 && tries < 7000; tries++) { const a = (dice() - .5) * 5.1, r = Math.sqrt(dice()) * (RING.r - 8), cx = RING.x + Math.sin(a) * r, cz = RING.z + Math.cos(a) * r; if (!homeFits(cx, cz, 4) || towns.some(q => Math.hypot(q[0] - cx, q[1] - cz) < (cz < -30 ? 20 : 9.5))) continue; got++; towns.push([cx, cz]); const many = 2 + Math.floor(dice() * 4); for (let i = 0; i < many; i++) { const [n, w] = HOMES[Math.floor(dice() * HOMES.length)], x = cx + (i % 3 - 1) * 5.4 + (dice() - .5) * 1.4, z = cz + Math.floor(i / 3) * 5 + (dice() - .5) * 2.2; if (homeFits(x, z, w)) put(n, x, z, w * (.9 + dice() * .22), dice() < .5 ? -1 : 1); } }
-  // the Market behind its wall: the gods' temples in their own colours, with roofs packed close around them
-  for (const [n, x, z, w] of [['V', -25, -25, 11], ['A', -14.5, -37, 11.5], ['I', -25, -47, 11], ['N', 14.5, -37, 11], ['T', 25, -47, 11], ['K', 25, -25, 11]] as [string, number, number, number][]) put(n, x, z, w);
-  for (let z = -57; z < -11; z += 5.4) for (let x = -30; x <= 30; x += 4.7) { const X = x + (dice() - .5) * 1.8, Z = z + (dice() - .5) * 1.6; if (Math.hypot(X, Z - CITY.z) > CITY.r - 5 || free.some(q => Math.abs(q[0] - X) < 7.4 && Z - q[1] > -4 && Z - q[1] < 9 && land.V?.concat(land.A, land.I, land.N, land.T, land.K).some(t => t.x === q[0] && t.z === q[1]))) continue; const [n, w] = HOMES[Math.floor(dice() * 5)]; put(n, X, Z, w * .95, dice() < .5 ? -1 : 1); }
-  // the nearer the sun, the greener the land. Out by the wall most of the trees are dead. Willows only grow beside the canals.
-  const kinds: [string, number, number, number, number][] = [['oak', 7.4, 13, 0, .62], ['willow', 7.6, 8, 0, .9], ['pine', 5, 15, .3, 1], ['birch', 5, 11, .2, .85], ['tree', 6.4, 24, .55, 1], ['ruin', 6.6, 9, .3, 1], ['hedge', 5, 10, 0, .75], ['hay', 4, 7, 0, .7], ['cart', 4.6, 4, .1, .9], ['rocks', 4.2, 13, .3, 1], ['fence', 4.8, 9, 0, 1], ['rubble', 3.8, 9, .3, 1]];
-  for (const [n, w, many, from, until] of kinds) for (let got = 0, tries = 0; got < many && tries < 1400; tries++) { const a = (dice() - .5) * 5, r = Math.sqrt(dice()) * (RING.r - 7), x = RING.x + Math.sin(a) * r, z = RING.z + Math.cos(a) * r, p: XZ = [x, z], out = (Math.hypot(x - CITY.x, z - CITY.z) - CITY.r) / 98, water = off(p, canals); if (out < Math.max(from, .07) || out > until || (n === 'willow' && water > 11) || off(p, [...roads, MAIN]) < w * .5 + 2 || water < 5.5 || free.some(q => Math.hypot(q[0] - x, q[1] - z) < (SLIM.has(n) ? 5.4 : 8)) || IDS.some(id => Math.hypot(SPOT[id][0] - x, (SPOT[id][1] - 3 - z) * 1.1) < 10.5 || (SLIM.has(n) && Math.abs(SPOT[id][0] - x) < 7 && z > SPOT[id][1] && z - SPOT[id][1] < 15)) || places.some(q => z > q.z && z - q.z < 11 && Math.abs(q.x - x) < q.half * 1.3 + w * .6)) continue; put(n, x, z, w * (.8 + dice() * .45), dice() < .5 ? -1 : 1); got++; }
-  const groves = Object.entries(land).map(([n, all]) => { const c = card(T[n], 1, { thick: false, bump: 0, glow: n === 'lamp' ? 2.4 : 0 }), m = (n !== 'lamp' && (c.front.material as THREE.MeshLambertMaterial).color.setRGB(1.42, 1.34, 1.16), new THREE.InstancedMesh(c.front.geometry, c.front.material, all.length)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return { n, slim: SLIM.has(n), m, all: all.map(p => ({ ...p, hide: 0, half: p.w / 2, from: .9 + farOut([p.x, p.z]) * .008 })) }; }); let leant = 9;
+  const land = LAND as unknown as Record<string, [number, number, number, number][]>, bits = Object.fromEntries(Object.entries(land).map(([n, all]) => [n, all.map(([x, z, w, f]) => ({ x, z, w, f }))]));
+  await breath();
+  const groves = Object.entries(bits).map(([n, all]) => { const c = card(T[n], 1, { thick: false, bump: 0, glow: n === 'lamp' ? 2.4 : 0 }), m = (n !== 'lamp' && (c.front.material as THREE.MeshLambertMaterial).color.setRGB(1.42, 1.34, 1.16), new THREE.InstancedMesh(c.front.geometry, c.front.material, all.length)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return { n, slim: SLIM.has(n), m, all: all.map(p => ({ ...p, hide: 0, half: p.w / 2, from: .9 + farOut([p.x, p.z]) * .008 })) }; }); let leant = 9;
   // a soft dark patch under everything painted, so it sits on the land instead of floating over it
   const spots = [...places.flatMap(p => p.cards.map(c => ({ p, x: p.x + c.position.x, z: p.z + c.position.z, w: c.width * Math.min(1, .62 + c.height / c.width * .2) }))), ...groves.flatMap(g => g.n === 'lamp' ? [] : g.all.map(p => ({ p, x: p.x, z: p.z, w: p.w * (g.slim ? .5 : .9) })))];
   const soot = document.createElement('canvas'); soot.width = soot.height = 64; { const c = soot.getContext('2d')!, r = c.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.8)'); r.addColorStop(.6, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); }
   const blots = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.12, .5).rotateX(-Math.PI / 2).translate(0, 0, -.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soot), transparent: true, depthWrite: false }), spots.length); blots.frustumCulled = false; blots.renderOrder = 1; scene.add(blots);
   // every street lamp lights the ground around it
-  { const glow = document.createElement('canvas'); glow.width = glow.height = 64; const c = glow.getContext('2d')!, r = c.createRadialGradient(32, 32, 1, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.35, '#777'); r.addColorStop(1, '#000'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); const all = land.lamp ?? [], warm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glow), color: new THREE.Color(.21, .1, .028), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(15, 12).rotateX(-Math.PI / 2), warm, all.length), m = new THREE.Matrix4(); all.forEach((p, i) => pools.setMatrixAt(i, m.makeTranslation(p.x, .05, p.z + .4))); pools.frustumCulled = false; pools.renderOrder = 2; scene.add(pools);
+  { const glow = document.createElement('canvas'); glow.width = glow.height = 64; const c = glow.getContext('2d')!, r = c.createRadialGradient(32, 32, 1, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.35, '#777'); r.addColorStop(1, '#000'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); const all = bits.lamp ?? [], warm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glow), color: new THREE.Color(.21, .1, .028), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(15, 12).rotateX(-Math.PI / 2), warm, all.length), m = new THREE.Matrix4(); all.forEach((p, i) => pools.setMatrixAt(i, m.makeTranslation(p.x, .05, p.z + .4))); pools.frustumCulled = false; pools.renderOrder = 2; scene.add(pools);
     /* a lamp goes out when the dark takes its street */
     warm.onBeforeCompile = s => { s.uniforms.uDark = shared.uDark; s.uniforms.uRing = shared.uRing; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 pAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\npAt = (modelMatrix * instanceMatrix * vec4(position, 1.)).xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 pAt; uniform float uDark; uniform vec3 uRing;').replace('#include <opaque_fragment>', 'outgoingLight *= 1. - smoothstep(uDark - 9., uDark - 2., length(pAt - uRing.xy));\n#include <opaque_fragment>'); }; }
   // low stone sides where a road crosses a canal
   { const over = (p: XZ) => off(p, canals) < 3.4, done: XZ[] = [];
     for (const r of [...roads, Array.from({ length: 50 }, (_, i) => [0, i * 2] as XZ)]) for (let i = 0; i < r.length - 1; i++) { if (!over(r[i])) continue; let j = i; while (j < r.length - 1 && over(r[j])) j++; const p = r[Math.max(0, i - 1)], q = r[j], m: XZ = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], L = Math.hypot(q[0] - p[0], q[1] - p[1]); i = j; if (L < 2 || L > 26 || done.some(d => Math.hypot(d[0] - m[0], d[1] - m[1]) < 4)) continue; done.push(m); const a = Math.atan2(-(q[1] - p[1]), q[0] - p[0]); for (const s of [-1, 1]) { const list: THREE.BufferGeometry[] = [], x = m[0] + Math.sin(a) * s * (r[0][0] === 0 && r[1][0] === 0 ? 3.7 : 2.1), z = m[1] + Math.cos(a) * s * (r[0][0] === 0 && r[1][0] === 0 ? 3.7 : 2.1); block(list, L + .6, .95, .5, x, 0, z, a); const g = new THREE.Mesh(list[0], S.pale); g.castShadow = g.receiveShadow = true; scene.add(g); sinkers.push({ it: g, x, z, half: L / 2 * Math.abs(Math.cos(a)) + .4, tall: 1, hide: 0, from: .5 }); } } }
 
+  await breath();
   // ---- round stones that mark each place, and the line of the walk you are thinking about
   const plates = new THREE.InstancedMesh(new THREE.RingGeometry(1.7, 2.15, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: .95, depthWrite: false }), IDS.length), M4 = new THREE.Matrix4(); IDS.forEach((id, i) => { plates.setMatrixAt(i, M4.makeTranslation(SPOT[id][0], .05, SPOT[id][1])); plates.setColorAt(i, new THREE.Color(0x16201c)); }); plates.renderOrder = 2; scene.add(plates);
   const mark = (tone: (id: string) => number) => { IDS.forEach((id, i) => plates.setColorAt(i, new THREE.Color(tone(id)))); plates.instanceColor!.needsUpdate = true; };
@@ -138,7 +92,7 @@ export async function makeBoard(on: HTMLCanvasElement | Host) {
   /** The view you play in: him in the middle, and the land around him. */
   const middle = () => zoomFor(size.w < size.h ? 62 : 104), walking = () => zoomFor(size.w < size.h ? 38 : 62);
   const fit = () => { cam.aspect = size.w / size.h; if (host) return; const dpr = Math.min(devicePixelRatio || 1, LEVELS[level].dots); gl.setPixelRatio(dpr); gl.setSize(size.w, size.h, false); };
-  const setLevel = (n: number) => { if (n === level) return; level = n; const L = LEVELS[n]; sun.castShadow = !!L.shadow; if (L.shadow) { sun.shadow.mapSize.setScalar(L.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; } dirty = true; if (size.w > 1) fit(); };
+  const setLevel = (n: number) => { if (n === level) return; /* a board that once had shadows keeps them, only coarser: switching them off means that every material has to be made again, and the picture stands still for seconds */ const had = level >= 0 && sun.castShadow; level = n; const L = LEVELS[n]; sun.castShadow = had || !!L.shadow; if (sun.castShadow) { sun.shadow.mapSize.setScalar(L.shadow || 512); sun.shadow.map?.dispose(); sun.shadow.map = null; } dirty = true; if (size.w > 1) fit(); };
   const resize = (w: number, h: number, u: number, left = 0) => { const same = w === size.w && h === size.h; Object.assign(size, { w, h, under: u, left }); if (!same) fit(); };
   const aim = (s: { x?: number; z?: number; zoom?: number }, speed = 3.2) => { Object.assign(to, s); to.zoom = clamp(to.zoom); to.x = clamp(to.x, -98, 98); to.z = clamp(to.z, -26, 90); glide = speed; }, home = (speed = 2.6) => aim({ x: 0, z: size.w < size.h ? 22 : 17, zoom: 0 }, speed), rest = (p: XZ, speed = 2.6) => aim({ x: p[0], z: p[1] - 2, zoom: middle() }, speed);
   let big = 0; const lit = { half: 0, x: 0, z: 0 };

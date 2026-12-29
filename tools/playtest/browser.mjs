@@ -6,12 +6,13 @@ import puppeteer from 'puppeteer-core';
 import { existsSync } from 'node:fs';
 export const SCREENS = { phone: [390, 844, 3, true], phoneBig: [430, 932, 3, true], phoneTiny: [320, 568, 2, true], phoneWide: [844, 390, 3, true], small: [360, 640, 2, true], tablet: [820, 1180, 2, true], tabletWide: [1180, 820, 2, true], laptop: [1366, 768, 1, false], desktop: [1600, 900, 1, false], tv: [1920, 1080, 1, false], wide: [2560, 1080, 1, false] };
 export const CHROME = [process.env.BROWSER_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && existsSync(p));
-export async function open(screen = 'desktop', { url = process.env.GAME_URL ?? 'http://localhost:5178/', settings = {}, save = null, userAgent = '' } = {}) {
+export async function open(screen = 'desktop', { url = process.env.GAME_URL ?? 'http://localhost:5178/', settings = {}, save = null, userAgent = '', back = false /* true: a reload goes back into the game, as it does for players */ } = {}) {
   const [width, height, deviceScaleFactor, touch] = SCREENS[screen];
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
   const page = await browser.newPage(); await page.setViewport({ width, height, deviceScaleFactor, isMobile: touch, hasTouch: touch }); if (userAgent) await page.setUserAgent(userAgent);
   const errors = []; page.on('pageerror', e => errors.push(String(e.stack ?? e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('requestfailed', r => errors.push('failed: ' + r.url()));
   if (process.env.FLAT) await page.evaluateOnNewDocument(() => localStorage.setItem('godmarket.flat', '1')); await page.evaluateOnNewDocument((s, v) => { if (!sessionStorage.seeded) { sessionStorage.seeded = '1'; localStorage.setItem('godmarket.intro.3', '1'); localStorage.setItem('godmarket.tutorial', '1'); localStorage.setItem('godmarket.settings', JSON.stringify(s)); if (v) localStorage.setItem('godmarket.save', JSON.stringify(v)); } }, settings, save);
+  if (!back) await page.evaluateOnNewDocument(() => { try { sessionStorage.removeItem('godmarket.here'); } catch {} });
   await page.goto(url, { waitUntil: 'networkidle2', timeout: 90000 }); await page.waitForSelector('.title', { timeout: 60000 }); /* a hot computer can be very slow */
   return { browser, page, errors, touch };
 }

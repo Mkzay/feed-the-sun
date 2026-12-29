@@ -1,6 +1,8 @@
 # Looks and speed: what I found, and what I would fix
 
-*Checked 29 December 2026 on four screen sizes: phone, tablet, desktop and TV. No gameplay testing. Nothing in the game has been changed yet: you read this first.*
+*Checked 29 December 2026 on four screen sizes: phone, tablet, desktop and TV. No gameplay testing.*
+
+**All eleven are fixed, 29 December.** The text below says how things were before.
 
 These are screen sizes on your laptop, not real devices. The slow phone was made by slowing the laptop down four times, so its numbers are a guess at a cheap phone. The real phone and the real TV are still a check of their own.
 

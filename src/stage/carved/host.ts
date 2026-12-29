@@ -4,6 +4,10 @@ export interface Host { gl: THREE.WebGLRenderer; /** Draws the board into the pi
 const loader = new THREE.TextureLoader(), had = new Map<string, Promise<THREE.Texture>>();
 /** Both boards share some paintings, so each file is only loaded once. */
 export const texture = (url: string) => { let t = had.get(url); if (!t) had.set(url, t = loader.loadAsync(url).then(x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; })), t.catch(() => had.delete(url)); /* a picture that failed is asked for again next time */ return t; };
+/** Every painting that was asked for so far. */
+export const paintings = () => Promise.all(had.values());
+/** Lets the page do something else for a moment, such as hearing a click. */
+export const breath = () => new Promise<void>(r => setTimeout(r, 0));
 export const rendererOf = (on: HTMLCanvasElement | Host) => { const gl = 'paint' in on ? on.gl : new THREE.WebGLRenderer({ canvas: on, antialias: true, powerPreference: 'high-performance' }); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.shadowMap.autoUpdate = false; return gl; };
 /** The heroes' own light: one real lamp for the hero being played, and a warm patch on the ground under everybody. */
 export function makeLamps(scene: THREE.Scene, lamp: THREE.PointLight, strong: number) {

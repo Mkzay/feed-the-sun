@@ -4,7 +4,7 @@
 
 ## A. The web address
 
-The game lives at **feedthesun.pages.dev** now. The old address sends people there with their saved games. Gemini’s last check is in section C.
+The game lives at **feedthesun.pages.dev** now. The old address sends people there with their saved games. Gemini tested the move in Chrome and Edge, so this part is finished.
 
 ## B. Graphics
 
@@ -16,13 +16,6 @@ The game lives at **feedthesun.pages.dev** now. The old address sends people the
 
 *Started 28 December. [Everything, in one list](playtests/round-5.md).*
 
-- [ ] **The new address:** the move for saved games is live. Gemini now does part 2 of `antigravity/NEW-ADDRESS.md`, which tests it on real browsers
-- [ ] **Check the looks and the speed on four screens: phone, tablet, desktop and TV.** *You asked for this, 29 December. It comes before the new opening. No gameplay testing.*
-  - Looks: anything that doesn’t match, is cut off, or sits in the wrong place
-  - Loading, and how smoothly it runs
-  - “Click to start” on the first screen, which sometimes does nothing
-  - The smaller heroes: do they still look right, walk at a sensible speed, and move in a way that makes sense
-  - **Checked, 29 December.** Eleven things to fix are in [the plan](design/looks-and-speed-plan.md). It waits for you to read it; nothing is fixed yet
 - [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *Everything is live except the new opening, which comes last*
 - [ ] **Last here: the new opening.** *You moved it to the end, 29 December.* Rework all its pictures first. The story must match the map, because the rings still stand, and it should move like a proper animation. One scene is made as a test in paper pieces and as a Gemini video. The four new voice lines wait too
 
@@ -38,6 +31,11 @@ The game lives at **feedthesun.pages.dev** now. The old address sends people the
 
 ### Working today
 
+- [x] **The eleven fixes for looks and speed,** 29 December. All of [the plan](design/looks-and-speed-plan.md): the first click always works, heroes walk calmly and the walk runs smoother, three heroes fit on a tablet, and the smaller things on the Characters, Rules, Market and Ring 1 screens
+- [x] **A reload keeps your place,** 29 December. You come back to the same game, alone or with friends. If you had left for the menu, you get the first screen
+- [x] **Deleted games stay deleted,** 29 December. With nothing saved, a new game now always starts with choosing heroes
+- [x] **A list of your games with friends,** 29 December. One saved game shows as before. With more, a “Saved games” button opens the list, and you can delete games there. Places are kept for a week
+- [x] **A wrong game code says so,** 29 December, instead of “The game can’t be reached”. Gemini found this one
 - [x] **Saved games move to the new address by themselves,** 29 December. Anybody who opens godmarket.pages.dev arrives at feedthesun.pages.dev with their games and settings. Friends’ codes still work, nothing already there is replaced, and the old address keeps its copy
 - [x] **Heroes and enemies are smaller than the houses on a TV and a computer,** 29 December. Phones stay as they were. Enemies now stand beside a sign, not behind it
 
@@ -216,14 +214,13 @@ The game lives at **feedthesun.pages.dev** now. The old address sends people the
 
 *Brought up to date 29 December 2026.*
 
-**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, the tutorial, the left side, place cards and Market signs, the boss and the dark, the enemies and the boss as moving figures, smaller heroes on big screens, and the move of saved games.
+**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, the tutorial, the left side, place cards and Market signs, the boss and the dark, the enemies and the boss as moving figures, smaller heroes on big screens, the move of saved games, and the eleven fixes for looks and speed.
 
 **Next, in this order:**
 
-1. The eleven fixes in [the looks and speed plan](design/looks-and-speed-plan.md), once you have read it
-2. The new opening
-3. Before Ring 2: a full shared night, and the check on real devices
-4. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
+1. The new opening
+2. Before Ring 2: a full shared night, and the check on real devices
+3. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
 ### How we work through it
 

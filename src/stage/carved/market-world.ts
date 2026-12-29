@@ -53,7 +53,7 @@ export async function makeMarket(on: HTMLCanvasElement | Host) {
   const shape = new THREE.CircleGeometry(OUT + 14, 96); shape.rotateX(-Math.PI / 2); { const p = shape.attributes.position, uv = shape.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 13, -p.getZ(i) / 13); } const table = new THREE.Mesh(shape, floor); table.receiveShadow = true; scene.add(table);
 
   // ---- the city wall
-  const S = makeStuff(T.wall), sinkers: Sinker[] = [], { wallRing } = makeWalls(scene, S.stone, sinkers); wallRing({ x: 0, z: 0, r: WALL }, 7, 3.8, 34, -Math.PI, Math.PI, 2.8);
+  const S = makeStuff(T.wall), sinkers: Sinker[] = [], { wallRing } = makeWalls(scene, S.stone, sinkers); await wallRing({ x: 0, z: 0, r: WALL }, 7, 3.8, 34, -Math.PI, Math.PI, 2.8);
 
   // ---- soft round lights: on the ground, and behind each open temple
   const puff = document.createElement('canvas'); puff.width = puff.height = 128; { const c = puff.getContext('2d')!, r = c.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.35, '#777'); r.addColorStop(.7, '#1c1c1c'); r.addColorStop(1, '#000'); c.fillStyle = r; c.fillRect(0, 0, 128, 128); } const puffed = new THREE.CanvasTexture(puff);
@@ -108,14 +108,14 @@ export async function makeMarket(on: HTMLCanvasElement | Host) {
   const SPARKS = 90, sparkAt = new Float32Array(SPARKS * 3), sparkOf = Array.from({ length: SPARKS }, () => ({ a: dice() * 6.28, r: 4 + Math.sqrt(dice()) * 62, v: .7 + dice() * 1.4, k: dice() * 30 })), sparks = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sparkAt, 3)), new THREE.PointsMaterial({ color: 0xffb45a, size: .5, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, map: puffed })); sparks.frustumCulled = false; sparks.renderOrder = 7; scene.add(sparks);
 
   // ---- the hero, and the round stones that mark each place
-  const ravener = new Ravener(T.ravener, ravenerAtlas.ravener as unknown as Atlas), man = new THREE.Group(), under = new THREE.Mesh(new THREE.CircleGeometry(.62, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .5, depthWrite: false })); under.position.y = .1; under.scale.z = .5; under.renderOrder = 5; man.add(ravener, under); scene.add(man); if (host) man.visible = false; const shine = host && makeLamps(scene, chest, 8), people = host && makePeople(scene, gl);
+  const ravener = new Ravener(T.ravener, ravenerAtlas.ravener as unknown as Atlas), man = new THREE.Group(), under = new THREE.Mesh(new THREE.CircleGeometry(.62, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .5, depthWrite: false })); under.position.y = .1; under.scale.z = .5; under.renderOrder = 5; man.add(ravener, under); scene.add(man); if (host) man.visible = false; const shine = host && makeLamps(scene, chest, 8), people = host && makePeople(scene, gl, true);
 
   // ---- the camera. `zoom` runs from 0, the whole city, to 1, in front of one temple
   const size = { w: 1, h: 1, under: 0, left: 0 }, view = { x: 0, z: 2, zoom: 0, up: 0 }, to = { x: 0, z: 2, zoom: 0, up: 0 }; let level = -1, glide = 2.6, sway = 1, low = 0, side = 0, open = 0, t = 0, dirty = true, tick = 0, leant = 9, big = 0;
   const V = 2 * Math.tan(15 * Math.PI / 180), wideOf = () => size.w / size.h * (1 - Math.abs(side)), tallOf = () => 1 - low;
   const fullAt = () => size.w < size.h ? 168 / (V * size.w / size.h) : Math.max(176 / (V * wideOf()), 121 / V), nearAt = () => Math.max(25 / (V * wideOf()), 25 / (V * tallOf())), distAt = (z: number) => fullAt() * (nearAt() / fullAt()) ** z;
   const fit = () => { cam.aspect = size.w / size.h; if (host) return; gl.setPixelRatio(Math.min(devicePixelRatio || 1, LEVELS[level].dots)); gl.setSize(size.w, size.h, false); };
-  const setLevel = (n: number) => { if (n === level) return; level = n; const L = LEVELS[n]; moon.castShadow = !!L.shadow; if (L.shadow) { moon.shadow.mapSize.setScalar(L.shadow); moon.shadow.map?.dispose(); moon.shadow.map = null; } dirty = true; if (size.w > 1) fit(); };
+  const setLevel = (n: number) => { if (n === level) return; const had = level >= 0 && moon.castShadow; level = n; const L = LEVELS[n]; moon.castShadow = had || !!L.shadow; if (moon.castShadow) { moon.shadow.mapSize.setScalar(L.shadow || 512); moon.shadow.map?.dispose(); moon.shadow.map = null; } dirty = true; if (size.w > 1) fit(); };
   const resize = (w: number, h: number, u: number, left = 0) => { const same = w === size.w && h === size.h; Object.assign(size, { w, h, under: u, left }); if (!same) fit(); };
   const aim = (s: { x?: number; z?: number; zoom?: number; up?: number }, speed = 2.6) => { Object.assign(to, s); to.zoom = clamp(to.zoom, 0, 1.25); to.x = clamp(to.x, -74, 74); to.z = clamp(to.z, -64, 84); glide = speed; }, home = (speed = 2.2) => aim({ x: 0, z: size.w < size.h ? 0 : 25, zoom: 0, up: 0 }, speed);
   /** Goes and stands in front of a place. */

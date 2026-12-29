@@ -2,6 +2,7 @@ import type { Stage } from '../stage/stage.ts';
 import { music, sound } from '../audio/audio.ts';
 import { LESSONS } from '../content/lessons.ts';
 import { savedGames } from '../platform/games.ts';
+import { inside, stay } from '../platform/here.ts';
 import { practiceNight, type Practice } from './board/practice.ts';
 import { startBoard } from './board/board.ts';
 import { h } from './dom.ts';
@@ -18,8 +19,8 @@ function learned() { if (get(LESSON) === null) put(LESSON, String(LESSONS.length
 
 /** Plays the practice night on top of whatever is open. `after` is what its last button says. `stop` closes it at once. */
 export function playTutorial(stage: Stage, after: string): { over: Promise<void>; stop: () => void } {
-  markAsked(); const under = [...root.querySelectorAll<HTMLElement>('.layer')]; for (const l of under) l.classList.add('waiting-under'); let finish = () => {};
-  const over = new Promise<void>(done => { finish = () => { for (const l of under) l.classList.remove('waiting-under'); done(); }; }), practice: Practice = { after, done: false, stop: () => {} };
+  markAsked(); /* in a waiting room, that room is what a reload goes back to */ const at = inside(), alone = !at || 'tutorial' in at; if (alone) stay({ tutorial: true }); const under = [...root.querySelectorAll<HTMLElement>('.layer')]; for (const l of under) l.classList.add('waiting-under'); let finish = () => {};
+  const over = new Promise<void>(done => { finish = () => { if (alone) stay(null); for (const l of under) l.classList.remove('waiting-under'); done(); }; }), practice: Practice = { after, done: false, stop: () => {} };
   void startBoard(stage, 0, practiceNight(), () => { if (practice.done) learned(); title(stage); finish(); }, false, null, practice);
   return { over, stop: () => { practice.stop(); finish(); } };
 }

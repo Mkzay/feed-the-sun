@@ -136,3 +136,5 @@
 @media (max-width: 350px) { .phone .bd-pay b { font-size: 1.02rem; } .phone .bd-pay { padding-inline: .7rem .5rem; } }
 /* nine heroes: the sun and the chest side by side, then three debts to a row */
 .phone .many .bd-morning .bd-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .35rem; } .phone .many .bd-morning .bd-pay { grid-column: span 2; } .phone .many .bd-morning .bd-pay:is([data-key=burn], [data-key=fetch]) { grid-column: span 3; }
+/* one hero alone: the card is wide and low, so the face stands on the left and the words beside it */
+.phone .bd-mini:only-child { padding-left: 6.6rem; } .phone .bd-mini:only-child .face { width: 6.2rem; background-position: 50% 16%; -webkit-mask: linear-gradient(90deg, #000 72%, transparent); mask: linear-gradient(90deg, #000 72%, transparent); }

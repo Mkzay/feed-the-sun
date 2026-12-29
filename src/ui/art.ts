@@ -16,12 +16,17 @@ let opening: Promise<unknown> | null = null;
 export const loadOpening = (stage: Stage) => opening ??= Promise.all(OPENING.map(async name => { const img = new Image(); img.src = url(name); try { await img.decode(); stage.addImage(name, img); } catch { console.error('Missing picture: ' + name); } }));
 export const dropOpening = (stage: Stage) => { opening = null; stage.drop(OPENING); };
 const kept: HTMLImageElement[] = [];
+/** A picture that is drawn on the stage: opened away from the page's own work, so the page can go on. */
+async function drawn(stage: Stage, name: string, img: HTMLImageElement) {
+  const got = await fetch(url(name)); if (!got.ok) throw new Error(name); const file = await got.blob(); img.src = URL.createObjectURL(file);
+  if (!stage.draws) return void await img.decode(); await stage.take(name, img, await createImageBitmap(file, { premultiplyAlpha: 'none' }));
+}
 /** Loads every picture before play starts, so nothing pops in later. */
 export async function loadArt(stage: Stage, progress: (share: number) => void) {
   const all = [...SCENES, ...FIGURES, ...GROWN.flatMap(n => [n + '-grown', `face-${n}-grown`])]; let done = 0;
   await Promise.all(all.map(async name => {
-    const img = new Image(); img.src = url(name); kept.push(img);
-    try { await img.decode(); if (SCENES.includes(name) || /^(enemy|guest|turned|boss)-/.test(name)) stage.addImage(name, img); } catch { console.error('Missing picture: ' + name); }
+    const img = new Image(); kept.push(img);
+    try { await (SCENES.includes(name) || /^(enemy|guest|turned|boss)-/.test(name) ? drawn(stage, name, img) : (img.src = url(name), img.decode())); } catch { console.error('Missing picture: ' + name); }
     progress(++done / all.length);
   }));
   await stage.warm();

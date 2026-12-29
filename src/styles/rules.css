@@ -42,3 +42,5 @@
 @media (max-aspect-ratio: 1/1), (max-width: 760px) { .roll-row .rings-pic { width: 9rem; } }
 .rules .verdict { opacity: 1; font: inherit; min-height: 0; display: grid; gap: .35rem; }
 .team-move { min-height: 4.2em; }
+/* the picture is bright, so the buttons under it stand on a dark strip */
+.rules > .prompts { left: auto; padding: .5rem 1rem; background: #060a0ae6; color: var(--bone); clip-path: polygon(0 6%, 99% 0, 100% 95%, 1% 100%); }

@@ -348,7 +348,8 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
         clearPingTimer();
         ws = null;
         if (!settled) {
-          failOnce({ code: 'network_error', message: 'Connection closed before joining.' });
+          /* a game that isn't there refuses the line without saying why, so ask once more in plain words */
+          void fetch(`${serverUrl}/api/rooms/${join.code}`).then(r => r.status === 404, () => false).then(gone => failOnce(gone ? { code: 'room_not_found', message: 'There is no game with that code.' } : { code: 'network_error', message: 'Connection closed before joining.' }));
         }
         if (shouldReconnect) {
           scheduleReconnect();
