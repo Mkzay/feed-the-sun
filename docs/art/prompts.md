@@ -949,3 +949,9 @@ Then WHAT MOVES, WHAT NEVER CHANGES, "No cuts, no text, no letters", and the sou
 *8a:*
 
 > Superb. Next film still, wide 16:9, same woodcut style: THE SUN LIGHTS. Very close, on top of the same riveted bronze ball. In the middle of the picture is a small round opening in the bronze, like an open hatch with a thick rim. Two worn, soot-stained human hands with five fingers each, in rough rolled-up sleeves, come in from the left and the right side and are opening over it, and a handful of rough glowing amber gemstones is falling out of them into the opening; four or five gems hang in the air. Out of the opening bursts the first light: strong carved rays of bone white and amber shoot up between the hands and light the palms, the rim and the rivets from below. All round it the bronze plates are still cold, dark and black. No face, no other people. Breathtaking, warm against black, a still from a great animated film. No text, no letters, no signs, no border, no frame.
+
+## The music of the opening film
+
+Made by Gemini on 30 December with "Create music", length "Standard": `art/source/film/music.mp3`, 2:05. In short, the prompt asked for an emotional orchestral film score, about 60 beats a minute, D minor, no singing, no synths and no trailer booms: a solo cello melody, felt piano, small strings, a low flute and one frame drum. It named each part by its seconds: a warm golden morning; a sudden stop and one low cello note; a grieving melody; the saddest and largest part; quiet and stubborn, climbing; a bloom of warm strings; careful and lonely; a child's lullaby on piano that stops unfinished; then the whole melody once more, hopeful, and one long warm chord.
+
+**What we learned:** it kept to the seconds almost exactly.

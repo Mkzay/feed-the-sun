@@ -9,9 +9,9 @@
 - [ ] **1. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
   - [x] [The script](design/opening-script.md). *You liked the second version, 29 December*
   - [x] The pictures, [two for each line and one to end on](design/opening-shots.md). All 21, [side by side](art/previews/film-all.jpg)
-  - [x] The first whole film: moving pictures, sound and words. Six shots are moved by Gemini, fifteen by us. *It's ready for you to watch, 30 December*
-  - [ ] Your word on the film
-  - [ ] Record the voice. [The job for Gemini is written](../antigravity/VOICE-FILM.md)
+  - [x] The first whole film: moving pictures, sound and words. Six shots are moved by Gemini, fifteen by us. *You like the pictures: nothing there changes, 30 December*
+  - [ ] New, more emotional music. *It's made and under the film. Your word on it is next*
+  - [ ] A better narrator than the last one. *Four are ready to listen to: Riko, Algenib, Enceladus and Zali. You choose, then all ten lines are recorded*
   - [ ] Put it in the game, alone and with friends
 - [ ] **2. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far everything was tried on your laptop, with screens of the right size, pretend fingers and a pretend controller
 

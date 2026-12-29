@@ -1,5 +1,7 @@
 # Voiceover job: the ten lines of the opening film
 
+**Not needed any more. On 30 December the user chose to leave this voice and tool behind. The new narrator is recorded in Google AI Studio: see `docs/resume.md`, point 9.**
+
 *30 December 2026. For Gemini, in Antigravity. This replaces `VOICE-NEW-LINES.md`, which was for an older story.*
 
 You are helping on a dark fantasy board game. Your job here is **the narrator's voice only**. Someone else is cutting the film at the same time.

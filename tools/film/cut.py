@@ -3,11 +3,12 @@
     python tools/film/cut.py shots  <work folder> [1a 3b ...]   draws each shot as a short clip (all of them, or only these)
     python tools/film/cut.py sheet  <work folder>               one picture with four moments of every shot, to look at
     python tools/film/cut.py join   <work folder> <out.mp4>     joins them, with the words, the sound and the narrator
+    python tools/film/cut.py sound  <work folder> <film.mp4>    only new sound under a film that is already joined: a few seconds
     python tools/film/cut.py times  <work folder>               when every line starts, for the game
 
 A shot takes a clip from art/source/film/<shot>.mp4 when there is one. Otherwise the picture itself is brought to life here:
 the camera moves, the light flickers, the dark creeps over it. The narrator's lines are <work folder>/voice/line-1.wav and so on;
-a line without a recording gets as long as it takes to read it aloud."""
+the music is art/source/film/music.mp3 (or .wav, .m4a, .mp4), and then the made sounds stay far behind it; a line without a recording gets as long as it takes to read it aloud."""
 import subprocess, sys, os, glob, math, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -343,10 +344,13 @@ def sound(work, shots, lines, total, words_only=False):
         x = np.random.default_rng(seed).standard_normal(n); f = np.fft.rfftfreq(n, 1 / sr); s = np.fft.rfft(x); s *= np.exp(-((np.log(np.maximum(f, 1)) - math.log(math.sqrt(lo * hi))) / (math.log(hi / lo) / 2)) ** 2); y = np.fft.irfft(s, n); return y / np.abs(y).max()
     def env(points): return np.interp(T, [p[0] for p in points], [p[1] for p in points])
     wind, low, mid = band(250, 900, 1), band(32, 80, 2), band(90, 220, 4); L = [a for a, _ in lines]
+    found = [f for f in glob.glob(CLIPS + 'music.*') if f[-3:] in ('mp3', 'wav', 'm4a', 'mp4')]
     out = wind * env([(0, 0), (1, .10), (L[1], .08), (at['2b'], .02), (at['3a'], .09), (at['4a'], .06), (at['6a'], .12), (at['7a'], .04), (at['9a'], .07), (at['10b'], .09), (total, 0)]) * (1 + .4 * np.sin(T * .7))
-    out += low * env([(0, .05), (at['2a'] + SUN_OUT - .1, .05), (at['2a'] + SUN_OUT + .1, .30), (at['3a'], .42), (at['4a'], .22), (at['5b'], .30), (at['6a'], .55), (at['7a'], .20), (at['8a'], .30), (at['8b'], .22), (at['9a'], .30), (at['10c'], .24), (total - .5, .1), (total, 0)])
+    if not found: out += low * env([(0, .05), (at['2a'] + SUN_OUT - .1, .05), (at['2a'] + SUN_OUT + .1, .30), (at['3a'], .42), (at['4a'], .22), (at['5b'], .30), (at['6a'], .55), (at['7a'], .20), (at['8a'], .30), (at['8b'], .22), (at['9a'], .30), (at['10c'], .24), (total - .5, .1), (total, 0)])
     # a slow chord under it all: hollow in the dark, warm where there is light
-    def tone(f, a, b, much, rise=1.6): e = np.clip((T - a) / rise, 0, 1) * np.clip((b - T) / rise, 0, 1); return much * e * (np.sin(2 * np.pi * f * T) + .35 * np.sin(4 * np.pi * f * T + .4) + .12 * np.sin(6 * np.pi * f * T)) * (1 + .12 * np.sin(2 * np.pi * .23 * T + f))
+    def tone(f, a, b, much, rise=1.6):
+        if found: return 0  # real music brings its own chords
+        e = np.clip((T - a) / rise, 0, 1) * np.clip((b - T) / rise, 0, 1); return much * e * (np.sin(2 * np.pi * f * T) + .35 * np.sin(4 * np.pi * f * T + .4) + .12 * np.sin(6 * np.pi * f * T)) * (1 + .12 * np.sin(2 * np.pi * .23 * T + f))
     for f in (110, 164.8, 220, 277.2): out += tone(f, 0, at['2a'] + SUN_OUT + .5, .030)
     for f in (55, 82.4, 110): out += tone(f, at['3a'], at['7a'], .040)
     for f in (73.4, 110, 146.8, 174.6): out += tone(f, at['7a'], at['8a'] + 1, .026)
@@ -361,14 +365,56 @@ def sound(work, shots, lines, total, words_only=False):
     blow(at['8a'] + BURST, .5, 58, 2.2); blow(at['10b'] + long['10b'] * .74, .75, 40, 2.6)
     for x, y, q, s in GEMS:  # each gem rings once
         i = int((at['9a'] + long['9a'] * s) * sr); m = min(n - i, 2 * sr); t = np.arange(m) / sr; f = {118: 880, 46: 1174, 26: 1318, 22: 1760}[q]; out[i:i + m] += .06 * np.exp(-t * 3) * (np.sin(2 * np.pi * f * t) + .5 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 4))
+    if found:
+        raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', found[0], '-vn', '-ac', '2', '-ar', str(sr), '-f', 'f32le', '-']); m = np.frombuffer(raw, np.float32).reshape(-1, 2)
+        m = warp(m, sr, n, fit(m, sr, shots, total)); hush = EFFECTS * out / np.abs(out).max(); m = m * (10 ** (-19 / 20) / np.sqrt((m ** 2).mean() + 1e-9))
+        bed = m + hush[:, None]
+    else: bed = np.stack([out, out], 1) * 1.5
     talk = np.zeros(n)
     for k, (a, d) in enumerate(lines, 1):
         f = f'{work}/voice/line-{k}.wav'
         if os.path.exists(f):
             raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(sr), '-f', 'f32le', '-']); v = np.frombuffer(raw, np.float32); i = int(a * sr); talk[i:i + len(v)] += v[:n - i]
     loud = np.abs(talk); k = int(.25 * sr); loud = np.convolve(loud, np.ones(k) / k, 'same') if loud.any() else loud; duck = 1 - .55 * np.clip(loud * 14, 0, 1)
-    out = np.tanh(out * (.9 if talk.any() else 1.5) * duck + talk * 1.15); out /= max(1, np.abs(out).max() / .89)
-    with wave.open(f'{work}/sound.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes())
+    bed = np.tanh(bed * duck[:, None] + talk[:, None] * 1.15); bed *= np.clip((total - T) / 1.2, 0, 1)[:, None]; bed /= max(1, np.abs(bed).max() / .89)
+    with wave.open(f'{work}/sound.wav', 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((bed * 32767).astype(np.int16).tobytes())
+
+
+EFFECTS = .16  # how loud the made wind and blows are behind real music
+MEET = [(16.0, '2a', SUN_OUT), (56.0, '6b', 0), (83.0, '8a', BURST), (94.4, '9a', 0), (107.6, '10c', 0), (122.8, 'end', 0)]  # second in music.mp3, the shot it belongs to, seconds into that shot
+
+
+def fit(m, sr, shots, total):
+    """Moves each part of the music to its shot. Where a part must come sooner or later, it cuts at the place where the music sounds most alike before and after."""
+    at = {s[0]: s[1] for s in shots}; at['end'] = total; meet = [(a, at[k] + d) for a, k, d in MEET]; hop = sr // 20; size = 4096
+    mono = m.mean(1); frames = np.stack([mono[i:i + size] * np.hanning(size) for i in range(0, len(mono) - size, hop)]); power = np.abs(np.fft.rfft(frames, axis=1)); hz = np.fft.rfftfreq(size, 1 / sr)
+    good = (hz > 60) & (hz < 4000); note = np.round(12 * np.log2(hz[good] / 440)).astype(int) % 12; look = np.stack([power[:, good][:, note == k].sum(1) for k in range(12)], 1); loud = np.log(power.sum(1) + 1e-3)
+    look /= np.linalg.norm(look, axis=1, keepdims=True) + 1e-9; look = np.concatenate([look * 2, loud[:, None] * .5], 1)
+    marks = [(max(0, meet[0][0] - meet[0][1]), max(0, meet[0][1] - meet[0][0]))]; now = meet[0][1] - meet[0][0]
+    for (a0, f0), (a1, f1) in zip(meet, meet[1:]):
+        new = f1 - a1
+        if abs(new - now) < .3: continue
+        best = None
+        for f in np.arange(f0 + 1.5, f1 - .3, .05):
+            for nudge in np.arange(-.3, .31, .05):
+                i = int(round((f - now) * sr / hop)); j = int(round((f - new - nudge) * sr / hop)); w = 12
+                if min(i, j) < w or max(i, j) + w >= len(look): continue
+                cost = np.linalg.norm(look[i - w:i + w] - look[j - w:j + w], axis=1).mean() + abs(nudge) * .3
+                if best is None or cost < best[0]: best = (cost, f, new + nudge)
+        if best: marks.append((best[1] - best[2], best[1])); print(f'music: at {best[1]:.1f}s jumps from {best[1] - now:.1f} to {best[1] - best[2]:.1f} (difference {best[0]:.2f})'); now = best[2]
+    return marks
+
+
+def warp(m, sr, n, marks):
+    """Cuts the music at the marks and lays every piece where the film needs it, each one melting into the next."""
+    out = np.zeros((n, 2), np.float32); fade = int(1.2 * sr)
+    for k, (a, b) in enumerate(marks):
+        end = marks[k + 1][1] if k + 1 < len(marks) else n / sr; i = int(b * sr); lead = min(fade, i, int(a * sr)) if k else 0; j = int(a * sr) - lead; want = int((end - b) * sr) + lead
+        part = m[j:j + want].copy(); env = np.ones(len(part))
+        if lead: env[:lead] = np.sin(np.linspace(0, np.pi / 2, lead))
+        if k + 1 < len(marks): f = min(fade, len(part)); env[-f:] *= np.cos(np.linspace(0, np.pi / 2, f))
+        s = i - lead; part = part[:n - s]; out[s:s + len(part)] += part * env[:len(part), None]
+    return out
 
 
 def font(work, size, head=False):
@@ -420,6 +466,9 @@ if __name__ == '__main__':
             if not only or sid in only: print(sid, f'{d:.1f} s', draw(work, sid, d), flush=True)
     elif what == 'sheet': sheet(work)
     elif what == 'join': join(work, sys.argv[3])
+    elif what == 'sound':
+        shots, lines = plan(work); film = sys.argv[3]; sound(work, shots, lines, shots[-1][1] + shots[-1][2])
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', film, '-i', f'{work}/sound.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', film + '.new.mp4'], check=True); os.replace(film + '.new.mp4', film)
     elif what == 'times':
         for s in plan(work)[0]: print(*[x if isinstance(x, str) else round(x, 2) for x in s])
         for l in plan(work)[1]: print('line', *[round(x, 2) for x in l])
