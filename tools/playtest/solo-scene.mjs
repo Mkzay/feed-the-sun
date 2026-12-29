@@ -1,5 +1,6 @@
 /** Opens a game for one player at any moment you like, and photographs it. Nothing is saved outside the test browser.
  *  Usage: node tools/playtest/solo-scene.mjs <scene> <screen,screen> <picture folder>. Scenes are at the bottom of this file. */
+import { keyUnder } from './key-under.mjs';
 import { newBoard, play } from '../../src/engine/board.ts';
 import { open, wait, layout } from './browser.mjs';
 const shrines = (open_, crew = ['R', 'B']) => { let s = newBoard(11, crew); s.phase = 'dawn'; s.sun = 'bright'; s.dawn = { rose: null }; s = play(s, { type: 'nextNight' }).state; s.omen = 'slow'; s.shrines = [...open_]; for (const g of open_) s.offers[g] = [null, g]; s.chapter.chest.gems = 5; s.chapter.chest.mood = open_[1]; for (const k of s.crew) s.heroes[k].debt = 2; return s; };
@@ -14,6 +15,8 @@ const SPOTS_1 = Array.from({ length: 27 }, (_, i) => `1:${i}`);
 export const SCENES = {
   /* everything gems can buy, with enough in the chest, and with nothing in it */
   spend: { state: () => { const s = shrines(['G', 'K', 'T'], ['R', 'B', 'L']); s.chapter.chest.gems = 7; s.heroes.B.sold.push('shadow'); return s; }, press: ['chest!', 'for-B!', 'buy-shard!', 'into-carry!', 'back', 'home!'] },
+  /** The key is found on the night's last action. The card has to wait to be read, before the morning. */
+  lastkey: { state: () => crewOut(['R'], (s, h) => { s.night = 3; s.sun = 'out'; s.fed = 0; s.edge = 1; s.rises = 2; s.round = 14; s.chapter.finds.hid = {}; h.R.at = keyUnder(s); h.R.actions = 1; h.R.gems = 2; }), press: ['search!', 'read!'] },
   poor: { state: () => newBoard(11, ['R', 'B']), press: ['chest!'] },
   /* a place that was searched, a place that was made safe, and a hero who is behind the others */
   thin: { state: () => crewOut(['R', 'B'], (s, h) => { h.R.at = '1:14'; h.B.at = '1:12'; h.B.gems = 4; s.empty = ['1:14', '1:16']; s.searched = ['1:14', '1:16']; s.dug = ['1:14']; s.beaten = ['1:20']; s.seen.push('1:20', '1:16'); }), press: ['1:14', '1:16', '1:20', '1:12'] },
