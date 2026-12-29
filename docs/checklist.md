@@ -4,7 +4,7 @@
 
 ## A. The web address
 
-- [ ] Choose the new web address, and move saved games to it
+- [ ] **Set up feedthesun.pages.dev.** Give Gemini part 1 of `antigravity/NEW-ADDRESS.md`. *Not there yet on 29 December. The game stays on godmarket.pages.dev until saved games can move*
 
 ## B. Graphics
 
@@ -35,6 +35,8 @@
 ## Done
 
 - **The new Ring 1 and Market boards are in the main game**, 27 December: walking, tasks, saved games, fights and phones all use them. Rings 2 and 3 are still flat paintings. A device that can’t show the new boards keeps the flat ones
+
+- **The new web address is chosen**, 29 December: feedthesun.pages.dev
 
 ### Working today
 
