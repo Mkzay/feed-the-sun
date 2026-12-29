@@ -184,12 +184,21 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 ### The order we're working in
 
-*Decided 28 December 2026.*
+*Brought up to date 29 December 2026.*
 
-1. **The new look** for Ring 1 and the Market: done.
-2. **The rest of the graphics:** the heroes and the gods are done. The enemies and the boss are next.
-3. **Your testing feedback,** to make Ring 1 and the Market better to play.
-4. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
+**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, and the first part for new players.
+
+**Next, in this order:**
+
+1. The tutorial
+2. The left side, the place cards and the Market signs
+3. The boss, the bad mornings, and making the dark matter more
+4. The enemies and the boss as moving figures
+5. Heroes smaller than the buildings, on TV and desktop only
+6. Moving saved games to the new address
+7. The new opening
+8. Before Ring 2: a full shared night, and the check on real devices
+9. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
 ### How we work through it
 
