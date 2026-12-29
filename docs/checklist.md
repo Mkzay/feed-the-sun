@@ -6,17 +6,15 @@
 
 ## To do now, in this order
 
-- [ ] **1. A second look by your agents** at [the fixes from their last reports](playtests/round-6.md), before the opening goes on. *You asked for this, 29 December*
-- [ ] **2. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
+- [ ] **1. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
   - [x] [The script](design/opening-script.md). *You liked the second version, 29 December*
   - [ ] The pictures, [two for each line and one to end on](design/opening-shots.md). *16 of 21 are ready. The last five are painted when Gemini can paint again, then you see all of them together*
   - [ ] Gemini animates them, one clip for each picture. *The first two are done. The rest wait until you have seen all the pictures*
   - [ ] Record the voice
   - [ ] Put it in the game, alone and with friends
-- [ ] **3. A full shared night** with a TV and two phones, and a look at the dark coming right up to the wall. *Waits until you say so*
-- [ ] **4. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far only the screen sizes were checked, on your laptop
+- [ ] **2. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far everything was tried on your laptop, with screens of the right size, pretend fingers and a pretend controller
 
-Nothing on Ring 2 starts before these four are done. After that comes [everything that waits](later.md).
+Nothing on Ring 2 starts before these two are done. After that comes [everything that waits](later.md).
 
 ## Done
 
@@ -28,6 +26,11 @@ Nothing on Ring 2 starts before these four are done. After that comes [everythin
 
 ### Working today
 
+- [x] **Everything from round 7,** 29 December: your seven points and the reports from Gemini, Muse and Claude. [Everything, in one list](playtests/round-7.md)
+- [x] **Buttons on every screen,** 29 December. *You made this the priority.* The map and the buttons never share a spot any more, a press is never lost, and a place you can't see can't be chosen. Tried on 25 screen sizes, from the smallest phone to a big TV, with mouse, finger, keys and controller. [The rules for every screen](design/screens.md)
+- [x] **You can go into the dark with a gem,** 29 December. *Your idea.* It costs 1 gem each round for each hero there
+- [x] **Who left, who is back, and who is where,** 29 December. *Your idea.* On the cards, on the ring buttons and on the TV. Somebody the dark brought home while they were away can set out again
+- [x] **A full shared night** with a phone, a small window and a TV, 29 December, played by my own test players. One dropped out and came back. Nobody got stuck. The dark coming up to the wall was looked at too: Ring 2 stays out of sight
 - [x] **The fixes from the last play reports,** 29 December. [Everything, in one list](playtests/round-6.md): chat in every shared game and on the TV, gems that never run out, a fairer share, a button to spend gems, results that wait until you have read them, clicks that are never lost, and a map that no longer goes black
 - [x] **The eleven fixes for looks and speed,** 29 December. All of [the plan](design/looks-and-speed-plan.md): the first click always works, heroes walk calmly and the walk runs smoother, three heroes fit on a tablet, and the smaller things on the Characters, Rules, Market and Ring 1 screens
 - [x] **The map loads faster,** 29 December. If you go straight into a game, it is there about 13 seconds after opening the page. It was 23

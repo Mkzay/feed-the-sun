@@ -74,7 +74,7 @@ export const HINT = {
   hurry: { text: 'Press anywhere to skip ahead. There is a Quick pace in Settings, too.', glow: '' },
   dark: { text: 'The sun can’t reach here. Every round burns gems, or costs you 2 health.', glow: '' },
   lit: { text: 'The sun lights this ring, so nobody burns gems for light here.', glow: '.bd-ring.lit' },
-  deeper: { text: 'Ring 1’s easy gems are gone. Through the gate, there are more.', glow: '' },
+  deeper: { text: 'Gems in Ring 1 take a higher roll now. Through the gate, they come easier.', glow: '' },
   full: { text: 'Your bag is full, so new gems stay behind. You can still find clues.', glow: '' },
   fallen: { text: 'A hero has fallen. Walk to them and carry them home.', glow: '.bd-token.down' },
   tasks: { text: 'Two of these tasks open the gate. All three make everyone stronger.', glow: '.bd-tasks' },

@@ -61,6 +61,8 @@ export interface SeatRecord {
   isHost: boolean;
   lastSeenAt: number;
   disconnectedAt: number | null;
+  /** They chose to leave, and have not come back yet. */
+  left?: boolean;
   /** The opening has never played on their device. Unknown for a page from before friends could see it. */
   fresh?: boolean;
 }
@@ -219,6 +221,7 @@ export function joinRoomSeat(
     existing.connected = true;
     existing.lastSeenAt = now;
     existing.disconnectedAt = null;
+    delete existing.left;
     if (opts.fresh !== undefined) existing.fresh = opts.fresh;
     if (opts.nickname) {
       existing.nickname = sanitizeNickname(opts.nickname, existing.nickname);
@@ -606,6 +609,7 @@ export function leaveRoomSeat(
   // During a game, keep the hero in the crew so others can finish without losing the seat.
   const seat = room.players[idx];
   seat.connected = false;
+  seat.left = true;
   seat.disconnectedAt = now;
   removeSeatFromReady(room, seat.seatId);
   endFilm(room, now);
@@ -727,6 +731,8 @@ function checkOwnership(
   if (action.type === 'join' || action.type === 'stay') return notYours;
 
   if ('hero' in action) {
+    // Only the player can take a hero back out, not somebody who moves it for them.
+    if (action.type === 'comeBack') return action.hero === seat.hero ? { ok: true } : notYours;
     // Everybody moves their own hero whenever they like, and anybody can move one whose player is away.
     if (state.phase === 'dive' || state.phase === 'fight') return action.hero === seat.hero || !playerOf(room, action.hero) ? { ok: true } : notYours;
     return answers(action.hero);
@@ -1000,6 +1006,7 @@ export function buildSnapshotFor(
     hero: p.hero,
     connected: p.connected,
     isHost: p.isHost,
+    ...(p.left && !p.connected ? { left: true } : {}),
     ...(room.idle?.includes(p.seatId) ? { idle: true } : {}),
   }));
   const clock = clockOf(room);

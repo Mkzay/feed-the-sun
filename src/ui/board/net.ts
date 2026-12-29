@@ -19,17 +19,18 @@ export interface Net {
   clock: { kind: Clock['kind']; until: number; seats: string[] } | null;
   /** Called when there is something to take. */
   onNews: (() => void) | null; onTrouble: ((text: string) => void) | null; onLine: ((there: boolean) => void) | null;
-  stop(): void;
+  /** This player goes for good, so the others hear it. */ goodbye(): void; stop(): void;
 }
 const timed = (room: RoomSnapshot) => room.clock ? { kind: room.clock.kind, seats: room.clock.seats, until: performance.now() + room.clock.left } : null;
 export function makeNet(client: OnlineClient): Net {
+  let left = false;
   const queue: Update[] = [], off = [
     client.onChange((room, happened) => { net.clock = timed(room); queue.push({ room, happened }); net.onNews?.(); }),
     client.onError(e => { if (e.code !== 'network_error') net.onTrouble?.(e.code === 'stale_state' ? '' : e.message); }),
     client.onStatus(s => net.onLine?.(s === 'open')),
   ];
   const net: Net = { client, room: client.getSnapshot()!, watching: client.getSnapshot()!.you.role === 'display', clock: timed(client.getSnapshot()!), onNews: null, onTrouble: null, onLine: null,
-    take() { const u = queue.shift(); if (u) net.room = u.room; return u; }, behind: () => queue.length, stop() { for (const f of off) f(); client.disconnect(); } };
+    take() { const u = queue.shift(); if (u) net.room = u.room; return u; }, behind: () => queue.length, goodbye() { left = true; }, stop() { for (const f of off) f(); if (left && !net.watching) client.leave(); else client.disconnect(); } };
   return net;
 }
 

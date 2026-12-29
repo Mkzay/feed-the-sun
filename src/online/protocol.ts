@@ -19,7 +19,7 @@ export const VOTE_MS = 45_000;
 /** The opening plays when a game starts and somebody has never seen it. Nobody is hurried while a friend watches, but never for longer than this. */
 export const FILM_MS = 4 * 60_000;
 /** Something said to the crew. */
-export const MAX_SAY_CHARS = 140;
+export const MAX_SAY_CHARS = 300;
 export const TALK_KEPT = 30;
 /** Nobody can fill everyone's screen: this many lines in this long. */
 export const TALK_BURST = 5;
@@ -74,6 +74,8 @@ export interface PublicPlayer {
   hero: string;
   connected: boolean;
   isHost: boolean;
+  /** They said goodbye, and did not just lose the connection. They can still come back. */
+  left?: boolean;
   /** They have not moved for a while, so nobody waits for them. */
   idle?: boolean;
 }

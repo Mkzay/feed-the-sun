@@ -10,7 +10,7 @@ import { breath, paintings, type Host } from './host.ts';
 const V = 2 * Math.tan(Math.PI / 12);
 /** What the stage needs from either board. */
 interface Board {
-  size: { w: number; h: number }; view: { x: number; z: number; zoom: number; up?: number }; to: { x: number; z: number; zoom: number; up?: number };
+  size: { w: number; h: number; left: number }; view: { x: number; z: number; zoom: number; up?: number }; to: { x: number; z: number; zoom: number; up?: number };
   state: { lamps: { x: number; z: number; s: number }[]; people: Standing[] }; distAt(z: number): number; resize(w: number, h: number, under: number, left?: number): void; update(dt: number): void; reopen(from?: number): void; still(b: boolean): void;
   onScreen(x: number, y: number, z: number): { x: number; y: number }; floorAt(x: number, y: number): XZ | null; hit(x: number, y: number): string | null;
 }
@@ -25,7 +25,7 @@ export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanv
     return {
       at: o.at, look: o.look, call: (g, paid, lost) => o.call?.(g, paid, lost) ?? false, trace: (p, far) => o.trace?.(p.map(q => o.at(...q)), far), get max() { return max(); },
       home: () => { const [x, z] = o.middle(tall()); return { x: .5, y: .5, zoom: 1, at: [x, z] }; },
-      across: (upright, wide) => clamp(full() * V * Math.min(1.75, b.size.w / b.size.h) / (tall() ? upright : wide), 1, max()),
+      across: (upright, wide) => clamp(full() * V * Math.min(1.75, b.size.w / b.size.h) * (1 - Math.abs(b.size.left)) / (tall() ? upright : wide), 1, max()),
       keep: ([x, z], zoom) => { const k = clamp(1 - 1 / Math.max(1, zoom)) ** .6, [mx, mz] = o.middle(tall()); return [clamp(x, mx - o.reach[0] * k, mx + o.reach[0] * k), clamp(z, mz - o.reach[1] * k, mz + o.reach[1] * k)]; },
       size: (w, h, under, left) => b.resize(w, h, under, left), lamps: l => { b.state.lamps = l.filter(x => x.s > .01).map(x => { const [X, Z] = o.at(x.x, x.y); return { x: X, z: Z, s: x.s }; }); },
       people: l => {

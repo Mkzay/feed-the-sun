@@ -54,3 +54,14 @@
 ## The mood for the monsters
 
 The Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tibetan spirits. They are our own creatures, never copies.
+
+## A "legacy look" in the settings
+
+*Shelved by the user on 29 December 2026, to come back to later.*
+
+A choice in Settings between the look the game has now (3D boards, walking figures) and the flat painted maps it had before.
+
+- **What is there already:** the flat maps are still in the game, as the backup for devices that can't draw the 3D boards. Heroes are round picture badges there.
+- **What it takes:** a switch in Settings, and a check of both looks on every screen size, alone and with friends.
+- **What it costs later:** every new ring, enemy or effect has to work, and be tested, in both looks.
+

@@ -160,7 +160,7 @@ Each ring is its own full-screen map. The sea of darkness is outside them all. I
 | 2. The middle streets | 11 | 11 or more | bright |
 | 3. The streets close to the city | 8 | 12 or more | dimming |
 
-Nobody can walk or search in streets the dark has, and enemies there are gone too. The streets close to the city always have light, even under a guttering sun. It never needs less than 9, so it can't come before round 3. Once the gate is open, whole rings count, as below.
+**Going into the dark.** With a gem in your hand you can walk and search in streets the dark has taken. When the round ends, each hero there burns 1 gem. Without one, you are swept back towards the city. More wakes up when you search there, and the dark never lets anybody near the gate. When it has taken all of Ring 1, everybody is brought home. The enemies that stood in those streets are gone. The streets close to the city always have light, even under a guttering sun. It never needs less than 9, so it can't come before round 3. Once the gate is open, whole rings count, as below.
 
 | | Ring 1 | Ring 2 | Ring 3 |
 |---|---|---|---|
@@ -320,6 +320,8 @@ Two heroes can't do any of this for each other once one has sold their memory of
 **Being ready.** A round ends when everyone still standing says so. You can change your mind until then. The whole crew also has to agree to set out, to share out the gems and to start the next night. In the Market everyone chooses at once, each for their own hero.
 
 **Nobody waits for a friend who has lost the connection.** The crew can move that hero for them. If the dark comes while they're away, their hero gets home with empty hands, so bad internet never loses a hero for good. Their place is kept for a week.
+
+**Coming back.** You go on with the same hero, where it stands. If the dark brought it home while you were away, press **Set out again**, and it walks out of the city gate once more. The others read who left, who only lost the connection, and who is back.
 
 **If the dark takes your hero for good,** you choose any hero nobody is playing, in the guild hall. If there are none left, you share the hero that has the fewest players.
 

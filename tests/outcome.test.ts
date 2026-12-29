@@ -14,9 +14,9 @@ test('a search says what it found, also when that is nothing', () => {
   assert.equal(say([search(5, 'glow'), { type: 'gems', hero: 'R', count: 0, reason: 'hands-full' }]), 'Rolled 5: your bag is full, so the gems stay here');
   assert.equal(say([search(6, 'glow'), { type: 'relic', hero: 'R', relic: 'S' }]), 'Rolled 6: found the Famine Spoon');
 });
-test('a fight says the roll with its help, and what it cost', () => {
-  assert.equal(say([fight(3, 2), { type: 'fightWon', hero: 'R', ate: false }, { type: 'gems', hero: 'R', count: 2, reason: 'found' }]), 'Rolled 5, and you won: 2 gems');
-  assert.equal(say([fight(2), { type: 'fightLost', hero: 'R' }, { type: 'wound', hero: 'R', count: 1, cause: 'fight' }]), 'Rolled 2, and needed 4. Ravener lost 1 health');
+test('a fight says what the die showed and what it had to show, in the same numbers as the button', () => {
+  assert.equal(say([fight(3, 2), { type: 'fightWon', hero: 'R', ate: false }, { type: 'gems', hero: 'R', count: 2, reason: 'found' }]), 'Rolled 3, and you won: 2 gems');
+  assert.equal(say([fight(2), { type: 'fightLost', hero: 'R' }, { type: 'wound', hero: 'R', count: 1, cause: 'fight' }]), 'Rolled 2, and needed 4 or more. Ravener lost 1 health');
 });
 test('the end of a round says why a gem was lost, or why it was not', () => {
   const s = night(); s.awake = ['1:4']; s.still = { '1:4': { kind: 'guest', took: 0 } } as BState['still']; const round = { type: 'round' } as BEvent;

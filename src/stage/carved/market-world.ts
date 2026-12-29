@@ -152,7 +152,7 @@ export async function makeMarket(on: HTMLCanvasElement | Host) {
   /** The gods themselves, who rise in front of their temples. */
   const gods = makeGods(scene, id => STANDS[id].at);
   /** Lights the temples of the gods who are in tonight, and darkens the others. */
-  const lightUp = (gods: GodId[]) => { for (const p of places) if (p.god) p.was = gods.includes(p.god) ? 1 : 0; };
+  const lightUp = (open: GodId[]) => { for (const p of places) if (p.god) p.was = open.includes(p.god) ? 1 : 0; void gods.near(open); };
   return { gl, scene, cam, state, view, to, size, ravener, man, aim, home, visit, setLevel, level: () => level, distAt, resize, update, onScreen, floorAt, hit, lightUp, call: gods.call, still: (b: boolean) => { sway = b ? 0 : 1; }, reopen: (from = 0) => { open = from; dirty = true; leant = 9; }, counts: () => ({ stalls: next, folk: folk.length, land: Object.fromEntries(Object.entries(land).map(([k, v]) => [k, v.length])) }) };
 }
 export type Market = Awaited<ReturnType<typeof makeMarket>>;

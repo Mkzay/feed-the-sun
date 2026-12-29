@@ -14,18 +14,25 @@ export function makeChat(client: OnlineClient, talks: boolean) {
   const button = talks ? h('button', { class: 'bd-talk', 'data-f': true, 'data-key': 'talk', 'aria-label': 'Chat with your friends', onclick: () => open() }, svg(BUBBLE), h('b', {}, 'Chat'), count) : null;
   const mark = (n: number) => { unread = n; count.hidden = !n; count.textContent = String(n); button?.classList.toggle('new', !!n); button?.setAttribute('aria-label', n ? `Chat. ${plural(n, 'new message')}` : 'Chat with your friends'); };
   const line = (l: TalkLine) => h('p', { style: `--c:${HERO[l.hero as HeroId]?.colour ?? '#c9c0a6'}` }, h('b', {}, l.seatId === me ? 'You' : l.nickname), ' ', l.text);
+  /** What you wrote last, until it shows up in the chat. */ let going: string[] = [], late = 0;
   function onTalk(l: TalkLine) {
-    if (l.id <= seen) return; seen = l.id;
+    if (l.id <= seen) return; seen = l.id; if (l.seatId === me) going = going.filter(t => t !== l.text);
     if (list) { list.querySelector('.none')?.remove(); list.append(line(l)); list.scrollTop = list.scrollHeight; if (l.seatId !== me) sound('step'); return; }
     if (l.seatId !== me) { sound(l.call === 'help' ? 'danger' : 'open'); if (talks) mark(unread + 1); }
     const el = line(l); heard.append(el); while (heard.children.length > 3) heard.firstElementChild!.remove(); setTimeout(() => el.remove(), talks ? 9000 : 14000);
   }
   function open() {
     if (page) return; sound('open'); mark(0); heard.replaceChildren(); const old = client.getTalk(); seen = old.at(-1)?.id ?? seen;
-    const close = goBack(() => shut()), field = h('input', { class: 'lobby-name', type: 'text', maxlength: MAX_SAY_CHARS, autocomplete: 'off', 'data-f': true, 'data-key': 'say', 'aria-label': 'Write to your friends', placeholder: 'Write to your friends', enterkeyhint: 'send', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); send(); } } }) as HTMLInputElement;
-    const send = () => { const t = field.value.trim(); if (!t) return; client.say({ text: t }); field.value = ''; };
+    const close = goBack(() => shut()), field = h('input', { class: 'lobby-name', type: 'text', maxlength: MAX_SAY_CHARS, autocomplete: 'off', 'data-f': true, 'data-key': 'say', 'aria-label': 'Write to your friends', placeholder: 'Write to your friends', enterkeyhint: 'send', oninput: () => tally(), onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); send(); } } }) as HTMLInputElement;
+    /** How much room is left, once it matters. Nothing is ever cut off in silence. */
+    const room = h('small', { class: 'talk-room', role: 'status', hidden: true }), tally = () => { const n = MAX_SAY_CHARS - field.value.length; room.hidden = n > 60; room.classList.toggle('full', n <= 0); room.textContent = n > 0 ? `${plural(n, 'letter')} left` : 'That is as long as a message can be. Send it, then write the rest.'; };
+    const send = () => {
+      const t = field.value.trim(); if (!t) return; client.say({ text: t }); field.value = ''; tally(); clearTimeout(late); going.push(t);
+      /* a message that never arrives comes back to you, so nothing you wrote is lost */
+      late = window.setTimeout(() => { const lost = going.join(' ').slice(0, MAX_SAY_CHARS); going = []; if (!lost || !field.isConnected) return; if (!field.value) field.value = lost; room.hidden = false; room.classList.add('full'); room.textContent = 'That message didn’t go through. Wait a moment, then press Send again.'; }, 4000);
+    };
     list = h('div', { class: 'talk-list', role: 'log' }, old.length ? old.map(line) : [h('p', { class: 'none' }, 'Nobody has said anything yet.')]);
-    page = openLayer('talk-page', [h('div', { class: 'talk-box' }, h('header', {}, h('h2', {}, 'Chat'), h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'talk-close', onclick: close }, h('b', {}, 'Close'))), list, h('div', { class: 'talk-calls' }, (Object.keys(CALLS) as CallId[]).map(c => h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'call-' + c, onclick: () => { client.say({ call: c }); shut(); } }, h('b', {}, CALLS[c])))), h('div', { class: 'talk-write' }, field, h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'send', onclick: send }, h('b', {}, 'Send'))))], { back: close, menu: close }, () => page?.el.querySelector<HTMLElement>(matchMedia('(pointer: fine)').matches ? '[data-key=say]' : '[data-key=call-help]') ?? null);
+    page = openLayer('talk-page', [h('div', { class: 'talk-box' }, h('header', {}, h('h2', {}, 'Chat'), h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'talk-close', onclick: close }, h('b', {}, 'Close'))), list, h('div', { class: 'talk-calls' }, (Object.keys(CALLS) as CallId[]).map(c => h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'call-' + c, onclick: () => { client.say({ call: c }); shut(); } }, h('b', {}, CALLS[c])))), room, h('div', { class: 'talk-write' }, field, h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'send', onclick: send }, h('b', {}, 'Send'))))], { back: close, menu: close }, () => page?.el.querySelector<HTMLElement>(matchMedia('(pointer: fine)').matches ? '[data-key=say]' : '[data-key=call-help]') ?? null);
     page.el.addEventListener('click', e => { if (e.target === page?.el) close(); }); list.scrollTop = list.scrollHeight;
   }
   function shut() { const p = page; page = list = null; void p?.close(); }

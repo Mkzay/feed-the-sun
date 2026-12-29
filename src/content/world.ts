@@ -64,7 +64,7 @@ Object.assign(TURNS, { '1:5>1:9': [[690, 490], [640, 492], [560, 486], [500, 470
 const points: Record<string, Point[]> = {};
 /** Every point of a walk between two neighbours on the same map, smooth enough to walk and to draw. */
 export function road(x: string, y: string): Point[] {
-  const key = `${x}>${y}`, had = points[key]; if (had) return had; const back = TURNS[`${y}>${x}`], g = (id: string) => ground(id, ringOf(id === MARKET ? y : id));
+  const key = `${x}>${y}`, had = points[key]; if (had) return had; const back = TURNS[`${y}>${x}`], /* the Market stands on every map, so its place is the one on the map of the other end */ g = (id: string) => ground(id, ringOf(id !== MARKET ? id : x === MARKET ? y : x));
   const via = (TURNS[key] ?? (back ? [...back].reverse() : [])).map(p => one(...p)); return points[key] = smooth([g(x), ...via, g(y)]);
 }
 const signs: Record<string, Point> = {};

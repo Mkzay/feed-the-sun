@@ -112,6 +112,6 @@ test('somebody steps out of the line, then it asks for something to eat, once ea
 });
 test('the warning before a round ends is right about gems and actions too', () => {
   let seen = 0; for (let g = 0; g < 500; g++) { const r = rng(g + 31); let s = newBoard(g, CREWS[g % 7]), n = 0; while (s.phase !== 'end' && n++ < 250) { const a = legal(s), pick = a[Math.floor(r() * a.length)], said = pick.type === 'endRound' ? coming(s) : null, { state, events } = play(s, pick); s = state; if (!said || state.phase === 'pain') continue;
-    const cut = events.slice(0, events.findIndex(e => e.type === 'roll')), names = { steals: 'steal', slows: 'slow', strikes: 'strike', hunts: 'hunt', light: 'light', dark: 'dark' } as Record<string, string>; assert.deepEqual(cut.filter(e => names[e.type]).map(e => names[e.type]), said.map(x => x.type)); seen += said.filter(x => x.type === 'steal' || x.type === 'slow').length; } } assert.ok(seen > 50, 'it came up ' + seen);
+    const cut = events.slice(0, events.findIndex(e => e.type === 'roll')), names = { steals: 'steal', slows: 'slow', strikes: 'strike', hunts: 'hunt', light: 'light', dark: 'dark', darkToll: 'darkToll' } as Record<string, string>; assert.deepEqual(cut.filter(e => names[e.type]).map(e => names[e.type]), said.filter(x => x.type !== 'darkToll' || x.pays).map(x => x.type)); seen += said.filter(x => x.type === 'steal' || x.type === 'slow').length; } } assert.ok(seen > 50, 'it came up ' + seen);
 });
 void MARKET;

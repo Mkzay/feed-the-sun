@@ -64,13 +64,13 @@
 .ph-tonight { display: none; }
 /* the top: one slim line. Tap it for everything about tonight. */
 .phone .bd-map::after { background: linear-gradient(#030606 1%, #030606d0 7%, transparent 17%); }
-.phone .ph-tonight { display: block; position: absolute; z-index: 6; left: 0; right: 4rem; top: 0; height: calc(var(--pad-t) + 3.3rem); }
+.phone .ph-tonight { display: block; position: absolute; z-index: 6; left: 0; right: 4.4rem; top: 0; height: calc(var(--pad-t) + 2.75rem); }
 .phone .bd-top { left: var(--gap); right: var(--gap); top: calc(var(--pad-t) + .35rem); width: auto; display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
 .phone .bd-round { flex: 1 0 100%; min-height: 2.5rem; display: flex; align-items: center; gap: .3rem .8rem; } .phone .bd-round b { font-size: 1.3rem; white-space: nowrap; } .phone .bd-round .night { margin: 0; font-size: 1rem; } .phone .bd-round :is(.come, .sunlight) { display: none !important; } .phone [data-phase=bargain] .bd-round b { font-size: 1.2rem; }
 .phone .bd-need { right: var(--gap); top: calc(var(--pad-t) + .35rem); gap: .8rem; align-items: center; } .phone .bd-goal { display: block; min-width: 0; } .phone .bd-goal > span { display: none; } .phone .bd-goal b { font-size: 1.25rem; } .phone .bd-goal .bar { display: block; height: .3rem; margin-top: .25rem; } .phone .bd-pause { width: 2.75rem; height: 2.75rem; }
 .phone .bd-tags { display: contents; } .phone .bd-omen-tag { order: 2; min-height: 2.75rem; padding: .2rem .4rem; } .phone .bd-omen-tag > span:last-child { display: none; } .phone .bd-omen-tag.new > span:last-child { display: inline; }
 .phone .bd-tasks { order: 1; flex: 0 1 auto; max-width: none; padding: 0; background: none; box-shadow: none; } .phone .bd-tasks.chapter > ul, .phone .bd-quest :is(small, .more) { display: none !important; } .phone .bd-quest { min-height: 2.75rem; padding: .2rem .95rem .1rem; background: #060a0ae0; box-shadow: inset .22rem 0 0 var(--amber); clip-path: polygon(0 0, 99% 3%, 100% 97%, 0 100%); } .phone .bd-quest b { font-size: 1.1rem; } .phone .bd-tasks:not(.chapter) { padding: .5rem .8rem; background: #060a0ae0; }
-.phone .bd-right { top: 40%; right: .5rem; } .phone .bd-tools .bd-tool:not([data-key=names]) { display: none; } .phone .bd-ring { width: 2.9rem; height: 2.9rem; }
+.phone .bd-right { right: .5rem; } .phone .bd-tools .bd-tool:not([data-key=names]) { display: none; } .phone .bd-ring { width: 2.9rem; height: 2.9rem; }
 
 /* the tray */
 .phone .bd-dock { left: 0; right: 0; bottom: 0 !important; grid-template: "side side" auto "crew end" auto / minmax(0, 1fr) auto; gap: .6rem .5rem; padding: 1rem var(--gap) calc(.7rem + env(safe-area-inset-bottom)); pointer-events: auto; }
