@@ -1,0 +1,35 @@
+# The new opening: the shots
+
+*29 December 2026. The words are in [the script](opening-script.md), which you agreed. This page says what the camera sees.*
+
+**Two pictures for each line, and one more to end on: twenty-one in all.** One shows the place, the other goes close. Gemini turns each picture into its own short clip, and I cut between them on the narrator's words. A clip that goes wrong at the end is simply cut earlier.
+
+| Line | Wide shot | Close shot | The cut |
+|---|---|---|---|
+| **1.** Always a dark, but we had the sun | **1a.** A golden land from high up, one city in the middle, a thin black line all round. *The camera glides forward* | **1b.** The last field in the world. A child sits on the fence with their back to a still wall of black, eating an apple. *Only the grass moves* | Calm, slow |
+| **2.** The sun went out | **2a.** A busy street in morning sun. *People move, the light is warm* | **2b.** Faces turned up, the light gone from them, a black disc in the sky. *A ball rolls away over the stones* | Hard, on "went out" |
+| **3.** The dark began to move | **3a.** The land of 1a under a black sky. *The dark rolls in, village lights go out* | **3b.** One farmhouse window with a candle. *The dark slides over the glass, and the candle is gone* | Slow, then quiet |
+| **4.** Each god built a ring | **4a.** The gods, tall as mountains, round the dead sun. *A last glow fades in their hands* | **4b.** From above, over the city. *Ring after ring rises out of the ground* | On "So" |
+| **5.** Safe, until one wanted to rule | **5a.** The street of 2a by lamplight, the wall behind the roofs. *Children play again* | **5b.** One god far off, dark against the sky. *It lifts a crown, and the other heads turn* | On "Then" |
+| **6.** War, and the farthest wall | **6a.** Two huge shapes behind the horizon. *White flashes, and the ground shakes* | **6b.** From the city wall, over thousands of lamps. *One far gap, then ring after ring goes black* | Three quick flashes, then one long shot |
+| **7.** We built a sun | **7a.** Tired faces by candlelight, hands on a chain, the side of a great bronze ball. *They pull* | **7b.** The roofs of the city, all dark. *The bronze ball rises above them* | On "So" |
+| **8.** It burns gemstones | **8a.** Two hands over an opening in the bronze. *Gems fall in, and light bursts out* | **8b.** The city from above. *The light spreads over the near rings, then shrinks back* | The burst, then wide |
+| **9.** Tonight, that's you | **9a.** Black street stones, very close. *One gem glints, then another* | **9b.** Three hooded people with torches, from behind. *The gate opens on the street of 2a, dark and empty* | A pause before "Tonight" |
+| **10.** Be home before the dark is | **10a.** A child in a lit doorway. *They lift a hand* | **10b.** From outside the gate. *It closes, and the light narrows to a line, then nothing* | Slow, then black |
+| **The end.** No words | **10c.** All the rings from straight above, the city in the middle and the sun shining over it. *We rise up and away from the city until every ring is in view* | | Out of the black, and the title comes in over it |
+
+## The words that go with every picture
+
+> Rough hand-carved woodcut print, coarse uneven black outlines, visible gouge marks, flat inks with paper grain. A film still: one clear subject, strong depth from near to far, light from one side. The dark is thick and black like ink, never water. No text, no letters, no numbers, no signs, no border, no frame.
+
+- **Sunlight** (1a, 1b, 2a) is the only time the whole picture is bright. After that, warm gold only comes from lamps, candles, torches, gems and our own sun
+- **10c is a picture we already have:** [the rings from above](../../art/source/full/opening-06-rings.png). You chose it for the ending, 29 December. 8b is made from it, so the light in line 8 and the last shot are the same place
+- **1a is the parent** of 3a and 4b. **2a is the parent** of 2b, 5a and 9b. Each is made from its parent, so the place stays the same
+
+## Where we are
+
+- [x] **1a** and **2a**, painted 29 December: [both together](../art/previews/film-first-two.jpg). *You look at them, and then we decide how to go on*
+- [ ] The other eighteen. The ending, 10c, is already painted
+- [ ] The same pictures for a phone held upright
+- [ ] The clips, by Gemini
+- [ ] Cutting them together with the voice, the sound and the words

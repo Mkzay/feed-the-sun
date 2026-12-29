@@ -7,8 +7,8 @@
 ## To do now, in this order
 
 - [ ] **1. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
-  - [ ] [The script](design/opening-script.md). *Second version, from your ideas. Waits for your yes*
-  - [ ] New pictures for all ten lines, made to match the script. First one, then the other nine
+  - [x] [The script](design/opening-script.md). *You liked the second version, 29 December*
+  - [ ] The pictures, [two for each line and one to end on](design/opening-shots.md). *The first two are painted and wait for your look. The ending uses the rings from above, which we already have*
   - [ ] Gemini animates them, one clip for each line
   - [ ] Record the voice
   - [ ] Put it in the game, alone and with friends

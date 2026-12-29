@@ -1,6 +1,6 @@
 # The new opening: the script
 
-*29 December 2026, second version, built on your order of events. **Still being worked on: no picture is made before your yes.** It replaces the eight lines in part 2 of [the new players plan](new-players-plan.md). It doesn't give away the story secret.*
+*29 December 2026, second version, built on your order of events. **You agreed the words, 29 December. [The shots](opening-shots.md) say what the camera sees.** It replaces the eight lines in part 2 of [the new players plan](new-players-plan.md). It doesn't give away the story secret.*
 
 ## The idea
 
@@ -25,7 +25,7 @@ Just under two minutes, going by how fast the old recording was.
 | 9 | But the gems are out there, in the rings we lost. When the dark draws back, someone has to go and find them. Tonight, that's you. | The city's gate, from inside. Three hooded people with torches, seen from behind | The gate opens on the street from line 2, dark and empty. A few gems glint between the stones |
 | 10 | Be home before the dark is. And try to remember who you're going home to. | Looking back through the gate, over the shoulder of one of the three. A child stands in a lit doorway | The gate closes. The light from the doorway narrows to a line, then nothing |
 
-Then the title: **Feed the Sun.**
+**The last shot, with no words:** we rise until we see all the rings from above, with the city in the middle and the sun shining over it. Then the title comes in: **Feed the Sun.**
 
 ## Does it fit the story and the game?
 
