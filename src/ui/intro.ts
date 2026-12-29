@@ -9,6 +9,7 @@ const KEY = 'godmarket.intro.3'; // a new number shows the opening again to peop
 /** The narrator: public/voice has one recording for each line in INTRO (intro-1.mp3 to intro-10.mp3). A line without one stays long enough to read. */
 const spoken = (i: number) => `${import.meta.env.BASE_URL}voice/intro-${i + 1}.mp3`;
 export const introSeen = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return true; } };
+export const markIntroSeen = () => { try { localStorage.setItem(KEY, '1'); } catch { /* play it again next time */ } };
 type At = [x: number, y: number, zoom: number];
 interface Shot {
   art: string; from: At; to: At; look?: Partial<Look>;
@@ -36,11 +37,12 @@ const SHOTS: Shot[] = [
 /** Long enough to read a line twice, without hurrying. */
 const reading = (line: string) => 2000 + line.length * 52;
 let forget: ReturnType<typeof setTimeout>;
-export async function playIntro(stage: Stage) {
+/** `shared` is the big screen of a shared game: nothing here skips it, because the players do that on their phones. It hands over the way to stop it early. */
+export async function playIntro(stage: Stage, shared?: (stop: () => void) => void) {
   clearTimeout(forget);
   let next: () => void = () => {}, done = false, hush: (() => void) | null = null; const files = INTRO.map((_, i) => recording(spoken(i)));
   const words = h('p', { class: 'story', 'aria-live': 'polite' }), step = () => { stage.hurry(); next(); }, end = () => { done = true; hush?.(); openingScene(null); stage.hurry(); next(); };
-  const l = openLayer('prologue intro', [h('i', { class: 'bar top' }), h('i', { class: 'bar low' }), words, promptBar([{ key: 'ok', label: 'Next', run: step }, { key: 'back', label: 'Skip', run: end }])], { ok: step, back: end, menu: end }); l.el.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('.prompt')) step(); });
+  const l = openLayer('prologue intro', [h('i', { class: 'bar top' }), h('i', { class: 'bar low' }), words, promptBar(shared ? [] : [{ key: 'ok', label: 'Next', run: step }, { key: 'back', label: 'Skip', run: end }])], shared ? { ok: () => {}, back: () => {}, menu: () => {} } : { ok: step, back: end, menu: end }); shared?.(end); if (!shared) l.el.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('.prompt')) step(); });
   await loadOpening(stage); music({ deep: .22, sea: .14, depth: 2 }); stage.setLamps([]);
   const cam = ([x, y, zoom]: At): Cam => ({ x, y, zoom: zoom < 1 ? Math.min(1, zoom * stage.span / .26) : zoom });
   for (const [i, s] of SHOTS.entries()) {
@@ -54,5 +56,5 @@ export async function playIntro(stage: Stage) {
     void stage.fly(to, ms + 1200); if (s.sun) { const [at, level] = s.sun; timers.push(setTimeout(() => { stage.look_({ sun: level }); sound('ignite'); }, at * 1000 * pace)); } for (const [at, reach] of s.light ?? []) timers.push(setTimeout(() => { stage.look_({ light: reach }); if (s.join) sound('dark'); }, at * 1000 * pace));
     await Promise.race([said, new Promise<void>(r => { next = r; })]); timers.forEach(clearTimeout); hush?.(); hush = null; stage.settle();
   }
-  openingScene(null); try { localStorage.setItem(KEY, '1'); } catch { /* play it again next time */ } hold(1, 1); await l.close(); forget = setTimeout(() => dropOpening(stage), 1500);
+  openingScene(null); markIntroSeen(); hold(1, 1); await l.close(); forget = setTimeout(() => dropOpening(stage), 1500);
 }

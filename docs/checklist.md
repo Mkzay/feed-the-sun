@@ -21,9 +21,7 @@ Nothing to do here now. The move of saved games comes later (section C).
 - [ ] **The boss, and one bad morning ruining the next nights**
 - [ ] **The new address:** build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`
 - [ ] Look at the map on your laptop again. It was blocky because the game lowered its sharpness when the laptop was busy and never put it back. *Fixed 28 December, needs your eyes*
-- [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *Not built yet. The new opening comes last*
-  - [ ] Show the opening to friends too. A multiplayer game starts without it
-  - [ ] Teach people while they play, with one line that always says what to do now
+- [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *The first part is live: the opening for friends, lessons for each player, and the line that says what to do now. The new opening comes last*
   - [ ] A tutorial for first-time players: its own choice in the main menu, and offered once after the story. *Your own idea*
 - [ ] **Heroes on the map smaller than the buildings, on TV and desktop only.** Phones stay as they are. The pictures only shrink, so they stay sharp. *Decided 28 December. Start after everything now in the queue is finished and live*
 - [ ] **Make the dark matter more.** You noticed that a round ending, and the dark coming in or not, hardly changes anything. *Noted 28 December. To work out together with the boss and the bad mornings, and test over thousands of quick computer games*
@@ -40,6 +38,13 @@ Nothing to do here now. The move of saved games comes later (section C).
 - **The new web address is set up**, 29 December: feedthesun.pages.dev runs the same game. Keep sharing godmarket.pages.dev until saved games can move
 
 ### Working today
+
+**For new players, 29 December**
+
+- [x] **Friends see the opening too.** It plays on the TV if there is one, and on each player’s own screen if not, whenever somebody hasn’t seen it. Skip only skips it for you, and nobody is hurried while a friend is watching
+- [x] **Every player gets their own lessons** in a shared game. Only your own moves finish them
+- [x] **One line always says what to do now,** in the place of the tip box. It speaks to the whole crew on the TV
+- [x] **Fewer, shorter tips.** No tip is longer than 15 words, only one new one comes in a round unless there is danger, and none about something you have already done
 
 **Fixed from your feedback, 28 December**
 

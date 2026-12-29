@@ -75,9 +75,11 @@ export interface OnlineClient {
   }): Promise<CreateRoomResult>;
   joinRoom(
     rawCode: string,
-    opts?: { role?: ClientRole; nickname?: string; hero?: string },
+    opts?: { role?: ClientRole; nickname?: string; hero?: string; fresh?: boolean },
   ): Promise<RoomSnapshot>;
   startGame(): void;
+  /** The opening is over, or skipped, on this device. */
+  filmSeen(): void;
   sendMove(action: BAction, expectedSeq?: number): void;
   unready(key?: string): void;
   /** Another hero or name: anything in the lobby, and a hero in the Market. */
@@ -141,7 +143,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
   let privateInbox: PrivateMessage[] = [];
   let talk: TalkLine[] = [];
   const talkListeners = new Set<(line: TalkLine) => void>();
-  let activeJoin: { code: string; role: ClientRole; nickname?: string; hero?: string } | null = null;
+  let activeJoin: { code: string; role: ClientRole; nickname?: string; hero?: string; fresh?: boolean } | null = null;
   let shouldReconnect = false;
   let reconnectAttempt = 0;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -229,7 +231,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
   };
 
   const openSocket = async (
-    join: { code: string; role: ClientRole; nickname?: string; hero?: string },
+    join: { code: string; role: ClientRole; nickname?: string; hero?: string; fresh?: boolean },
     isInitial: boolean,
   ): Promise<RoomSnapshot> => {
     if (!WsCtor) throw new Error('WebSocket is not available in this environment.');
@@ -283,6 +285,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
           role: join.role,
           ...(join.nickname ? { nickname: join.nickname } : {}),
           ...(join.hero ? { hero: join.hero } : {}),
+          fresh: !!join.fresh,
         };
         socket.send(JSON.stringify(hello));
       };
@@ -404,6 +407,7 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
         role,
         nickname: opts.nickname,
         hero: opts.hero,
+        fresh: opts.fresh,
       };
       shouldReconnect = true;
       return openSocket(activeJoin, true);
@@ -411,6 +415,11 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
 
     startGame() {
       sendRaw({ type: 'start' });
+    },
+
+    filmSeen() {
+      if (activeJoin) activeJoin.fresh = false;
+      sendRaw({ type: 'seen' });
     },
 
     sendMove(action, expectedSeq) {

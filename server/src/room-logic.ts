@@ -21,6 +21,7 @@ import { HEROES } from '../../src/engine/rules.ts';
 import type { GiftId, GodId, HeroId, Kind, RelicId } from '../../src/engine/types.ts';
 import {
   CALLS,
+  FILM_MS,
   HEARTBEAT_TIMEOUT_MS,
   QUIET_MS,
   LOBBY_EVICT_MS,
@@ -60,6 +61,8 @@ export interface SeatRecord {
   isHost: boolean;
   lastSeenAt: number;
   disconnectedAt: number | null;
+  /** The opening has never played on their device. Unknown for a page from before friends could see it. */
+  fresh?: boolean;
 }
 
 export interface RoomRecord {
@@ -75,6 +78,8 @@ export interface RoomRecord {
   turnAt?: number;
   idle?: string[];
   voteAt?: number | null;
+  /** The opening, while somebody still watches it. */
+  film?: { seats: string[]; big: boolean; until: number } | null;
   talk?: TalkLine[];
   talkAt?: Record<string, number[]>;
   nextTalkNum?: number;
@@ -197,7 +202,7 @@ export function touchSeat(room: RoomRecord, playerId: string | null, now = Date.
 
 export function joinRoomSeat(
   room: RoomRecord,
-  opts: { playerId: string; nickname?: string; role: ClientRole; preferredHero?: string; now?: number },
+  opts: { playerId: string; nickname?: string; role: ClientRole; preferredHero?: string; fresh?: boolean; now?: number },
 ):
   | { ok: true; role: ClientRole; seat: SeatRecord | null; reconnected: boolean }
   | LogicError {
@@ -214,6 +219,7 @@ export function joinRoomSeat(
     existing.connected = true;
     existing.lastSeenAt = now;
     existing.disconnectedAt = null;
+    if (opts.fresh !== undefined) existing.fresh = opts.fresh;
     if (opts.nickname) {
       existing.nickname = sanitizeNickname(opts.nickname, existing.nickname);
     }
@@ -251,6 +257,7 @@ export function joinRoomSeat(
     isHost: room.players.length === 0,
     lastSeenAt: now,
     disconnectedAt: null,
+    ...(opts.fresh !== undefined ? { fresh: opts.fresh } : {}),
   };
   room.players.push(seat);
   return { ok: true, role: 'player', seat, reconnected: false };
@@ -456,8 +463,40 @@ function waitedFor(room: RoomRecord): string[] {
   return here.filter((p) => asked.some((a) => checkOwnership(room, p.playerId, a).ok)).map((p) => p.seatId);
 }
 
+/** Who is still watching the opening. On the big screen a phone may go dark meanwhile: its player is still looking up. */
+const watchers = (room: RoomRecord): string[] => room.players.filter((p) => (p.connected || room.film?.big) && room.film?.seats.includes(p.seatId)).map((p) => p.seatId);
+
+/** Ends the opening once nobody watches it any more. Whatever was waiting starts counting from now. */
+function endFilm(room: RoomRecord, now: number): boolean {
+  if (!room.film || (watchers(room).length && now < room.film.until)) return false;
+  room.film = null;
+  room.turnAt = now;
+  if (room.voteAt != null) room.voteAt = now;
+  return true;
+}
+
+/** The opening is over, or skipped, for one player. When it ends on the big screen, it is over for everybody. */
+export function filmSeen(room: RoomRecord, opts: { playerId: string | null; isDisplay: boolean; now?: number }): boolean {
+  if (!room.film) return false;
+  const now = opts.now ?? Date.now(), seat = opts.playerId ? findSeat(room, opts.playerId) : undefined;
+  if (opts.isDisplay ? !room.film.big : !seat || !room.film.seats.includes(seat.seatId)) return false;
+  for (const p of room.players) if (opts.isDisplay || p === seat) p.fresh = false;
+  room.film.seats = opts.isDisplay ? [] : room.film.seats.filter((id) => id !== seat!.seatId);
+  if (seat) touchSeat(room, seat.playerId, now);
+  endFilm(room, now);
+  return true;
+}
+
+/** The big screen went away, so there is nothing left to look up at. */
+export function filmLost(room: RoomRecord, now = Date.now()): boolean {
+  if (!room.film?.big) return false;
+  room.film.seats = [];
+  return endFilm(room, now);
+}
+
 /** What everybody is waiting for, and until when. */
 function clockOf(room: RoomRecord): { kind: Clock['kind']; until: number; seats: string[] } | null {
+  if (room.film) return null;
   const split = splitNow(room);
   if (room.status === 'playing' && split?.timed && room.voteAt != null) {
     const said = room.ready.filter((r) => split.is(r.key)).flatMap((r) => r.seats);
@@ -544,6 +583,7 @@ export function disconnectSeat(
   seat.disconnectedAt = now;
   removeSeatFromReady(room, seat.seatId);
   if (!room.ready.length) room.voteAt = null;
+  endFilm(room, now);
   return { changed: true, happened: tryFireReady(room, now).happened };
 }
 
@@ -568,6 +608,7 @@ export function leaveRoomSeat(
   seat.connected = false;
   seat.disconnectedAt = now;
   removeSeatFromReady(room, seat.seatId);
+  endFilm(room, now);
   return { changed: true, happened: tryFireReady(room, now).happened };
 }
 
@@ -592,7 +633,7 @@ export function unreadySeat(
  */
 export function startRoomGame(
   room: RoomRecord,
-  opts: { playerId: string; isDisplay: boolean; seed?: number; now?: number },
+  opts: { playerId: string; isDisplay: boolean; bigScreen?: boolean; seed?: number; now?: number },
 ): { ok: true; state: BState } | LogicError {
   const now = opts.now ?? Date.now();
   if (room.status !== 'lobby') {
@@ -632,6 +673,8 @@ export function startRoomGame(
   room.status = 'playing';
   room.ready = [];
   room.turnAt = now;
+  const here = room.players.filter((p) => p.connected && p.fresh !== undefined);
+  room.film = here.some((p) => p.fresh) ? { seats: here.map((p) => p.seatId), big: !!opts.bigScreen, until: now + FILM_MS } : null;
   room.seq++;
   room.lastActivityAt = now;
   return { ok: true, state: room.state };
@@ -865,6 +908,8 @@ export function sweepRoomTimeouts(
     }
   }
 
+  if (endFilm(room, now)) changed = true;
+
   let happened = NOTHING_HAPPENED;
   const clock = clockOf(room), rang = !!clock && now >= clock.until;
   const passed = rang && clock.kind === 'turn' ? passOn(room, now) : NOTHING_HAPPENED;
@@ -890,6 +935,7 @@ export function nextDeadlineForRoom(room: RoomRecord, opts: TimeoutOptions = {})
       next = Math.min(next, seat.disconnectedAt + lobbyEvictMs);
     }
   }
+  if (room.film) return Math.min(next, room.film.until);
   const clock = clockOf(room);
   return clock ? Math.min(next, clock.until) : next;
 }
@@ -968,6 +1014,7 @@ export function buildSnapshotFor(
     players,
     ready: room.ready.map((r) => ({ key: r.key, action: r.action, seats: [...r.seats], needs: needsFor(room) })),
     clock: clock && { kind: clock.kind, left: Math.max(0, clock.until - now), seats: clock.seats },
+    film: room.film ? { seats: watchers(room), big: room.film.big } : null,
     displayCount: opts.displayCount ?? 0,
     you: {
       role: opts.role,

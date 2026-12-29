@@ -16,7 +16,7 @@
 
 Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, playing at once, votes, chat and the big screen’s line. What is left, in the order the user agreed:
 
-1. Show the opening in shared games, and teach first-time players while they play (notes on [the checklist](checklist.md)). The plan is [New players](design/new-players-plan.md), written 29 December. The user’s picks are in part 6. The new opening is not part of this step any more: it comes last (point 7). None of this step is built yet.
+1. The three-minute practice for first-time players: its own choice in the main menu, and offered once after the story. It is step 2 of [New players](design/new-players-plan.md), and not built yet. Step 1 (the opening for friends, own lessons, the line that says what to do now, shorter tips) was built on 29 December: `src/ui/board/todo.ts` writes the line, `room.film` on the server keeps track of who still watches, and `tools/playtest/opening-together.mjs` checks it all.
 2. The left side, place cards and Market signs (points 16, 17, 19 to 27).
 3. The boss, bad mornings, and making the dark matter more (points 28 to 33), tested over thousands of quick games.
 4. The enemies and the boss in moving pieces.

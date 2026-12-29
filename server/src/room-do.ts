@@ -20,6 +20,8 @@ import {
   createRoomRecord,
   heardIn,
   disconnectSeat,
+  filmLost,
+  filmSeen,
   joinRoomSeat,
   leaveRoomSeat,
   moreTime,
@@ -348,6 +350,7 @@ export class GameRoom extends DurableObject<Env> {
         nickname: msg.nickname,
         role,
         preferredHero: msg.hero,
+        ...(typeof msg.fresh === 'boolean' ? { fresh: msg.fresh } : {}),
         now,
       });
       if (!joined.ok) {
@@ -395,6 +398,7 @@ export class GameRoom extends DurableObject<Env> {
       const started = startRoomGame(this.room, {
         playerId: meta.playerId ?? '',
         isDisplay: meta.role === 'display',
+        bigScreen: this.countDisplays() > 0,
         now,
       });
       if (!started.ok) {
@@ -402,6 +406,14 @@ export class GameRoom extends DurableObject<Env> {
         return;
       }
       touchSeat(this.room, meta.role === 'player' ? meta.playerId : null, now);
+      this.saveRoom();
+      this.broadcastSnapshots();
+      await this.scheduleNextAlarm();
+      return;
+    }
+
+    if (msg.type === 'seen') {
+      if (!filmSeen(this.room, { playerId: meta.playerId, isDisplay: meta.role === 'display', now })) return;
       this.saveRoom();
       this.broadcastSnapshots();
       await this.scheduleNextAlarm();
@@ -545,6 +557,8 @@ export class GameRoom extends DurableObject<Env> {
         if (res.changed) this.saveRoom();
       }
     }
+    const screens = this.ctx.getWebSockets().filter((other) => other !== ws && this.metaOf(other)?.role === 'display').length;
+    if (meta.role === 'display' && !screens && filmLost(this.room)) this.saveRoom();
     this.broadcastSnapshots(ws, happened);
     await this.scheduleNextAlarm();
   }

@@ -16,6 +16,8 @@ export const PONG = 'pong';
 export const QUIET_MS = 45_000;
 /** A vote closes this long after the first voice. */
 export const VOTE_MS = 20_000;
+/** The opening plays when a game starts and somebody has never seen it. Nobody is hurried while a friend watches, but never for longer than this. */
+export const FILM_MS = 4 * 60_000;
 /** Something said to the crew. */
 export const MAX_SAY_CHARS = 140;
 export const TALK_KEPT = 30;
@@ -124,6 +126,8 @@ export interface RoomSnapshot {
   players: PublicPlayer[];
   ready: ReadyVote[];
   clock?: Clock | null;
+  /** The opening is playing: who is still watching, and whether it is on the big screen instead of their own. */
+  film?: { seats: string[]; big: boolean } | null;
   displayCount: number;
   you: {
     role: ClientRole;
@@ -152,8 +156,12 @@ export type ClientMsg =
       role: ClientRole;
       nickname?: string;
       hero?: string;
+      /** True when the opening has never played on this device. */
+      fresh?: boolean;
     }
   | { type: 'start' }
+  /** The opening is over, or skipped, on this device. */
+  | { type: 'seen' }
   | { type: 'move'; action: BAction; expectedSeq?: number }
   | { type: 'unready'; key?: string }
   /** In the lobby: choose a hero or a name. In the Market: play another hero. */

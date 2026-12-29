@@ -105,7 +105,7 @@ The tutorial uses a small corner of the real Ring 1. You can't lose it, and it c
 - At most one new tip a round. Only danger can break that rule.
 - 15 words or fewer.
 - A tip never shows for something you've already done.
-- Each player gets their own. The TV shows none.
+- Each player gets their own. The TV shows none, only the line, written for the whole crew.
 
 ## 6. What you picked, 29 December
 
@@ -119,7 +119,7 @@ The tutorial uses a small corner of the real Ring 1. You can't lose it, and it c
 
 *Changed 29 December: the new opening comes last, after everything else on the checklist's list for Ring 1 and the Market.*
 
-1. **The opening in shared games,** each player's own lessons, the "what to do now" line and the shorter tips. Until the new opening is ready, friends see today's one.
+1. **Done, 29 December: the opening in shared games,** each player's own lessons, the "what to do now" line and the shorter tips. Until the new opening is ready, friends see today's one.
 2. **The practice.**
 3. **Last: the new opening.** All its pictures are reworked first. Then you choose paper pieces or video, Gemini records the four new lines, and it replaces the old one everywhere. Scene 3 is already made both ways as a test.
 

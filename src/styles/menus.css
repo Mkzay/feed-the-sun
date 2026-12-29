@@ -45,6 +45,8 @@ input[type=range]:focus { outline: none; } input[type=range]:focus::-webkit-slid
 
 /* pause */
 .pause-menu { display: flex; flex-direction: column; justify-content: center; padding-left: calc(var(--pad-l) + 3vw); background: linear-gradient(90deg, #050505f7 26%, #050505a0); } .pause-menu h2 { font-size: 3.4rem; margin-bottom: 1.4rem; }
+/* a phone beside the big screen, while the opening plays there */
+.look-up { background: linear-gradient(#05050599, #050505f5 70%) !important; place-content: end center; text-align: center; } .look-up > div { display: grid; gap: .7rem; justify-items: center; width: min(26rem, 100%); padding: 1.4rem 1.4rem calc(2rem + env(safe-area-inset-bottom)); } .look-up h2 { font: 2.3rem/1.05 var(--head); color: var(--core); } .look-up p { font-size: 1.15rem; margin: 0 0 .6rem; } .look-up .bd-act small { font: 700 1rem/1.2 var(--body, inherit); color: inherit; } .look-up .bd-act { width: 100%; min-height: 3.4rem; text-align: center; }
 .prologue { background: linear-gradient(0deg, #050505f5 2%, #05050599 26%, transparent 46%); display: flex; align-items: flex-end; } .story { font: 1.75rem/1.24 var(--head); max-width: 40rem; margin: 0 0 4.4rem 3vw; opacity: 0; transform: translateY(.8rem); transition: opacity .35s, transform .7s var(--snap); text-shadow: 0 0 1.2rem #000, 0 0 .3rem #000; } .story.show { opacity: 1; transform: none; }
 
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {

@@ -12,6 +12,7 @@ import { gameUrl, serverUrl } from '../online/server.ts';
 import { qrPlate } from './qr-plate.ts';
 import { dock } from './phone-dock.ts';
 import { isPhone } from '../platform/phone.ts';
+import { introSeen, markIntroSeen, playIntro } from './intro.ts';
 import { startBoard } from './board/board.ts';
 import { makeNet } from './board/net.ts';
 
@@ -42,8 +43,8 @@ export function openTogether(stage: Stage, leaveMenu: () => void, back: () => vo
     if (busy) return; busy = true; says.textContent = text; const client = makeClient();
     try { const role = await run(client); void layer.close(); lobby(stage, client, role, leaveMenu, back); } catch (e) { client.disconnect(); busy = false; sound('locked'); const why = trouble(e); says.textContent = why; if (String(e).includes('room_not_found') && lastRoom()) { write(ROOM, null); layer.el.querySelector('[data-key=again]')?.remove(); refocus(); } failed?.(why); }
   }
-  const join = (code: string, role: ClientRole, failed?: (why: string) => void) => go('Finding the game', async c => { await c.joinRoom(code, { role, nickname: read<string>(NAME) ?? undefined }); return role; }, failed);
-  const make = (mode: RoomMode) => go('Making a game', async c => { const role: ClientRole = mode === 'table' ? 'display' : 'player', room = await c.createRoom({ mode }); await c.joinRoom(room.code, { role, nickname: read<string>(NAME) ?? undefined }); return role; });
+  const join = (code: string, role: ClientRole, failed?: (why: string) => void) => go('Finding the game', async c => { await c.joinRoom(code, { role, nickname: read<string>(NAME) ?? undefined, fresh: !introSeen() }); return role; }, failed);
+  const make = (mode: RoomMode) => go('Making a game', async c => { const role: ClientRole = mode === 'table' ? 'display' : 'player', room = await c.createRoom({ mode }); await c.joinRoom(room.code, { role, nickname: read<string>(NAME) ?? undefined, fresh: !introSeen() }); return role; });
   const layer = openLayer('page together-page', [h('header', {}, h('h2', {}, 'Play together', h('small', {}, 'An early test. Two to nine friends, one hero each.'))), h('div', { class: 'scroll' }, h('div', { class: 'together-picks' },
     last ? pick('again', `Go back to game ${last.code}`, 'Your place is still there.', () => void join(last.code, last.role)) : null,
     pick('table', 'In one room', 'This screen shows the board. Everyone plays on their own phone.', () => void make('table')),
@@ -95,11 +96,24 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
     client.onStatus(s => { says.textContent = s === 'open' ? '' : 'The connection is lost. Trying again'; }),
   ];
   async function begin() {
-    started = true; stop(); const awake = stayAwake(client), net = makeNet(client); void layer?.close(); leaveMenu();
+    started = true; stop(); const awake = stayAwake(client); void layer?.close(); leaveMenu(); await film(stage, client); const net = makeNet(client);
     await startBoard(stage, 0, net.room.state!, () => { awake(); if (client.getSnapshot()?.status === 'ended') write(ROOM, null); back(); }, false, net);
   }
   if (room().status !== 'lobby') { void begin(); return; }
   draw(); layer = openLayer(`page together-page lobby-page${big ? ' big' : ''}`, [h('header', {}, h('h2', {}, big ? 'Get your phones' : 'Choose your hero', h('small', {}, big ? 'Each player joins with their own phone.' : table ? 'The board is on the big screen.' : 'Send the code to your friends.'))), h('div', { class: 'scroll' }, invite, big ? null : figure, h('div', { class: 'lobby-crew' }, big ? null : h('label', { class: 'lobby-you' }, h('span', {}, 'Your name'), field), heroes, foot, says, big ? null : about)), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Leave', run: out }])], { back: out }, () => root.querySelector<HTMLElement>('.lobby-foot [data-f]:not([disabled]), .lobby-hero[data-f]'));
+}
+
+/** The opening, for everybody at once. It plays on the big screen if there is one, and on each player's own screen if not. Skipping it skips it for one player only. */
+async function film(stage: Stage, client: OnlineClient) {
+  const now = () => client.getSnapshot(), f = now()?.film, me = now()?.you; if (!f || !me) return; const big = me.role === 'display';
+  if (big ? !f.big : !f.seats.includes(me.seatId ?? '')) return;
+  if (!f.big) { await playIntro(stage); client.filmSeen(); return; }
+  if (big) { let ended = false, off = () => {}; await playIntro(stage, stop => { const look = () => { if (ended || now()?.film) return; ended = true; stop(); }; off = client.onChange(look); look(); }); off(); if (!ended) client.filmSeen(); return; }
+  /* a phone beside the big screen */
+  await new Promise<void>(done => {
+    const l = openLayer('prologue look-up', [h('div', {}, h('h2', {}, 'Look at the big screen'), h('p', {}, 'The story is starting.'), h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'skip-film', onclick: () => { sound('step'); client.filmSeen(); end(); } }, h('b', {}, 'Skip it'), h('small', {}, 'Only for you')))], { back: () => {}, menu: () => {} });
+    const end = () => { off(); markIntroSeen(); void l.close(); done(); }, off = client.onChange(() => { if (!now()?.film?.seats.includes(me.seatId ?? '')) end(); });
+  });
 }
 
 /** Keeps the screen on during a shared game, and comes straight back after a phone was in a pocket. */
