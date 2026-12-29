@@ -2,36 +2,32 @@
 
 *Only what we are doing now: finishing Ring 1 and the Market. Everything else waits in [To be done later](later.md).*
 
-## A. The web address
+*Brought up to date 29 December 2026. Play it at **feedthesun.pages.dev**.*
 
-The game lives at **feedthesun.pages.dev** now. The old address sends people there with their saved games. Gemini tested the move in Chrome and Edge, so this part is finished.
+## To do now, in this order
 
-## B. Graphics
+- [ ] **1. The new opening.** *You moved it to the end, 29 December.* [The plan](design/new-players-plan.md)
+  - [ ] Rework all its pictures first. The story must match the map: the rings still stand
+  - [ ] Choose how it moves: paper pieces or video. One scene is made both ways as a test. It should feel like a proper animation
+  - [ ] Record the four new voice lines
+  - [ ] Put it in the game, alone and with friends
+- [ ] **2. A full shared night** with a TV and two phones, and a look at the dark coming right up to the wall. *Waits until you say so*
+- [ ] **3. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far only the screen sizes were checked, on your laptop
 
-*Claude does this part, in this order.*
-
-- [ ] A full shared night with a TV and two phones, and a look at the dark coming right up to the wall
-
-## C. Your feedback on Ring 1 and the Market
-
-*Started 28 December. [Everything, in one list](playtests/round-5.md).*
-
-- [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *Everything is live except the new opening, which comes last*
-- [ ] **Last here: the new opening.** *You moved it to the end, 29 December.* Rework all its pictures first. The story must match the map, because the rings still stand, and it should move like a proper animation. One scene is made as a test in paper pieces and as a Gemini video. The four new voice lines wait too
-
-## D. Before Ring 2
-
-- [ ] **Check that the game runs smoothly on different devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone, on a real phone, a laptop and the TV. So far only the screen sizes were checked, on one computer. Nothing on Ring 2 starts before this
+Nothing on Ring 2 starts before these three are done. After that comes [everything that waits](later.md).
 
 ## Done
 
 - **The new Ring 1 and Market boards are in the main game**, 27 December: walking, tasks, saved games, fights and phones all use them. Rings 2 and 3 are still flat paintings. A device that can’t show the new boards keeps the flat ones
 
-- **The new web address is set up**, 29 December: feedthesun.pages.dev runs the same game. Share this one from now on; the old one sends people there
+- **The new web address is finished**, 29 December: the game lives at feedthesun.pages.dev, and the old address sends people there with their saved games. Gemini tested it in Chrome and Edge
+
+- **Your feedback on Ring 1 and the Market is done**, 29 December. [Everything, in one list](playtests/round-5.md). One point waits for Ring 2: the long walk there, and searching that feels the same
 
 ### Working today
 
 - [x] **The eleven fixes for looks and speed,** 29 December. All of [the plan](design/looks-and-speed-plan.md): the first click always works, heroes walk calmly and the walk runs smoother, three heroes fit on a tablet, and the smaller things on the Characters, Rules, Market and Ring 1 screens
+- [x] **The map loads faster,** 29 December. If you go straight into a game, it is there about 13 seconds after opening the page. It was 23
 - [x] **A reload keeps your place,** 29 December. You come back to the same game, alone or with friends. If you had left for the menu, you get the first screen
 - [x] **Deleted games stay deleted,** 29 December. With nothing saved, a new game now always starts with choosing heroes
 - [x] **A list of your games with friends,** 29 December. One saved game shows as before. With more, a “Saved games” button opens the list, and you can delete games there. Places are kept for a week
@@ -209,18 +205,6 @@ The game lives at **feedthesun.pages.dev** now. The old address sends people the
 - [x] **A small test first.** Gemini made it: Ring 1 in six layers with light, fog and flickering lamps, and a Ravener who stands, walks, attacks and gets hurt. It is on its own page, and is not in the game
 
 ## Details
-
-### The order we're working in
-
-*Brought up to date 29 December 2026.*
-
-**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, the tutorial, the left side, place cards and Market signs, the boss and the dark, the enemies and the boss as moving figures, smaller heroes on big screens, the move of saved games, and the eleven fixes for looks and speed.
-
-**Next, in this order:**
-
-1. The new opening
-2. Before Ring 2: a full shared night, and the check on real devices
-3. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
 ### How we work through it
 

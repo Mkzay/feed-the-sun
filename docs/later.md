@@ -21,6 +21,7 @@
 
 - [ ] Ring 2 as a full chapter: a bigger map, its own clues, key and boss, and at least three kinds of enemy
 - [ ] Ring 3 as a full chapter, the same way
+- [ ] **Less of the same.** *From the feedback, 28 December.* The long walk from Ring 1 to Ring 2, and searching and digging again and again with bad rolls
 - [ ] Traps, ambushes and monsters: set the numbers for Rings 2 and 3 once their maps are drawn. This is also where enemies start already walking about. *The system itself is built, and works in Ring 1*
 
 ## 4. The bigger world
