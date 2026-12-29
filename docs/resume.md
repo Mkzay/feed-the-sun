@@ -12,7 +12,7 @@
 
 ## Next jobs, in this order, no approval needed
 
-**Not published yet** (28 December, evening): all of this is saved on the branch `feedback`. The usage limit was reached before the last checks. Still to do, in order: run `node tools/playtest/board-controls.mjs keys`, then `thumbs`, then `pad`, one at a time (two lines failed while the computer was very slow: “the Walk button walks there” and “a round ends by itself”); look at the new walking speed (`walkTime` in `src/ui/board/board.ts`; the user said heroes must not run); run `tools/playtest/together-bot.mjs phone,phone none 1` and `lost-hero.mjs`; `npm run build`; merge into `main` and push; `npx wrangler deploy` in `server/` **at the same time**, because the old server and the new game don’t understand each other; check both live.
+**Playing at once is published**, 29 December, the game and its server together. Whenever `server/` or `src/engine/` change, publish both at the same time, because an old server and a new game don’t understand each other.
 
 Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, playing at once, votes, chat and the big screen’s line. What is left, in the order the user agreed:
 

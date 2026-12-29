@@ -28,6 +28,10 @@
 - [ ] **Make the opening itself better.** *Noted 28 December*
 - [ ] **Make the dark matter more.** You noticed that a round ending, and the dark coming in or not, hardly changes anything. *Noted 28 December. To work out together with the boss and the bad mornings, and test over thousands of quick computer games*
 
+## D. Before Ring 2
+
+- [ ] **Check that the game runs smoothly on different devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone, on a real phone, a laptop and the TV. So far only the screen sizes were checked, on one computer. Nothing on Ring 2 starts before this
+
 ## Done
 
 - **The new Ring 1 and Market boards are in the main game**, 27 December: walking, tasks, saved games, fights and phones all use them. Rings 2 and 3 are still flat paintings. A device that can’t show the new boards keeps the flat ones
