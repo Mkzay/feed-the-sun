@@ -19,6 +19,9 @@ export const SCENES = {
   dusk: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:0'; s.sun = 'out'; s.fed = 0; s.edge = 1; s.round = 12; }), press: ['1:2'] },
   gate: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; s.open = 2; s.chapter.opened = 2; h.R.at = h.B.at = '1:20'; }), press: ['gate', 'gate!'] },
   shutwalk: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:4'; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.scouted = ['1:4']; s.snares = {}; s.shut = [{ road: '1:0|1:2', what: 'carts', found: false }]; }), press: ['1:2', 'walk!'] },
+  /* what a search did stays on the card, and what moves between two heroes when one of them has fallen */
+  result: { state: () => crewOut(['R', 'B', 'P'], (s, h) => { h.R.at = '1:14'; h.B.at = '1:12'; h.P.at = '1:16'; }), press: ['search!', '1:12'] },
+  swap: { state: () => crewOut(['R', 'B'], (s, h) => { h.R.at = h.B.at = '1:14'; h.B.hp = 0; h.B.gems = 3; h.R.gems = 2; }), press: ['trade!'] },
   prism: { state: () => crewOut(['P', 'B'], (s, h) => { h.P.at = '1:14'; h.B.at = '1:16'; s.awake = ['1:16']; }), press: ['1:14', 'peek!'] },
   crack: { state: () => crewOut(['P', 'B'], (s, h) => { h.P.at = '1:14'; h.B.at = '1:16'; s.awake = ['1:16']; }), press: ['1:16', 'crack!'] },
   warden: { state: () => crewOut(['W', 'B'], (s, h) => { h.W.at = '1:14'; h.B.at = '1:14'; s.awake = ['1:14', '1:12']; s.woke = ['1:14']; }), press: ['shove!', 'shut!', 'end!'] },

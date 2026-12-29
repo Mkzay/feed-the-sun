@@ -17,7 +17,6 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 *Started 28 December. [Everything, in one list](playtests/round-5.md).*
 
-- [ ] **The left side, the place cards and the Market signs.** Smaller and calmer on the left, solid cards, and a sign on every temple
 - [ ] **The boss, and one bad morning ruining the next nights**
 - [ ] **The new address:** build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`
 - [ ] Look at the map on your laptop again. It was blocky because the game lowered its sharpness when the laptop was busy and never put it back. *Fixed 28 December, needs your eyes*
@@ -37,6 +36,17 @@ Nothing to do here now. The move of saved games comes later (section C).
 - **The new web address is set up**, 29 December: feedthesun.pages.dev runs the same game. Keep sharing godmarket.pages.dev until saved games can move
 
 ### Working today
+
+**Easier to read, 29 December**
+
+- [x] **A calmer left side.** One goal and one clue line, in quiet colours. The small jobs stay folded until one moves on
+- [x] **One solid box for the place you look at,** at the bottom right, clear of the gate. Its buttons are always in view
+- [x] **The names of places you can reach are on the map,** as many as fit without covering each other
+- [x] **A sign on every temple** with the god’s name, and whether it is open
+- [x] **A line that says what just happened:** what you rolled, what you found, and why a gem was lost or wasn’t
+- [x] **Trading says who gives and who gets,** also with a fallen hero
+- [x] **Hero cards never change size,** names are not cut short, and a warning talks about the hero you are moving
+- [x] **A god’s whisper says how to keep your word,** and its sign glows until you have
 
 **For new players, 29 December**
 
@@ -186,18 +196,17 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 *Brought up to date 29 December 2026.*
 
-**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, and the tutorial.
+**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, the tutorial, and the left side, place cards and Market signs.
 
 **Next, in this order:**
 
-1. The left side, the place cards and the Market signs
-2. The boss, the bad mornings, and making the dark matter more
-3. The enemies and the boss as moving figures
-4. Heroes smaller than the buildings, on TV and desktop only
-5. Moving saved games to the new address
-6. The new opening
-7. Before Ring 2: a full shared night, and the check on real devices
-8. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
+1. The boss, the bad mornings, and making the dark matter more
+2. The enemies and the boss as moving figures
+3. Heroes smaller than the buildings, on TV and desktop only
+4. Moving saved games to the new address
+5. The new opening
+6. Before Ring 2: a full shared night, and the check on real devices
+7. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
 ### How we work through it
 

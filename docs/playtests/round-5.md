@@ -29,11 +29,11 @@ Claude gave no scores for the game alone. All three would play again tomorrow, M
 | 5 | *Fixed.* **"Gate: guarded" has no Walk or Fight button.** The boss stands at the Gate Houses, and nothing says so | Gemini | Found |
 | 6 | *Fixed.* **Ring 2's "beat enemies" task can become impossible for the night.** With no gems left in the ring, you can't search, so nothing new wakes | Gemini | Found |
 | 7 | *Fixed.* **Wrong words.** "Your bag is full" when a beaten enemy simply had nothing. The lighthouse says nobody has lit it, after you light it. "You have 1 action" counts the hero who is moving, not yours | Claude, Gemini | Found |
-| 8 | **Tall boxes show white scroll bars** and cut off "Step back" | Gemini | Reported |
+| 8 | **Tall boxes show white scroll bars** and cut off "Step back" | Gemini | Reported. **Fixed 29 December** |
 | 9 | *Fixed.* **Clicking a place can choose its neighbour.** Clicking a name chooses the building drawn behind it. The map also moves when you choose, so the next click lands somewhere else | Muse twice, Gemini | Found for names. The rest is reported |
 | 10 | *Fixed.* **Clicks get lost.** The game ignores them while something is moving, and for a moment after it changes hero | Muse, Gemini | Found |
 | 11 | *Fixed.* **Numbers and messages lag.** The bag still says 0 after "+2 gems", and "Your turn" stays on screen in a friend's turn | Muse twice | Reported |
-| 12 | **"Look closer" in Ring 3** did nothing for the place next door | Gemini | Reported |
+| 12 | **"Look closer" in Ring 3** did nothing for the place next door | Gemini | Reported. **Works: checked in Ring 3, 29 December** |
 
 ## 2. Playing together
 
@@ -42,23 +42,23 @@ Claude gave no scores for the game alone. All three would play again tomorrow, M
 | 13 | *Fixed.* **No way to talk** when friends are far apart | You, Gemini, Muse. Claude asked for quick calls such as "Come to the gate" | Found: there is none |
 | 14 | *Fixed.* **Nobody decides how the gems are spent.** Anyone can spend the shared pile, and the first press wins | You, Muse, Gemini | Found |
 | 15 | *Fixed.* **People watching the TV can't follow the game.** It should say who is doing what, and what came of it | You | Found: it only names the hero who is playing |
-| 16 | **A god's whisper, "keep 2 gems back", is hard to follow.** You choose it on your secrets page before the night ends, but players look for it in the morning | Gemini | Found |
-| 17 | **Names are cut short:** "Cla..." and "Skye (..." | Gemini | Reported |
+| 16 | **A god's whisper, "keep 2 gems back", is hard to follow.** You choose it on your secrets page before the night ends, but players look for it in the morning | Gemini | Found. **Fixed 29 December** |
+| 17 | **Names are cut short:** "Cla..." and "Skye (..." | Gemini | Reported. **Fixed 29 December** |
 | 18 | *Fixed.* **You choose a hero without knowing what they do.** The waiting room shows no abilities, but the game alone does | Muse | Found |
 
 ## 3. Hard to read
 
 | # | Problem | Who | How sure |
 |---|---|---|---|
-| 19 | **The tips and clues on the left are too glaring** | You | Seen |
-| 20 | **The place's text floats on the map,** over signs and names. It needs its own solid card | Claude twice, Gemini, Muse | Seen |
-| 21 | **Results are easy to miss:** a failed search, a new relic, or why a gem was or wasn't lost | Claude twice, Gemini | Reported. A relic found by searching only gets a short message, with no card |
-| 22 | **You can't tell which god is which in the Market,** or who is open, without pointing at each temple | Gemini, Muse | Reported |
-| 23 | **Place names are hidden** until you point at them. But showing every name at once is too crowded | Claude, Gemini, Muse | Seen |
-| 24 | **Hero cards at the bottom** change height, wrap badly and cover each other | Gemini | Reported |
-| 25 | **No + and − buttons in the Market,** and "Visit" is too faint | Gemini | Reported |
-| 26 | **The "This will hurt" warning names the weakest hero,** not the one you are moving, so it looks like a mistake | Claude | Found |
-| 27 | **Trading:** it's hard to tell who gives and who gets, above all with a fallen hero | Muse | Reported |
+| 19 | **The tips and clues on the left are too glaring** | You | Seen. **Fixed 29 December** |
+| 20 | **The place's text floats on the map,** over signs and names. It needs its own solid card | Claude twice, Gemini, Muse | Seen. **Fixed 29 December** |
+| 21 | **Results are easy to miss:** a failed search, a new relic, or why a gem was or wasn't lost | Claude twice, Gemini | Reported. A relic found by searching only gets a short message, with no card. **Fixed 29 December** |
+| 22 | **You can't tell which god is which in the Market,** or who is open, without pointing at each temple | Gemini, Muse | Reported. **Fixed 29 December** |
+| 23 | **Place names are hidden** until you point at them. But showing every name at once is too crowded | Claude, Gemini, Muse | Seen. **Fixed 29 December** |
+| 24 | **Hero cards at the bottom** change height, wrap badly and cover each other | Gemini | Reported. **Fixed 29 December** |
+| 25 | **No + and − buttons in the Market,** and "Visit" is too faint | Gemini | Reported. **Fixed 29 December** |
+| 26 | **The "This will hurt" warning names the weakest hero,** not the one you are moving, so it looks like a mistake | Claude | Found. **Fixed 29 December** |
+| 27 | **Trading:** it's hard to tell who gives and who gets, above all with a fallen hero | Muse | Reported. **Fixed 29 December** |
 
 ## 4. Unfair or slow
 

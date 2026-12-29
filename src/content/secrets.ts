@@ -28,4 +28,6 @@ export const ASK: Record<AskId, { want: string; did: string }> = {
   idle: { want: `Be outside the city when a round ends, with ${ASKS.idle} actions you didn’t use. “Stay here” keeps them.`, did: 'to stand still' },
   last: { want: 'Be the last one home tonight.', did: 'to come home last' },
 };
+/** Players looked for this in the morning, when it is too late. */
+export const KEEP_HOW = `While you’re out tonight, open this page and choose “Keep ${ASKS.keep}”.`;
 export const BREAK = `If you say yes and don’t do it, you owe ${HIDE.broken} more.`;

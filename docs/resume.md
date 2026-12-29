@@ -16,7 +16,7 @@
 
 Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, playing at once, votes, chat and the big screen’s line. What is left, in the order the user agreed:
 
-1. The left side, place cards and Market signs (points 16, 17, 19 to 27).
+1. *Done and live, 29 December:* the left side, place cards and Market signs. `src/ui/board/outcome.ts` writes the line that says what just happened.
 2. The boss, bad mornings, and making the dark matter more (points 28 to 33), tested over thousands of quick games.
 3. The enemies and the boss in moving pieces.
 4. Heroes smaller than the buildings, on TV and desktop only, once all of this is live.
