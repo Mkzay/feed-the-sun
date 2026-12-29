@@ -92,7 +92,7 @@ Every night starts here, and nothing hurries you. Drag and zoom the map, and poi
 
 ### The chest
 
-Gems you don't use in the morning go in the chest, up to **6**. Anything over that is lost. The crew shares it. You can spend them in the Market, or take them out on any morning. It starts empty.
+Gems you don't use in the morning go in the chest, up to **10**. Anything over that is lost. The crew shares it. You can spend them in the Market, all in one place behind the **Spend gems** button, or take them out on any morning. It starts empty.
 
 | What gems buy in the Market | Price | What it does |
 |---|---|---|
@@ -181,8 +181,8 @@ Quiet places never wake an enemy. Risky places pay 1 more gem and wake more. Bot
 |---|---|---|---|
 | Actions each round, per hero | 4 | 3 | 2 |
 | Gems a hero can carry | 11 | 8 | 7 |
-| Gems in Ring 1 | 9 | 10 | 12 |
-| Gems in Ring 2 | 6 | 7 | 8 |
+| Easy gems in Ring 1 | 9 | 10 | 12 |
+| Easy gems in Ring 2 | 6 | 7 | 8 |
 | Gems in Ring 3 | No limit | No limit | No limit |
 | Gems for a bright sun, first night | 7 | 7 | 8 |
 | Roll needed to win a fight, by ring | 3, 4, 5 | 4, 5, 6 | 4, 5, 6 |
@@ -193,7 +193,7 @@ Quiet places never wake an enemy. Risky places pay 1 more gem and wake more. Bot
 | | Four | Five | Six | Seven | Eight | Nine |
 |---|---|---|---|---|---|---|
 | Actions each round, per hero | 2 | 2 | 2 | 2 | 2 | 2 |
-| Gems in Ring 1 | 15 | 18 | 21 | 24 | 27 | 30 |
+| Easy gems in Ring 1 | 15 | 18 | 21 | 24 | 27 | 30 |
 | Gems for a bright sun, first night | 9 | 10 | 10 | 11 | 12 | 13 |
 | Roll needed to win a fight, by ring | 4, 5, 6 | 4, 5, 6 | 5, 6, 7 | 5, 6, 7 | 5, 6, 7 | 5, 6, 7 |
 | The dark comes sooner by | 1 round | 2 | 2 | 3 | 3 | 3 |
@@ -218,6 +218,9 @@ The numbers are set in `src/engine/board.ts`.
 | Risky | 1 to 3 | 4 or more, and 1 more gem |
 
   You find as many gems as the ring's number. On Ring 3, a 6 finds a relic.
+  **Gems never run out.** You can search a place again, or go on when the easy gems are gone. Then only a 6 finds a gem, and it finds 1.
+  **A place you made safe stays safe** for the night: once you beat what woke there, nothing wakes there again.
+  **Whoever is behind gets help.** If you carry 3 gems fewer than a friend, 1 number more finds gems, and you find 1 more.
   **A full bag never stops you.** You can still search, for tasks, relics or just to look. Any gems you find stay there for later.
 - **Fight.** You need 3, 4 or 5, by ring, and 1 more in a crew. A miss costs 1, 2 or 3 health. In a chapter, a win pays **1 gem**, so nobody wakes an enemy for profit.
 - **Rest**, once, at the few places that allow it. It heals 2.
@@ -274,7 +277,7 @@ Each one gives something up to get something back, so none of them is always rig
 
 | Move | What it costs | What you get |
 |---|---|---|
-| **Dig deeper** *(Ring 1)* | 1 action, once at each place where gems were found | The same gems again on a 4 or more. It wakes something on 1 more number than a search does, and what you wake carries nothing |
+| **Dig deeper** *(Ring 1)* | 1 action, once at each place where gems were found | The same gems again on a 4 or more. It wakes something on 1 more number than a search does, and what you wake carries gems |
 | **Listen to it** *(Ring 1)* | 2 actions, instead of fighting | No dice and no risk. The enemy leaves, and it counts as 2 places searched towards the next clue. No gems |
 | **Burn a gem** | 1 gem you carry, once a round for each hero | 1 more action when you have none left, or 2 more on one fight roll |
 
@@ -414,7 +417,7 @@ The first night is always the same. Every night after that you wake up to an ome
 
 **Ranks.** Every hero starts at Rank 9. When a ring's gate opens, everyone who made it home may climb one rank. It is for good, and nobody has to. Rank 1 is the highest. Only Ranks 8 and 7 exist so far, because only two gates can be opened.
 
-**Shards.** In the guild hall, a full chest of 6 gems becomes a shard inside one hero. It can never come out. A hero has room for 1 at Rank 9, and 1 more at each rank after it.
+**Shards.** In the guild hall, 6 gems from the chest become a shard inside one hero. It can never come out. A hero has room for 1 at Rank 9, and 1 more at each rank after it.
 
 | Each shard gives one of these | |
 |---|---|

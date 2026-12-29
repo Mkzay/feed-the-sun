@@ -6,16 +6,17 @@
 
 ## To do now, in this order
 
-- [ ] **1. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
+- [ ] **1. A second look by your agents** at [the fixes from their last reports](playtests/round-6.md), before the opening goes on. *You asked for this, 29 December*
+- [ ] **2. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
   - [x] [The script](design/opening-script.md). *You liked the second version, 29 December*
-  - [ ] The pictures, [two for each line and one to end on](design/opening-shots.md). *The first two are painted. The ending uses the rings from above, which we already have*
-  - [ ] Gemini animates them, one clip for each picture. *The first two are done as a test and wait for your look*
+  - [ ] The pictures, [two for each line and one to end on](design/opening-shots.md). *16 of 21 are ready. The last five are painted when Gemini can paint again, then you see all of them together*
+  - [ ] Gemini animates them, one clip for each picture. *The first two are done. The rest wait until you have seen all the pictures*
   - [ ] Record the voice
   - [ ] Put it in the game, alone and with friends
-- [ ] **2. A full shared night** with a TV and two phones, and a look at the dark coming right up to the wall. *Waits until you say so*
-- [ ] **3. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far only the screen sizes were checked, on your laptop
+- [ ] **3. A full shared night** with a TV and two phones, and a look at the dark coming right up to the wall. *Waits until you say so*
+- [ ] **4. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far only the screen sizes were checked, on your laptop
 
-Nothing on Ring 2 starts before these three are done. After that comes [everything that waits](later.md).
+Nothing on Ring 2 starts before these four are done. After that comes [everything that waits](later.md).
 
 ## Done
 
@@ -27,6 +28,7 @@ Nothing on Ring 2 starts before these three are done. After that comes [everythi
 
 ### Working today
 
+- [x] **The fixes from the last play reports,** 29 December. [Everything, in one list](playtests/round-6.md): chat in every shared game and on the TV, gems that never run out, a fairer share, a button to spend gems, results that wait until you have read them, clicks that are never lost, and a map that no longer goes black
 - [x] **The eleven fixes for looks and speed,** 29 December. All of [the plan](design/looks-and-speed-plan.md): the first click always works, heroes walk calmly and the walk runs smoother, three heroes fit on a tablet, and the smaller things on the Characters, Rules, Market and Ring 1 screens
 - [x] **The map loads faster,** 29 December. If you go straight into a game, it is there about 13 seconds after opening the page. It was 23
 - [x] **A reload keeps your place,** 29 December. You come back to the same game, alone or with friends. If you had left for the menu, you get the first screen
