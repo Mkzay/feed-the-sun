@@ -153,6 +153,8 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   /** Where each piece stands: a point on the picture, and a nudge in pixels so pieces side by side never hide each other. */
   interface Stand { on: Ring; p: Point; dx: number; dy?: number }
   /** Pieces close up, and then stand in two rows, when a big crew is in one place. */
+  /** On a TV or a computer the figures are smaller than the houses, so they also stand closer together. The same rule is in `deep.ts`. */ const little = () => carved() && innerWidth >= innerHeight && innerHeight > 480, snug = (wide: number) => little() ? wide * .62 : wide;
+  /** A small enemy stands beside its sign, not behind it, and on the side away from a hero close by. */ const asideOf = (id: string) => { const [x, y] = spotOf(id).p; return Object.values(where).some(w => { if (w === MARKET) return false; const s = spotOf(w), [a, b] = s.p; return s.on === ringOf(id) && a >= x && a - x < .07 && Math.abs(b - y) < .14; }) ? -36 : 36; };
   const spread = (i: number, n: number, wide: number): [number, number] => { if (n < 4) return [(i - (n - 1) / 2) * wide, 0]; const row = n < 6 ? n : Math.ceil(n / 2), back = i >= row, m = back ? n - row : row; return [((back ? i - row : i) - (m - 1) / 2) * wide * .72, back ? -wide * .78 : 0]; };
   const stand = new Map<HTMLElement, Stand>();
   const spotOf = (id: string): { on: Ring; p: Point } => { const on = Math.max(1, ringOf(id)) as Ring; return { on, p: ground(id, on) }; };
@@ -165,11 +167,11 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   }
   function place() {
     drawShut();
-    if (market()) { const { wait: [x, y], gap } = square(); if (deep) { G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, 58); stand.set(token[k], { on: 0, p: [x, y], dx, dy }); }); lights(); return; } G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, gap); stand.set(token[k], { on: 0, p: [x + dx, y + dy * (upright() ? .7 : 1.5)], dx: 0 }); }); lights(); return; }
+    if (market()) { const { wait: [x, y], gap } = square(); if (deep) { G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, snug(58)); stand.set(token[k], { on: 0, p: [x, y], dx, dy }); }); lights(); return; } G.crew.forEach((k, i) => { const [dx, dy] = spread(i, G.crew.length, gap); stand.set(token[k], { on: 0, p: [x + dx, y + dy * (upright() ? .7 : 1.5)], dx: 0 }); }); lights(); return; }
     const by: Record<string, HeroId[]> = {}; for (const k of G.crew) (by[where[k]] ??= []).push(k);
-    for (const [id, list] of Object.entries(by)) list.forEach((k, i) => { const [dx, dy] = carved() && ring && id === MARKET ? [(i % 2 ? 1 : -1) * (16 + 40 * ((i >> 1) + 1)), 34] /* on both sides of the sign at the gate, never under it */ : spread(i, list.length, 44); stand.set(token[k], { ...spotOf(id), dx: dx - (awake.includes(id) ? 30 : 0), dy }); });
+    for (const [id, list] of Object.entries(by)) list.forEach((k, i) => { const [dx, dy] = carved() && ring && id === MARKET ? [(i % 2 ? 1 : -1) * (16 + 40 * ((i >> 1) + 1)), 34] /* on both sides of the sign at the gate, never under it */ : spread(i, list.length, snug(44)); stand.set(token[k], { ...spotOf(id), dx: dx - (awake.includes(id) ? snug(30) : 0), dy }); });
     for (const [id, el] of foes) if (!awake.includes(id)) { foes.delete(id); el.classList.add('gone'); setTimeout(() => { el.remove(); stand.delete(el); }, 400); }
-    for (const id of awake) { let el = foes.get(id); if (!el) { el = h('div', { class: `bd-foe ${id === boss ? 'boss' : foeAt(id).kind ?? ''}`, style: `--face:url(${faceUrl(foeAt(id).face)})` }, h('span', { class: 'body' }, h('i'))); pieces.append(el); foes.set(id, el); } stand.set(el, { ...spotOf(id), dx: Object.values(where).includes(id) ? id === boss && carved() ? 56 : 34 : 0 }); }
+    for (const id of awake) { let el = foes.get(id); if (!el) { el = h('div', { class: `bd-foe ${id === boss ? 'boss' : foeAt(id).kind ?? ''}`, style: `--face:url(${faceUrl(foeAt(id).face)})` }, h('span', { class: 'body' }, h('i'))); pieces.append(el); foes.set(id, el); } stand.set(el, { ...spotOf(id), dx: Object.values(where).includes(id) ? id === boss && carved() ? 58 : snug(34) : little() ? asideOf(id) : 0 }); }
     lights();
   }
   /** Heroes carry the light. The one being played shines brightest. */
