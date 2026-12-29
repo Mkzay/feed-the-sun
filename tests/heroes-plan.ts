@@ -1,6 +1,6 @@
 import { findsPlan, type FindUse } from './finds-plan.ts';
 import type { Moves } from './moves-plan.ts';
-import { bonus, claimable, coming, enemyAt, foeNeeds, foretold, hero, legal, newBoard, oddsAt, play, result, searchable, shoveTo, up, type BAction, type BState } from '../src/engine/board.ts';
+import { bonus, claimable, coming, enemyAt, foeNeeds, foretold, hero, legal, newBoard, oddsAt, play, result, untried, shoveTo, up, type BAction, type BState } from '../src/engine/board.ts';
 import { ringOf, steps } from '../src/engine/board-map.ts';
 import type { HeroId } from '../src/engine/types.ts';
 /** How a computer player uses the six later heroes. `not` leaves some of their moves alone, to see what each is worth. */
@@ -16,7 +16,7 @@ export function heroesPlan(s: BState, moves: Moves, use: FindUse, powers: PowerU
   if (prey) { const go = find('walk', a => a.type === 'walk' && a.hero === near(prey.at, 1) && a.to === prey.at); if (go) return go; }
   const shove = find('shove', a => a.type === 'shove' && !!near(shoveTo(s, a.spot)!, 1) && foeNeeds(s, a.spot) - bonus(s, near(shoveTo(s, a.spot)!, 1)!) > 3); if (shove) return shove;
   if (base.type === 'fight') { const at = hero(s, base.hero).at, need = foeNeeds(s, at) - bonus(s, base.hero), mark = find('mark', a => a.type === 'mark' && a.spot === at) ?? (need > 1 ? find('crack', a => a.type === 'crack' && a.spot === at) : undefined); if (mark) return mark; const bet = find('fight', a => 'bet' in a && a.type === 'fight' && a.hero === base.hero); if (bet && (powers.bets === 'always' || (need <= 3 && hero(s, base.hero).hp > 2))) return bet; }
-  if (base.type === 'search') { const at = hero(s, base.hero).at, peek = find('peek', a => a.type === 'peek' && a.spot === at), o = oddsAt(s, at, base.hero); if (peek && o.enemy) return peek; const bet = find('search', a => 'bet' in a && a.type === 'search' && a.hero === base.hero); if (bet && (powers.bets === 'always' || o.gems <= 3)) return bet; if (foretold(s, at, base.hero) === 'enemy') { const go = all.filter(a => a.type === 'walk' && a.hero === base.hero && ringOf(a.to) === ringOf(at) && searchable(s, a.to) && !enemyAt(s, a.to)).sort((a, b) => a.type === 'walk' && b.type === 'walk' ? steps(at, a.to) - steps(at, b.to) : 0)[0]; if (go) return go; } }
+  if (base.type === 'search') { const at = hero(s, base.hero).at, peek = find('peek', a => a.type === 'peek' && a.spot === at), o = oddsAt(s, at, base.hero); if (peek && o.enemy) return peek; const bet = find('search', a => 'bet' in a && a.type === 'search' && a.hero === base.hero); if (bet && (powers.bets === 'always' || o.gems <= 3)) return bet; if (foretold(s, at, base.hero) === 'enemy') { const go = all.filter(a => a.type === 'walk' && a.hero === base.hero && ringOf(a.to) === ringOf(at) && untried(s, a.to) && !enemyAt(s, a.to)).sort((a, b) => a.type === 'walk' && b.type === 'walk' ? steps(at, a.to) - steps(at, b.to) : 0)[0]; if (go) return go; } }
   const claim = find('claim', a => a.type === 'claim' && !!claimable(s).find(t => t.id === a.job && t.id !== 'choose')); if (claim) return claim;
   return base;
 }

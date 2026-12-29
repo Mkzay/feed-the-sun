@@ -47,6 +47,8 @@ export const SCENES = {
   /** The dark has the streets by the wall, and wants the middle next. */
   foes: s => { s = out(s); s.night = 3; s.round = 2; s.chapter.found = true; s.chapter.landed = 1; const at = ['1:1', '1:14', '1:4', '1:0']; s.crew.forEach((k, i) => { s.heroes[k].at = at[i % 4]; }); s.awake = ['1:14', '1:22', '1:11']; s.still = { '1:22': { kind: 'guest', took: 0 }, '1:11': { kind: 'turned', took: 0 } }; s.scouted = ['1:1', '1:14', '1:4', '1:0', '1:22', '1:11']; return s; },
   dusk: s => { s = out(s); s.edge = 2; s.rises = 1; s.round = 5; const at = ['1:4', '1:9', '1:14', '1:0']; s.crew.forEach((k, i) => { s.heroes[k].at = at[i % 4]; s.heroes[k].gems = i % 3; }); return s; },
+  /** The key is under the first player's feet, and their last action ends the night. */
+  lastkey: s => { s = out(s); s.night = 3; s.sun = 'guttering'; s.edge = 1; s.rises = 2; s.round = 11; s.snares = {}; s.awake = []; s.chapter.key = '1:4'; s.chapter.finds.hid = {}; const [a, b] = s.crew; Object.assign(s.heroes[a], { at: '1:4', actions: 1, gems: 2 }); Object.assign(s.heroes[b], { at: 'M', home: true, gems: 3 }); return s; },
   /** The Market, before anybody leaves. */
   market: s => s,
   /** Everyone owes, and somebody has the Spoon. */
@@ -58,6 +60,6 @@ if (process.argv[1]?.endsWith('scene.mjs')) {
   const [name = 'whisper', screens = 'phone,laptop', big = 'none', dir = '.'] = process.argv.slice(2), list = screens.split(','), game = await serve(SCENES[name], Math.max(list.length, +(process.env.PLAYERS ?? 0))); let bad = 0;
   const seen = await Promise.all([...list.map((sc, i) => enter(sc, game.tokens[i])), ...(big === 'none' ? [] : [enter(big)])]);
   for (const [i, p] of seen.entries()) { const sc = list[i] ?? big; if (['whisper', 'word', 'secrets'].includes(name) && i < list.length) { await p.page.evaluate(() => document.querySelector('.bd-secret-tag')?.click()); await wait(700); } await p.page.screenshot({ path: `${dir}/${name}-${i}-${sc}.jpg`, type: 'jpeg', quality: 80 }); const l = await layout(p.page); if (l.length || p.errors.length) { bad++; console.log(sc, l, p.errors); } }
-  for (const [n, key] of (process.env.PRESS?.split(',') ?? []).entries()) { const ok = await seen[0].page.evaluate(k => { const e = [...document.querySelectorAll(`.board-game [data-key="${k}"]`)].find(x => !x.disabled); e?.focus(); e?.click(); return !!e; }, key); if (!ok) { bad++; console.log('nothing to press:', key); } await wait(1100); await Promise.all(seen.map((p, i) => p.page.screenshot({ path: `${dir}/${name}-${i}-${list[i] ?? big}-press${n + 1}.jpg`, type: 'jpeg', quality: 80 }))); }
+  for (const [n, key] of (process.env.PRESS?.split(',') ?? []).entries()) { const ok = await seen[0].page.evaluate(k => { const e = [...document.querySelectorAll(`:is(.board-game, .talk-page) [data-key="${k}"]`)].find(x => !x.disabled); e?.focus(); e?.click(); return !!e; }, key); if (!ok) { bad++; console.log('nothing to press:', key); } await wait(+(process.env.WAIT ?? 1100)); await Promise.all(seen.map((p, i) => p.page.screenshot({ path: `${dir}/${name}-${i}-${list[i] ?? big}-press${n + 1}.jpg`, type: 'jpeg', quality: 80 }))); }
   await Promise.all(seen.map(p => p.browser.close())); game.stop(); console.log(name, bad ? 'has problems' : 'looks right'); process.exit(bad ? 1 : 0);
 }

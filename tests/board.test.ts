@@ -35,7 +35,7 @@ const can = (to: string) => legal(s).some(a => a.type === 'walk' && a.hero === '
 });
 test('an awake enemy follows a hero who is close', () => { let s = dive(3, ['R']); s = play(s, { type: 'walk', hero: 'R', to: '1:0' }).state; s.awake = ['1:2']; s = play(s, { type: 'endRound' }).state; assert.deepEqual(s.awake, ['1:0']); assert.equal(hero(s, 'R').hp, 6); const next = coming(s)[0]; assert.equal(next.type, 'strike'); });
 test('a place never promises more gems than its ring has left', () => { const s = dive(4, ['R']); s.gems[1] = 1; for (const x of inRing(1)) assert.equal(oddsAt(s, x.id).finds, 1); });
-test('the crew is told when the goal is out of reach', () => { const s = dive(4, ['R']); assert.equal(possible(s), Infinity); s.edge = 1; s.gems[1] = 2; assert.equal(possible(s), 2); });
+test('the crew is told when the goal is out of reach', () => { const s = dive(4, ['R']); assert.equal(possible(s), Infinity); s.edge = 1; s.gems[1] = 0; assert.equal(possible(s), Infinity); s.edge = 0; assert.equal(possible(s), 0); });
 test('friends on the same place help, unless one was sold', () => {
   let s = dive(5, ['R', 'B']); for (const k of ['R', 'B'] as const) s = play(s, { type: 'walk', hero: k, to: '1:0' }).state; s.awake = ['1:0'];
   const roll = (x: BState) => play(x, { type: 'fight', hero: 'R' }).events.find(e => e.type === 'roll') as { bonus: number }; assert.equal(roll(s).bonus, BOARD.help); hero(s, 'R').sold.push('B'); assert.equal(roll(s).bonus, 0);

@@ -12,6 +12,11 @@ const badFight = s => { for (let i = 1; ; i++) { const t = play({ ...structuredC
 const SPOTS_1 = Array.from({ length: 27 }, (_, i) => `1:${i}`);
 /** Each scene is a state, and the things to press one after the other, with a picture after each. */
 export const SCENES = {
+  /* everything gems can buy, with enough in the chest, and with nothing in it */
+  spend: { state: () => { const s = shrines(['G', 'K', 'T'], ['R', 'B', 'L']); s.chapter.chest.gems = 7; s.heroes.B.sold.push('shadow'); return s; }, press: ['chest!', 'for-B!', 'buy-shard!', 'into-carry!', 'back', 'home!'] },
+  poor: { state: () => newBoard(11, ['R', 'B']), press: ['chest!'] },
+  /* a place that was searched, a place that was made safe, and a hero who is behind the others */
+  thin: { state: () => crewOut(['R', 'B'], (s, h) => { h.R.at = '1:14'; h.B.at = '1:12'; h.B.gems = 4; s.empty = ['1:14', '1:16']; s.searched = ['1:14', '1:16']; s.dug = ['1:14']; s.beaten = ['1:20']; s.seen.push('1:20', '1:16'); }), press: ['1:14', '1:16', '1:20', '1:12'] },
   hall: { state: () => shrines(['G', 'K', 'T']), press: ['crew!'] },
   hall3: { state: () => { const s = shrines(['G', 'K', 'T'], ['R', 'B', 'P']); s.gone = ['L']; return s; }, press: ['crew!'] },
   ...Object.fromEntries(['ambush', 'hole', 'nails', 'bell', 'purse'].map(what => [what, { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:4'; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.snares = { '1:20': what }; s.kinds['1:20'] = 'plain'; }), press: ['1:20', 'walk!'] }])),

@@ -18,6 +18,7 @@ import { isPhone } from '../platform/phone.ts';
 import { introSeen, markIntroSeen, playIntro } from './intro.ts';
 import { markAsked, newcomer, playTutorial } from './tutorial.ts';
 import { startBoard } from './board/board.ts';
+import { makeChat } from './board/chat.ts';
 import { makeNet } from './board/net.ts';
 
 const NAME = 'godmarket.name';
@@ -98,7 +99,8 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
     foot.replaceChildren(can ? h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'start', disabled: !enough, onclick: () => { sound('good'); client.startGame(); } }, h('b', {}, 'Start the game'), h('small', {}, enough ? `${here.length} players are here` : here.length ? 'Waiting for one more player' : 'Waiting for two players')) : h('p', { class: 'lobby-wait' }, `${host?.nickname ?? 'Your friend'} starts the game when everyone is here.`));
     if (document.activeElement !== field) field.value = me()?.nickname ?? ''; if (focus) { const el = layer?.el.querySelector<HTMLElement>(`[data-key="${focus}"]:not([disabled])`); if (el && el !== document.activeElement) refocus(el); }
   }
-  const stop = () => { for (const f of off) f(); }, out = goBack(() => { stop(); left = true; dropRoom(code); stay(null); if (big) client.disconnect(); else client.leave(); void layer.close(); });
+  const stop = () => { for (const f of off) f(); chat.stop(); }, out = goBack(() => { stop(); left = true; dropRoom(code); stay(null); if (big) client.disconnect(); else client.leave(); void layer.close(); });
+  /* the same chat as in the game, so friends can agree on heroes before it starts */ const chat = makeChat(client, !big);
   let layer!: Layer; const off = [
     client.onChange(() => { if (started) return; if (room().status === 'lobby') return draw(); begin(); }),
     client.onError(e => { if (e.code !== 'network_error') says.textContent = e.message; }),
@@ -109,7 +111,7 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
     await startBoard(stage, 0, net.room.state!, () => { awake(); stay(null); note(); back(); }, false, net);
   }
   if (room().status !== 'lobby') { void begin(); return; }
-  draw(); layer = openLayer(`page together-page lobby-page${big ? ' big' : ''}`, [h('header', {}, h('h2', {}, big ? 'Get your phones' : 'Choose your hero', h('small', {}, big ? 'Each player joins with their own phone.' : table ? 'The board is on the big screen.' : 'Send the code to your friends.'))), h('div', { class: 'scroll' }, invite, big ? null : figure, h('div', { class: 'lobby-crew' }, big ? null : h('label', { class: 'lobby-you' }, h('span', {}, 'Your name'), field), heroes, big || !newcomer() ? null : newHere, foot, says, big ? null : about)), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Leave', run: out }])], { back: out }, () => root.querySelector<HTMLElement>('.lobby-foot [data-f]:not([disabled]), .lobby-hero[data-f]'));
+  draw(); layer = openLayer(`page together-page lobby-page${big ? ' big' : ''}`, [h('header', {}, h('h2', {}, big ? 'Get your phones' : 'Choose your hero', h('small', {}, big ? 'Each player joins with their own phone.' : table ? 'The board is on the big screen.' : 'Send the code to your friends.'))), chat.button, chat.heard, h('div', { class: 'scroll' }, invite, big ? null : figure, h('div', { class: 'lobby-crew' }, big ? null : h('label', { class: 'lobby-you' }, h('span', {}, 'Your name'), field), heroes, big || !newcomer() ? null : newHere, foot, says, big ? null : about)), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Leave', run: out }])], { back: out }, () => root.querySelector<HTMLElement>('.lobby-foot [data-f]:not([disabled]), .lobby-hero[data-f]'));
 }
 
 /** The opening, for everybody at once. It plays on the big screen if there is one, and on each player's own screen if not. Skipping it skips it for one player only. */

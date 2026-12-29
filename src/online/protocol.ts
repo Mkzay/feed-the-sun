@@ -15,7 +15,7 @@ export const PONG = 'pong';
 /** Everybody plays at once. When the rest have used their moves, the crew waits this long for whoever is quiet, and then the round ends without them. */
 export const QUIET_MS = 45_000;
 /** A vote closes this long after the first voice. */
-export const VOTE_MS = 20_000;
+export const VOTE_MS = 45_000;
 /** The opening plays when a game starts and somebody has never seen it. Nobody is hurried while a friend watches, but never for longer than this. */
 export const FILM_MS = 4 * 60_000;
 /** Something said to the crew. */

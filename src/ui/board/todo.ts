@@ -1,4 +1,4 @@
-import { carry, CHAPTER, down, enemyAt, goal, hero, maybe, nextClue, possible, quest, roundDone, roundOver, sunk, up, type BState } from '../../engine/board.ts';
+import { carry, CHAPTER, down, enemyAt, goal, hero, legal, maybe, nextClue, possible, quest, roundDone, roundOver, sunk, up, type BState } from '../../engine/board.ts';
 import type { HeroId } from '../../engine/types.ts';
 import { BOSS } from '../../content/clues.ts';
 import { few } from './deeds.ts';
@@ -20,7 +20,7 @@ export interface Looking {
 }
 /** The one line that always says what to do now. */
 export function todo(s: BState, k: HeroId, at: Looking): string | null {
-  if (s.phase === 'bargain') return at.film?.length ? `Waiting for ${few(at.film)} to finish the story` : at.ready ? null : at.big ? 'Choose your gifts, then set out' : hero(s, k).god ? 'Set out when you’re ready' : 'Visit a god for a gift, or set out';
+  if (s.phase === 'bargain') return at.film?.length ? `Waiting for ${few(at.film)} to finish the story` : at.ready ? null : at.big ? 'Choose your gifts, then set out' : legal(s).some(a => (a.type === 'favour' || a.type === 'shard') && (!at.waiting || a.hero === k)) ? hero(s, k).god ? 'Spend gems from the chest, or set out' : 'Spend gems, visit a god for a gift, or set out' : hero(s, k).god ? 'Set out when you’re ready' : 'Visit a god for a gift, or set out';
   if (s.phase !== 'dive') return null;
   const wait = at.waiting && (at.waiting.length ? `Waiting for ${few(at.waiting)} to finish` : null);
   if (!at.big) {
@@ -33,7 +33,7 @@ export function todo(s: BState, k: HeroId, at: Looking): string | null {
   if (quest(s) === 'boss' && !sunk(s, CHAPTER.gate) && s.round <= 2 && s.sun !== 'guttering') return 'Go to the gate first, before the dark takes it';
   const g = goal(s), short = g.need - g.have, left = Math.min(short, possible(s) - g.have), live = s.crew.filter(q => up(s, q)), full = live.length > 0 && live.every(q => hero(s, q).gems >= carry(s, q));
   if (left > 0 && !full) return `Find ${left} more ${left === 1 ? 'gem' : 'gems'} for the sun${g.debts ? ' and your debts' : ''}`;
-  const first = short <= 0 ? 'You have enough gems' : full ? `Your ${live.length > 1 ? 'bags are' : 'bag is'} full` : 'No gems are left here', q = quest(s), n = q === 'clues' ? nextClue(s) : maybe(s).length;
+  const first = short <= 0 ? 'You have enough gems' : full ? `Your ${live.length > 1 ? 'bags are' : 'bag is'} full` : 'The dark has every street', q = quest(s), n = q === 'clues' ? nextClue(s) : maybe(s).length;
   const then = q === 'clues' && n ? `Search ${n} more ${n === 1 ? 'place' : 'places'} for a clue` : q === 'key' ? n === 1 ? 'The key is in the place that glows' : `The key is in one of ${n} places` : q === 'boss' && sunk(s, CHAPTER.gate) ? 'The dark has the gate. Go there early tomorrow' : q === 'boss' ? `Beat ${BOSS.name.replace('The', 'the')} at the gate, or rest first` : q === 'gate' && s.edge > 1 ? 'The gate to Ring 2 is open' : 'Stay out for as long as you dare';
   return `${first}. ${then}`;
 }

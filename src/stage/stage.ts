@@ -53,6 +53,12 @@ export class Stage {
   private held = 0; private sunNow = 1; private flareNow = 0;
   /** Called every frame after the camera moves, so buttons on the map can follow it. */
   onFrame: (() => void) | null = null;
+  /** The carved boards are gone: the graphics card let go of them, or they kept failing. `back` says whether they could be made again. */
+  onFlat: ((back: Promise<boolean>) => void) | null = null;
+  /** The graphics card let go of the picture, and did not take it back. */ onLost: (() => void) | null = null;
+  private drawn = 0; private faults = 0; private tries = 0;
+  /** Gives up the carved boards, so the flat map shows. Tries to make them again, but not for ever. */
+  private flatten(why: unknown) { console.warn('The carved board stopped, so the flat map is back', why); this.deep = null; this.loading = null; this.level = -1; this.faults = 0; const back = this.tries++ < 2 ? new Promise(r => setTimeout(r, 1500)).then(() => this.carve()) : Promise.resolve(false); this.onFlat?.(back); }
   /** Extra room below the picture, so the map sits above the controls. */
   pad = 0;
   /** On wide maps: the share of the screen covered by controls at the top and bottom, so nothing hides behind them. */
@@ -80,10 +86,12 @@ export class Stage {
     if (this.gl) this.setup(this.gl); else document.documentElement.classList.add('no-gl');
     addEventListener('resize', () => this.resize()); this.resize();
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') this.leanTo((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2); });
-    this.canvas.addEventListener('webglcontextlost', e => e.preventDefault());
-    this.canvas.addEventListener('webglcontextrestored', () => { this.textures.clear(); if (this.gl) this.setup(this.gl); });
+    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => { if (this.gl?.isContextLost()) this.onLost?.(); }, 6000); });
+    this.canvas.addEventListener('webglcontextrestored', () => { document.documentElement.classList.remove('no-gl'); this.textures.clear(); if (this.gl) this.setup(this.gl); if (this.deep) this.flatten('the graphics card was reset'); });
     if (import.meta.env.DEV) (globalThis as Record<string, unknown>).stage = this; /* for the test robots */
     requestAnimationFrame(t => this.frame(t));
+    /* a covered or hidden window gets no pictures from the browser. The game still has to move on, and be ready when it is seen */
+    setInterval(() => { if (performance.now() - this.drawn > 900) this.frame(performance.now(), true); }, 300);
   }
   private setup(gl: WebGL2RenderingContext) {
     const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -217,9 +225,9 @@ export class Stage {
   private keepUp(dt: number) { if (document.hidden || dt >= .1) return; if (this.pace.frame(dt)) this.resize(); }
   /** The surface is lent to the carved boards, so everything they may have changed is put back before the picture is drawn. */
   private takeBack(gl: WebGL2RenderingContext) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.program); gl.bindVertexArray(this.sheet); for (const x of [gl.DEPTH_TEST, gl.CULL_FACE, gl.BLEND, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.POLYGON_OFFSET_FILL]) gl.disable(x); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.activeTexture(gl.TEXTURE0); }
-  private frame(ms: number) {
-    requestAnimationFrame(t => this.frame(t));
-    if (performance.now() < this.held) return; const dt = Math.min(.05, (ms - this.last) / 1000 || 0); this.last = ms; this.keepUp(dt); const k = (r: number) => 1 - Math.exp(-dt * r);
+  private frame(ms: number, late = false) {
+    if (!late) requestAnimationFrame(t => this.frame(t)); this.drawn = performance.now();
+    if (performance.now() < this.held) return; const dt = Math.max(0, Math.min(late ? 1 : .05, (ms - this.last) / 1000 || 0)); this.last = ms; if (!late) this.keepUp(dt); const k = (r: number) => 1 - Math.exp(-dt * r);
     if (this.tween) { const w = this.tween, p = Math.min(1, (performance.now() - w.start) / w.ms), q = ease(p); this.cam = { x: mix(w.from.x, w.to.x, q), y: mix(w.from.y, w.to.y, q), zoom: Math.exp(mix(Math.log(w.from.zoom), Math.log(w.to.zoom), q)) }; if (p >= 1) { this.tween = null; w.done(); } }
     else { const g = this.clampCam(this.goal); this.cam.x = mix(this.cam.x, g.x, k(4)); this.cam.y = mix(this.cam.y, g.y, k(4)); this.cam.zoom = mix(this.cam.zoom, g.zoom, k(4)); }
     this.lean.x = mix(this.lean.x, this.leanGoal.x, k(2.5)); this.lean.y = mix(this.lean.y, this.leanGoal.y, k(2.5));
@@ -229,7 +237,7 @@ export class Stage {
     this.lamps.forEach((l, i) => { const g = this.lampGoal[i]; l.x = mix(l.x, g.x, k(3.2)); l.y = mix(l.y, g.y, k(3.2)); l.r = mix(l.r, g.r, k(3)); l.s = mix(l.s, g.s, k(3)); });
     this.sunNow = mix(this.sunNow, this.look.sun ?? 1, k(2.4)); this.flareNow = Math.max(0, this.flareNow - dt * 1.15);
     const who = this.figure; if (who) { who.here = who.goal ? Math.min(1, who.here + dt * 1.25) : Math.max(0, who.here - dt * 3.4); who.blow = Math.sign(who.blow) * Math.max(0, Math.abs(who.blow) - dt * 1.9); who.lunge = Math.max(0, who.lunge - dt * 2.6); if (who.falling) who.apart = Math.min(1, who.apart + dt * .95); if (!who.goal && !who.here) this.figure = null; }
-    const board = this.world; if (board) { board.size(this.size.w, this.size.h, this.cover.bottom - this.cover.top, -(this.cover.right ?? 0)); board.look(this.look, false); board.lamps(this.lamps); board.update(dt, this.cam); }
+    let board = this.gl?.isContextLost() ? null : this.world; if (board) try { board.size(this.size.w, this.size.h, this.cover.bottom - this.cover.top, -(this.cover.right ?? 0)); board.look(this.look, false); board.lamps(this.lamps); board.update(Math.min(dt, .1), this.cam); this.faults = 0; } catch (e) { board = null; if (++this.faults > 4) this.flatten(e); }
     this.onFrame?.();
     const gl = this.gl; if (!gl || !this.program || !this.look.art) return; if (this.lent) this.takeBack(gl); const t = board ? this.deep!.picture : this.texture(this.art); if (!t) return;
     const v = this.viewOf(this.cam), sh = this.shake * this.shake * .012, time = settings.motion ? ms / 1000 : ms / 5000, lean = settings.motion && !this.wide ? this.lean : { x: 0, y: 0 };

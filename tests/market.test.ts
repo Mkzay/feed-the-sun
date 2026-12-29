@@ -9,9 +9,9 @@ function morning(gems: number, crew: HeroId[] = ['R', 'B'], chest = 0) { let s =
 const go = (s: BState, ...a: BAction[]) => a.reduce((x, y) => play(x, y).state, s), times = (n: number, a: BAction) => Array.from({ length: n }, () => a), burn = { type: 'burn' } as const, night = { type: 'nextNight' } as const, finish = { type: 'finish' } as const;
 const shop = (gems: number, crew: HeroId[] = ['R', 'B']) => { const s = newBoard(3, crew); s.chapter!.chest!.gems = gems; return s; };
 
-test('gems nobody spent go in the chest, up to six, and the rest are lost', () => {
+test('gems nobody spent go in the chest, up to the limit, and the rest are lost', () => {
   let s = go(morning(8), ...times(4, burn)); let r = play(s, finish); assert.equal(chestOf(r.state), 4); assert.deepEqual(r.events.find(e => e.type === 'stored'), { type: 'stored', count: 4, over: 0 });
-  s = go(morning(8, ['R', 'B'], 4), ...times(4, burn)); r = play(s, finish); assert.equal(chestOf(r.state), DEALS.chest); assert.deepEqual(r.events.find(e => e.type === 'stored'), { type: 'stored', count: 2, over: 2 }); assert.equal(chestOf(go(r.state, night)), 6);
+  s = go(morning(8, ['R', 'B'], DEALS.chest - 2), ...times(4, burn)); r = play(s, finish); assert.equal(chestOf(r.state), DEALS.chest); assert.deepEqual(r.events.find(e => e.type === 'stored'), { type: 'stored', count: 2, over: 2 }); assert.equal(chestOf(go(r.state, night)), DEALS.chest);
 });
 test('gems can come back out of the chest in the morning, and starting again puts them back', () => {
   const s = morning(2, ['R', 'B'], 3), out = go(s, { type: 'fetch' }, { type: 'fetch' }); assert.equal(out.choosing!.pool, 4); assert.equal(chestOf(out), 1); const back = go(out, burn, { type: 'resetChoice' }); assert.equal(back.choosing!.pool, 2); assert.equal(chestOf(back), 3); assert.equal(back.fed, 0);

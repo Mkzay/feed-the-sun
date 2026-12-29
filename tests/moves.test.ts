@@ -10,13 +10,13 @@ const each = (make: () => BState, a: BAction) => { const seen = new Map<number, 
 test('digging: once at each place, only where gems were found, and never beside an enemy', () => {
   const s = out(); hero(s, 'R').at = '1:9'; assert.ok(!can(s, { type: 'dig', hero: 'R' })); s.empty = ['1:9']; assert.ok(can(s, { type: 'dig', hero: 'R' })); assert.ok(diggable(s, '1:9'));
   const after = play(s, { type: 'dig', hero: 'R' }).state; assert.equal(hero(after, 'R').actions, hero(s, 'R').actions - 1); assert.ok(!diggable(after, '1:9'));
-  s.awake = ['1:9']; assert.ok(!can(s, { type: 'dig', hero: 'R' })); s.awake = []; s.gems[1] = 0; assert.ok(!can(s, { type: 'dig', hero: 'R' }));
+  s.awake = ['1:9']; assert.ok(!can(s, { type: 'dig', hero: 'R' })); s.awake = []; s.gems[1] = 0; assert.ok(can(s, { type: 'dig', hero: 'R' }));
 });
 test('digging does what its dice say, and wakes more easily than searching', () => {
   const make = () => { const s = out(); hero(s, 'R').at = '1:9'; s.empty = ['1:9']; s.kinds['1:9'] = 'plain'; return s; }, o = digOdds(make(), 'R'); assert.equal(o.enemy, oddsAt(make(), '1:9', 'R').enemy + MOVES.dig.wakes);
   for (const [v, r] of each(make, { type: 'dig', hero: 'R' })) { assert.equal(r.state.awake.length, v <= o.enemy ? 1 : 0, 'rolled ' + v); assert.equal(hero(r.state, 'R').gems, v >= o.gems ? o.finds : 0); }
 });
-test('what you wake by digging carries nothing, even after it has moved', () => {
+test('in an older saved game, what digging woke carries nothing, even after it has moved', () => {
   let s = beside(['R'], '1:0'); s.bare = ['1:0']; hero(s, 'R').devour = 9; const won = play(s, { type: 'fight', hero: 'R' }).state; assert.equal(hero(won, 'R').gems, 0); assert.deepEqual(won.bare, []);
   s = out(); s.awake = ['1:9']; s.bare = ['1:9']; hero(s, 'R').at = '1:2'; hero(s, 'R').devour = 9; for (let i = 0; i < 4 && s.awake[0] !== hero(s, 'R').at; i++) s = play(s, { type: 'endRound' }).state; assert.deepEqual(s.bare, s.awake);
   const plain = beside(); hero(plain, 'R').devour = 9; assert.equal(hero(play(plain, { type: 'fight', hero: 'R' }).state, 'R').gems, CHAPTER.prize);

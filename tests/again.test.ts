@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hero, legal, newBoard, play, searchable, type BAction, type BState } from '../src/engine/board.ts';
+import { hero, legal, newBoard, oddsAt, play, searchable, type BAction, type BState } from '../src/engine/board.ts';
 import { MARKET, NEXT } from '../src/engine/board-map.ts';
 import { plansFor } from '../src/engine/plans.ts';
 import type { HeroId } from '../src/engine/types.ts';
@@ -31,7 +31,6 @@ test('an enemy with nothing on it says so, instead of blaming a full bag', () =>
   let s = go(newBoard(7, ['R']), { type: 'setOut' }); s = go(s, { type: 'walk', hero: 'R', to: OUT }); s.awake = [OUT]; s.bare = [OUT]; hero(s, 'R').actions = 3; hero(s, 'R').hp = 9; hero(s, 'R').max = 9;
   for (let i = 0; i < 60; i++) { const r = play({ ...structuredClone(s), seed: i * 77 }, { type: 'fight', hero: 'R' }); if (!r.events.some(e => e.type === 'fightWon')) continue; const g = r.events.find(e => e.type === 'gems'); assert.ok(!g || g.reason === 'nothing'); return; } assert.fail('never won');
 });
-test('a ring with no gems can be searched while there are enemies to beat there', () => {
-  const s = go(newBoard(7, ['R']), { type: 'setOut' }); s.gems[1] = 0; s.tasks = s.tasks.filter(t => t.id !== 'beat'); const id = '1:9'; s.chapter!.found = true; const plain = searchable(s, id);
-  s.tasks.push({ id: 'beat', ring: 1, have: 0, need: 1, at: [] }); assert.equal(plain, false); assert.equal(searchable(s, id), true); s.tasks.at(-1)!.have = 1; assert.equal(searchable(s, id), false);
+test('a ring whose easy gems are gone can still be searched, for one gem on a 6', () => {
+  const s = go(newBoard(7, ['R']), { type: 'setOut' }); s.gems[1] = 0; const id = '1:9', o = oddsAt(s, id); assert.equal(searchable(s, id), true); assert.equal(o.gems, 6); assert.equal(o.finds, 1);
 });

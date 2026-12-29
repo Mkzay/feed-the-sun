@@ -4,7 +4,7 @@
  */
 import puppeteer from 'puppeteer-core';
 import { existsSync } from 'node:fs';
-export const SCREENS = { phone: [390, 844, 3, true], phoneBig: [430, 932, 3, true], phoneTiny: [320, 568, 2, true], phoneWide: [844, 390, 3, true], small: [360, 640, 2, true], tablet: [820, 1180, 2, true], tabletWide: [1180, 820, 2, true], laptop: [1366, 768, 1, false], desktop: [1600, 900, 1, false], tv: [1920, 1080, 1, false], wide: [2560, 1080, 1, false] };
+export const SCREENS = { phone: [390, 844, 3, true], phoneBig: [430, 932, 3, true], phoneTiny: [320, 568, 2, true], phoneWide: [844, 390, 3, true], small: [360, 640, 2, true], tablet: [820, 1180, 2, true], tabletWide: [1180, 820, 2, true], laptop: [1366, 768, 1, false], low: [1098, 602, 1.25, false], square: [957, 922, 1.25, false], broad: [1520, 770, 1.25, false], desktop: [1600, 900, 1, false], tv: [1920, 1080, 1, false], wide: [2560, 1080, 1, false] };
 export const CHROME = [process.env.BROWSER_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && existsSync(p));
 export async function open(screen = 'desktop', { url = process.env.GAME_URL ?? 'http://localhost:5178/', settings = {}, save = null, userAgent = '', back = false /* true: a reload goes back into the game, as it does for players */ } = {}) {
   const [width, height, deviceScaleFactor, touch] = SCREENS[screen];
