@@ -21,11 +21,12 @@
 - [ ] **The boss, and one bad morning ruining the next nights**
 - [ ] **The new address:** build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`
 - [ ] Look at the map on your laptop again. It was blocky because the game lowered its sharpness when the laptop was busy and never put it back. *Fixed 28 December, needs your eyes*
-- [ ] **Show the opening to friends too.** A multiplayer game starts without it. *Noted 28 December. First in the queue, together with teaching new players*
-- [ ] **Teach people while they play.** Most people won't read the rules. My suggestion: a 30-second opening that shows the goal, one short tip when each new thing first happens, lessons on every friend's own phone, and one line that always says what to do now. *Noted 28 December. Waiting for your view*
-- [ ] **A tutorial for first-time players.** The user's own idea, 28 December. Goes together with teaching people while they play
+- [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December. *Waiting for your three picks.* It covers the four points below
+  - [ ] Show the opening to friends too. A multiplayer game starts without it
+  - [ ] Teach people while they play, with one line that always says what to do now
+  - [ ] A tutorial for first-time players. *Your own idea, 28 December*
+  - [ ] A better opening. *Your notes, 29 December:* the story says the walls broke, but in the game the rings still stand. And it should move like a proper animation
 - [ ] **Heroes on the map smaller than the buildings, on TV and desktop only.** Phones stay as they are. The pictures only shrink, so they stay sharp. *Decided 28 December. Start after everything now in the queue is finished and live*
-- [ ] **Make the opening itself better.** *Noted 28 December*
 - [ ] **Make the dark matter more.** You noticed that a round ending, and the dark coming in or not, hardly changes anything. *Noted 28 December. To work out together with the boss and the bad mornings, and test over thousands of quick computer games*
 
 ## D. Before Ring 2
