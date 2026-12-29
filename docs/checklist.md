@@ -17,12 +17,12 @@ The game lives at **feedthesun.pages.dev** now. The old address sends people the
 *Started 28 December. [Everything, in one list](playtests/round-5.md).*
 
 - [ ] **The new address:** the move for saved games is live. Gemini now does part 2 of `antigravity/NEW-ADDRESS.md`, which tests it on real browsers
-- [ ] **Check the looks and the speed on four screens: phone, tablet, desktop and TV.** *You asked for this, 29 December. It starts once the two jobs around it are live, and comes before the new opening. No gameplay testing.*
+- [ ] **Check the looks and the speed on four screens: phone, tablet, desktop and TV.** *You asked for this, 29 December. It comes before the new opening. No gameplay testing.*
   - Looks: anything that doesn’t match, is cut off, or sits in the wrong place
   - Loading, and how smoothly it runs
   - “Click to start” on the first screen, which sometimes does nothing
   - The smaller heroes: do they still look right, walk at a sensible speed, and move in a way that makes sense
-  - Then a plan for you to read, before anything is fixed
+  - **Checked, 29 December.** Eleven things to fix are in [the plan](design/looks-and-speed-plan.md). It waits for you to read it; nothing is fixed yet
 - [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *Everything is live except the new opening, which comes last*
 - [ ] **Last here: the new opening.** *You moved it to the end, 29 December.* Rework all its pictures first. The story must match the map, because the rings still stand, and it should move like a proper animation. One scene is made as a test in paper pieces and as a Gemini video. The four new voice lines wait too
 
@@ -220,7 +220,7 @@ The game lives at **feedthesun.pages.dev** now. The old address sends people the
 
 **Next, in this order:**
 
-1. The check of the looks and the speed on four screens, and a plan of what to fix
+1. The eleven fixes in [the looks and speed plan](design/looks-and-speed-plan.md), once you have read it
 2. The new opening
 3. Before Ring 2: a full shared night, and the check on real devices
 4. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
