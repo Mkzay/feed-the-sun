@@ -57,7 +57,7 @@ The full story we agreed already has the answer: in the war, only the walls **fa
 
 It will look like a moving woodcut print, not like a cartoon film.
 
-**Scene 3 is made both ways** (29 December): `prototypes/opening-walls/`. In both, only the farthest wall breaks and the inner walls stand. In Gemini's video the city changes by itself in places: a notch in the second wall comes and goes. The paper version keeps it still. **Next: you choose.**
+**Scene 3 is made both ways** (29 December): `prototypes/opening-walls/`. In both, only the farthest wall breaks and the inner walls stand. In Gemini's video the city changes by itself in places: a notch in the second wall comes and goes. The paper version keeps it still. **On hold:** on 29 December you moved the new opening to the very end, and want all its pictures reworked first.
 
 ## 3. The opening with friends
 
@@ -117,14 +117,15 @@ The tutorial uses a small corner of the real Ring 1. You can't lose it, and it c
 
 ## 7. The order I'd build it in
 
-1. **Scene 3 as a test,** made both ways, for you to watch. Gemini records the four new lines at the same time.
-2. **The opening in shared games,** each player's own lessons, the "what to do now" line and the shorter tips. Until the new opening is ready, friends see today's one.
-3. **The practice.**
-4. **The other seven scenes.** Then the new opening replaces the old one everywhere.
+*Changed 29 December: the new opening comes last, after everything else on the checklist's list for Ring 1 and the Market.*
 
-Each step goes live by itself once it's tested. Step 2 changes the game server too, so both are published together.
+1. **The opening in shared games,** each player's own lessons, the "what to do now" line and the shorter tips. Until the new opening is ready, friends see today's one.
+2. **The practice.**
+3. **Last: the new opening.** All its pictures are reworked first. Then you choose paper pieces or video, Gemini records the four new lines, and it replaces the old one everywhere. Scene 3 is already made both ways as a test.
 
-**What I need from you:** a look at both versions of scene 3, and your own Gemini account signed in when I paint the pieces.
+Each step goes live by itself once it's tested. Step 1 changes the game server too, so both are published together.
+
+**What I need from you:** nothing until the opening. Then your ideas for its pictures, and your own Gemini account signed in when I paint them.
 
 ## 8. How we'll know it works
 

@@ -16,12 +16,13 @@
 
 Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, playing at once, votes, chat and the big screen’s line. What is left, in the order the user agreed:
 
-1. Show the opening in shared games, and teach first-time players while they play (notes on [the checklist](checklist.md)). The plan is [New players](design/new-players-plan.md), written 29 December. The user’s picks are in part 6. First: scene 3 as moving paper pieces and as a Gemini video, for the user to choose.
+1. Show the opening in shared games, and teach first-time players while they play (notes on [the checklist](checklist.md)). The plan is [New players](design/new-players-plan.md), written 29 December. The user’s picks are in part 6. The new opening is not part of this step any more: it comes last (point 7). None of this step is built yet.
 2. The left side, place cards and Market signs (points 16, 17, 19 to 27).
 3. The boss, bad mornings, and making the dark matter more (points 28 to 33), tested over thousands of quick games.
 4. The enemies and the boss in moving pieces.
 5. Heroes smaller than the buildings, on TV and desktop only, once all of this is live.
 6. The new address: build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`.
+7. The new opening, last. The user wants all its pictures reworked first. Scene 3 is a test in `prototypes/opening-walls/`, in paper pieces and as a Gemini video; no choice made yet. `antigravity/VOICE-NEW-LINES.md` waits for it.
 
 No shared test games with the user’s people until the user says so.
 
