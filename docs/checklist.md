@@ -10,8 +10,7 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 *Claude does this part, in this order.*
 
-- [ ] **The enemies and the boss**
-- [ ] After that: a full shared night with a TV and two phones, and a look at the dark coming right up to the wall
+- [ ] A full shared night with a TV and two phones, and a look at the dark coming right up to the wall
 
 ## C. Your feedback on Ring 1 and the Market
 
@@ -34,6 +33,11 @@ Nothing to do here now. The move of saved games comes later (section C).
 - **The new web address is set up**, 29 December: feedthesun.pages.dev runs the same game. Keep sharing godmarket.pages.dev until saved games can move
 
 ### Working today
+
+**The enemies as moving figures, 29 December**
+
+- [x] **The three enemies of Ring 1 stand on the map as figures,** each with three looks, cut from paper like the heroes. They breathe, sway, and reach out when they hurt you. A red edge shows who is an enemy
+- [x] **The boss is a real queue of nine people.** Each hit sends some of them away, until the street is empty and the gate opens
 
 **The dark, the boss and bad mornings, 29 December**
 
@@ -203,17 +207,15 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 *Brought up to date 29 December 2026.*
 
-**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, the tutorial, and the left side, place cards and Market signs.
+**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, the tutorial, the left side, place cards and Market signs, the boss and the dark, and the enemies and the boss as moving figures.
 
 **Next, in this order:**
 
-1. The boss, the bad mornings, and making the dark matter more
-2. The enemies and the boss as moving figures
-3. Heroes smaller than the buildings, on TV and desktop only
-4. Moving saved games to the new address
-5. The new opening
-6. Before Ring 2: a full shared night, and the check on real devices
-7. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
+1. Heroes smaller than the buildings, on TV and desktop only
+2. Moving saved games to the new address
+3. The new opening
+4. Before Ring 2: a full shared night, and the check on real devices
+5. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
 ### How we work through it
 

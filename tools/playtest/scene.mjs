@@ -45,6 +45,7 @@ export const SCENES = {
   /** Streets that are shut: two the crew has found, and one nobody has. */
   shut: s => { s = out(s); s.night = 2; s.snares = {}; s.awake = []; s.scouted = ['1:4']; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.shut = [['1:3|1:4', 'net', true], ['1:23|1:4', 'wall', true], ['1:0|1:2', 'carts', false]].map(([road, what, found]) => ({ road, what, found })); for (const k of s.crew) s.heroes[k].at = '1:4'; return s; },
   /** The dark has the streets by the wall, and wants the middle next. */
+  foes: s => { s = out(s); s.night = 3; s.round = 2; s.chapter.found = true; s.chapter.landed = 1; const at = ['1:1', '1:14', '1:4', '1:0']; s.crew.forEach((k, i) => { s.heroes[k].at = at[i % 4]; }); s.awake = ['1:14', '1:22', '1:11']; s.still = { '1:22': { kind: 'guest', took: 0 }, '1:11': { kind: 'turned', took: 0 } }; s.scouted = ['1:1', '1:14', '1:4', '1:0', '1:22', '1:11']; return s; },
   dusk: s => { s = out(s); s.edge = 2; s.rises = 1; s.round = 5; const at = ['1:4', '1:9', '1:14', '1:0']; s.crew.forEach((k, i) => { s.heroes[k].at = at[i % 4]; s.heroes[k].gems = i % 3; }); return s; },
   /** The Market, before anybody leaves. */
   market: s => s,

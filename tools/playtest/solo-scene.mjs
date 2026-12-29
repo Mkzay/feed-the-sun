@@ -9,6 +9,7 @@ const out = (gift, change = () => {}) => { let s = shrines([gift[0], 'V', 'A']);
 const crewOut = (crew, change = () => {}) => { let s = newBoard(11, crew); s.chapter.finds.hid = {}; s = play(s, { type: 'setOut' }).state; s.awake = []; change(s, s.heroes); return s; };
 /** The same moment, just after a fight has gone badly. */
 const badFight = s => { for (let i = 1; ; i++) { const t = play({ ...structuredClone(s), seed: i * 77 }, { type: 'fight', hero: 'R' }).state; if (t.phase === 'fight') return t; } };
+const SPOTS_1 = Array.from({ length: 27 }, (_, i) => `1:${i}`);
 /** Each scene is a state, and the things to press one after the other, with a picture after each. */
 export const SCENES = {
   hall: { state: () => shrines(['G', 'K', 'T']), press: ['crew!'] },
@@ -24,6 +25,16 @@ export const SCENES = {
   lowdawn: { state: () => { let s = crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:4'; h.R.debt = 2; s.round = 3; }); for (const hero of ['R', 'B']) s = play(s, { type: 'walk', hero, to: 'M' }).state; return s; }, press: ['finish!'] },
   gate: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; s.open = 2; s.chapter.opened = 2; h.R.at = h.B.at = '1:20'; }), press: ['gate', 'gate!'] },
   shutwalk: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = h.B.at = '1:4'; s.trod = ['1:4', '1:0', '1:5', '1:23', '1:3']; s.scouted = ['1:4']; s.snares = {}; s.shut = [{ road: '1:0|1:2', what: 'carts', found: false }]; }), press: ['1:2', 'walk!'] },
+  /* every enemy of Ring 1 as a figure, the queue at the gate, and the same queue with half of it gone home */
+  foes: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; h.R.at = '1:14'; h.B.at = '1:4'; s.trod = SPOTS_1; s.scouted = SPOTS_1; s.awake = ['1:14', '1:12', '1:16', '1:3', '1:22', '1:23', '1:9', '1:10', '1:11']; s.still = Object.fromEntries([['1:3', 'guest'], ['1:22', 'guest'], ['1:23', 'guest'], ['1:9', 'turned'], ['1:10', 'turned'], ['1:11', 'turned']].map(([id, kind]) => [id, { kind, took: 0 }])); }), press: ['1:12', '1:22', '1:10'] },
+  /* one enemy that never moves, with a hero beside it */
+  ...Object.fromEntries(['3-guest', '22-guest', '23-guest', '9-turned', '10-turned', '11-turned'].map(x => { const [n, kind] = x.split('-'), at = '1:' + n; return ['beside-' + n, { state: () => crewOut(['R'], (s, h) => { s.night = 3; h.R.at = at; s.scouted = SPOTS_1; s.awake = [at]; s.still = { [at]: { kind, took: 0 } }; }), press: [] }]; })),
+  queue: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; h.R.at = h.B.at = '1:1'; s.scouted = SPOTS_1; s.chapter.found = true; }), press: [] },
+  queue2: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; h.R.at = '1:4'; h.B.at = '1:4'; s.scouted = SPOTS_1; s.chapter.found = true; s.chapter.landed = 3; }), press: ['1:1'] },
+  /* a hit on the boss that lands: people at the back go home, and the last hit sends everybody home */
+  ...Object.fromEntries([['queuehit', 2], ['queueend', 5]].map(([name, landed]) => [name, { state: () => { const s = crewOut(['R', 'B'], (s, h) => { s.night = 3; h.R.at = h.B.at = '1:1'; s.scouted = SPOTS_1; s.chapter.found = true; s.chapter.landed = landed; }); for (let i = 1; ; i++) { const t = { ...structuredClone(s), seed: i * 77 }, was = t.chapter.landed, after = play(structuredClone(t), { type: 'fight', hero: 'R' }).state; if (after.chapter.opened || after.chapter.landed > was) return t; } }, press: ['fight!'] }])),
+  /* an enemy that comes after you when the round ends */
+  follow: { state: () => crewOut(['R'], (s, h) => { s.night = 3; h.R.at = '1:14'; h.R.actions = 1; s.scouted = SPOTS_1; s.awake = ['1:16']; }), press: ['wait!'] },
   /* what a search did stays on the card, and what moves between two heroes when one of them has fallen */
   result: { state: () => crewOut(['R', 'B', 'P'], (s, h) => { h.R.at = '1:14'; h.B.at = '1:12'; h.P.at = '1:16'; }), press: ['search!', '1:12'] },
   swap: { state: () => crewOut(['R', 'B'], (s, h) => { h.R.at = h.B.at = '1:14'; h.B.hp = 0; h.B.gems = 3; h.R.gems = 2; }), press: ['trade!'] },

@@ -245,7 +245,7 @@ def puppet(name, src, parts, width=1024):
     if name == 'gods/ilien':  # violet is close to the pink sheet, so only the edges are cleaned and the inside keeps its own colour
         raw = np.asarray(im, np.float32) / 255; much = np.minimum(raw[..., 0], raw[..., 2]) - raw[..., 1]; k = np.clip((nd.distance_transform_edt(a[..., 3] > .75) - 2.5) / 2, 0, 1)[..., None] * (much < .3)[..., None]; a[..., :3] = a[..., :3] * (1 - k) + raw * k; a[..., 3] = np.maximum(a[..., 3], k[..., 0])
     for n, (box, off, at, *dark) in parts.items():
-        x0, y0, x1, y1 = box; ids = lab[y0:y1, x0:x1]; big = np.bincount(ids[ids > 0]).argmax(); p = a.copy(); p[..., 3] *= (lab > 0) if n in ('halo', 'arch') and name in LOOSE else lab == big; pad = 4; x0, y0, x1, y1 = x0 - pad, y0 - pad, x1 + pad, y1 + pad; p = fill_pins(p[y0:y1, x0:x1].copy(), [(x - x0, y - y0) for x, y in at.values()] if name.startswith('gods/') else None)
+        x0, y0, x1, y1 = box; ids = lab[y0:y1, x0:x1]; big = np.bincount(ids[ids > 0]).argmax(); p = a.copy(); p[..., 3] *= (lab > 0) if n in ('halo', 'arch') and name in LOOSE else lab == big; pad = 4; x0, y0, x1, y1 = x0 - pad, y0 - pad, x1 + pad, y1 + pad; p = fill_pins(p[y0:y1, x0:x1].copy(), [(x - x0, y - y0) for x, y in at.values()] if name.startswith(('gods/', 'foes/')) else None)
         if len(dark) > 1:  # a joint that comes out of the dark: black at the pin, and clear this many dots away
             yy, xx = np.mgrid[:p.shape[0], :p.shape[1]]; px, py = at['pin']; k = np.clip((np.hypot(xx - px + x0, yy - py + y0) - 20) / dark[1], 0, 1)[..., None]; p[..., :3] = p[..., :3] * k + np.array(dark[2] if len(dark) > 2 else [.045, .035, .035]) * (1 - k)
         for poly in dark[0] if dark else []:
@@ -341,7 +341,42 @@ def gods(only=''):
         puppet('gods/' + n, 'god-' + ('gone' if n in ('nora', 'simeon') else n), GODS[n]); all_[n] = info.pop('gods/' + n); print(n, all_[n]['w'], all_[n]['h'])
     json.dump(all_, open(path, 'w'), indent=1)
 
-GROUPS = {'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'lacuna': lambda: puppet('lacuna', 'lacuna-parts', LACUNA), 'prism': lambda: puppet('prism', 'prism-parts', PRISM), 'warden': lambda: puppet('warden', 'warden-parts', WARDEN), 'gambit': lambda: puppet('gambit', 'gambit-parts', GAMBIT), 'surety': lambda: puppet('surety', 'surety-parts', SURETY), 'lull': lambda: puppet('lull', 'lull-parts', LULL), 'heir': lambda: puppet('heir', 'heir-parts', HEIR), 'gods': gods, 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
+# The enemies of Ring 1 and the boss's queue. Each one's cape is cut a second time, so it can lie over the arms.
+FOES = {
+    'unnamed': {
+        'aBody': ((75, 280, 312, 718), [], {'foot': (195, 700), 'neck': (225, 298), 'left': (160, 334), 'right': (272, 332)}),
+        'aCape': ((75, 280, 312, 440), [[(60, 396), (130, 398), (222, 423), (262, 421), (302, 410), (330, 400), (330, 720), (60, 720)]], {'pin': (225, 298)}),
+        'aHead': ((125, 20, 290, 268), [], {'pin': (223, 250)}), 'aLeft': ((30, 320, 115, 558), [], {'pin': (93, 340)}), 'aRight': ((298, 326, 466, 510), [], {'pin': (320, 346)}),
+        'bBody': ((470, 235, 752, 722), [], {'foot': (640, 700), 'neck': (668, 254), 'left': (598, 296), 'right': (732, 300)}),
+        'bCape': ((470, 235, 752, 390), [[(460, 352), (560, 356), (672, 379), (718, 375), (756, 354), (760, 730), (460, 730)]], {'pin': (668, 254)}),
+        'bHead': ((590, 55, 740, 232), [], {'pin': (650, 178)}), 'bLeft': ((394, 208, 558, 400), [], {'pin': (452, 229)}), 'bRight': ((756, 286, 922, 490), [], {'pin': (779, 306)}),
+        'cBody': ((922, 235, 1310, 718), [], {'foot': (1160, 690), 'neck': (1132, 254), 'left': (1082, 286), 'right': (1192, 290)}),
+        'cCape': ((1030, 235, 1240, 380), [[(1020, 350), (1050, 349), (1116, 318), (1136, 318), (1228, 362), (1250, 362), (1250, 400), (1020, 400)]], {'pin': (1132, 254)}),
+        'cHead': ((1050, 84, 1186, 224), [], {'pin': (1134, 207)}), 'cLeft': ((908, 258, 1050, 372), [], {'pin': (1030, 279)}), 'cRight': ((1250, 258, 1318, 456), [], {'pin': (1269, 279)}),
+    },
+    'turned': {
+        'aBody': ((86, 172, 368, 732), [], {'foot': (228, 690), 'neck': (220, 207), 'left': (174, 236), 'right': (284, 252)}), 'aHead': ((182, 34, 306, 186), [], {'pin': (226, 142)}), 'aLeft': ((48, 210, 142, 646), [], {'pin': (117, 236)}), 'aRight': ((308, 222, 390, 504), [], {'pin': (333, 247)}),
+        'bBody': ((480, 216, 808, 732), [], {'foot': (645, 690), 'neck': (660, 241), 'left': (606, 272), 'right': (716, 276)}), 'bHead': ((608, 58, 736, 204), [], {'pin': (671, 181)}), 'bLeft': ((468, 122, 577, 298), [], {'pin': (553, 254)}), 'bRight': ((750, 122, 868, 302), [], {'pin': (774, 256)}),
+        'cBody': ((1003, 172, 1192, 720), [], {'foot': (1105, 692), 'neck': (1096, 207), 'left': (1040, 238), 'right': (1162, 252)}), 'cHead': ((1076, 36, 1178, 166), [], {'pin': (1105, 142)}), 'cLeft': ((932, 214, 1010, 482), [], {'pin': (984, 240)}), 'cRight': ((1190, 214, 1266, 490), [], {'pin': (1214, 244)}),
+    },
+    # the shawl is cut a second time, and the round tabs at the shoulders are hidden under it or cut away
+    'guests': {
+        'dBody': ((222, 92, 660, 736), [], {'foot': (420, 676), 'collar': (372, 116), 'left': (297, 184), 'right': (441, 180)}), 'dShawl': ((222, 92, 500, 330), [[(215, 292), (262, 296), (330, 300), (440, 290), (505, 286), (505, 740), (215, 740)]], {'pin': (372, 116)}),
+        'dLeft': ((52, 134, 230, 396), [], {'pin': (120, 177), 'palm': (196, 366)}), 'dRight': ((484, 142, 668, 378), [], {'pin': (540, 174)}), 'bowl': ((54, 416, 210, 548), [], {'pin': (131, 528)}),
+        'eBody': ((686, 74, 1132, 720), [], {'foot': (930, 676), 'elbow': (836, 296), 'right': (1046, 218)}), 'eFork': ((674, 58, 800, 312), [], {'pin': (768, 262)}), 'eHand': ((1076, 138, 1304, 390), [[(1150, 130), (1212, 130), (1208, 216), (1150, 216)]], {'pin': (1226, 184), 'palm': (1118, 352)}), 'plate': ((1140, 444, 1312, 510), [], {'pin': (1225, 494)}),
+    },
+    'queue': {
+        'first': ((185, 28, 375, 424), [], {'foot': (262, 405), 'arm': (302, 120)}), 'arms': ((92, 482, 268, 634), [], {'pin': (246, 490)}),
+        'second': ((418, 34, 612, 424), [], {'foot': (530, 405)}), 'young': ((690, 32, 866, 424), [], {'foot': (808, 405)}), 'old': ((964, 30, 1140, 424), [], {'foot': (1065, 405)}),
+        'boy': ((308, 470, 432, 736), [], {'foot': (382, 718)}), 'girl': ((505, 478, 600, 738), [], {'foot': (548, 720)}), 'hood': ((655, 424, 806, 738), [], {'foot': (748, 715)}),
+        'thin': ((908, 405, 1010, 736), [], {'foot': (950, 715)}), 'bent': ((1098, 446, 1232, 738), [], {'foot': (1168, 715)}),
+    },
+}
+def foes(only=''):
+    """python tools/art-prep/carved_stage.py foes:queue cuts one sheet."""
+    os.makedirs(OUT + 'foes', exist_ok=True)
+    for n in [only] if only else FOES: puppet('foes/' + n, 'foe-' + n, FOES[n]); json.dump({n: info.pop('foes/' + n)}, open(OUT + 'foes/' + n + '.json', 'w'), separators=(',', ':')); print(n)
+GROUPS = {'foes': foes, 'props': props, 'places': places, 'country': country, 'market': market, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'lacuna': lambda: puppet('lacuna', 'lacuna-parts', LACUNA), 'prism': lambda: puppet('prism', 'prism-parts', PRISM), 'warden': lambda: puppet('warden', 'warden-parts', WARDEN), 'gambit': lambda: puppet('gambit', 'gambit-parts', GAMBIT), 'surety': lambda: puppet('surety', 'surety-parts', SURETY), 'lull': lambda: puppet('lull', 'lull-parts', LULL), 'heir': lambda: puppet('heir', 'heir-parts', HEIR), 'gods': gods, 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
 if __name__ == '__main__':
     # each group can run by itself: python tools/art-prep/carved_stage.py ravener
     os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(GROUPS)

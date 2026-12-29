@@ -18,7 +18,7 @@ Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, 
 
 1. *Done and live, 29 December:* the left side, place cards and Market signs. `src/ui/board/outcome.ts` writes the line that says what just happened.
 2. *Done and live, 29 December:* the boss, bad mornings, and a dark that matters. `CHAPTER` in `src/engine/board.ts` holds the numbers: `wall` and `middle` (the three parts of Ring 1), `sooner`, `ember`, `mercy`, `least` and `boss`. While the gate is shut, `edge` counts those parts, not rings. `tests/dusk.test.ts` checks the rules, and `node tools/playtest/nights-odds.ts <crew> <games> [slip]` measures whole chapters.
-3. The enemies and the boss in moving pieces.
+3. *Done and live, 29 December:* the enemies and the boss in moving pieces. `src/stage/carved/foe-builds.ts` says how each one is put together, `foes.ts` moves them, and `python tools/art-prep/carved_stage.py foes:turned` cuts a sheet again. They share one list with the heroes in `people.ts`. Look at one with `node tools/playtest/solo-scene.mjs beside-9 phone <folder>`, at all of them with `foes`, and at the boss with `queue`, `queuehit` and `queueend`.
 4. Heroes smaller than the buildings, on TV and desktop only, once all of this is live.
 5. The new address: build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`.
 6. The new opening, last. The user wants all its pictures reworked first. Scene 3 is a test in `prototypes/opening-walls/`, in paper pieces and as a Gemini video; no choice made yet. `antigravity/VOICE-NEW-LINES.md` waits for it.

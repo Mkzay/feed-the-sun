@@ -9,8 +9,8 @@ export interface Lamp { x: number; y: number; r: number; s: number }
 /** `at` is a spot on a carved board, in metres. It counts instead of x and y. */
 export interface Cam { x: number; y: number; zoom: number; at?: XZ }
 type XZ = [number, number];
-/** A hero on a carved board: which painting, where on the map, and where their feet are on the screen. */
-export interface Person { id: string; p: [number, number]; foot: [number, number]; chosen: boolean; down: boolean; colour: string }
+/** A hero or an enemy on a carved board: which painting, where on the map, and where their feet are on the screen. */
+export interface Person { id: string; p: [number, number]; foot: [number, number]; chosen: boolean; down: boolean; colour: string; /** Only for an enemy. */ foe?: { /** Its own name, because two can look the same. */ key: string; /** Goes up by one each time it hits or takes something. */ acts: number; /** Which way it looks, when somebody stands beside it. */ face?: 1 | -1; /** How much of the boss's queue is still waiting. */ left?: number } }
 /** One carved board. Points of the flat map go in, and metres on the board come out. */
 export interface World {
   at(x: number, y: number): XZ; look(l: Look, now: boolean): void; trace(p: [number, number][], far: boolean): void; lamps(l: Lamp[]): void; /** Puts the walking figures on the board, and says how tall they are on the screen. */ people(l: Person[]): number; enter(motion: boolean): void;
