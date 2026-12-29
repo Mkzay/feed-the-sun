@@ -29,7 +29,7 @@
 - [ ] Rare, huge things you can't fight, only avoid
 - [ ] The blazing sun, which lights as far as Ring 4
 - [ ] The view of the whole world, with all ten rings
-- [ ] **Accounts and save slots.** Add sign-in, and with it save slots. Signed in: 3 for single player and 5 for multiplayer. Not signed in: 1 for single player and 2 for multiplayer. *Agreed 28 December. Not now: the slots come together with sign-in*
+- [ ] **Accounts and save slots.** Add sign-in, and with it save slots. Signed in: 3 for single player and 5 for multiplayer. Not signed in: 1 for single player and 2 for multiplayer. *Agreed 28 December. Not now: the slots come together with sign-in*. *Asked 29 December:* no outside database is needed. Cloudflare’s own, D1, can hold accounts and slots beside the game server. Suggested: a “Sign in with Google” button, so no passwords are stored. Agree on how accounts work before building
 
 ## 5. Sound, voices and film
 
