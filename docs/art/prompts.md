@@ -798,3 +798,15 @@ Then a last small one: closed mouths and quiet faces for the two children, and n
 
 - **Lesson:** ask for the light to come from behind people. It gives bold blacks, and it stops the faces from looking like a cartoon.
 - **Lesson:** ask for no motion lines on anything that will move in the video.
+
+### The first two clips
+
+*29 December 2026.* Gemini, Create video, wide, a fresh chat for each, with the finished picture attached. Ten seconds, 1280 by 720. The files are in `art/source/film/`.
+
+**1a, the land:**
+
+Animate this exact picture as one calm, unbroken cinematic shot, wide 16:9. It is a hand-carved woodcut print come to life: keep every line, colour, gouge mark and paper grain exactly as drawn, flat inks, never realistic, never 3D. The first frame is the picture itself. CAMERA: one very slow, smooth glide forward over the land towards the city, as if carried by a bird; the big dark tree close to us slides gently down and out of the frame, so we feel the depth. WHAT MOVES: the few birds fly slowly across, the clouds drift a little, soft sunlight and cloud shadows pass over the golden fields. WHAT NEVER MOVES OR CHANGES: the city, its walls and tower, the villages, the roads, the sun, and above all the thin black line of darkness along the horizon, which stays perfectly still. No new buildings, no people, nothing appears or disappears. No cuts, no text, no letters. Sound: only soft wind and a few far birds, no music, no voice.
+
+**2a, the street,** second try:
+
+Animate this exact picture as a living painting: one unbroken cinematic shot, wide 16:9. It is a hand-carved woodcut print; keep every line, colour and gouge mark as drawn, flat inks, never realistic, never 3D. The first frame is the picture itself. THE CAMERA DOES NOT MOVE AT ALL. FIRST FIVE SECONDS: very small, slow movements only. The boy and the girl run gently on the spot where they are, always facing the same way as in the picture, never turning round; the boy stays a boy in a cap, the girl stays a girl with a headscarf and a white apron. The ball rolls slowly away to the right. The man moves his broom a little. The baker with the bread stands still; he is the only baker. The washing and the clothes stir in the wind. Everybody stays in their own place; nobody walks, turns, enters or leaves. AT FIVE SECONDS THE SUN GOES OUT: the bright disc turns black exactly where it hangs, the same disc, same place, same size, never a second disc, leaving only a thin pale ring around its edge. In half a second all gold light leaves the sky and the street, and everything becomes cold, dark blue-green and black. Then everybody stops and slowly lifts their face to the sky, standing where they are. Hold very still to the end. Exactly the same number of people from the first frame to the last. No cuts, no text. Sound: a gentle morning street, then complete silence when the light goes. No music, no speech.

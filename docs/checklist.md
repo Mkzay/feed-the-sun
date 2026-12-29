@@ -8,8 +8,8 @@
 
 - [ ] **1. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
   - [x] [The script](design/opening-script.md). *You liked the second version, 29 December*
-  - [ ] The pictures, [two for each line and one to end on](design/opening-shots.md). *The first two are painted and wait for your look. The ending uses the rings from above, which we already have*
-  - [ ] Gemini animates them, one clip for each line
+  - [ ] The pictures, [two for each line and one to end on](design/opening-shots.md). *The first two are painted. The ending uses the rings from above, which we already have*
+  - [ ] Gemini animates them, one clip for each picture. *The first two are done as a test and wait for your look*
   - [ ] Record the voice
   - [ ] Put it in the game, alone and with friends
 - [ ] **2. A full shared night** with a TV and two phones, and a look at the dark coming right up to the wall. *Waits until you say so*

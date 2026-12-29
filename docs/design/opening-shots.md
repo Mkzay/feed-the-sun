@@ -28,8 +28,18 @@
 
 ## Where we are
 
-- [x] **1a** and **2a**, painted 29 December: [both together](../art/previews/film-first-two.jpg). *You look at them, and then we decide how to go on*
+- [x] **1a** and **2a**, painted 29 December: [both together](../art/previews/film-first-two.jpg). *You liked them*
+- [x] Both animated by Gemini as a test, 29 December: `1a-land.mp4`, `2a-street.mp4` and the two cut together, in `art/source/film/`. *You look at them before anything more is painted*
 - [ ] The other eighteen. The ending, 10c, is already painted
 - [ ] The same pictures for a phone held upright
 - [ ] The clips, by Gemini
 - [ ] Cutting them together with the voice, the sound and the words
+
+## What the first two clips taught us
+
+- **It works.** In both clips the houses, the city and the people keep their shapes for all ten seconds
+- **Small movements only.** In the first try of the street the children turned round, the girl became a boy, and a second baker walked in. In the second try everybody stayed in their own place, and it was right
+- **Say what stays the same,** person by person, and that the number of people never changes
+- **A still camera** for shots with people. The camera moves in shots of places
+- **Two pictures in one clip:** the street goes from morning to dark in one shot. So 2b can go close on one face
+- **The sound comes from us.** Gemini adds its own, but it didn't go silent when it was told to
