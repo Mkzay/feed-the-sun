@@ -16,7 +16,7 @@
 
 Groups 1 and 2 of [the feedback](playtests/round-5.md) are done: broken things, playing at once, votes, chat and the big screen’s line. What is left, in the order the user agreed:
 
-1. Show the opening in shared games, and teach first-time players while they play (notes on [the checklist](checklist.md)). The plan is [New players](design/new-players-plan.md), written 29 December. Wait for the user’s three picks before building.
+1. Show the opening in shared games, and teach first-time players while they play (notes on [the checklist](checklist.md)). The plan is [New players](design/new-players-plan.md), written 29 December. The user’s picks are in part 6. First: scene 3 as moving paper pieces and as a Gemini video, for the user to choose.
 2. The left side, place cards and Market signs (points 16, 17, 19 to 27).
 3. The boss, bad mornings, and making the dark matter more (points 28 to 33), tested over thousands of quick games.
 4. The enemies and the boss in moving pieces.

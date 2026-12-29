@@ -1,13 +1,13 @@
 # New players: the opening, the tutorial and learning by playing
 
-*29 December 2026. A plan for you to read. **Nothing here is built yet.** Your three picks are in part 6. This page doesn't give away the story secret.*
+*29 December 2026. **Your picks are in, and work has started.** They are in part 6. This page doesn't give away the story secret.*
 
 ## In short
 
 1. **The opening gets a story that matches the map,** and it's shorter: 8 lines instead of 10, about 80 seconds instead of nearly two minutes.
 2. **It moves like a real animation.** Today it's a camera gliding over still pictures.
 3. **Friends see it together** before a shared game, on the TV if there is one.
-4. **A three-minute practice** teaches first-time players the five things that matter.
+4. **A three-minute practice** teaches first-time players the five things that matter. It is its own choice in the main menu, too.
 5. **After that, one short line always says what to do now.** Nobody has to read the rules.
 
 ## 1. What's wrong today
@@ -53,7 +53,7 @@ The full story we agreed already has the answer: in the war, only the walls **fa
 | **Loading** | Close to today | Heavier |
 | **Later changes** | Easy: move a piece, or change the timing | Make the clip again |
 
-**My pick is A.** To be sure, I'd make **scene 3 first**, the wall breaking. It's the scene that's wrong today, and the hardest one. You watch it, and only then do I make the other seven.
+**My first pick was A. You asked to try both.** To be sure, I'd make **scene 3 first**, the wall breaking. It's the scene that's wrong today, and the hardest one. You watch it, and only then do I make the other seven.
 
 It will look like a moving woodcut print, not like a cartoon film.
 
@@ -65,9 +65,14 @@ It will look like a moving woodcut print, not like a cartoon film.
 - **Skip only skips it for you.** You wait in the Market and can look around. The 45-second limit doesn't run while somebody is still watching. The TV stops early only when everybody has skipped.
 - The game remembers who has seen it, so the same friends don't get it every time.
 
-## 4. The three-minute practice
+## 4. The tutorial: a three-minute practice
 
-The first time somebody starts a game, they get two buttons: **"Show me how"** and **"I know how to play"**. The practice uses a small corner of the real Ring 1. You can't lose it, and it changes nothing in a saved game.
+**Two ways in** (your idea, 29 December):
+
+- **The main menu gets a third choice:** Single player, Multiplayer, **Tutorial**. Anybody can play it, as often as they like.
+- **The first time somebody starts a game,** the story plays and then the game asks: **"Do you want to play the tutorial?"** Yes goes to the tutorial, and then on to the game they were starting. No starts the game at once. It asks only once.
+
+The tutorial uses a small corner of the real Ring 1. You can't lose it, and it changes nothing in a saved game.
 
 | | You do this | You learn |
 |---|---|---|
@@ -77,7 +82,7 @@ The first time somebody starts a game, they get two buttons: **"Show me how"** a
 | 4 | Use your last action | The round ends by itself, and the dark takes its turn. **You see it swallow the place you just left** |
 | 5 | Morning: give your gems to the sun | **The light grows, and the dark backs off.** This is the whole game in one picture |
 
-- **With friends:** the practice is also in the waiting room, so new players can do it while the others join. It closes when the game starts.
+- **With friends:** the question comes in the waiting room, before the game starts, so nobody has to wait for somebody else's tutorial. It closes when the game starts.
 - **If you skip it,** you still get the short lessons on your first night. In a shared game, each new player gets them on their own screen.
 - The dice are only fixed in the practice. The real game stays honest.
 - Three minutes is my goal. I'd time it before publishing.
@@ -100,24 +105,24 @@ The first time somebody starts a game, they get two buttons: **"Show me how"** a
 - A tip never shows for something you've already done.
 - Each player gets their own. The TV shows none.
 
-## 6. Your three picks
+## 6. What you picked, 29 December
 
-| | My pick | The other way |
-|---|---|---|
-| **1. The story** | The 8 new lines above | Keep all 10 lines, and only fix lines 3 and 4 |
-| **2. The animation** | Moving paper pieces, with scene 3 first as a test | AI video |
-| **3. The tutorial** | A three-minute practice, before the first game | No practice, only better lessons during the first night |
+| | Your pick |
+|---|---|
+| **1. The story** | The 8 new lines |
+| **2. The animation** | Try both. The wall-breaking scene is made in moving paper pieces and as a video by Gemini, and you choose |
+| **3. The tutorial** | The three-minute practice, as its own choice in the main menu, and offered once after the story |
 
 ## 7. The order I'd build it in
 
-1. **Scene 3 as a test,** for you to watch. Gemini records the four new lines at the same time.
+1. **Scene 3 as a test,** made both ways, for you to watch. Gemini records the four new lines at the same time.
 2. **The opening in shared games,** each player's own lessons, the "what to do now" line and the shorter tips. Until the new opening is ready, friends see today's one.
 3. **The practice.**
 4. **The other seven scenes.** Then the new opening replaces the old one everywhere.
 
 Each step goes live by itself once it's tested. Step 2 changes the game server too, so both are published together.
 
-**What I need from you:** your three picks, a look at scene 3, and your own Gemini account signed in when I paint the pieces.
+**What I need from you:** a look at both versions of scene 3, and your own Gemini account signed in when I paint the pieces.
 
 ## 8. How we'll know it works
 

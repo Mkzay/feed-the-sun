@@ -21,10 +21,10 @@
 - [ ] **The boss, and one bad morning ruining the next nights**
 - [ ] **The new address:** build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`
 - [ ] Look at the map on your laptop again. It was blocky because the game lowered its sharpness when the laptop was busy and never put it back. *Fixed 28 December, needs your eyes*
-- [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December. *Waiting for your three picks.* It covers the four points below
+- [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *First: the wall-breaking scene, made both ways, for you to choose*
   - [ ] Show the opening to friends too. A multiplayer game starts without it
   - [ ] Teach people while they play, with one line that always says what to do now
-  - [ ] A tutorial for first-time players. *Your own idea, 28 December*
+  - [ ] A tutorial for first-time players: its own choice in the main menu, and offered once after the story. *Your own idea*
   - [ ] A better opening. *Your notes, 29 December:* the story says the walls broke, but in the game the rings still stand. And it should move like a proper animation
 - [ ] **Heroes on the map smaller than the buildings, on TV and desktop only.** Phones stay as they are. The pictures only shrink, so they stay sharp. *Decided 28 December. Start after everything now in the queue is finished and live*
 - [ ] **Make the dark matter more.** You noticed that a round ending, and the dark coming in or not, hardly changes anything. *Noted 28 December. To work out together with the boss and the bad mornings, and test over thousands of quick computer games*
