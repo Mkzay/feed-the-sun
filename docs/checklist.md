@@ -4,7 +4,7 @@
 
 ## A. The web address
 
-Nothing to do here now. The move of saved games comes later (section C).
+The game lives at **feedthesun.pages.dev** now. The old address sends people there with their saved games. Gemini’s last check is in section C.
 
 ## B. Graphics
 
@@ -16,10 +16,14 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 *Started 28 December. [Everything, in one list](playtests/round-5.md).*
 
-- [ ] **The new address:** build the move for saved games, then tell the user it is time for part 2 of `antigravity/NEW-ADDRESS.md`
-- [ ] Look at the map on your laptop again. It was blocky because the game lowered its sharpness when the laptop was busy and never put it back. *Fixed 28 December, needs your eyes*
+- [ ] **The new address:** the move for saved games is live. Gemini now does part 2 of `antigravity/NEW-ADDRESS.md`, which tests it on real browsers
+- [ ] **Check the looks and the speed on four screens: phone, tablet, desktop and TV.** *You asked for this, 29 December. It starts once the two jobs around it are live, and comes before the new opening. No gameplay testing.*
+  - Looks: anything that doesn’t match, is cut off, or sits in the wrong place
+  - Loading, and how smoothly it runs
+  - “Click to start” on the first screen, which sometimes does nothing
+  - The smaller heroes: do they still look right, walk at a sensible speed, and move in a way that makes sense
+  - Then a plan for you to read, before anything is fixed
 - [ ] **New players: the opening, the tutorial and learning by playing.** [The plan](design/new-players-plan.md), written 29 December, with your picks. *Everything is live except the new opening, which comes last*
-- [ ] **Heroes on the map smaller than the buildings, on TV and desktop only.** Phones stay as they are. The pictures only shrink, so they stay sharp. *Decided 28 December. Start after everything now in the queue is finished and live*
 - [ ] **Last here: the new opening.** *You moved it to the end, 29 December.* Rework all its pictures first. The story must match the map, because the rings still stand, and it should move like a proper animation. One scene is made as a test in paper pieces and as a Gemini video. The four new voice lines wait too
 
 ## D. Before Ring 2
@@ -30,9 +34,14 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 - **The new Ring 1 and Market boards are in the main game**, 27 December: walking, tasks, saved games, fights and phones all use them. Rings 2 and 3 are still flat paintings. A device that can’t show the new boards keeps the flat ones
 
-- **The new web address is set up**, 29 December: feedthesun.pages.dev runs the same game. Keep sharing godmarket.pages.dev until saved games can move
+- **The new web address is set up**, 29 December: feedthesun.pages.dev runs the same game. Share this one from now on; the old one sends people there
 
 ### Working today
+
+- [x] **Saved games move to the new address by themselves,** 29 December. Anybody who opens godmarket.pages.dev arrives at feedthesun.pages.dev with their games and settings. Friends’ codes still work, nothing already there is replaced, and the old address keeps its copy
+- [x] **Heroes and enemies are smaller than the houses on a TV and a computer,** 29 December. Phones stay as they were. Enemies now stand beside a sign, not behind it
+
+- [x] **The blocky map on your laptop is gone.** *You checked it, 29 December.* The game lowered its sharpness when the laptop was busy and never put it back
 
 **The enemies as moving figures, 29 December**
 
@@ -207,15 +216,14 @@ Nothing to do here now. The move of saved games comes later (section C).
 
 *Brought up to date 29 December 2026.*
 
-**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, the tutorial, the left side, place cards and Market signs, the boss and the dark, and the enemies and the boss as moving figures.
+**Done:** the new look for Ring 1 and the Market, the heroes and the gods as figures, playing at the same time, the first part for new players, the tutorial, the left side, place cards and Market signs, the boss and the dark, the enemies and the boss as moving figures, smaller heroes on big screens, and the move of saved games.
 
 **Next, in this order:**
 
-1. Heroes smaller than the buildings, on TV and desktop only
-2. Moving saved games to the new address
-3. The new opening
-4. Before Ring 2: a full shared night, and the check on real devices
-5. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
+1. The check of the looks and the speed on four screens, and a plan of what to fix
+2. The new opening
+3. Before Ring 2: a full shared night, and the check on real devices
+4. Only then, [everything that waits](later.md): monsters, the storyline, Rings 2 and 3, and the rest.
 
 ### How we work through it
 

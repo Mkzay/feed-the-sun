@@ -1,6 +1,6 @@
 # The new address: feedthesun.pages.dev
 
-*28 December 2026. The backup name is feed-the-sun.pages.dev. Part 1 is for Gemini now. Part 2 waits until Claude has built the move into the game.*
+*28 December 2026. The backup name is feed-the-sun.pages.dev. Part 1 is done. Part 2 starts when the user says “the move is live”.*
 
 You are giving the browser game "Feed the Sun" a second web address on Cloudflare. The game stays live at https://godmarket.pages.dev the whole time.
 
@@ -12,7 +12,7 @@ You are giving the browser game "Feed the Sun" a second web address on Cloudflar
 - Never print a token, key or account number.
 - If a step fails, copy the last lines of the error and stop.
 
-## Part 1: do this now
+## Part 1: done, 29 December 2026
 
 1. In Cloudflare, create a **new** Pages project, connected to GitHub (not a direct upload).
 
@@ -40,12 +40,12 @@ You are giving the browser game "Feed the Sun" a second web address on Cloudflar
 
 The game itself will then carry the saves across: the old page packs them up, opens the new address, and the new page unpacks them. Test it:
 
-1. In a clean browser profile, open the old address while it still works on its own. Make two single-player games, play a round in each, and change one setting. The user says when to do this step.
-2. After the move is live, open the old address again. It should take you to the new one by itself.
+1. The old address now sends everyone on at once, so first hold it back. In a clean browser profile, open the developer tools and block requests to `feedthesun.pages.dev/manifest.webmanifest` (Network, then “Block request URL”). Open the old address. It should stay and work as before, because it never sends anybody to an address that doesn’t answer. Make two single-player games, play a round in each, and change one setting.
+2. Remove the block and open the old address again. It should take you to the new one by itself.
 3. Check that both games are there at the same night and round, the setting is kept, and nothing private is left in the address bar.
 4. Open the old address again. Nothing should be doubled or overwritten.
 5. Open `https://godmarket.pages.dev/?join=ABCDE`. It should arrive at the new address with the code still filled in.
-6. Repeat steps 1 to 4 in a second browser, Safari or Firefox if you have one.
+6. Repeat steps 1 to 4 in a second browser, Safari or Firefox if you have one. If you can’t block a request there, skip steps 1 to 4 and only do step 5.
 
 ## Report back
 
