@@ -173,34 +173,6 @@ export function createEngine(c) {
   amb.connect(mHp);
   effects.connect(out);
 
-  // Speech-clarity buses for the opening scenes: carve a gentle dip around 1.8 kHz
-  // so the narrator is always easy to hear without losing warmth or weight.
-  const openingMusic = c.createGain();
-  const openingNotchM = c.createBiquadFilter();
-  openingNotchM.type = 'peaking';
-  openingNotchM.frequency.value = 1800;
-  openingNotchM.Q.value = 0.85;
-  openingNotchM.gain.value = -5.0;
-  const openingLpM = c.createBiquadFilter();
-  openingLpM.type = 'lowpass';
-  openingLpM.frequency.value = 3400;
-  openingMusic.connect(openingNotchM);
-  openingNotchM.connect(openingLpM);
-  openingLpM.connect(hold);
-
-  const openingFx = c.createGain();
-  const openingNotchE = c.createBiquadFilter();
-  openingNotchE.type = 'peaking';
-  openingNotchE.frequency.value = 1800;
-  openingNotchE.Q.value = 0.85;
-  openingNotchE.gain.value = -5.0;
-  const openingLpE = c.createBiquadFilter();
-  openingLpE.type = 'lowpass';
-  openingLpE.frequency.value = 3600;
-  openingFx.connect(openingNotchE);
-  openingNotchE.connect(openingLpE);
-  openingLpE.connect(effects);
-
   const bus = (v, w, to = music) => {
     const g = c.createGain();
     g.gain.value = v;
@@ -209,7 +181,7 @@ export function createEngine(c) {
       const s = c.createGain();
       s.gain.value = w;
       g.connect(s);
-      s.connect(to === music || to === openingMusic || to === amb ? wetM : wetE);
+      s.connect(to === music || to === amb ? wetM : wetE);
     }
     return g;
   };
@@ -594,10 +566,8 @@ export function createEngine(c) {
     const eClamped = Math.max(0, e);
     amb.gain.setTargetAtTime(mClamped * 0.85, t, 0.05);
     music.gain.setTargetAtTime(mClamped, t, 0.05);
-    openingMusic.gain.setTargetAtTime(mClamped, t, 0.05);
     wetM.gain.setTargetAtTime(mClamped, t, 0.05);
     effects.gain.setTargetAtTime(eClamped, t, 0.05);
-    openingFx.gain.setTargetAtTime(eClamped, t, 0.05);
     wetE.gain.setTargetAtTime(eClamped, t, 0.05);
   };
 
@@ -622,8 +592,6 @@ export function createEngine(c) {
     hold,
     amb,
     fx,
-    openingMusic,
-    openingFx,
     L,
     side,
     env,

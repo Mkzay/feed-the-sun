@@ -43,7 +43,7 @@ Given after playing the build with three nights. This is the most important feed
 | 30 | The Market map looks like a zoomed-in picture on a full screen, and more gods are coming | A new Market painting that fits every screen shape, with room for nine gods | Done. Approved 26 December 2026 |
 | 31 | Ring 1 feels underground. It should clearly be an outer ring around the city | A new Ring 1 painting, out in the open | Done. Approved 26 December 2026 |
 
-The plan for all of this is in [the next big step](../design/next-step.md).
+All of it is built now.
 
 ## Things that depend on each other
 

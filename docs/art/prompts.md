@@ -33,7 +33,7 @@ No text, no logos, no borders. Not photorealistic, not glossy 3D, not generic me
 
 # Art test 2: woodcut look, giant scale, new designs
 
-Gemini chat: https://gemini.google.com/u/1/app/2ba9079f29d3638d
+One Gemini chat made all of these.
 
 ## First prompt
 
@@ -527,7 +527,7 @@ First prompt: the drowned town just outside the round city wall, "a very wide cu
 
 # Art test 17: the title screen and the opening, with the sea of darkness
 
-*26 December 2026. **Approved by the creator, and in the game.** See them together: [title screen](previews/title-screen.jpg), [opening](previews/opening-pictures.jpg). The numbers match the lines in [the opening story](../world/opening-story.md). Lines 5 and 9 use the city and Market paintings the game already has.*
+*26 December 2026. **Approved by the creator, and in the game.** See them together: [title screen](previews/title-screen.jpg), [opening](previews/opening-pictures.jpg). The numbers match the lines in [the opening story](../design/opening-script.md). Lines 5 and 9 use the city and Market paintings the game already has.*
 
 ## Title screen, wide
 

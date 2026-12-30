@@ -1,6 +1,6 @@
 # Feed the Sun: the rules
 
-*Rules v11, 29 December 2026. This is the one game. Play it alone with one to three heroes under "Single player", or with one to eight friends under "Multiplayer". Only Ring 1 has its full chapter. Rings 2 and 3 still use their older, smaller maps and rules.*
+*Rules v11, 29 December 2026. This is the one game. Play it alone with one to three heroes under "Single player", or with one to eight friends under "Multiplayer". This page tells Ring 1's chapter in full. Ring 2 has had its own since 30 December: [the Pale Ward](../design/ring-2-plan.md). Ring 3 still uses its older, smaller map and rules.*
 
 **Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
 
@@ -171,7 +171,7 @@ Quiet places never wake an enemy. Risky places pay 1 more gem and wake more. Bot
 
 ## Tasks, gates and danger
 
-- **Ring 1** works as described above. **Ring 2** still sets three tasks each night: light the great lamp, find the gate key, beat enemies, or search four places.
+- **Ring 1** works as described above. **Ring 2** has [its own chapter](../design/ring-2-plan.md).
 - **Two tasks open the gate** to Ring 3, and it stays open. **All three** give everyone +1 in fights for the night.
 - At an open gate, the game works out your real chances and says **ready**, **dangerous** or **deadly**. Staying is always the first choice, and going is always allowed.
 

@@ -137,7 +137,6 @@ export const OMEN: Record<OmenId, { name: string; line: string; gives: string; t
   singing: { name: 'The Singing', line: 'Something far out is humming a tune you almost know.', gives: 'Relics are easier to find, and Ring 2 hides them too.', takes: 'Enemies move 1 place farther every round.' },
   jealous: { name: 'The Jealous Gods', line: 'They have been talking about you.', gives: 'Each hero’s new debt is 1 gem smaller tonight.', takes: 'The gods won’t take years for their gifts, and the sun asks for 1 more gem.' },
 };
-export const NIGHTS = ['The first night', 'The second night', 'The third night'], MORNINGS = ['The first morning', 'The second morning', 'The last morning'];
 /** What the city looks like when the sun comes up. Brightest first: the lowest sun each line needs, then two ways to say it. */
 export const MORNING: [number, string, string][] = [
   [9, 'Children are playing in the street. Nobody calls them in.', 'Someone has hung washing out. It might even dry.'],
@@ -177,34 +176,22 @@ export const FOE = [null,
   { name: 'The Procession', art: 'enemy-2', line: 'Five people who forgot where one ends and the next begins.' },
   { name: 'The Empty Ruler', art: 'enemy-3', line: 'The robe still stands. Nobody remembers who wore it.' }] as const;
 
-export interface Site { name: string; look: string; x: number; y: number }
-export interface Place { name: string; short: string; sites: Site[]; up: { x: number; y: number }; down: { x: number; y: number } | null; arrive: string }
-export const PLACES: Place[] = [
-  { name: 'The Godmarket', short: 'Market', sites: [], up: { x: .5, y: .2 }, down: { x: .5, y: .86 }, arrive: 'Lanterns, brass and bargains.' },
-  { name: 'The First Terrace', short: 'Terrace 1', up: { x: .5, y: .16 }, down: { x: .6, y: .8 }, arrive: 'The streets are still dripping.', sites: [
-    { name: 'The Leaning Bell', look: 'It rings whenever the dark comes back. Nobody rings it.', x: .155, y: .36 },
-    { name: 'Fountain Square', look: 'The statues fell facing the same way: towards the stairs.', x: .35, y: .6 },
-    { name: 'The Empty Houses', look: 'Every table is laid for dinner.', x: .52, y: .37 },
-    { name: 'The Broken Bridge', look: 'Something under the arch is still holding on.', x: .7, y: .5 },
-    { name: 'The Wish Well', look: 'People threw in more than coins.', x: .86, y: .63 }] },
-  { name: 'The Second Terrace', short: 'Terrace 2', up: { x: .5, y: .14 }, down: { x: .6, y: .8 }, arrive: 'No daylight ever reached this far down.', sites: [
-    { name: 'The Open Hand', look: 'The rest of the statue has never been found.', x: .13, y: .53 },
-    { name: 'The Silent Library', look: 'The books are blank now. They were not blank before.', x: .33, y: .68 },
-    { name: 'The Empty Throne', look: 'The seat is still warm.', x: .51, y: .45 },
-    { name: 'The Stranded Ship', look: 'It sailed into a city and stopped.', x: .69, y: .3 },
-    { name: 'The Black Garden', look: 'The trees turned to stone while reaching up.', x: .82, y: .6 }] },
-  { name: 'The Third Terrace', short: 'Terrace 3', up: { x: .52, y: .16 }, down: null, arrive: 'The last ledge. After this, only sea.', sites: [
-    { name: 'The Sleeping Face', look: 'The eyes were open last time.', x: .13, y: .47 },
-    { name: 'The Rib Shrine', look: 'Someone still sweeps the floor.', x: .35, y: .52 },
-    { name: 'The Burning Crack', look: 'It glows like something looking up.', x: .53, y: .66 },
-    { name: 'The Door to Nothing', look: 'It is locked from the other side.', x: .655, y: .42 },
-    { name: 'The Waiting Chairs', look: 'All of them face the dark.', x: .845, y: .575 }] },
-];
+/** The five places on each ring that the first maps already had. */
+export const PLACES: { name: string; look: string }[][] = [[],
+  [{ name: 'The Leaning Bell', look: 'It rings whenever the dark comes back. Nobody rings it.' },
+   { name: 'Fountain Square', look: 'The statues fell facing the same way: towards the stairs.' },
+   { name: 'The Empty Houses', look: 'Every table is laid for dinner.' },
+   { name: 'The Broken Bridge', look: 'Something under the arch is still holding on.' },
+   { name: 'The Wish Well', look: 'People threw in more than coins.' }],
+  [{ name: 'The Open Hand', look: 'The rest of the statue has never been found.' },
+   { name: 'The Silent Library', look: 'The books are blank now. They were not blank before.' },
+   { name: 'The Empty Throne', look: 'The seat is still warm.' },
+   { name: 'The Stranded Ship', look: 'It sailed into a city and stopped.' },
+   { name: 'The Black Garden', look: 'The trees turned to stone while reaching up.' }],
+  [{ name: 'The Sleeping Face', look: 'The eyes were open last time.' },
+   { name: 'The Rib Shrine', look: 'Someone still sweeps the floor.' },
+   { name: 'The Burning Crack', look: 'It glows like something looking up.' },
+   { name: 'The Door to Nothing', look: 'It is locked from the other side.' },
+   { name: 'The Waiting Chairs', look: 'All of them face the dark.' }]];
 export const NOTHING = ['Nothing but dust.', 'Someone was here first.', 'Only cold stone.', 'A glow, then nothing. Just a reflection.'];
-export const PROLOGUE = [
-  { art: 'title', text: 'The sun is dead. One city is left, and it burns gemstones to make its own.' },
-  { art: 'city', text: 'Every day the fire needs more. Every day there is less to give it.' },
-  { art: 'terrace-1', text: 'The gems lie in the Hollows, a kingdom under the sea. Sometimes the water pulls back. People call it an Ebb.' },
-  { art: 'market', text: 'Before you go down, there is the Godmarket. The gods there will sell you anything. They never ask for money.' },
-];
 export const TIPS = ['An enemy you leave alone hits you when the round ends.', 'Every gem can feed the sun or pay a god. It can’t do both.', 'Past the sun’s light, every round burns a gem.', 'Feed the sun well, and tomorrow the dark can’t take the nearest rings.', 'A fallen hero isn’t lost yet. Someone can carry them home.', 'The dark is more likely to come in every round.', 'The third ring never runs out of gems. That should worry you.'];

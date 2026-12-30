@@ -5,10 +5,10 @@ The game must be running (`npm run dev`, http://localhost:5178). Each tester use
 ## Start a session
 Run this in the background from the project folder. Pick your own port.
 
-    node tools/playtest/play.mjs <port> <screen> [normal|quick|calm] [moment]
+    node tools/playtest/play.mjs <port> <screen> [normal|quick|calm]
 
 - Screens: phone, phoneWide, small, tablet, tabletWide, laptop, desktop, tv, wide
-- Moments (optional, jumps to a saved game; press a key, then "Continue"): bargain, market, terrace1, terrace2, terrace3, enemy1, enemy2, enemy3, failed, flood, choose. For three nights: market2, night2, foe2, choose2, dawn, dim, last
+- To start at a certain moment, use `solo-scene.mjs` (alone) or `scene.mjs` (with friends) instead. The top of each file lists the moments
 - "quick" halves waiting times. Use "normal" when you judge pacing or feel.
 
 ## Play
@@ -30,14 +30,13 @@ On touch screens, tapping a place only shows its card. The big button does it.
 
 ## Quick checks without a tester
 
-    node tools/playtest/bot.mjs 60 3                      three bots play for 60 seconds; reports anything stuck or broken. Add one, three or late to pick the mode; late starts near the end of a night
-    node tools/playtest/board-bot.mjs phone 1             plays whole three-night games, pressing only what a player can see
+    node tools/playtest/ward-bot.mjs                      plays Ring 2 alone, pressing only what a player can see
+    node tools/playtest/together-bot.mjs phone,muse tv 1  plays a whole shared night. Start the server first: npm run dev in server/
     node tools/playtest/board-odds.ts 100 R,RB,RBL       how often a careful computer player wins
     node tools/playtest/board-controls.mjs                checks the game with keyboard, touch and controller
-    node tools/playtest/screens.mjs <folder> [screen…]    photographs every page and lists overlaps and cut-off text
-    node tools/playtest/take.mjs <folder> phone enemy2 press:Fight wait:900 shot:hit      films or photographs one moment
+    node tools/playtest/looks.mjs <screen> <folder> "" menus   photographs every menu and lists overlaps and cut-off text
+    node tools/playtest/fit.mjs <screens> <folder>        can every button on the board be pressed?
     node tools/playtest/render-sound.mjs <folder> effects   records the real sounds; then: python tools/playtest/loudness.py <folder>
-    node tools/playtest/plans.mjs 3000                    plays thousands of games with different plans, to see if one always wins. It uses every processor core (crowd.mjs)
 
 To test a copy of the game on another port, set `GAME_URL` first.
 
@@ -46,7 +45,7 @@ To test a copy of the game on another port, set `GAME_URL` first.
 - Don't change any file in the project. Put pictures in the scratch folder you were given.
 - Don't open or touch the Browser pane. It belongs to the person who owns the game.
 - Don't send anything about the game to outside services.
-- Don't open docs/world/brief.md. It holds an unfinished story secret.
+- Don't open docs/world/brief.md, docs/brainstorm.md or docs/gemini-brainstorm-story.md. They hold the story secret.
 - Quit your session when you finish. Use one browser at a time.
 
 ## Report

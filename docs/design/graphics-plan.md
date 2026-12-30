@@ -1,5 +1,7 @@
 # The graphics plan
 
+*Built, and in the game. The test pages it speaks of were removed on 30 December 2026.*
+
 *27 December 2026. **You said yes to B, the carved stage. You liked how the first corner looked, but it stopped being a board game. Then you approved the board of all of Ring 1.** Now built, on test pages: [Ring 1](https://godmarket.pages.dev/corner/) and [the Market](https://godmarket.pages.dev/corner/market.html). The heroes, gods and enemies come next.*
 
 ## In short
@@ -143,7 +145,7 @@ It was played to the end on 11 screen sizes. On some he got home, and on others 
 - **Speed:** 17 to 21 milliseconds a picture on every screen tried, even with the whole board showing.
 - **Known weak spot:** on the smallest phone with large text, some words run off the edge. That waits for the full phone redesign, which is the very last job.
 
-To paint and cut more: put a sheet in `art/source/full/stage/`, then run `python tools/art-prep/carved_stage.py places` or `country`. The list of which painting stands where is in `prototypes/carved-stage/pieces.ts`.
+To paint and cut more: put a sheet in `art/source/full/stage/`, then run `python tools/art-prep/carved_stage.py places` or `country`. The list of which painting stands where is in `src/stage/carved/builds.ts`.
 
 ## Step 3: the Market
 
@@ -154,7 +156,7 @@ To paint and cut more: put a sheet in `art/source/full/stage/`, then run `python
 - **You can go up to every temple, open or shut.** An open one glows in its god's colour. A shut one is darker and says that different gods open each night. "Next night" lights three others.
 - **The words come from the game.** Nothing is bought or saved here, because this is only the look.
 - **The two boards are joined:** the city gate leads to the Market in the first round, and the Market's gate leads back.
-- **Checked** on nine screen sizes: every sign can be pressed, and no words or buttons cover each other. `node tools/playtest/market-board.mjs <screen> <part>` runs it again.
+- **Checked** on nine screen sizes: every sign can be pressed, and no words or buttons cover each other.
 - **Still to paint:** the temples of debts and of the stopped hour, and the goods in the streets.
 
 The code is in `market-world.ts` (the city) and `market-main.ts` (the visits). To cut a new sheet: `python tools/art-prep/carved_stage.py market:<sheet>`.

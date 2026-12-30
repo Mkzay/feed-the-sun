@@ -1,6 +1,6 @@
 # To be done later
 
-*Brought up to date 30 December 2026. **Ring 2 comes first now.** You asked for this. You also handed me the monsters and bosses of every ring, so I choose and design them by your rules.*
+*Brought up to date 30 December 2026. Ring 2 is live. Before Ring 3 starts, we talk about handing it over to Gemini.*
 
 # First: Ring 1
 
@@ -17,8 +17,10 @@
 ## 3. Rings 2 and 3
 
 - [x] Ring 2's monsters and boss: chosen, painted and built
+- [ ] Small: in a small window (780 wide), the Pause button is partly off screen on the last page of a shared game
 - [ ] Ring 3's monsters and boss: I choose and design them, worse than Ring 2's
-- [ ] **Ring 2 as a full chapter. Started 30 December.** [The plan](design/ring-2-plan.md) is agreed. **Built, on the branch `ring-2`:** the map with 34 places and its 3D board, the key that walks with the Matron, the Soft Sleep, the ward lamps, the dangers, the story with its seven sleepers, three enemies, the boss and the film at the end. **Still to do:** testing on every screen, alone and with friends, and then publishing
+- [x] **Ring 2 as a full chapter.** Live since 30 December: the healers' town with 34 places and its 3D board, the key that walks with the Matron, the Soft Sleep, the ward lamps, the dangers, seven sleepers to wake, three enemies, the boss and the film at the end. [The plan](design/ring-2-plan.md)
+- [ ] Ring 2 tested on every screen, alone and with friends. *Your agents do this, and you give me the feedback*
 - [ ] Ring 3 as a full chapter, the same way
 - [ ] **Less of the same.** *From the feedback, 28 December.* The long walk from Ring 1 to Ring 2, and searching and digging again and again with bad rolls
 - [ ] Traps, ambushes and monsters: set the numbers for Rings 2 and 3 once their maps are drawn. This is also where enemies start already walking about. *The system itself is built, and works in Ring 1*

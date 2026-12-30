@@ -6,7 +6,7 @@
 
 ## To do now
 
-Nothing. Next we go through [the new monsters for Ring 1](later.md) together, and after that Rings 2 and 3.
+Ring 2 is published. The next things are in [To be done later](later.md).
 
 ## Done
 
@@ -17,6 +17,9 @@ Nothing. Next we go through [the new monsters for Ring 1](later.md) together, an
 - **Your feedback on Ring 1 and the Market is done**, 29 December. [Everything, in one list](playtests/round-5.md). One point waits for Ring 2: the long walk there, and searching that feels the same
 
 ### Working today
+
+- [x] **Ring 2 is live,** 30 December: the healers' town, its story, three enemies, the boss and its film. [The plan](design/ring-2-plan.md). Your agents test it on every screen
+- [x] **The project is tidied up,** 30 December. *You asked for this.* The first version of the game, its test pages, the old voice recordings and finished job notes are gone. They stay in the history
 
 - [x] **The new opening film is in the game,** 30 December. *You said it's perfect.* For wide and upright screens, alone, with friends and on the TV
 - [x] **The end of Ring 1, the nine names, and the legacy look,** 30 December. *You asked for these.* What each one does is in [the later list, under Done](later.md)
@@ -105,7 +108,7 @@ Nothing. Next we go through [the new monsters for Ring 1](later.md) together, an
 - [x] **The rough board is judged:** *27 December.* It's what you want, but the places are too close together and it feels a bit clunky
 - [x] **The rough board is built:** all 27 places, the real roads, zoom, a walking Ravener, and the dark closing in. No new paintings
 - [x] **The final name: Feed the Sun.** *You chose it, 27 December.* A new logo, with a gem falling into the U like food into a mouth. The Godmarket is still the market where the gods sell
-- [x] **Antigravity's instructions are written:** the world, the secrets, the look, how fights work, six rings of monsters, and the board game research. [The file](../antigravity/MONSTERS.md), with the prompt to paste at the end
+- [x] **Antigravity's instructions are written:** the world, the secrets, the look, how fights work, six rings of monsters, and the board game research. [The file](design/monsters-brief.md), with the prompt to paste at the end
 - [x] One single-player game: one to three heroes out of nine, three rings, as many nights as it takes
 - [x] Ring 1's chapter: clues, a hidden key, a boss, and a gate that stays open
 - [x] Omens, steps on a path, and three gifts from each of three gods
@@ -202,8 +205,8 @@ Nothing. Next we go through [the new monsters for Ring 1](later.md) together, an
 
 ### Pictures, sound and getting it online
 
-- [x] **No more water** around the Market and Ring 1. The dark lies outside the walls and in the dry canals, and a new painting shows Ring 1's gate standing open. Painted by Gemini. [Its report](../antigravity/reports/pictures.md)
-- [x] **New music and sound, made by Gemini:** every tune now runs more than 3 minutes before it repeats, the opening has its own background sound, and the sounds you hear most have several versions. The boss, clues, key, gate and the three hard choices each have their own sound. [Its report](../antigravity/reports/sound.md)
+- [x] **No more water** around the Market and Ring 1. The dark lies outside the walls and in the dry canals, and a new painting shows Ring 1's gate standing open. Painted by Gemini.
+- [x] **New music and sound, made by Gemini:** every tune now runs more than 3 minutes before it repeats, the opening has its own background sound, and the sounds you hear most have several versions. The boss, clues, key, gate and the three hard choices each have their own sound.
 - [x] First version online, and the link added to ShipYard
 - [x] **A small test first.** Gemini made it: Ring 1 in six layers with light, fog and flickering lamps, and a Ravener who stands, walks, attacks and gets hurt. It is on its own page, and is not in the game
 

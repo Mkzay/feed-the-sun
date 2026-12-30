@@ -8,7 +8,6 @@ export interface MusicStatus {
   deep: MusicChapterStatus;
   threat: MusicChapterStatus;
 }
-export interface OpeningSceneInfo { index: number; title: string; line: string; duration: number }
 export interface Synth {
   c: BaseAudioContext;
   out: GainNode;
@@ -22,10 +21,6 @@ export interface Synth {
   variants?: Record<string, number>;
   lastVariant?: Record<string, number>;
   musicStatus?: () => MusicStatus;
-  opening?: (index: number | null) => void;
-  openingStop?: () => void;
-  openingScenes?: OpeningSceneInfo[];
   buses?: Record<string, GainNode>;
 }
-export const OPENING_SCENES: OpeningSceneInfo[];
 export function makeAudio(c: BaseAudioContext): Synth;

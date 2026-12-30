@@ -59,7 +59,7 @@ The full story we agreed already has the answer: in the war, only the walls **fa
 
 It will look like a moving woodcut print, not like a cartoon film.
 
-**Scene 3 is made both ways** (29 December): `prototypes/opening-walls/`. In both, only the farthest wall breaks and the inner walls stand. In Gemini's video the city changes by itself in places: a notch in the second wall comes and goes. The paper version keeps it still. **On hold:** on 29 December you moved the new opening to the very end, and want all its pictures reworked first.
+**Scene 3 is made both ways** (29 December). The two tests were removed on 30 December. In both, only the farthest wall breaks and the inner walls stand. In Gemini's video the city changes by itself in places: a notch in the second wall comes and goes. The paper version keeps it still. **On hold:** on 29 December you moved the new opening to the very end, and want all its pictures reworked first.
 
 ## 3. The opening with friends
 

@@ -17,7 +17,6 @@ export async function open(screen = 'desktop', { url = process.env.GAME_URL ?? '
   return { browser, page, errors, touch };
 }
 export const wait = ms => new Promise(r => setTimeout(r, ms));
-export const idle = page => page.waitForFunction(() => { const g = document.querySelector('.game'); return g && !g.classList.contains('busy') && !document.querySelector('.pins.hide:not(.x)') || document.querySelector('.panel.open'); }, { timeout: 25000 });
 /** Everything a player can press right now. */
 export const buttons = page => page.evaluate(() => { const top = [...document.querySelectorAll('.layer:not(.leaving)')].pop(); return [...top.querySelectorAll('[data-f]')].filter(b => !b.disabled && !b.closest('[inert]') && b.offsetParent && getComputedStyle(b).visibility !== 'hidden').map(b => ({ key: b.dataset.key ?? '', cls: b.className, text: (b.getAttribute('aria-label') || b.innerText).replace(/\s+/g, ' ').trim() })); });
 /** Things that would look broken: text cut off, controls off screen or on top of each other, tiny touch targets. */

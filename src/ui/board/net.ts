@@ -1,4 +1,4 @@
-import type { BAction, BState } from '../../engine/board.ts';
+import type { BAction } from '../../engine/board.ts';
 import type { HeroId } from '../../engine/types.ts';
 import type { OnlineClient } from '../../online/client.ts';
 import type { Clock, Happened, PublicPlayer, RoomSnapshot } from '../../online/protocol.ts';
@@ -34,7 +34,6 @@ export function makeNet(client: OnlineClient): Net {
   return net;
 }
 
-export const boardOf = (net: Net) => net.room.state as BState;
 export const mineIn = (net: Net) => net.room.you.hero as HeroId | null;
 /** Who plays this hero now. Two friends can share one. */
 export const playersOf = (net: Net, k: HeroId): PublicPlayer[] => net.room.players.filter(p => p.hero === k);

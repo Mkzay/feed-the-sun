@@ -1,6 +1,6 @@
 /* A phone held upright. Look at the top, press at the bottom: everything you can press is in reach of one thumb.
    Every rule starts with .phone, so nothing here touches a computer, a tablet, a TV or a sideways phone. */
-.phone { --gap: 1.1rem; --dock: calc(4.4rem + env(safe-area-inset-bottom)); --slab: #0b100f; --slab2: #141b19; --line: #3b4a45; }
+.phone { --gap: 1.1rem; --dock: calc(4.4rem + env(safe-area-inset-bottom)); --line: #3b4a45; }
 .phone :where(.menu, .page, .board-game) { padding-inline: 0; }
 
 /* the five signs */

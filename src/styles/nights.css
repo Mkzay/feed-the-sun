@@ -1,31 +1,24 @@
 /* the longer game: what stands between one night and the next */
 :is([data-phase=dawn], [data-phase=omen]) :is(.round, .deck, .rail, .omen-chip) { opacity: 0; visibility: hidden; pointer-events: none; }
-.omen-chip { position: absolute; left: var(--pad-l); top: calc(var(--pad-t) + 4.4rem); display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .2rem .8rem .2rem 0; font: 1.05rem/1.05 var(--head); color: var(--bone); text-align: left; text-shadow: 0 0 .7rem #000, 0 0 .2rem #000; z-index: 2; }
-.omen-chip[hidden], [data-phase=bargain] .omen-chip:not(.plain) { display: none; } .omen-chip.plain { pointer-events: none; color: var(--dim); } .omen-chip svg { width: 2.3rem; height: 2.3rem; display: block; color: var(--bone); } .omen-chip:hover { color: var(--core); } .has-panel .omen-chip { visibility: hidden; }
 
 /* morning */
 .panel.dawn { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); padding-bottom: calc(var(--pad-b) + 2.6rem); background: linear-gradient(90deg, #050505f2 34%, #050505a0 52%, transparent 70%); }
 .dawn .panel-body, .omen .panel-body { grid-column: 1; } .toll li.taken { font: inherit; color: var(--dim); } .toll li.taken span { text-decoration: line-through; text-decoration-color: var(--red); }
-.option.faced { grid-template-columns: 3rem minmax(0, 1fr); gap: 0 .9rem; padding-left: .7rem; } .option.faced .mini { grid-row: 1 / 3; width: 3rem; height: 3.5rem; box-shadow: inset 0 -.2rem 0 var(--c); } .option.faced b, .option.faced small { grid-column: 2; } .option.faced b { align-self: end; } .option.faced small { align-self: start; line-height: 1.25; }
-.gift-name { font: 1.35rem/1 var(--head); color: var(--dim); }
-.price-line { font: 1.35rem/1.2 var(--head); color: var(--dim); opacity: 0; transition: opacity 1.1s; } .price-line.show { opacity: 1; }
-.panel.reckon .price { width: 9rem; height: 9.8rem; } .panel.reckon.open .panel-art { filter: contrast(1.1); }
 
 /* the omen */
 .panel.omen { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); padding-bottom: calc(var(--pad-b) + 2.6rem); background: linear-gradient(90deg, #050505f2 30%, #050505a8 52%, transparent 74%); }
-.omen-sign { display: block; width: 5.5rem; height: 5.5rem; color: var(--bone); } .omen-sign svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.deal { display: grid; gap: .55rem; margin: .4rem 0; padding: 0; list-style: none; } .deal li { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr); gap: .8rem; align-items: center; font-size: 1.2rem; line-height: 1.25; font-weight: 700; } .deal svg { width: 1.7rem; height: 1.7rem; display: block; }  .deal .bane svg { color: var(--red); transform: scaleY(-1); } .deal .boon svg { color: var(--bone); } .deal .boon { color: var(--bone); }
-.omen-page { grid-template-rows: 1fr; } .omen-page .panel-body { align-self: center; } .omen-page h2 { font-size: 3.1rem; }
+
+.deal { display: grid; gap: .55rem; margin: .4rem 0; padding: 0; list-style: none; } .deal li { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr); gap: .8rem; align-items: center; font-size: 1.2rem; line-height: 1.25; font-weight: 700; } .deal svg { width: 1.7rem; height: 1.7rem; display: block; }
 
 /* what a hero carries from night to night */
 .face .forgot { top: calc(var(--i, 0) * 1.7rem); } .face .rank { position: absolute; left: .1rem; bottom: .35rem; display: grid; gap: .08rem; color: var(--core); filter: drop-shadow(0 0 .15rem #000) drop-shadow(0 0 .15rem #000); } .face .rank svg { width: 1.15rem; height: .58rem; display: block; fill: currentColor; stroke: #050505; stroke-width: .8; paint-order: stroke; }
 .bag.full .gem { margin-right: -.45rem; }
-.path { display: grid; gap: .5rem; margin: .3rem 0 0; padding: 0; list-style: none; } .path li { padding-left: .8rem; box-shadow: inset .2rem 0 0 #3a3f38; color: var(--dim); } .path li.on { box-shadow: inset .2rem 0 0 var(--amber); color: var(--bone); } .path b { display: block; font: 1.15rem/1.1 var(--head); } .path small { display: block; font-size: 1rem; line-height: 1.3; } .path .price-line { font: 1rem/1.3 var(--head); }
+.path { display: grid; gap: .5rem; margin: .3rem 0 0; padding: 0; list-style: none; } .path li { padding-left: .8rem; box-shadow: inset .2rem 0 0 #3a3f38; color: var(--dim); } .path li.on { box-shadow: inset .2rem 0 0 var(--amber); color: var(--bone); } .path b { display: block; font: 1.15rem/1.1 var(--head); } .path small { display: block; font-size: 1rem; line-height: 1.3; }
 
 /* the three marks at the end */
-.end-screen.nights h2 { font-size: 2.6rem; } .end-screen.nights .options { animation: later .5s 2s backwards; } @keyframes later { from { opacity: 0; } }
-.marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: .9rem 0; padding: 0; list-style: none; } .marks li { display: grid; justify-items: start; gap: .25rem; color: #6d6a5c; } .marks svg { width: 5.4rem; height: 5.4rem; display: block; fill: currentColor; opacity: .55; }
-.marks b { font: 1.25rem/1 var(--head); color: var(--dim); } .marks small { color: var(--dim); font-size: 1rem; } .marks .won { color: var(--amber); } .marks .won svg { opacity: 1; filter: drop-shadow(0 0 .8rem #d29b5588); animation: struck .5s var(--snap) backwards; } .marks li:not(.won) svg { clip-path: polygon(0 0, 56% 0, 44% 34%, 58% 58%, 46% 100%, 52% 100%, 66% 58%, 52% 34%, 64% 0, 100% 0, 100% 100%, 0 100%); animation: crack .4s 1.6s backwards; } @keyframes crack { from { clip-path: none; opacity: .9; } 40% { transform: translateX(.25rem) rotate(3deg); } } .marks .won b { color: var(--core); } .marks li:nth-child(1) svg { animation-delay: .5s; } .marks li:nth-child(2) svg { animation-delay: .85s; } .marks li:nth-child(3) svg { animation-delay: 1.2s; } @keyframes struck { from { opacity: 0; transform: scale(1.8); } }
+@keyframes later { from { opacity: 0; } }
+
+@keyframes crack { from { clip-path: none; opacity: .9; } 40% { transform: translateX(.25rem) rotate(3deg); } }     @keyframes struck { from { opacity: 0; transform: scale(1.8); } }
 .best { font: 1.2rem/1 var(--head); color: var(--amber); }
 
 /* choosing how long to stay */
@@ -35,53 +28,48 @@
 
 @media (max-width: 1100px) and (min-aspect-ratio: 1/1) { .face .rank svg { width: .95rem; height: .48rem; } }
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
-  .panel.dawn, .panel.omen { grid-template: minmax(3rem, 1fr) minmax(0, auto) / minmax(0, 1fr); padding: calc(var(--pad-t) + 1rem) 1rem calc(var(--pad-b) + 1rem); background: linear-gradient(0deg, #050505 50%, #050505b0 66%, transparent 86%); } .dawn .panel-body, .omen .panel-body { grid-row: 2; }
-  .acts:has(i:nth-child(3)) { gap: .06rem; margin-left: .12rem; } .acts:has(i:nth-child(3)) i { width: .46rem; height: .46rem; }
-  .omen-chip { top: calc(var(--pad-t) - .5rem); left: 7.1rem; padding: 0; min-width: 2.75rem; justify-content: center; } .omen-chip svg { width: 1.9rem; height: 1.9rem; } .omen-chip span:last-child { display: none; } .omen-chip.plain, [data-phase=bargain] .omen-chip { display: none; }
-  .panel.end-screen.nights { background: linear-gradient(0deg, #050505 62%, #050505c8 72%, transparent 88%); }
-  .omen-sign { width: 4rem; height: 4rem; } .marks { gap: .6rem; } .marks svg { width: 2.7rem; height: 2.7rem; } .marks b { font-size: 1.1rem; } .marks small { font-size: .92rem; } .omen-page h2 { font-size: 2.1rem; }
-  .length-cards { grid-template: 1.2fr 1fr / 1fr; gap: .8rem; max-height: none; } .length > .say { padding: 3rem 1rem 1rem; } .length b { font-size: 1.8rem; } .length small { font-size: 1.05rem; } .face .forgot { --step: 1.2rem; }
+.panel.dawn, .panel.omen { grid-template: minmax(3rem, 1fr) minmax(0, auto) / minmax(0, 1fr); padding: calc(var(--pad-t) + 1rem) 1rem calc(var(--pad-b) + 1rem); background: linear-gradient(0deg, #050505 50%, #050505b0 66%, transparent 86%); } .dawn .panel-body, .omen .panel-body { grid-row: 2; }
+.acts:has(i:nth-child(3)) { gap: .06rem; margin-left: .12rem; } .acts:has(i:nth-child(3)) i { width: .46rem; height: .46rem; }
+
+.length-cards { grid-template: 1.2fr 1fr / 1fr; gap: .8rem; max-height: none; } .length > .say { padding: 3rem 1rem 1rem; } .length b { font-size: 1.8rem; } .length small { font-size: 1.05rem; } .face .forgot { }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .panel.dawn, .panel.omen { grid-template-columns: 1.5fr 1fr; padding-bottom: calc(var(--pad-b) + .4rem); } .omen-sign { display: none; } .omen-page .omen-sign { display: none; } .deal { gap: .2rem; margin: .1rem 0; } .deal li { font-size: 1rem; } .option.faced .mini { width: 2.1rem; height: 2.4rem; } .option.faced { grid-template-columns: 2.1rem minmax(0, 1fr); }
-  .omen-chip { top: calc(var(--pad-t) + 3.1rem); font-size: .9rem; } .omen-chip svg { width: 1.6rem; height: 1.6rem; } .marks { margin: .1rem 0; } .marks li { grid-template-columns: 2rem minmax(0, 1fr); gap: 0 .5rem; align-items: center; } .marks svg { width: 2rem; height: 2rem; grid-row: 1 / 3; } .marks b { font-size: 1rem; } .marks small { grid-column: 2; font-size: .85rem; line-height: 1.1; }
-  .panel.end-screen.nights { background: linear-gradient(90deg, #050505f7 56%, #050505b0 66%, transparent 84%); grid-template-columns: 1.6fr 1fr; padding-block: calc(var(--pad-t) + .2rem) calc(var(--pad-b) + .2rem); } .end-screen.nights .toll { grid-template-columns: 1fr 1fr; }
-  .panel.choose h2 { display: none; } .panel.choose { background: linear-gradient(90deg, #050505f7 52%, transparent 84%); grid-template-columns: 2fr 1fr; } .choose .options { position: sticky; bottom: -.4rem; background: var(--ink); padding: .3rem 0; z-index: 1; } .choose .give { padding-block: .15rem; } .choose .give small { line-height: 1.15; }
-  .length > .say { padding: 2rem 1rem .8rem; } .length b { font-size: 1.5rem; } .length small { font-size: .95rem; } .omen-page h2 { font-size: 1.6rem; } .panel.reckon .price { width: 5rem; height: 5.4rem; } .price-line { font-size: 1.1rem; }
+.panel.dawn, .panel.omen { grid-template-columns: 1.5fr 1fr; padding-bottom: calc(var(--pad-b) + .4rem); }   .deal { gap: .2rem; margin: .1rem 0; } .deal li { font-size: 1rem; }
+
+.panel.choose h2 { display: none; } .panel.choose { background: linear-gradient(90deg, #050505f7 52%, transparent 84%); grid-template-columns: 2fr 1fr; }  .choose .give { padding-block: .15rem; } .choose .give small { line-height: 1.15; }
+.length > .say { padding: 2rem 1rem .8rem; } .length b { font-size: 1.5rem; } .length small { font-size: .95rem; }
 }
-@media (max-width: 380px) { .omen-chip { left: 5.9rem; min-width: 2rem; } .omen-chip svg { width: 1.5rem; height: 1.5rem; } }
-@media (max-aspect-ratio: 1/1) and (max-height: 720px) { .panel.dawn { background: linear-gradient(0deg, #050505 62%, #050505c8 74%, transparent 90%); } .game:has(.panel.god.open) .round span { display: none; } }
-[data-text=tv] .choose .options { position: sticky; bottom: -.4rem; background: var(--ink); padding: .3rem 0; z-index: 1; } [data-text=tv] .panel.choose .panel-body { gap: .35rem; } [data-text=tv] .panel.choose h2 { font-size: 2.1rem; } [data-text=tv] .choose .give { min-height: 2.9rem; padding-block: .25rem; }
-@media (min-aspect-ratio: 13/10) { [data-text=tv] [data-nights=three] .god .options { grid-template-columns: repeat(3, minmax(0, 1fr)); } [data-text=tv] [data-nights=three] .god .option { padding-inline: .8rem .5rem; } [data-text=tv] [data-nights=three] .god .option b { font-size: 1.12rem; } [data-text=tv] [data-nights=three] .god .option:first-child { grid-column: auto; align-content: start; } [data-text=tv] [data-nights=three] .god .option:last-child { min-height: 2.6rem; } }
-@media (max-aspect-ratio: 1/1) and (max-height: 720px) { [data-nights=three] .god .panel-body { gap: .25rem; } [data-nights=three] .god :is(.kicker, .gift-name) { display: none; } [data-nights=three] .god .option { min-height: 2.75rem; padding-block: .3rem; } [data-nights=three] .god .option b { font-size: 1.1rem; } }
+
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) { .panel.dawn { background: linear-gradient(0deg, #050505 62%, #050505c8 74%, transparent 90%); }  }
+[data-text=tv] .panel.choose .panel-body { gap: .35rem; } [data-text=tv] .panel.choose h2 { font-size: 2.1rem; } [data-text=tv] .choose .give { min-height: 2.9rem; padding-block: .25rem; }
+
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) { [data-nights=three] .god .panel-body { gap: .25rem; } [data-nights=three] .god :is(.kicker, .gift-name) { display: none; }   }
 @media (max-width: 380px) { .acts { margin-left: .1rem; gap: .06rem; } .acts i { width: .44rem; height: .44rem; } .acts:has(i:nth-child(3)) i { width: .34rem; height: .34rem; } }
 
 /* sunrise: the words stand in the dark, never across the sun */
 .place.morning { left: calc(var(--pad-l) + 2vw); right: auto; top: 50%; transform: translateY(-50%); max-width: 24rem; justify-items: start; text-align: left; } .place.morning::before { display: none; } .place.morning b { font-size: 3.1rem; } .place.morning span { line-height: 1.3; }
-.scars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: .6rem 0; padding: 0; list-style: none; max-width: 28rem; } .scars li { display: grid; gap: .2rem; align-content: start; } .scars .mini { width: 100%; max-width: 6rem; height: auto; aspect-ratio: 5 / 6; margin-bottom: .2rem; } .scars .mini svg { width: 100%; height: 100%; display: block; color: var(--red); animation: later .4s .25s backwards; } .scars b { font: 1.15rem/1 var(--head); } .scars small { line-height: 1.2; color: var(--dim); } .scars .hit small { color: var(--red); } .scars .gone .mini { filter: grayscale(1); } .scars .gone .mini svg { color: var(--bone); } .scars .gone b { color: var(--dim); text-decoration: line-through; }
+
 /* rising: from low and dark into the light */
-.panel.rising .panel-art { animation: ascend 2.4s cubic-bezier(.2, .7, .2, 1) backwards; } @keyframes ascend { from { opacity: 0; transform: translateY(24%) scale(.92); filter: brightness(0); } 35% { opacity: 1; filter: brightness(.12); } 80% { filter: brightness(1.45); } }
+
 .steps { display: grid; justify-items: start; gap: .1rem; margin: .2rem 0; } .steps svg { width: 4.4rem; height: 2.2rem; display: block; fill: #34372f; order: 1; } .steps svg:first-child { order: 2; } .steps .on { fill: var(--core); } .steps .new { animation: struck .45s 1.7s var(--snap) backwards; }
 .suns { display: flex; gap: .35rem; color: var(--amber); } .suns svg { width: 2.1rem; height: 2.1rem; display: block; } .length:focus .suns { color: var(--core); filter: drop-shadow(0 0 .6rem #d29b55aa); } .length:first-child .view { background-position: 62% 40%; }
 .signs .chip { display: grid; justify-items: center; gap: .15rem; padding: .35rem .5rem .45rem; min-width: 6.4rem; font-size: 1rem; } .signs .chip svg { width: 2.5rem; height: 2.5rem; display: block; } .signs .chips-label { display: none; } .signs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-aspect-ratio: 1/1), (max-width: 760px) { .place.morning { left: 1.2rem; right: 1.2rem; top: auto; bottom: 18%; transform: none; } .place.morning b { font-size: 2.3rem; } .marks svg { width: 4rem; height: 4rem; } .end-screen.nights h2 { font-size: 1.75rem; } .steps svg { width: 3.2rem; height: 1.6rem; } .scars .mini { max-width: 4.6rem; } .signs .chip { min-width: 0; } }
-@media (max-aspect-ratio: 1/1) and (max-height: 720px) { .scars .mini { max-width: 3.4rem; } .scars { margin: .2rem 0; } .marks svg { width: 3.1rem; height: 3.1rem; } }
-@media (max-height: 480px) and (orientation: landscape) { .place.morning b { font-size: 2rem; } .scars { gap: .7rem; margin: .1rem 0; } .scars li { grid-template-columns: 2.3rem minmax(0, 1fr); gap: 0 .5rem; } .scars .mini { grid-row: 1 / 3; height: 2.8rem; margin: 0; } .scars b { font-size: 1rem; align-self: end; } .scars small { font-size: .82rem; } .marks svg { width: 2.4rem; height: 2.4rem; } .end-screen.nights h2 { font-size: 1.45rem; } .steps svg { width: 2.4rem; height: 1.2rem; } .suns svg { width: 1.4rem; height: 1.4rem; } }
-[data-sun=out] .sun-meter { color: var(--dim); } [data-sun=out] .sun-meter .ico { filter: grayscale(1) brightness(.6); }
+@media (max-aspect-ratio: 1/1), (max-width: 760px) { .place.morning { left: 1.2rem; right: 1.2rem; top: auto; bottom: 18%; transform: none; } .place.morning b { font-size: 2.3rem; }   .steps svg { width: 3.2rem; height: 1.6rem; }  .signs .chip { min-width: 0; } }
+
+@media (max-height: 480px) and (orientation: landscape) { .place.morning b { font-size: 2rem; }        .steps svg { width: 2.4rem; height: 1.2rem; } .suns svg { width: 1.4rem; height: 1.4rem; } }
+
 .signs .chip[aria-pressed=true] svg { color: #fcdcab; }
 /* how much a hero can carry is always on show */
-.bag .slot { opacity: .26; filter: grayscale(1) brightness(1.3); } .goal .for { display: block; width: 1.15rem; height: 1.15rem; align-self: center; color: var(--amber); } .goal .for svg { width: 100%; height: 100%; display: block; } .tonight { font-weight: 800; }
+.bag .slot { opacity: .26; filter: grayscale(1) brightness(1.3); }   .tonight { font-weight: 800; }
 @media (max-height: 480px) and (orientation: landscape) { .bag { flex-wrap: nowrap; } .bag .gem { width: .8rem; height: .95rem; margin-right: -.12rem; } }
 /* while a morning or a nightfall plays, the first hint says Skip */
-.game .prompts .prompt:nth-child(8) { display: none !important; } .game.busy:is([data-phase=choose], [data-phase=dawn]) .prompts .prompt:nth-child(8) { display: inline-flex !important; order: -1; } .game.busy:is([data-phase=choose], [data-phase=dawn]) .prompts .prompt:first-child { display: none !important; }
+
 /* on tall screens the words sit over the sun, so the ink rises with them */
 @media (max-aspect-ratio: 1/1), (max-width: 760px) { .panel:is(.choose, .end-screen, .dawn) .panel-body { background: linear-gradient(0deg, #050505 calc(100% - 3rem), transparent); margin-inline: -1rem; padding-inline: 1rem; padding-top: 2.4rem; } }
 [data-text=tv] .choose .give small { font-size: 1.02em; color: var(--bone); } [data-text=tv] .hero .who small { font-size: 1rem; color: var(--bone); }
 /* whose turn it is: big letters when it changes, and a label that stays */
-.turn-card { position: absolute; left: 50%; top: 40%; translate: -50% -50%; display: grid; grid-template-columns: auto auto; column-gap: 1.1rem; align-items: center; padding: .7rem 3.4rem .7rem 1rem; opacity: 0; pointer-events: none; z-index: 6; background: linear-gradient(90deg, #050505f2 60%, transparent); box-shadow: inset .45rem 0 0 var(--c); transition: opacity .35s; } .turn-card.on { opacity: 1; animation: turn-in .45s var(--snap); } @keyframes turn-in { from { transform: translateX(-3rem); } }
-.turn-card i { grid-row: 1 / 3; width: 4.6rem; height: 5.4rem; background: center/cover; box-shadow: inset 0 0 0 .18rem var(--c); clip-path: polygon(0 3%, 97% 0, 100% 97%, 4% 100%); } .turn-card b { font: 2.4rem/1 var(--head); white-space: nowrap; align-self: end; } .turn-card span { font-weight: 700; color: var(--bone); align-self: start; } .busy .turn-card, .has-panel .turn-card { opacity: 0; }
-.hero .acting { position: absolute; left: 0; bottom: calc(100% + .75rem); font: normal 1rem/1 var(--head); padding: .3rem .55rem .24rem; background: var(--c); color: #050505; white-space: nowrap; } .hero .acting.spent { background: #050505c4; color: var(--dim); }
+@keyframes turn-in { from { transform: translateX(-3rem); } }
+
 .hero.chosen { translate: 0 -.2rem; } .hero.chosen .who b { color: var(--core); }
-.token.chosen .coin { animation: here 1.5s ease-in-out infinite; } @keyframes here { 50% { translate: 0 -.42rem; } } .still .token.chosen .coin, .still .turn-card.on { animation: none; }
-@media (max-aspect-ratio: 1/1), (max-width: 760px) { .turn-card { top: 34%; padding-right: 2rem; } .turn-card b { font-size: 1.7rem; } .turn-card i { width: 3.6rem; height: 4.2rem; } .hero .acting { font-size: .8rem; bottom: calc(100% + .4rem); padding: .22rem .4rem .16rem; } }
-@media (max-height: 480px) and (orientation: landscape) { .turn-card b { font-size: 1.6rem; } .turn-card i { width: 3rem; height: 3.6rem; } .hero .acting { font-size: .78rem; bottom: calc(100% + .45rem); padding: .2rem .4rem .14rem; } }
+@keyframes here { 50% { translate: 0 -.42rem; } }
+

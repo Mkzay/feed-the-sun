@@ -1,6 +1,6 @@
 # Ring 2: the Pale Ward
 
-*30 December 2026. Agreed with you the same day, with your changes in it. The numbers come from practice games. On 30 December, steps 1 and 2 of part 10 were built on a separate branch, and the live game is unchanged.*
+*30 December 2026. Agreed with you the same day, with your changes in it. The numbers come from practice games. Built and published on 30 December. What is left is testing on every screen.*
 
 **This file is safe to share.** It doesn't give away the story secret.
 

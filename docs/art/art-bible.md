@@ -285,7 +285,7 @@ Take principles from *Lord of the Mysteries*, *Shadow Slave* and *The Beginning 
 
 **Working habits**
 
-- Stay in [the same Gemini chat](https://gemini.google.com/u/1/app/2ba9079f29d3638d), so earlier images guide the style.
+- Stay in the same Gemini chat, so earlier images guide the style.
 - To fix an image, use its **Edit** button and ask for one short change at a time.
 - Reopen the chat afterwards and check. An edited image can show an older version. Reload the page first; if it is still old, use **redo** in the editor.
 - Download every approved image at full size.

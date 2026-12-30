@@ -1,7 +1,7 @@
 /* Ink, bone and amber. Amber always means power: focus, gems, the sun. */
 @font-face { font-family: Carved; src: url('./fonts/godmarket-carved.woff2') format('woff2'); font-display: block; }
 :root {
-  --ink: #050505; --ink2: #0c0d0c; --sea: #415953; --sea2: #6f9489; --bone: #e2d9bf; --dim: #b3aa92; --amber: #d29b55; --core: #fcdcab; --red: #d0604a; --violet: #9a7fa6;
+  --ink: #050505; --sea: #415953; --sea2: #6f9489; --bone: #e2d9bf; --dim: #b3aa92; --amber: #d29b55; --core: #fcdcab; --red: #d0604a;
   --head: Carved, 'Alegreya Sans', sans-serif; --body: 'Alegreya Sans', 'Segoe UI', sans-serif;
   --ui: 1; --edge: 2vmin;
   --pad-t: calc(max(var(--edge), .7rem) + env(safe-area-inset-top)); --pad-b: calc(max(var(--edge), .7rem) + env(safe-area-inset-bottom)); --pad-l: calc(max(var(--edge), .8rem) + env(safe-area-inset-left)); --pad-r: calc(max(var(--edge), .8rem) + env(safe-area-inset-right));

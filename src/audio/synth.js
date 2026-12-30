@@ -2,15 +2,11 @@
 import { createEngine } from './instruments.js';
 import { createMusic } from './music.js';
 import { createSfx } from './sfx.js';
-import { createOpening, OPENING_SCENES } from './opening.js';
-
-export { OPENING_SCENES };
 
 export function makeAudio(c) {
   const eng = createEngine(c);
   const musicEngine = createMusic(eng);
   const sfxEngine = createSfx(eng);
-  const openingEngine = createOpening(eng);
 
   return {
     c: eng.c,
@@ -25,17 +21,12 @@ export function makeAudio(c) {
     names: sfxEngine.names,
     variants: sfxEngine.variants,
     lastVariant: sfxEngine.lastVariant,
-    opening: openingEngine.start,
-    openingStop: openingEngine.stop,
-    openingScenes: OPENING_SCENES,
     buses: {
       music: eng.music,
       effects: eng.effects,
       amb: eng.amb,
       wetM: eng.wetM,
       wetE: eng.wetE,
-      openingMusic: eng.openingMusic,
-      openingFx: eng.openingFx,
     },
   };
 }

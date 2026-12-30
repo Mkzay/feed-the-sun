@@ -7,7 +7,7 @@ import { WARD_PLACES, WARD_VOICE } from './ward.ts';
 export interface Named { name: string; look: string; icon: string }
 const line = (d: string, w = 2.4) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}"/>`, solid = (d: string) => `<path d="${d}" fill="currentColor"/>`, cut = (d: string, w = 1.7) => `<path class="cut" d="${d}" stroke-width="${w}"/>`;
 const sign = (inner: string) => `<svg viewBox="0 0 40 40"><path class="seal" d="M20.500.8 32.800 5.700 39 18.600 34.500 32 21.200 39.200 7.300 35 .9 21.500 5.600 7.200z"/><g transform="translate(20 20) scale(.8) translate(-20 -20)">${inner}</g></svg>`;
-const old = (depth: number, i: number): Named => ({ name: PLACES[depth].sites[i].name, look: PLACES[depth].sites[i].look, icon: placeIcon(depth, i) });
+const old = (depth: number, i: number): Named => ({ name: PLACES[depth][i].name, look: PLACES[depth][i].look, icon: placeIcon(depth, i) });
 /** In the order of the places on Ring 1: see content/world.ts for where each one stands. */
 const FIRST: Named[] = [
   old(1, 4),

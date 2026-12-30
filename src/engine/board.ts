@@ -2,7 +2,7 @@ import { MARKET, NEXT, WAYS, WAY_IDS, endsOf, inRing, inward, nextTo, pathTo, re
 import { fair, wayIn, worthShutting } from './roads.ts';
 import { CALLS, CLUES, ERRANDS, GUESTS, HIDING, KEEPSAKES, RESCUES, TABLES, TRAILS, TURNED, type NameId } from './clues.ts';
 import { BELLS, CARTS, CURTAINS, FLOWERS, NURSES, ROLLERS, SLEEPERS, SLEEPER_IDS, YARD, guesses, type SleeperId } from './ward.ts';
-import { d6, shuffle } from './engine.ts';
+import { d6, shuffle } from './random.ts';
 import { ALL_GODS, GODS, HEROES, LONG, RELIC, RELIC_IDS, RULES, STOCK } from './rules.ts';
 import type { FirstGod, GiftId, GodId, HeroId, Kind, OmenId, Price, RelicId } from './types.ts';
 

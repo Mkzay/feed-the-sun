@@ -1,6 +1,6 @@
 /**
  * A remote control for play-testing. Starts one hidden browser and listens for simple commands.
- *   node tools/playtest/play.mjs <port> <screen> [normal|quick|calm] [moment]     (leave it running)
+ *   node tools/playtest/play.mjs <port> <screen> [normal|quick|calm]     (leave it running)
  *   curl "localhost:<port>/see"               words and buttons on screen, and which one is highlighted
  *   curl "localhost:<port>/shot?f=C:/x.jpg"   a picture
  *   curl "localhost:<port>/film?f=C:/x&n=8&gap=120&key=Enter"   n pictures in a row, after an optional key, to judge movement
@@ -12,9 +12,8 @@
  */
 import http from 'node:http';
 import { open, wait } from './browser.mjs';
-import { MOMENTS } from './moments.mjs';
-const [port, screen = 'desktop', speed = 'normal', moment] = process.argv.slice(2);
-const { browser, page, errors, touch } = await open(screen, { settings: { speed, ...(screen === 'tv' ? { text: 'tv', edge: 5 } : {}) }, save: moment ? MOMENTS[moment] : null });
+const [port, screen = 'desktop', speed = 'normal'] = process.argv.slice(2);
+const { browser, page, errors, touch } = await open(screen, { settings: { speed, ...(screen === 'tv' ? { text: 'tv', edge: 5 } : {}) } });
 await page.evaluateOnNewDocument(() => {}); await page.evaluate(() => { const b = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })); window.__pad = null; navigator.getGamepads = () => [window.__pad]; window.__press = async i => { window.__pad = { id: 'DualSense Wireless Controller 054c', connected: true, axes: [0, 0, 0, 0], buttons: b }; b[i].pressed = true; await new Promise(r => setTimeout(r, 90)); b[i].pressed = false; await new Promise(r => setTimeout(r, 60)); }; });
 const see = () => page.evaluate(() => {
   const layer = [...document.querySelectorAll('.layer:not(.leaving)')].pop(); if (!layer) return 'nothing on screen'; const vis = e => { let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); o *= +s.opacity; if (s.visibility === 'hidden' || s.display === 'none') return false; } return o > .3; };

@@ -35,9 +35,3 @@ export const MARKET_SIGN = Object.fromEntries(Object.entries({
   N: '<circle cx="20" cy="20" r="11" fill="currentColor"/><path class="cut" d="M20 13v7.500h-6" stroke-width="2.600"/>',
   S: '<path d="M9 28 8 13l7 6 5-9 5 9 7-6-1 15z" fill="currentColor"/>',
 }).map(([k, inner]) => [k, `<svg viewBox="0 0 40 40"><path class="seal" d="M20.500.8 32.800 5.700 39 18.600 34.500 32 21.200 39.200 7.300 35 .9 21.500 5.600 7.200z"/>${inner}</svg>`])) as Record<'V' | 'A' | 'I' | 'G' | 'K' | 'T' | 'O' | 'N' | 'S' | 'crew' | 'sun' | 'home' | 'out', string>;
-/** What a god's price leaves on a hero's portrait. */
-export const SCAR: Record<string, string> = {
-  V: '<svg viewBox="0 0 42 50" preserveAspectRatio="none"><path d="M0 50V36l4 8 4-10 5 11 4-12 5 12 4-11 5 10 4-10 4 9 3-8v15zM0 0h42v8l-4-7-4 9-5-9-5 10-4-10-5 9-4-9-5 8-3-8-3 7z" fill="currentColor"/></svg>',
-  A: '<svg viewBox="0 0 42 50" preserveAspectRatio="none"><path d="M0 33q7-7 14 0t14 0 14 0M0 39.500q7-7 14 0t14 0 14 0M0 46q7-7 14 0t14 0 14 0" fill="none" stroke="currentColor" stroke-width="2.600"/></svg>',
-  I: '<svg viewBox="0 0 42 50"><path d="M33 12a17 19 0 1 0 3 21M29 17a11.500 13 0 1 0 1.500 14" fill="none" stroke="currentColor" stroke-width="2.600"/></svg>',
-};

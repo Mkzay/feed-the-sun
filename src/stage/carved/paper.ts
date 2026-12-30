@@ -44,7 +44,6 @@ export function card(tex: THREE.Texture, width: number, o: { glow?: number; bump
   if (o.thick !== false) for (const [i, c] of [[1, 0x3a3226], [2, 0x15110c]]) { const b = new THREE.Mesh(g, ink(new THREE.MeshLambertMaterial({ ...cut, color: c }))); b.position.z = -.045 * i; b.receiveShadow = true; all.add(b); }
   return Object.assign(all, { front, glow, height, width });
 }
-export type Card = ReturnType<typeof card>;
 /** One piece of a puppet, cut from the sheet that holds them all. It turns around its pin. */
 export function limb(p: Part, a: Atlas, mat: THREE.Material, scale: number, pin: [number, number] = p.at.pin, cells: [number, number] = [1, 1]) {
   const w = p.w * scale, h = p.h * scale, g = new THREE.PlaneGeometry(w, h, ...cells); g.translate(w / 2 - pin[0] * scale, pin[1] * scale - h / 2, 0);

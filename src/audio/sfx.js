@@ -1,6 +1,6 @@
 /* Sound effects bank for Feed the Sun.
  * - Preserves all 61 existing sound names so nothing in the game breaks.
- * - Adds all 13 new sound names listed in antigravity/GEMINI-JOBS.md.
+ * - Adds all 13 new sound names the big board needs.
  * - Gives the 8 most-heard sounds 4 to 5 distinct versions each, never repeating
  *   the same version twice in a row.
  * - Enemies are sad first, frightening second, with no gore.
@@ -514,7 +514,7 @@ export function createSfx(eng) {
       bell(fx, t + 2.2, note(0, 1), 0.11, 4.6);
     },
 
-    // 2. All 13 NEW sounds required by antigravity/GEMINI-JOBS.md
+    // 2. All 13 NEW sounds the big board needs
     clue: t => {
       // Quiet discovery chime + warm minor-sixth pluck + soft parchment brush.
       noise(side(fx, -0.2), t, { soft: true, f: 1800, to: 900, a: 0.04, d: 0.2, v: 0.2, q: 1.5 });

@@ -181,10 +181,6 @@ export function findSeat(room: RoomRecord, playerId: string): SeatRecord | undef
   return room.players.find((p) => p.playerId === playerId);
 }
 
-export function findSeatByHero(room: RoomRecord, heroId: string): SeatRecord | undefined {
-  return room.players.find((p) => p.hero === heroId);
-}
-
 function ensureHost(room: RoomRecord): void {
   if (room.players.length === 0) return;
   if (room.players.some((p) => p.isHost)) return;
