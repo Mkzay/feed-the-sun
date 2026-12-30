@@ -509,7 +509,21 @@ The screens they know are in `SCREENS` in `browser.mjs`. Always try `phone`, `ph
 
 ### How publishing works, when the person says so
 
-`git publish` pushes `main` to both repositories. Cloudflare then needs a few minutes. If `server/`, `src/engine/` or the protocol changed, run `npx wrangler deploy` in `server/` straight after, and then this in the same folder, to check it:
+**The live game builds from the private repository, `godmarket`, and it stays that way.** The person decided this on 30 December 2026. Moving it to the public one would probably mean setting the site up again and moving the address over, and players' saved games are tied to that address. Both repositories hold the same game, so players would notice nothing.
+
+**One command updates both:** `git publish` pushes `main` to `origin` and then to `public`. Nobody has to push twice.
+
+- It's a shortcut that exists **only on the person's computer**. On another one, add the `public` remote and the shortcut once:
+
+  ```
+  git remote add public https://github.com/Mkzay/feed-the-sun.git
+  git config alias.publish '!git push origin main && git push public main'
+  ```
+
+- If somebody pushes only to `origin`, the live game still updates, and the public copy falls behind until the next `git publish`
+- If somebody pushes only to `public`, the live game doesn't change
+
+After a push, Cloudflare needs a few minutes. If `server/`, `src/engine/` or the protocol changed, run `npx wrangler deploy` in `server/` straight after, and then this in the same folder, to check it:
 
 ```
 ROOM_SERVER=https://godmarket-online.mkzay.workers.dev node tests/live-wrangler.mjs
