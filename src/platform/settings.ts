@@ -1,7 +1,7 @@
-export interface Settings { music: number; effects: number; text: 'small' | 'normal' | 'large' | 'tv'; edge: number; motion: boolean; vibration: boolean; speed: 'calm' | 'normal' | 'quick'; detail: 'low' | 'medium' | 'high' }
+export interface Settings { music: number; effects: number; text: 'small' | 'normal' | 'large' | 'tv'; edge: number; motion: boolean; vibration: boolean; speed: 'calm' | 'normal' | 'quick'; detail: 'low' | 'medium' | 'high'; /** Ring 1 and the Market as carved 3D boards, or as the flat paintings from before. */ look: 'new' | 'legacy' }
 const KEY = 'godmarket.settings';
 const tv = /\b(Tizen|Web0S|WebOS|SmartTV|SMART-TV|AFT[A-Z]|BRAVIA|GoogleTV|Android TV|CrKey|HbbTV)\b/i.test(navigator.userAgent);
-const base: Settings = { music: .7, effects: .8, text: tv ? 'tv' : 'normal', edge: tv ? 5 : 2, motion: !matchMedia('(prefers-reduced-motion: reduce)').matches, vibration: true, speed: 'normal', detail: 'high' };
+const base: Settings = { music: .7, effects: .8, text: tv ? 'tv' : 'normal', edge: tv ? 5 : 2, motion: !matchMedia('(prefers-reduced-motion: reduce)').matches, vibration: true, speed: 'normal', detail: 'high', look: 'new' };
 export const settings: Settings = { ...base };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) ?? '{}')); } catch { /* private mode: keep the defaults */ }
 const listeners = new Set<() => void>();

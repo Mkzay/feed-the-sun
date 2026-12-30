@@ -45,3 +45,6 @@ export const GUESTS = on(2, 5, 10, 13, 18, 19, 20, 22, 23, 25, 26);
 /** Tables still laid for dinner. Relics lie on them, one on each. */
 export const TABLES = on(10, 18, 2, 20);
 export const TURNED = on(3, 6, 7, 8, 12, 14, 16, 24);
+/** The nine people in the bread queue, and the place where each left something behind. It is there in every game, costs nothing to look at, and changes no rule. */
+export type NameId = 'greta' | 'edda' | 'joss' | 'pip' | 'wren' | 'hob' | 'cass' | 'dunn' | 'stranger';
+export const KEEPSAKES: Record<NameId, string> = { greta: '1:2', edda: '1:16', joss: '1:22', pip: '1:7', wren: '1:6', hob: '1:3', cass: '1:24', dunn: '1:17', stranger: '1:26' };

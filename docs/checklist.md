@@ -1,22 +1,12 @@
 # The checklist
 
-*Only what we are doing now: finishing Ring 1 and the Market. Everything else waits in [To be done later](later.md).*
+*Everything on this list is finished. What comes next is in [To be done later](later.md).*
 
 *Brought up to date 30 December 2026. Play it at **feedthesun.pages.dev**.*
 
-## To do now, in this order
+## To do now
 
-- [ ] **1. The new opening.** *You chose the order, 29 December: script, pictures, then animation by Gemini*
-  - [x] [The script](design/opening-script.md). *You liked the second version, 29 December*
-  - [x] The pictures, [two for each line and one to end on](design/opening-shots.md). All 21, [side by side](art/previews/film-all.jpg)
-  - [x] The first whole film: moving pictures, sound and words. Six shots are moved by Gemini, fifteen by us. *You like the pictures: nothing there changes, 30 December*
-  - [x] New, more emotional music, 30 December
-  - [x] A better narrator, 30 December. *You chose Enceladus, low and breathy.* All ten lines are recorded, and every shot and the music are fitted to the voice
-  - [ ] Your word on [the whole film with the voice](../art/source/film/opening-film.mp4)
-  - [ ] Put it in the game, alone and with friends
-- [ ] **2. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far everything was tried on your laptop, with screens of the right size, pretend fingers and a pretend controller
-
-Nothing on Ring 2 starts before these two are done. After that comes [everything that waits](later.md): first the story of Ring 1, then its new monsters, and only then Rings 2 and 3.
+Nothing. Next we go through [the new monsters for Ring 1](later.md) together, and after that Rings 2 and 3.
 
 ## Done
 
@@ -28,6 +18,9 @@ Nothing on Ring 2 starts before these two are done. After that comes [everything
 
 ### Working today
 
+- [x] **The new opening film is in the game,** 30 December. *You said it's perfect.* For wide and upright screens, alone, with friends and on the TV
+- [x] **The end of Ring 1, the nine names, and the legacy look,** 30 December. *You asked for these.* What each one does is in [the later list, under Done](later.md)
+- **Taken off the list, 30 December:** the check on real devices. *You decided it runs smoothly*
 - [x] **A donation button on the home screen,** 30 December. *You asked for this.* “Buy me a Coke Zero”, bottom right. It opens your own page inside the game. It's never there during play, and it stays away if your page can't be reached. Tried on 16 screen sizes, also with keys
 
 - [x] **Everything from round 7,** 29 December: your seven points and the reports from Gemini, Muse and Claude. [Everything, in one list](playtests/round-7.md)

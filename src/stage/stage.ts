@@ -55,6 +55,7 @@ export class Stage {
   onFrame: (() => void) | null = null;
   /** The carved boards are gone: the graphics card let go of them, or they kept failing. `back` says whether they could be made again. */
   onFlat: ((back: Promise<boolean>) => void) | null = null;
+  /** The player chose the other look in Settings. */ onLook: (() => void) | null = null;
   /** The graphics card let go of the picture, and did not take it back. */ onLost: (() => void) | null = null;
   private drawn = 0; private faults = 0; private tries = 0;
   /** Gives up the carved boards, so the flat map shows. Tries to make them again, but not for ever. */
@@ -68,7 +69,8 @@ export class Stage {
   /** Waits until the graphics card has caught up, without holding the page. */
   private async caught(gl: WebGL2RenderingContext) { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!f) return; gl.flush(); for (let n = 0; n < 200 && !gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED; n++) await new Promise(r => setTimeout(r, 25)); gl.deleteSync(f); }
   /** Loads the carved boards. False if this device can't show them, and then the flat maps stay. */
-  carve() {
+  carve(): Promise<boolean> {
+    if (settings.look === 'legacy') return Promise.resolve(false);
     return this.loading ??= (async () => { const gl = this.gl; if (!gl || localStorage.getItem('godmarket.flat')) return false; this.lent = true; try { const { makeDeep } = await import('./carved/deep.ts'); await this.caught(gl); const d = await makeDeep(gl, this.canvas); d.size(this.canvas.width, this.canvas.height); d.level(this.detail()); for (const w of [d.ring, d.market]) w.size(this.size.w, this.size.h, 0, 0); /* everything is made ready in the background first. Drawn cold, the first picture would hold the page for seconds */ await d.warm(); for (const w of [d.ring, d.market]) { await this.caught(gl); w.update(.001, { ...this.metres(w.home(), w) }); } this.deep = d; this.resize(); return true; } catch (e) { console.error('The carved boards did not load', e); return false; } })();
   }
   private detail() { const phone = matchMedia('(pointer: coarse)').matches, most = settings.detail === 'low' ? 0 : phone || settings.detail !== 'high' ? 2 : 3; return Math.max(0, most - this.pace.less); }
@@ -142,6 +144,7 @@ export class Stage {
 
   /** The part of the picture on screen. The picture always covers the screen; tall phones see a slice and pan. */
   private viewOf(c: Cam) { const s = this.size.w / this.size.h, base = s > ASPECT ? { w: 1, h: ASPECT / s } : { w: s / ASPECT, h: 1 }; return { w: base.w / c.zoom, h: base.h / c.zoom }; }
+  /** The same sideways, for the buttons on the right. */ slide(zoom: number) { return this.world ? 0 : this.viewOf({ x: 0, y: 0, zoom }).w * (this.cover.right ?? 0) / 2; }
   /** How far down to look so that a place sits in the middle of the part the controls leave free. */
   lift(zoom: number) { return this.world ? 0 : this.viewOf({ x: 0, y: 0, zoom }).h * (this.cover.bottom - this.cover.top) / 2; }
   get wide() { return isWide(this.look.art); }
@@ -157,7 +160,7 @@ export class Stage {
   private clampWide(c: Cam): Cam {
     const d = this.world; if (d) { const zoom = Math.min(d.max, Math.max(1, c.zoom)), [x, y] = d.keep([c.x, c.y], zoom); return { x, y, zoom }; }
     const r = this.reach(), zoom = Math.min(r.near, Math.max(r.far, c.zoom)), v = this.viewOf({ ...c, zoom }), { top, bottom } = this.cover, [l, t, r1, b] = this.chart.frame ?? [0, 0, 1, 1], lo = t + v.h * (.5 - top), hi = b - v.h * (.5 - bottom), side = v.w / 2;
-    return { zoom, x: side * 2 >= r1 - l ? (l + r1) / 2 : Math.min(r1 - side, Math.max(l + side, c.x)), y: lo >= hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, c.y)) };
+    return { zoom, x: side * 2 >= r1 - l ? (l + r1) / 2 : Math.min(r1 - side + v.w * (this.cover.right ?? 0), Math.max(l + side - (this.cover.right ? v.w * .3 : 0) /* beside a column of buttons there are boxes on the left too */, c.x)), y: lo >= hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, c.y)) };
   }
   /** Moves the map with the finger or mouse, exactly as far as it moved. */
   drag(dx: number, dy: number) { const d = this.world; if (d) { const [mx, my] = this.middle(), a = d.floorAt(mx, my), b = d.floorAt(mx + dx, my + dy); if (!a || !b) return; this.tween = null; this.cam = this.clampWide({ ...this.cam, x: this.cam.x + a[0] - b[0], y: this.cam.y + a[1] - b[1] }); this.goal = { ...this.cam }; return; } const v = this.viewOf(this.cam); this.tween = null; this.cam = this.clampWide({ ...this.cam, x: this.cam.x - dx / this.size.w * v.w, y: this.cam.y - dy / this.size.h * v.h }); this.goal = { ...this.cam }; }

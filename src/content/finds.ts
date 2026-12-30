@@ -1,11 +1,11 @@
 import { FINDS, type PersonId } from '../engine/board.ts';
 import type { WayId } from '../engine/board-map.ts';
 import type { RelicId } from '../engine/types.ts';
-/** The people who never left Ring 1. `home` is what you see from afar, `says` is how they greet you, `offer` is the trade, `done` is what they say once it is made, and `after` is what the Baker says when the line at the gate has gone home. */
+/** The people who never left Ring 1. `home` is what you see from afar, `says` is how they greet you, `offer` is the trade, `done` is what they say once it is made, and `after` is what they say when the line at the gate has gone home. */
 export const PERSON: Record<PersonId, { name: string; home: string; says: string; offer: string; done: string; after?: string }> = {
-  lamplighter: { name: 'The Lamplighter', home: 'One lantern is lit. Somebody is out here tonight.', says: '“I light them every evening. Somebody might be walking home.”', offer: 'They know every street. They have time for one question.', done: '“Mind the step. I’ll leave this one lit.”' },
+  lamplighter: { name: 'The Lamplighter', home: 'One lantern is lit. Somebody is out here tonight.', says: '“I light them every evening. Somebody might be walking home.”', offer: 'They know every street. They have time for one question.', done: '“Mind the step. I’ll leave this one lit.”', after: '“Nine windows were lit tonight, and I only lit one of them.”' },
   baker: { name: 'The Baker', home: 'The oven is lit. Somebody is baking.', says: '“I still bake for the queue. They were always so polite about waiting.”', offer: `Eat a warm loaf to heal ${FINDS.loaf.heals}. Or save it: something at the gate has been hungry for years, and one loaf answers for everyone.`, done: '“Eat it while it’s warm. Or give it to somebody who needs it more.”', after: '“I put the bread out this morning, and nobody was waiting. I think that’s good news.”' },
-  porter: { name: 'The Porter', home: 'A lamp swings on the dock. Somebody is waiting for travellers.', says: '“Bags, traveller? I’ve carried heavier, and farther.”', offer: `Hand over up to ${FINDS.porter.most} gems. They keep ${FINDS.porter.keeps}, and take the rest home now. Those are safe, even if you fall.`, done: '“They’ll be home before you are.”' },
+  porter: { name: 'The Porter', home: 'A lamp swings on the dock. Somebody is waiting for travellers.', says: '“Bags, traveller? I’ve carried heavier, and farther.”', offer: `Hand over up to ${FINDS.porter.most} gems. They keep ${FINDS.porter.keeps}, and take the rest home now. Those are safe, even if you fall.`, done: '“They’ll be home before you are.”', after: '“No bags from the queue today. They all went home by themselves.”' },
 };
 /** The three shortcuts. `name` follows "Open", `shut` is what you see before it is open, and `joins` is what it changes. */
 export const WAY: Record<WayId, { name: string; shut: string; tells: string; opens: string; joins: string }> = {

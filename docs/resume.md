@@ -44,6 +44,15 @@ The browser pane changes its size by itself, so read `innerWidth * devicePixelRa
 
 **How to collect a picture without the Download button:** in a 984 by 675 window, show the picture at its real size (divide by `devicePixelRatio`, which is often 1.25) in four parts, at (0,0), (360,0), (0,81) and (360,81). Zoom into each one so the browser saves it, then join them: `TILES=<the session's tool-results folder> python tools/art-prep/gemini/join-tiles.py market-goods 1344 756 0,0,<tail> 360,0,<tail> 0,81,<tail> 360,81,<tail>`. The tail is the last 6 letters of each saved file.
 
+## Where we are now, 30 December 2026
+
+**The main checklist is empty. Next: go through Gemini's Ring 1 monsters with the user (number 2 in [later](later.md)), then Rings 2 and 3.**
+
+- **Two films, one player:** `src/ui/intro.ts` plays the opening (`playIntro`) and the end of Ring 1 (`playEnding`). The files are in `public/film/`. The words and times are written into `src/content/film.ts` and `ending.ts` by `tools/film/cut.py game` and `tools/film/ending.py game`; change them there
+- **The nine names:** the places are `KEEPSAKES` in `src/engine/clues.ts`, the words are `src/content/queue.ts`, the rules are tested by `tests/names.test.ts`. Names found are kept in `godmarket.queue` on the device
+- **The legacy look:** `look` in `src/platform/settings.ts`, and `relook` in `src/ui/board/board.ts` changes over at a quiet moment
+- **To test again:** `tools/playtest/ending.mjs`, `ending-together.mjs`, `two-looks.mjs`, and the scenes `keepsake`, `nine`, `bossnames` and `gatenames` in `solo-scene.mjs`
+
 ## Good to know
 
 - Ring 1 and the Market are carved boards in the main game (`src/stage/carved/`). `localStorage` key `godmarket.flat` set to 1 shows the old flat maps. `tools/playtest/carved-walk.mjs` plays a few real steps with photographs, and `load-time.mjs` measures loading.

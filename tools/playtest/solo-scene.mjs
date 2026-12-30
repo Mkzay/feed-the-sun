@@ -1,5 +1,6 @@
 /** Opens a game for one player at any moment you like, and photographs it. Nothing is saved outside the test browser.
  *  Usage: node tools/playtest/solo-scene.mjs <scene> <screen,screen> <picture folder>. Scenes are at the bottom of this file. */
+import { CLUE } from '../../src/content/clues.ts';
 import { keyUnder } from './key-under.mjs';
 import { newBoard, play } from '../../src/engine/board.ts';
 import { open, wait, layout } from './browser.mjs';
@@ -41,6 +42,11 @@ export const SCENES = {
   queue2: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; h.R.at = '1:4'; h.B.at = '1:4'; s.scouted = SPOTS_1; s.chapter.found = true; s.chapter.landed = 3; }), press: ['1:1'] },
   /* a hit on the boss that lands: people at the back go home, and the last hit sends everybody home */
   ...Object.fromEntries([['queuehit', 2], ['queueend', 5]].map(([name, landed]) => [name, { state: () => { const s = crewOut(['R', 'B'], (s, h) => { s.night = 3; h.R.at = h.B.at = '1:1'; s.scouted = SPOTS_1; s.chapter.found = true; s.chapter.landed = landed; }); for (let i = 1; ; i++) { const t = { ...structuredClone(s), seed: i * 77 }, was = t.chapter.landed, after = play(structuredClone(t), { type: 'fight', hero: 'R' }).state; if (after.chapter.opened || after.chapter.landed > was) return t; } }, press: ['fight!'] }])),
+  /* what the people of the queue left behind, the page with all nine, and the same page from the boss and from the clues */
+  keepsake: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = '1:2'; h.B.at = '1:7'; s.chapter.names = ['joss', 'edda', 'cass']; }), press: ['keepsake!', 'in-line!', 'read!'] },
+  nine: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 2; h.R.at = '1:2'; h.B.at = '1:7'; s.chapter.clues = [{ id: Object.keys(CLUE)[0], at: '1:4' }]; s.chapter.names = ['edda', 'joss', 'pip', 'wren', 'hob', 'cass', 'dunn', 'stranger']; }), press: ['keepsake!', 'in-line!', 'read!', 'quest!', 'in-line!'] },
+  bossnames: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 3; h.R.at = h.B.at = '1:20'; s.chapter.found = true; s.chapter.names = ['greta']; }), press: ['quest!', 'in-line!'] },
+  gatenames: { state: () => crewOut(['R', 'B'], (s, h) => { s.night = 4; s.open = 2; s.chapter.opened = 3; s.chapter.found = true; h.R.at = h.B.at = '1:20'; s.chapter.names = ['greta', 'pip']; }), press: ['quest!', 'in-line!'] },
   /* an enemy that comes after you when the round ends */
   follow: { state: () => crewOut(['R'], (s, h) => { s.night = 3; h.R.at = '1:14'; h.R.actions = 1; s.scouted = SPOTS_1; s.awake = ['1:16']; }), press: ['wait!'] },
   /* what a search did stays on the card, and what moves between two heroes when one of them has fallen */
