@@ -79,7 +79,7 @@ test('whatever hits the friend is easier to beat in the next round only', () => 
 });
 test('a marked enemy pays whoever beats it, and follows its mark', () => {
   const s = out(['U', 'B'], s => { put(s, 'U', '1:16', { debt: 2 }); put(s, 'B', '1:14', { gems: 0, debt: 2, devour: 9, hp: 3 }); s.awake = ['1:14']; s.gems[1] = 30; }), plain = play(s, { type: 'fight', hero: 'B' }).state, a = play(s, { type: 'mark', hero: 'U', spot: '1:14' }).state; assert.equal(acts(a, 'mark').length, 0); const r = play(a, { type: 'fight', hero: 'B' }).state; assert.equal(hero(r, 'B').gems, hero(plain, 'B').gems + 1); assert.equal(hero(r, 'B').debt, 1); assert.equal(hero(r, 'B').hp, hero(plain, 'B').hp + 1); assert.equal(r.marked, null);
-  hero(s, 'U').rank = 2; const n = night(s); assert.equal(hero(n, 'U').debt, 2); assert.equal(hero(n, 'B').debt, 3); assert.equal(hero(n, 'U').marks, RANK.marks);
+  hero(s, 'U').rank = 2; s.omens = ['slow']; const n = night(s); assert.equal(hero(n, 'U').debt, 2); assert.equal(hero(n, 'B').debt, 3); assert.equal(hero(n, 'U').marks, RANK.marks);
 });
 
 /* the Lull */
@@ -103,7 +103,7 @@ test('the Heir carries more, and is not slowed by a friend', () => { const s = o
 /* relics */
 const holding = (k: HeroId, r: RelicId, crew: HeroId[] = [k], change: (s: BState) => void = () => {}) => { const s = newBoard(7, crew); s.chapter!.finds!.hid = {}; hero(s, k).relics = [r]; const t = play(s, { type: 'setOut' }).state; t.awake = []; change(t); return t; };
 test('the Cold Lens shows places near the city', () => { assert.equal(Object.keys(holding('P', 'E').shown!).length, 3); assert.equal(Object.keys(holding('R', 'E').shown!).length, 1); assert.ok(Object.keys(holding('P', 'E').shown!).every(id => steps(MARKET, id) <= 4)); });
-test('the Master Key opens every shortcut, for the crew if the Warden has it', () => { assert.equal(waysFor(holding('W', 'K', ['W', 'B']), 'B').length, 6); const s = holding('R', 'K', ['R', 'B']); assert.equal(waysFor(s, 'R').length, 6); assert.equal(waysFor(s, 'B').length, 0); });
+test('the Master Key opens every shortcut, for the crew if the Warden has it', () => { assert.equal(waysFor(holding('W', 'K', ['W', 'B']), 'B').length, 9); const s = holding('R', 'K', ['R', 'B']); assert.equal(waysFor(s, 'R').length, 9); assert.equal(waysFor(s, 'B').length, 0); });
 test('the Six-Sided Bone turns a 1 into a 6, once a night', () => {
   for (const k of ['D', 'R'] as HeroId[]) { const s = holding(k, 'B', [k], s => { put(s, k, '1:14', { debt: 1 }); s.kinds['1:14'] = 'risky'; }), r = until(s, { type: 'search', hero: k }, had('bone')), v = r.events.find(e => e.type === 'roll'); assert.ok(v?.type === 'roll' && v.value === 6); assert.equal(hero(r.state, k).debt, k === 'D' ? 1 : 2); assert.ok(hero(r.state, k).boned); assert.ok(!hero(night(r.state), k).boned); }
   const s = holding('R', 'B', ['R'], s => { put(s, 'R', '1:14', { debt: LONG.takenAt - 1 }); }), r = until(s, { type: 'search', hero: 'R' }, had('bone')); assert.equal(hero(r.state, 'R').debt, LONG.takenAt - 1, 'never the debt that gets them taken');

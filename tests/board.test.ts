@@ -7,8 +7,8 @@ import type { GiftId, HeroId, OmenId } from '../src/engine/types.ts';
 export const CREWS: HeroId[][] = [['R'], ['B'], ['L'], ['R', 'B'], ['R', 'L'], ['B', 'L'], ['R', 'B', 'L']];
 const rng = (n: number) => () => ((n = (Math.imul(n, 1664525) + 1013904223) | 0) >>> 0) / 4294967296;
 const dive = (seed: number, crew: HeroId[]) => { let s = threeNights(seed, crew); while (s.phase === 'bargain') s = play(s, { type: 'setOut' }).state; return s; };
-test('the board joins up: 27, 34 and 5 places, and every one can be reached', () => {
-  assert.deepEqual([1, 2, 3].map(r => inRing(r).length), [27, 34, 5]);
+test('the board joins up: 27, 34 and 41 places, and every one can be reached', () => {
+  assert.deepEqual([1, 2, 3].map(r => inRing(r).length), [27, 34, 41]);
   for (const s of SPOTS) { assert.ok(NEXT[s.id].length, s.id); assert.ok(steps(MARKET, s.id) <= 15, s.id + ' is ' + steps(MARKET, s.id)); }
   for (const l of LINKS) assert.ok(Math.abs(ringOf(l.a) - ringOf(l.b)) === (l.kind === 'stairs' ? 1 : 0));
 });

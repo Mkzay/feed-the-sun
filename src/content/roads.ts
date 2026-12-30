@@ -18,4 +18,12 @@ export const BLOCK: Record<BlockId, { clear: string; shuts: string; stops: strin
     art: cut('<path d="M2 37 10 14 24 6 40 15 46 37z" fill="#050505" stroke="#050505" stroke-width="4"/><path d="M4 35 12 16 24 9 27 35zM29 35 27 13 39 17 44 35z" fill="#3f5a50" stroke="currentColor" stroke-width="2"/><path d="M9 23h16M7 29h19M29 22h12M29 29h13" stroke="currentColor" stroke-width="1.500"/>') },
   door: { clear: '', shuts: 'A bolted ward door closes', stops: 'A heavy ward door is shut across the path, and bolted on the other side.', gone: '', hint: 'Nobody can open it tonight',
     art: cut('<path d="M8 3h32v35H8z" fill="#050505" stroke="#050505" stroke-width="5"/><path d="M10 5h28v32H10z" fill="#59605c" stroke="currentColor" stroke-width="2"/><path d="M24 5v32M12 14h24M12 28h24" stroke="#050505" stroke-width="3"/><path d="M17 19h14v5H17z" fill="#e2d9bf" stroke="#050505" stroke-width="1.500"/>') },
+  crates: { clear: 'Move the crates', shuts: 'Stacked book crates block', stops: 'Crates of blank books are piled across the street.', gone: 'You drag the crates aside, and the path is clear.', hint: 'You can clear it',
+    art: cut('<path d="M5 17h18v18H5zM24 19h19v16H24zM14 5h19v14H14z" fill="#59605c" stroke="#050505" stroke-width="3"/><path d="M6 26h16M25 27h17M15 12h17" stroke="#e2d9bf" stroke-width="1.600"/>') },
+  cart: { clear: 'Right the book-cart', shuts: 'A tipped book-cart blocks', stops: 'An overturned wooden book-cart lies across the iron rails.', gone: 'You heave the cart upright, and roll it clear.', hint: 'You can clear it',
+    art: cut('<path d="M5 15h34v13H5z" fill="#4a3720" stroke="#050505" stroke-width="3"/><circle cx="13" cy="31" r="5" fill="#050505" stroke="currentColor" stroke-width="2"/><circle cx="33" cy="31" r="5" fill="#050505" stroke="currentColor" stroke-width="2"/>') },
+  loft: { clear: '', shuts: 'A fallen paper loft blocks', stops: 'Timber beams and soaked paper block the whole street.', gone: '', hint: 'Nobody can clear it tonight',
+    art: cut('<path d="M4 35 12 13 24 8 38 15 44 35z" fill="#4a4052" stroke="#050505" stroke-width="3"/><path d="M12 22h22M10 29h26" stroke="#e2d9bf" stroke-width="1.600"/>') },
+  grill: { clear: '', shuts: 'A jammed archive grill closes', stops: 'An iron archive grill has dropped straight across the way.', gone: '', hint: 'Nobody can open it tonight',
+    art: cut('<path d="M8 4h32v33H8z" fill="#2c2930" stroke="#050505" stroke-width="4"/><path d="M14 4v33M20 4v33M26 4v33M32 4v33M8 14h32M8 26h32" stroke="#e2d9bf" stroke-width="1.800"/>') },
 };

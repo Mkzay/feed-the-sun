@@ -11,10 +11,10 @@ export interface GameMap { art: string; ring: Ring; spot: Record<string, Where>;
 /** Turns points measured on a painting into fractions of the finished map. */
 const from = (w: number, h: number, x0: number, y0: number, k: number) => (x: number, y: number): Point => [(x * k + x0) / w, (y * k + y0) / h];
 /** The new paintings are 1680 by 944; the tall one stands in the middle of a wide black picture. */
-const one = from(1680, 944, 0, 0, 1), upright = from(2986, 1680, 1021, 0, 1), three = from(2240, 1260, 90, 60, 1.226), small = from(996, 560, 0, 0, 1);
+const one = from(1680, 944, 0, 0, 1), upright = from(2986, 1680, 1021, 0, 1);
 const spots = (ring: number, list: Where[]) => Object.fromEntries(list.map((w, i) => [`${ring}:${i}`, w]));
 const w = (at: (x: number, y: number) => Point) => (a: number, b: number, c: number, d: number): Where => ({ sign: at(a, b), ground: at(c, d) });
-const a = w(one), c = w(three), s = w(small), u = w(upright);
+const a = w(one), u = w(upright);
 export const MAPS: Record<Ring, GameMap> = {
   0: { art: 'map-0', ring: 0, spot: {}, inn: null, out: a(840, 850, 840, 750), look: { dark: .04, warm: .8, silt: .12, embers: .3, sea: 0 } },
   1: { art: 'map-1', ring: 1, inn: a(840, 330, 842, 446), out: a(840, 850, 840, 745), look: { dark: .16, warm: .7, silt: .3, embers: .1, sea: 0 }, spot: spots(1, [
@@ -27,7 +27,14 @@ export const MAPS: Record<Ring, GameMap> = {
     a(230, 390, 288, 424), a(380, 475, 350, 522), a(550, 515, 512, 566), a(720, 515, 764, 588), a(942, 470, 892, 505), a(960, 550, 962, 606), a(1090, 520, 1044, 588),
     a(1200, 490, 1218, 548), a(1345, 375, 1306, 432), a(1340, 480, 1424, 468), a(1480, 325, 1452, 388), a(85, 490, 152, 546), a(240, 580, 322, 638), a(525, 670, 520, 694),
     a(720, 680, 694, 714), a(840, 850, 832, 712), a(1085, 685, 1038, 714), a(1237, 615, 1190, 702), a(1420, 590, 1372, 632), a(1605, 475, 1520, 540)]) },
-  3: { art: 'map-3', ring: 3, inn: s(488, 92, 432, 158), out: null, look: { dark: .6, warm: 1.1, silt: .6, embers: .6, sea: 0 }, spot: spots(3, [c(218, 444, 310, 566), c(588, 491, 490, 664), c(890, 623, 830, 586), c(1100, 396, 1050, 561), c(1420, 543, 1310, 596)]) },
+  3: { art: 'map-3', ring: 3, inn: a(832, 160, 832, 236), out: a(832, 850, 832, 748), look: { dark: .52, warm: .85, silt: .48, embers: .08, sea: 0 }, spot: spots(3, [
+    a(832, 130, 832, 236), a(339, 106, 395, 217), a(181, 215, 232, 304), a(403, 247, 445, 319), a(580, 143, 580, 241), a(692, 219, 702, 361),
+    a(832, 262, 832, 366), a(988, 231, 995, 354), a(1084, 132, 1089, 228), a(1210, 223, 1201, 307), a(1280, 111, 1268, 206), a(1448, 156, 1381, 241),
+    a(1475, 253, 1415, 321), a(138, 368, 114, 477), a(289, 353, 316, 442), a(440, 402, 450, 508), a(563, 453, 571, 510), a(596, 338, 601, 408),
+    a(719, 402, 714, 521), a(853, 376, 832, 491), a(932, 466, 932, 540), a(1055, 389, 1038, 505), a(1173, 327, 1163, 439), a(1290, 374, 1257, 498),
+    a(1431, 353, 1386, 458), a(1562, 291, 1537, 396), a(1542, 432, 1529, 521), a(171, 489, 202, 557), a(289, 532, 333, 634), a(403, 651, 462, 672),
+    a(568, 562, 568, 634), a(605, 774, 618, 706), a(722, 582, 719, 684), a(921, 553, 921, 670), a(1062, 772, 1016, 706), a(1122, 559, 1122, 661),
+    a(1280, 549, 1257, 640), a(1331, 721, 1341, 647), a(1441, 514, 1445, 612), a(1583, 574, 1593, 524), a(832, 861, 832, 748)]) },
 };
 /** The places you can visit in the Market. Three of the nine shrines are open each night. */
 export type StallId = GodId | 'sun' | 'home' | 'crew' | 'out';

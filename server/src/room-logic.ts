@@ -968,6 +968,8 @@ export function sanitizeState(state: BState, mine: HeroId | null = null): Public
     shut: state.shut && state.shut.filter(x => x.found),
     // The Matron's round is for the crew to learn. A device is sent the stops they know, and where the Matron is once that is enough to tell.
     ...(state.ward ? { ward: { ...state.ward, route: state.ward.route.map(at => shown.has(at) ? at : '') } } : {}),
+    // Ring 3: hide unfound Fading Vaults and ALWAYS hide which vault currently holds the key.
+    ...(state.archive ? { archive: { ...state.archive, vaults: state.archive.vaults.map(v => state.archive!.known.includes(v) ? v : '') as [string, string, string], keyAt: '' } } : {}),
     chapter: chapter && {
       ...chapter,
       key: '',

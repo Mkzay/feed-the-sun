@@ -18,6 +18,9 @@ export const WAY: Record<WayId, { name: string; shut: string; tells: string; ope
   chute: { name: 'the laundry chute', shut: 'A wooden chute over the river, full of old sheets.', tells: '', opens: 'You pull the sheets out, and the chute is clear.', joins: 'The Laundry and the Empty Beds are 1 place apart now.' },
   back: { name: 'the gardener’s bridge', shut: 'Two planks over the river, behind the garden. A fallen branch lies across them.', tells: '', opens: 'You push the branch into the river. The planks hold.', joins: 'The Stone Garden and the Front Desk are 1 place apart now.' },
   ladder: { name: 'the ringer’s boat', shut: 'A flat boat on a long rope. The rope is knotted tight on this side.', tells: '', opens: 'You undo the knots. Now the boat can cross.', joins: 'The Morning Bell and the Kitchen are 1 place apart now.' },
+  paper: { name: 'the paper chute', shut: 'A long wooden chute stuffed solid with damp paper.', tells: '', opens: 'You pull the damp bundles clear. The chute opens straight through.', joins: 'Printers’ Row and the Bookshop are 1 place apart now.' },
+  passage: { name: 'the binding passage', shut: 'A low service door wedged shut with wooden press blocks.', tells: '', opens: 'You knock the wedges loose, and the passage swings open.', joins: 'The Card House and the Old Office are 1 place apart now.' },
+  lane: { name: 'the clerks’ back lane', shut: 'Stacked crates block a narrow alley behind the outer shops.', tells: '', opens: 'You haul the crates aside, and the lane runs straight down.', joins: 'The Stamp Office and the Name Stones are 1 place apart now.' },
 };
 /** The relics on the tables. `shut` is what you see before somebody takes one, `tells` is how the Lamplighter puts it, and `takes` is said as you pick it up. Something always wants it back. */
 export const TABLE: Record<RelicId, { shut: string; tells: (place: string) => string; takes: string }> = {

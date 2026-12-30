@@ -6,8 +6,8 @@ export type Ring = 0 | 1 | 2 | 3;
 export interface Spot { id: string; ring: Ring; index: number }
 export const MARKET = 'M';
 const terrace = (depth: Ring, places: number): Spot[] => Array.from({ length: places }, (_, index) => ({ id: `${depth}:${index}`, ring: depth, index }));
-/** How many places each ring has. The first has 27, so there is room for nine heroes, and each ring is bigger than the last. Ring 3 will grow the same way. */
-export const PLACES_ON = [1, 27, 34, 5];
+/** How many places each ring has. The first has 27, the second 34, and the third 41. */
+export const PLACES_ON = [1, 27, 34, 41];
 export const SPOTS: Spot[] = [{ id: MARKET, ring: 0, index: 0 }, ...([1, 2, 3] as Ring[]).flatMap(r => terrace(r, PLACES_ON[r]))];
 export const SPOT: Record<string, Spot> = Object.fromEntries(SPOTS.map(s => [s.id, s]));
 /** `stairs` go between terraces. `path` stays on one. */
@@ -34,12 +34,13 @@ export const LINKS: Link[] = [
   // the lower town, along the outer wall
   ...walk(2, [[25, 26], [26, 27], [27, 28], [28, 29], [29, 30], [30, 31], [31, 32], [32, 33]]),
   stairs('2:29', '3:0'),
-  ...walk(3, [[0, 1], [1, 2], [2, 3], [3, 4]]),
+  // Press Quarter (upper, 13), crossings over the upper flat Book-Cart Way, Reading Courts (middle, 14), crossings over the lower flat Book-Cart Way, Vault Grounds (lower, 14)
+  ...walk(3, [[0,4],[0,5],[0,6],[0,7],[0,8],[1,2],[1,4],[2,3],[2,13],[3,4],[3,5],[3,14],[4,5],[5,6],[5,17],[6,7],[6,19],[7,8],[7,9],[7,22],[8,9],[8,10],[9,10],[9,12],[9,23],[10,11],[11,12],[12,25],[13,14],[13,27],[14,15],[14,28],[15,16],[15,17],[16,17],[16,18],[16,30],[17,19],[18,19],[18,20],[18,32],[19,20],[19,21],[20,21],[20,33],[21,22],[21,23],[21,35],[22,23],[23,24],[24,25],[24,26],[24,38],[25,26],[26,39],[27,28],[28,29],[29,30],[29,31],[30,31],[30,32],[31,32],[31,40],[32,33],[32,40],[33,34],[33,40],[34,35],[34,37],[34,40],[35,36],[36,37],[37,38],[38,39]]),
 ];
 export const NEXT: Record<string, string[]> = Object.fromEntries(SPOTS.map(s => [s.id, LINKS.flatMap(l => l.a === s.id ? [l.b] : l.b === s.id ? [l.a] : [])]));
 /** The shortcuts, three on each ring told as a chapter. Each is opened once, from its far side, and then stays open for that game. Clues about how far the key is never count them. */
-export type WayId = 'canal' | 'stage' | 'watch' | 'chute' | 'back' | 'ladder';
-export const WAYS: Record<WayId, { near: string; far: string }> = { canal: { near: '1:5', far: '1:9' }, stage: { near: '1:22', far: '1:11' }, watch: { near: MARKET, far: '1:24' }, chute: { near: '2:10', far: '2:20' }, back: { near: '2:4', far: '2:14' }, ladder: { near: '2:21', far: '2:31' } };
+export type WayId = 'canal' | 'stage' | 'watch' | 'chute' | 'back' | 'ladder' | 'paper' | 'passage' | 'lane';
+export const WAYS: Record<WayId, { near: string; far: string }> = { canal: { near: '1:5', far: '1:9' }, stage: { near: '1:22', far: '1:11' }, watch: { near: MARKET, far: '1:24' }, chute: { near: '2:10', far: '2:20' }, back: { near: '2:4', far: '2:14' }, ladder: { near: '2:21', far: '2:31' }, paper: { near: '3:1', far: '3:15' }, passage: { near: '3:22', far: '3:36' }, lane: { near: '3:11', far: '3:38' } };
 export const WAY_IDS = Object.keys(WAYS) as WayId[];
 /** The ring a shortcut is on. */
 export const wayRing = (w: WayId): Ring => SPOT[WAYS[w].far].ring;
@@ -72,8 +73,7 @@ export const LENGTH: Record<string, number> = {
   '1:2>1:18': 110, '1:9>1:17': 140, '1:9>1:19': 68, '1:17>1:6': 208, '1:19>1:6': 70, '1:19>1:18': 121, '1:19>1:26': 161, '1:6>1:26': 118, '1:26>1:10': 117,
   '1:10>1:18': 48, '1:18>1:8': 63, '1:8>1:10': 68, '1:10>1:1': 161, '1:8>1:1': 192, '1:8>1:20': 232, '1:23>1:24': 119, '1:24>1:16': 91, '1:16>1:14': 56,
   '1:16>1:12': 115, '1:14>1:12': 102, '1:24>1:25': 132, '1:12>1:15': 116, '1:12>1:7': 92, '1:15>1:7': 112, '1:15>1:25': 67, '1:15>1:11': 112, '1:7>1:11': 132,
-  '1:21>1:25': 254, '1:16>1:15': 170, '3:0>3:1': 112, '3:1>3:2': 191,
-  '3:2>3:3': 121, '3:3>3:4': 144,
+  '1:21>1:25': 254, '1:16>1:15': 170,
   '1:5>1:9': 290, '1:22>1:11': 281, 'M>1:24': 297,
   '2:0>2:1': 104, '2:0>2:6': 129, '2:1>2:2': 67, '2:2>2:3': 102, '2:2>2:5': 74, '2:3>2:4': 47, '2:5>2:6': 98, '2:0>2:7': 47, '2:7>2:8': 77, '2:7>2:10': 93,
   '2:8>2:9': 50, '2:8>2:10': 33, '2:9>2:10': 59, '2:9>2:11': 83, '2:11>2:12': 133, '2:11>2:13': 70, '2:12>2:13': 63, '2:5>2:15': 165, '2:6>2:15': 218, '2:0>2:17': 180,
@@ -81,6 +81,16 @@ export const LENGTH: Record<string, number> = {
   '2:20>2:21': 112, '2:21>2:23': 137, '2:21>2:22': 115, '2:22>2:23': 95, '2:22>2:24': 93, '2:23>2:24': 51, '2:14>2:25': 112, '2:15>2:25': 136, '2:16>2:27': 168, '2:17>2:28': 166,
   '2:19>2:30': 225, '2:23>2:33': 74, '2:25>2:26': 124, '2:26>2:27': 123, '2:27>2:28': 108, '2:28>2:29': 83, '2:29>2:30': 124, '2:30>2:31': 92, '2:31>2:32': 129, '2:32>2:33': 119,
   '2:10>2:20': 117, '2:4>2:14': 115, '2:21>2:31': 100,
+  '3:0>3:4': 150, '3:0>3:5': 107, '3:0>3:6': 77, '3:0>3:7': 120, '3:0>3:8': 153, '3:1>3:2': 110, '3:1>3:4': 111, '3:2>3:3': 127,
+  '3:2>3:13': 125, '3:3>3:4': 93, '3:3>3:5': 155, '3:3>3:14': 106, '3:4>3:5': 102, '3:5>3:6': 77, '3:5>3:17': 66, '3:6>3:7': 97,
+  '3:6>3:19': 74, '3:7>3:8': 94, '3:7>3:9': 126, '3:7>3:22': 112, '3:8>3:9': 82, '3:8>3:10': 107, '3:9>3:10': 72, '3:9>3:12': 128,
+  '3:9>3:23': 119, '3:10>3:11': 70, '3:11>3:12': 52, '3:12>3:25': 85, '3:13>3:14': 122, '3:13>3:27': 71, '3:14>3:15': 89, '3:14>3:28': 115,
+  '3:15>3:16': 72, '3:15>3:17': 108, '3:16>3:17': 63, '3:16>3:18': 85, '3:16>3:30': 74, '3:17>3:19': 146, '3:18>3:19': 72, '3:18>3:20': 130,
+  '3:18>3:32': 97, '3:19>3:20': 66, '3:19>3:21': 123, '3:20>3:21': 66, '3:20>3:33': 78, '3:21>3:22': 84, '3:21>3:23': 130, '3:21>3:35': 106,
+  '3:22>3:23': 66, '3:23>3:24': 80, '3:24>3:25': 97, '3:24>3:26': 93, '3:24>3:38': 98, '3:25>3:26': 75, '3:26>3:39': 38, '3:27>3:28': 90,
+  '3:28>3:29': 80, '3:29>3:30': 67, '3:29>3:31': 95, '3:30>3:31': 52, '3:30>3:32': 95, '3:31>3:32': 62, '3:31>3:40': 130, '3:32>3:33': 121,
+  '3:32>3:40': 77, '3:33>3:34': 60, '3:33>3:40': 70, '3:34>3:35': 69, '3:34>3:37': 197, '3:34>3:40': 112, '3:35>3:36': 81, '3:36>3:37': 50,
+  '3:37>3:38': 65, '3:38>3:39': 103, '3:1>3:15': 176, '3:22>3:36': 132, '3:11>3:38': 224,
 };
 /* looked up thousands of times a move, so it is kept by place */
 const LONG: Record<string, Record<string, number>> = {}; for (const [k, n] of Object.entries(LENGTH)) { const [a, b] = k.split('>'); (LONG[a] ??= {})[b] = n; (LONG[b] ??= {})[a] ??= n; }

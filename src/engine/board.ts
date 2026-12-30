@@ -31,9 +31,9 @@ export const BOARD = {
   /** Rings 1 and 2 set three tasks each. This many open the gate outwards. All three make the whole crew stronger for the rest of the night. */
   tasks: { set: 3, open: 2, strength: 1, searches: 4, gem: 1 },
   /** Places where a hero can rest once, and what it heals. */
-  rests: [0, 3, 4, 0], rest: 2,
+  rests: [0, 3, 4, 5], rest: 2,
   /** Quiet and risky places on each ring. The rest are plain. They move every game. */
-  quiet: [0, 6, 7, 1], risky: [0, 7, 9, 1],
+  quiet: [0, 6, 7, 9], risky: [0, 7, 9, 11],
   size: {
     1: { actions: 4, carry: 11, burns: 7, grows: 1, gems: [0, 7, 6, -1], hush: 1, tough: 0 },
     2: { actions: 3, carry: 8, burns: 7, grows: 1, gems: [0, 8, 7, -1], hush: 0, tough: 1 },
@@ -98,6 +98,23 @@ export const WARD = {
   /** What clearing a shut road costs here, and pays. */
   clear: 2,
 };
+/** Ring 3, the Blank Archives: a district whose trade was books, printing, names and records. Three matching Fading Vaults hide the key, and the key shifts between unheld ones until two are pinned empty. */
+export const ARCHIVE = {
+  gate: '3:40', in: '3:0',
+  upper: Array.from({ length: 13 }, (_, i) => `3:${i}`),
+  middle: Array.from({ length: 14 }, (_, i) => `3:${i + 13}`),
+  wall: Array.from({ length: 14 }, (_, i) => `3:${i + 27}`),
+  /** Seven Reading Lamps (2 upper, 3 middle, 2 lower). Lighting one lights its spot and neighbours, holds them still, and reveals that third's vault. */
+  lamps: ['3:5', '3:9', '3:15', '3:19', '3:23', '3:30', '3:35'], lamp: 1,
+  /** Free Reading Lamps granted each night by how bright the sun is in the morning. */
+  freeLamps: { out: 0, guttering: 0, dimming: 1, bright: 2, blazing: 2 } as Record<Sun, number>,
+  /** Any 2 searches in a third reveal its vault, whatever the dice say, with no per-night limit. */
+  searchesPerThird: 2, fadeCount: 3, readBonus: 2, clear: 2, chestBonus: 4, strike: 2, fightWounds: 2,
+  boss: { 1: { need: 5, hits: 6, strike: 2 }, 2: { need: 7, hits: 10, strike: 2 }, 3: { need: 7, hits: 11, strike: 2 }, 4: { need: 7, hits: 16, strike: 2, many: 2 }, 5: { need: 7, hits: 20, strike: 2, many: 2 }, 6: { need: 7, hits: 24, strike: 2, many: 2 }, 7: { need: 7, hits: 28, strike: 2, many: 2 }, 8: { need: 7, hits: 32, strike: 2, many: 2 }, 9: { need: 7, hits: 36, strike: 2, many: 2 } } as Record<number, { need: number; hits: number; strike: number; many?: number }>,
+  gems: { 1: 15, 2: 16, 3: 20, 4: 24, 5: 29, 6: 34, 7: 38, 8: 42, 9: 46 } as Record<number, number>,
+};
+/** `vaults` holds one Fading Vault per third; `keyAt` is where the key sits now and is never sent to any device. Pinned empty vaults (`ruled`) stay held across nights until someone takes the key. */
+export interface Archive { vaults: [string, string, string]; known: string[]; keyAt: string; found: boolean; ruled: string[]; locked: string; counts: [number, number, number]; checked: string[]; lamps: string[]; freeUsed: number; pins: string[]; fading: string[]; slips: HeroId[]; filed: HeroId[]; readRound: number; landed: number; struck?: Partial<Record<HeroId, number>>; opened: number | null }
 /** `route` is the Matron's round, and `start` is where on it they begin tonight. Neither is shown until the crew knows enough. `known` are the stops the crew has learned. */
 export interface Ward { route: string[]; start: number; known: string[]; met: boolean; landed: number; struck?: Partial<Record<HeroId, number>>; opened: number | null; lamps: string[]; /** Sleepers the crew has found, the ones who are awake, and the ones who heard a wrong name tonight. */ beds?: SleeperId[]; woken?: SleeperId[]; wrong?: SleeperId[]; /** Sleepers whose name the Bell-Ringer has told. */ told?: SleeperId[]; /** Greta has asked the crew to look for Nell. */ asked?: boolean; /** Last night's small jobs. */ last?: TaskId[] }
 /** The kinds of enemy. In Ring 1 the Unnamed follows and hits, the Hollow Guest never moves and takes gems, and the Turned Away never moves and slows people down.
@@ -165,22 +182,24 @@ export const DANGER = {
 /** Shut roads. How many of them are on the busy roads, how big a part of them can be taken apart, and what that costs. It always works. */
 export const SHUT = { busy: 2, soft: .5, cost: 1, /** Gems lying under whatever was in the way. */ pays: 1 };
 /** What is in the way. The first two on each ring can be taken apart, and the other two can't. */
-export type BlockId = 'net' | 'carts' | 'wall' | 'hole' | 'beds' | 'curtain' | 'roof' | 'door';
-export const BLOCKS: Record<'soft' | 'hard', BlockId[]> = { soft: ['net', 'carts'], hard: ['wall', 'hole'] }, WARD_BLOCKS: typeof BLOCKS = { soft: ['beds', 'curtain'], hard: ['roof', 'door'] };
-export const isSoft = (what: BlockId) => BLOCKS.soft.includes(what) || WARD_BLOCKS.soft.includes(what);
+export type BlockId = 'net' | 'carts' | 'wall' | 'hole' | 'beds' | 'curtain' | 'roof' | 'door' | 'crates' | 'cart' | 'loft' | 'grill';
+export const BLOCKS: Record<'soft' | 'hard', BlockId[]> = { soft: ['net', 'carts'], hard: ['wall', 'hole'] }, WARD_BLOCKS: typeof BLOCKS = { soft: ['beds', 'curtain'], hard: ['roof', 'door'] }, ARCHIVE_BLOCKS: typeof BLOCKS = { soft: ['crates', 'cart'], hard: ['loft', 'grill'] };
+export const isSoft = (what: BlockId) => BLOCKS.soft.includes(what) || WARD_BLOCKS.soft.includes(what) || ARCHIVE_BLOCKS.soft.includes(what);
 /** What differs between rings told as chapters: gates, parts the dark takes, boss stats, gems, shut roads, traps and clearing cost. */
 export interface RingSpec { gate: string; in: string; wall: string[]; middle: string[]; boss: typeof CHAPTER.boss; gems: Record<number, number>; blocks: typeof BLOCKS; traps: Snare[]; clear: { cost: number; pays: number } }
 export const RINGS: Partial<Record<Ring, RingSpec>> = {
   1: { gate: CHAPTER.gate, in: MARKET, wall: CHAPTER.wall, middle: CHAPTER.middle, boss: CHAPTER.boss, gems: CHAPTER.gems, blocks: BLOCKS, traps: ['hole', 'nails', 'bell'], clear: { cost: SHUT.cost, pays: SHUT.pays } },
   2: { gate: WARD.gate, in: WARD.in, wall: WARD.wall, middle: WARD.middle, boss: WARD.boss, gems: WARD.gems, blocks: WARD_BLOCKS, traps: ['bed', 'jar', 'cord'], clear: { cost: WARD.clear, pays: WARD.clear } },
+  3: { gate: ARCHIVE.gate, in: ARCHIVE.in, wall: ARCHIVE.wall, middle: ARCHIVE.middle, boss: ARCHIVE.boss, gems: ARCHIVE.gems, blocks: ARCHIVE_BLOCKS, traps: ['type', 'ribbon', 'blank'], clear: { cost: ARCHIVE.clear, pays: ARCHIVE.clear } },
 };
 /** How many actions it takes to clear a road, and how many gems lie under it. */
 export const clearing = (x: Block) => RINGS[ringOf(endsOf(x.road)[0])]?.clear ?? { cost: SHUT.cost, pays: SHUT.pays };
 /** A road nobody can walk through tonight, not even an enemy. The crew finds out when somebody stands at either end of it. */
 export interface Block { road: RoadId; what: BlockId; found: boolean }
 /** An enemy that jumps out, a hole that costs an action, nails that cost a health, a wire that rings a bell, or a purse somebody dropped.
- *  In Ring 2: a made bed that heals but costs an action next round, a broken jar, and a bell-cord that brings the nearest enemy closer. */
-export type Snare = 'ambush' | 'hole' | 'nails' | 'bell' | 'purse' | 'bed' | 'jar' | 'cord';
+ *  In Ring 2: a made bed that heals but costs an action next round, a broken jar, and a bell-cord that brings the nearest enemy closer.
+ *  In Ring 3: spilled lead type, a trip-ribbon, and a blank doorway that slows you and fades the place. */
+export type Snare = 'ambush' | 'hole' | 'nails' | 'bell' | 'purse' | 'bed' | 'jar' | 'cord' | 'type' | 'ribbon' | 'blank';
 /** What the gods' later gifts do, and what each step on a hero's path does. */
 export const GIFT = { carry: 3, find: 1, prize: 2, heals: 1, hush: 1, actions: 1, /** Bram's shut door */ latch: 2, /** Tamsin's tailwind */ stride: 1, /** Oswin pays one debt a win, adds gems to a good bag, or sends some home */ debt: 1, bag: 3, adds: 2, post: 3, /** Nora's second chances, and her spare hour */ again: 2, spare: 2, /** Simeon's crown, his back and his heart */ crown: 1, back: 2, brawn: 3 };
 /** What the six later heroes can do. Every one of these is once a round or once a night, unless it says so.
@@ -196,23 +215,25 @@ const LAW: Law = { darkAt: BOARD.seaRisesAt, burns: 0, prize: BOARD.prize, plain
 export const OMENS: Record<OmenId, Partial<Law>> = {
   slow: { darkAt: 13, burns: 1 }, restless: { prize: 3, plain: 3 }, dark: { gems: [4, 0], light: 2 }, tide: { gems: [3, 3], prize: 1 }, singing: { relic: [6, 5], pace: 3 }, jealous: { debt: 1, years: false, burns: 1 },
 };
-export const law = (s: { omen: OmenId | null; chapter?: Chapter | null; ward?: Ward | null; crew?: HeroId[]; rises?: number }): Law => { const x = { ...LAW, ...(s.omen ? OMENS[s.omen] : {}) }; if (s.chapter) { x.debt = Math.max(0, x.debt - LAW.debt + CHAPTER.debt); x.prize = Math.max(0, x.prize - LAW.prize + CHAPTER.prize); } x.darkAt -= BOARD.size[s.crew?.length ?? 0]?.soon ?? 0; if (closed(s)) x.darkAt = Math.max(CHAPTER.calm, x.darkAt - (CHAPTER.sooner[s.rises ?? 0] ?? 0)); return x; };
-/** The ring whose chapter the crew is in: 1 until its gate opens, then 2. 0 when every gate with a chapter is open, and in games from before there were chapters. */
-export const told = (s: { chapter?: Chapter | null; ward?: Ward | null }): Ring => !s.chapter ? 0 : !s.chapter.opened ? 1 : s.ward && !s.ward.opened ? 2 : 0;
+export const law = (s: { omen: OmenId | null; chapter?: Chapter | null; ward?: Ward | null; archive?: Archive | null; crew?: HeroId[]; rises?: number }): Law => { const x = { ...LAW, ...(s.omen ? OMENS[s.omen] : {}) }; if (s.chapter) { x.debt = Math.max(0, x.debt - LAW.debt + CHAPTER.debt); x.prize = Math.max(0, x.prize - LAW.prize + CHAPTER.prize); } x.darkAt -= BOARD.size[s.crew?.length ?? 0]?.soon ?? 0; if (closed(s)) x.darkAt = Math.max(CHAPTER.calm, x.darkAt - (CHAPTER.sooner[s.rises ?? 0] ?? 0)); if (told(s) === 3 && (s as BState).sun === 'guttering') x.darkAt = Math.max(CHAPTER.calm - 1, x.darkAt - 1); return x; };
+/** The ring whose chapter the crew is in: 1 until its gate opens, then 2, then 3. 0 when every gate with a chapter is open, or in games from before there were chapters. */
+export const told = (s: { chapter?: Chapter | null; ward?: Ward | null; archive?: Archive | null }): Ring => !s.chapter ? 0 : !s.chapter.opened ? 1 : s.ward && !s.ward.opened ? 2 : s.archive && !s.archive.opened ? 3 : 0;
 /** A ring while its gate is still shut: then the dark takes it part by part. */
-export const closed = (s: { chapter?: Chapter | null; ward?: Ward | null }) => told(s) > 0;
+export const closed = (s: { chapter?: Chapter | null; ward?: Ward | null; archive?: Archive | null }) => told(s) > 0;
 /** The gate of a ring told as a chapter. */
 export const gateOf = (ring: Ring) => RINGS[ring]?.gate ?? CHAPTER.gate;
 /** How far out a place is, for the dark: 3 goes first. Once the gate is open, that is simply its ring. */
 export const depthOf = (s: BState, id: string): number => { const t = told(s), r = RINGS[t]; return !t || !r || ringOf(id) !== t ? ringOf(id) : r.wall.includes(id) ? 3 : r.middle.includes(id) ? 2 : 1; };
 /** The dark has this place tonight. */
 export const sunk = (s: BState, id: string) => id !== MARKET && depthOf(s, id) > s.edge;
+/** How far in the dark is held back: in Ring 3, a bright sun still keeps the upper Press Quarter safe. */
+export const darkFloor = (s: BState) => told(s) === 3 ? (s.sun === 'bright' || s.sun === 'blazing' ? 1 : 0) : lit(s);
 /** The dark takes this place the next time it comes in. */
-export const atRisk = (s: BState, id: string) => id !== MARKET && s.edge > lit(s) && depthOf(s, id) === s.edge && ringOf(id) <= s.open;
+export const atRisk = (s: BState, id: string) => id !== MARKET && s.edge > darkFloor(s) && depthOf(s, id) === s.edge && ringOf(id) <= s.open;
 /** A hero here needs a light every round, and somebody who falls here is lost if everyone leaves. The streets close to the city always have a little light. */
 export const unlit = (s: BState, id: string) => ringOf(id) > lit(s) && !(told(s) === 1 && depthOf(s, id) === 1) && !glows(s, id);
-/** A ward lamp shines here tonight, or the light from Ring 1's open gate. */
-export const glows = (s: BState, id: string) => !!s.ward && ringOf(id) === 2 && (id === WARD.in || s.ward.lamps.some(l => l === id || NEXT[l].includes(id)));
+/** A ward lamp or Reading Lamp shines here tonight, or the glow spilling through the gate behind you. */
+export const glows = (s: BState, id: string) => (!!s.ward && ringOf(id) === 2 && (id === WARD.in || s.ward.lamps.some(l => l === id || NEXT[l].includes(id)))) || (!!s.archive && ringOf(id) === 3 && ((id === ARCHIVE.in && s.sun !== 'guttering' && s.sun !== 'out') || s.archive.lamps.some(l => l === id || NEXT[l].includes(id))));
 /** Somewhere a hero could stand. */
 const dry = (s: BState) => (id: string) => ringOf(id) <= floor(s) && !sunk(s, id);
 /** Where this hero can walk. With a gem to burn, that is also the streets the dark has taken, but never its gate, which is lost until morning. */
@@ -241,7 +262,7 @@ export type TaskId = 'lamp' | 'key' | 'beat' | 'search' | 'errand' | 'rescue' | 
 export interface Task { id: TaskId; ring: Ring; need: number; have: number; at: string[]; /** Who is carrying the belongings, for an errand, or leading somebody to the city. */ by?: HeroId | null; /** Where a rescue began, every stop of a trail, or both people who need help: the first one knows something, and the second one heals. */ all?: string[] }
 export type BPhase = 'bargain' | 'dive' | 'fight' | 'page' | 'pain' | 'choose' | 'dawn' | 'end';
 export interface BState {
-  version: 6; /** Null in a three-night game from before there were chapters: it finishes by its old rules. */ chapter: Chapter | null; /** Ring 2, from the moment Ring 1's gate opens. */ ward?: Ward | null; seed: number; phase: BPhase; night: number; round: number;
+  version: 6; /** Null in a three-night game from before there were chapters: it finishes by its old rules. */ chapter: Chapter | null; /** Ring 2, from the moment Ring 1's gate opens. */ ward?: Ward | null; /** Ring 3, from the moment Ring 2's gate opens. */ archive?: Archive | null; seed: number; phase: BPhase; night: number; round: number;
   /** Tonight's sun, and the gems fed to it this morning. */
   sun: Sun; fed: number; crew: HeroId[]; heroes: Partial<Record<HeroId, BHero>>;
   /** Heroes lost on an earlier night. */
@@ -262,7 +283,7 @@ export interface BState {
 }
 export type BAction =
   | { type: 'buy'; hero: HeroId; god: GodId; pay: 'year' | 'past' | 'spoon' | Price } | { type: 'bolt'; hero: HeroId } | { type: 'spare'; hero: HeroId } | { type: 'post'; hero: HeroId } | { type: 'again' } | { type: 'peek' | 'crack' | 'shut' | 'shove' | 'mark'; hero: HeroId; spot: string } | { type: 'bond'; hero: HeroId; friend: HeroId } | { type: 'calm'; hero: HeroId } | { type: 'claim'; hero: HeroId; job: TaskId } | { type: 'buy'; hero: HeroId; god: GodId; pay: 'memory'; forget: HeroId } | { type: 'setOut' } | { type: 'setOut'; far: true }
-  | { type: 'walk'; hero: HeroId; to: string } | { type: 'wait'; hero: HeroId } | { type: 'search'; hero: HeroId } | { type: 'search'; hero: HeroId; bet: true } | { type: 'fight'; hero: HeroId } | { type: 'fight'; hero: HeroId; bet: true } | { type: 'fight'; hero: HeroId; gem: true } | { type: 'dig'; hero: HeroId } | { type: 'listen'; hero: HeroId } | { type: 'spend'; hero: HeroId } | { type: 'forgetMe'; hero: HeroId } | { type: 'glove'; hero: HeroId } | { type: 'kindness'; hero: HeroId } | { type: 'lift'; hero: HeroId; friend: HeroId } | { type: 'light'; hero: HeroId } | { type: 'rest'; hero: HeroId } | { type: 'pick'; hero: HeroId } | { type: 'deliver'; hero: HeroId } | { type: 'lead'; hero: HeroId } | { type: 'help'; hero: HeroId } | { type: 'ask'; hero: HeroId; about: 'relic' | 'way' | 'stop' | 'sleeper' } | { type: 'sheet'; hero: HeroId } | { type: 'ride'; hero: HeroId } | { type: 'rouse'; hero: HeroId; name: SleeperId } | { type: 'unwrap'; hero: HeroId; friend: HeroId } | { type: 'loaf'; hero: HeroId } | { type: 'eat'; hero: HeroId } | { type: 'keepsake'; hero: HeroId } | { type: 'askKey'; hero: HeroId } | { type: 'kindle'; hero: HeroId } | { type: 'send'; hero: HeroId; gems: number } | { type: 'take'; hero: HeroId } | { type: 'open'; hero: HeroId; way: WayId } | { type: 'dismantle'; hero: HeroId; road: RoadId } | { type: 'call'; hero: HeroId; spot: string } | { type: 'guard'; hero: HeroId } | { type: 'give'; hero: HeroId; to: HeroId; gems: number } | { type: 'pass'; hero: HeroId; to: HeroId; relic: RelicId } | { type: 'endRound' }
+  | { type: 'walk'; hero: HeroId; to: string } | { type: 'wait'; hero: HeroId } | { type: 'search'; hero: HeroId } | { type: 'search'; hero: HeroId; bet: true } | { type: 'fight'; hero: HeroId } | { type: 'fight'; hero: HeroId; bet: true } | { type: 'fight'; hero: HeroId; gem: true } | { type: 'dig'; hero: HeroId } | { type: 'listen'; hero: HeroId } | { type: 'spend'; hero: HeroId } | { type: 'forgetMe'; hero: HeroId } | { type: 'glove'; hero: HeroId } | { type: 'kindness'; hero: HeroId } | { type: 'lift'; hero: HeroId; friend: HeroId } | { type: 'light'; hero: HeroId } | { type: 'rest'; hero: HeroId } | { type: 'pick'; hero: HeroId } | { type: 'deliver'; hero: HeroId } | { type: 'lead'; hero: HeroId } | { type: 'help'; hero: HeroId } | { type: 'ask'; hero: HeroId; about: 'relic' | 'way' | 'stop' | 'sleeper' } | { type: 'sheet'; hero: HeroId } | { type: 'ride'; hero: HeroId } | { type: 'rouse'; hero: HeroId; name: SleeperId } | { type: 'unwrap'; hero: HeroId; friend: HeroId } | { type: 'loaf'; hero: HeroId } | { type: 'eat'; hero: HeroId } | { type: 'keepsake'; hero: HeroId } | { type: 'askKey'; hero: HeroId } | { type: 'kindle'; hero: HeroId } | { type: 'pin' | 'checkVault' | 'fileSlip' | 'readAloud'; hero: HeroId } | { type: 'send'; hero: HeroId; gems: number } | { type: 'take'; hero: HeroId } | { type: 'open'; hero: HeroId; way: WayId } | { type: 'dismantle'; hero: HeroId; road: RoadId } | { type: 'call'; hero: HeroId; spot: string } | { type: 'guard'; hero: HeroId } | { type: 'give'; hero: HeroId; to: HeroId; gems: number } | { type: 'pass'; hero: HeroId; to: HeroId; relic: RelicId } | { type: 'endRound' }
   | { type: 'sharedBreath' } | { type: 'neverFull' } | { type: 'takeWounds' } | { type: 'takePain'; from: HeroId; wounds: 1 | 2 } | { type: 'skipPain' } | { type: 'restore'; hero: HeroId }
   | { type: 'join'; hero: HeroId } | { type: 'stay'; hero: HeroId } | { type: 'favour'; hero: HeroId; god: GodId } | { type: 'regain'; hero: HeroId; what: Regain } | { type: 'shard'; hero: HeroId; what: Shard } | { type: 'fetch' } | /** The dark sent this hero home while their player was away, and now the player is back. */ { type: 'comeBack'; hero: HeroId }
   | { type: 'deal'; hero: HeroId; yes: boolean } | { type: 'keep'; hero: HeroId; gems: number } | { type: 'pocket'; hero: HeroId; on: 'debt' | 'pile' }
@@ -276,6 +297,7 @@ export type BEvent =
   | { type: 'foretold'; spots: string[] } | { type: 'bolted'; hero: HeroId; spot: string } | { type: 'latched' | 'again' | 'eased' | 'spared' | 'unlucky'; hero: HeroId } | { type: 'extra'; hero: HeroId; count: number } | { type: 'posted'; hero: HeroId; count: number } | { type: 'added'; hero: HeroId; count: number } | { type: 'seaHeld'; hero: HeroId }
   | { type: 'glint'; what: RelicId | WayId; spot: string } | { type: 'told'; hero: HeroId; what: RelicId | WayId; spot: string } | { type: 'loaf' | 'ate'; hero: HeroId } | { type: 'sent'; hero: HeroId; count: number; home: number } | { type: 'took'; hero: HeroId; spot: string; relic: RelicId } | { type: 'wayOpen'; hero: HeroId; way: WayId } | { type: 'bossFed'; hero: HeroId; left: number } | { type: 'relicBack'; relic: RelicId } | { type: 'keepsake'; hero: HeroId; who: NameId }
   /* Ring 2: one more of the Matron's stops is known, their bell rings somewhere, they put somebody to bed, or give up the key. Somebody falls asleep, or lights a ward lamp */ | { type: 'stopKnown'; hero: HeroId; spot: string; have: number } | { type: 'rings'; part: number } | { type: 'rounds'; at: string; next: string } | { type: 'tucked'; hero: HeroId; spot: string } | { type: 'gotKey'; hero: HeroId; spot: string } | { type: 'dozes'; hero: HeroId; spot: string } | { type: 'kindled'; hero: HeroId; spot: string }
+  /* Ring 3: vaults, fading map, pinning, slips, read aloud, and the Kept Name gate reward */ | { type: 'vaultFound'; hero: HeroId; spot: string } | { type: 'vaultEmpty'; hero: HeroId; spot: string; ruled: boolean } | { type: 'vaultLocked'; spot: string } | { type: 'vaultsShift'; spots: string[] } | { type: 'pinned'; hero: HeroId; spot: string } | { type: 'faded'; spots: string[] } | { type: 'fading'; spots: string[] } | { type: 'slipFound'; hero: HeroId; spot: string } | { type: 'slipFiled'; hero: HeroId } | { type: 'readAloud'; hero: HeroId } | { type: 'keptName'; hero: HeroId; what: Regain | 'health' }
   /* the Procession carries somebody off, the Bandage Roller wraps them, and they are free again. The crew finds a sleeper, and says a name. Greta asks for Nell */ | { type: 'greta' } | { type: 'carries'; hero: HeroId; from: string; to: string } | { type: 'wraps'; hero: HeroId; spot: string } | { type: 'freed'; hero: HeroId; by: HeroId } | { type: 'bed'; who: SleeperId; spot: string } | { type: 'woken'; hero: HeroId; who: SleeperId } | { type: 'sleepsOn'; hero: HeroId; who: SleeperId; name: SleeperId } | { type: 'named'; hero: HeroId; who: SleeperId } | { type: 'sheet' | 'covered'; hero: HeroId } | { type: 'rode'; hero: HeroId; friend: HeroId | null } | { type: 'bossMet'; hero: HeroId; who: SleeperId; left: number }
   /* the six later heroes, and their relics */ | { type: 'peeked' | 'cracked' | 'shut' | 'marked' | 'collected' | 'bounced'; hero: HeroId; spot: string } | { type: 'shoved'; hero: HeroId; from: string; to: string } | { type: 'bets' | 'streak' | 'calmed' | 'stills' | 'tally' | 'free'; hero: HeroId } | { type: 'bonded'; hero: HeroId; friend: HeroId } | { type: 'banked'; hero: HeroId; count: number } | { type: 'claimed'; hero: HeroId; job: TaskId } | { type: 'rewound'; hero: HeroId; what: 'search' | 'fight' } | { type: 'bone'; hero: HeroId; owes: boolean }
   | { type: 'walked'; hero: HeroId; path: string[]; fled: boolean; friend: HeroId | null } | { type: 'home'; hero: HeroId } | { type: 'seen'; spots: string[] }
@@ -338,7 +360,7 @@ function hideRelics(s: BState, first = false) {
 /** Somebody new, at the bottom of their path and already in debt. */
 const recruit = (actions: number): BHero => ({ hp: RULES.health, max: RULES.health, at: MARKET, gems: 0, relics: [], debt: RULES.debt, actions, ...FRESH, rank: 0, sold: [], back: null, home: false, lost: false });
 /** What a night needs once the crew has changed: the gems out there, everyone's actions, and the jobs that count heads. */
-function regroup(s: BState) { const now = sizeOf(s), bent = law(s); s.gems = [0, now.gems[1] + bent.gems[0], now.gems[2] + bent.gems[1], -1]; for (const k of s.crew) hero(s, k).actions = actionsOf(s, k); for (const t of s.tasks) if (t.id === 'beat') t.need = Math.min(2, s.crew.length); }
+function regroup(s: BState) { const now = sizeOf(s), bent = law(s); s.gems = [0, now.gems[1] + bent.gems[0], now.gems[2] + bent.gems[1], now.gems[3]]; for (const k of s.crew) hero(s, k).actions = actionsOf(s, k); for (const t of s.tasks) if (t.id === 'beat') t.need = Math.min(2, s.crew.length); }
 /** What a hero's steps on their path give them each night. */
 function wakeUp(s: BState, k: HeroId) { const h = hero(s, k); if (k === 'R' && h.rank > 0) h.devour = RANK.devour; if (k === 'R' && h.rank > 1) h.shield = RANK.swallow; if (k === 'B' && h.rank > 0) h.kindness = RANK.kindness; if (k === 'L' && h.rank > 0) h.forgetMe = RANK.forgetMe;
   if (k === 'D' && h.rank > 0) h.streak = RANK.streak; if (k === 'U') h.marks = h.rank > 0 ? RANK.marks : POWER.marks; if (k === 'Q') h.calms = h.rank > 1 ? RANK.calms : POWER.calms; if (k === 'H') h.claims = POWER.claims; ready(s, k); }
@@ -368,6 +390,7 @@ function lay(s: BState) {
     for (const t of ids.map(make)) { s.tasks.push(t); if (t.id === 'key') s.keys.push(t.at[0]), t.at.sort((a, b) => +a.slice(2) - +b.slice(2)); }
     s.rests.push(...away.slice(-BOARD.rests[ring]));
   }
+  if (s.chapter) s.rests.push(...shuffle(s, inRing(3).map(x => x.id).filter(id => !ringDoors(3).includes(id) && id !== ARCHIVE.gate)).slice(0, BOARD.rests[3]));
 }
 /** Tonight's small jobs on a ring told as a chapter. Nobody has to do them. */
 function jobs(s: BState) {
@@ -401,8 +424,33 @@ export const matronAt = (s: BState, later = 0): string | null => told(s) !== 2 |
 export const matronSeen = (s: BState): { at: string; next: string } | null => { const at = matronAt(s); return at && s.ward!.known.length >= WARD.enough ? { at, next: matronAt(s, 1)! } : null; };
 /** Heroes who fall asleep if the round ends now: alone in Ring 2, in the same place as when the last one ended. Nobody sleeps beside an enemy. */
 export const dozing = (s: BState): HeroId[] => told(s) !== 2 ? [] : s.crew.filter(k => up(s, k) && ringOf(hero(s, k).at) === 2 && hero(s, k).lay === hero(s, k).at && !enemyAt(s, hero(s, k).at) && !s.crew.some(q => q !== k && up(s, q) && hero(s, q).at === hero(s, k).at));
-/** A ward lamp that is still out. */
-export const lampOut = (s: BState, id: string) => !!s.ward && WARD.lamps.includes(id) && !s.ward.lamps.includes(id) && lit(s) < 2;
+/** Which third of Ring 3 a place is in: 0 upper Press Quarter, 1 middle Reading Courts, 2 lower Vault Grounds. */
+export const thirdOf = (id: string): 0 | 1 | 2 | -1 => ARCHIVE.upper.includes(id) ? 0 : ARCHIVE.middle.includes(id) ? 1 : ARCHIVE.wall.includes(id) ? 2 : -1;
+/** Picks one Fading Vault in each third of Ring 3, never at the entry, gate or a Reading Lamp, and puts the key in one of them. */
+function newArchive(s: BState): Archive {
+  const pick = (list: string[]) => shuffle(s, list.filter(id => id !== ARCHIVE.in && id !== ARCHIVE.gate && !ARCHIVE.lamps.includes(id)))[0];
+  const vaults: [string, string, string] = [pick(ARCHIVE.upper), pick(ARCHIVE.middle), pick(ARCHIVE.wall)];
+  return { vaults, known: [], keyAt: shuffle(s, [...vaults])[0], found: false, ruled: [], locked: '', counts: [0, 0, 0], checked: [], lamps: [], freeUsed: 0, pins: [], fading: [], slips: [], filed: [], readRound: 0, landed: 0, opened: null };
+}
+/** A place in Ring 3 that stays real right now: a hero stands on it, a lamp lights it, it is pinned for the night, or it is a pinned-empty vault. */
+export const heldStill = (s: BState, id: string): boolean => s.crew.some(k => up(s, k) && hero(s, k).at === id) || glows(s, id) || !!s.archive?.pins.includes(id) || !!s.archive?.ruled.includes(id);
+/** Known unheld vaults that shimmer before shifting at round's end. Identical on every unheld vault so it never reveals the key. */
+export const fadingVaults = (s: BState): string[] => { const a = s.archive; if (told(s) !== 3 || !a || a.found || a.locked) return []; const unheld = a.vaults.filter(v => !heldStill(s, v)); return unheld.length >= 2 ? a.known.filter(v => unheld.includes(v)) : []; };
+/** Cost of lighting the lamp here: free lamps in Ring 3 come from how bright the sun is in the morning. */
+export const lampCost = (s: BState, at?: string): number => (at ? ringOf(at) === 3 : told(s) === 3) && s.archive ? (s.archive.freeUsed < ARCHIVE.freeLamps[s.sun] ? 0 : ARCHIVE.lamp) : WARD.lamp;
+/** How many gems the crew's chest can hold: grows from 10 to 14 once Ring 3's gate opens. */
+export const chestMax = (s: BState) => DEALS.chest + (s.archive?.opened ? ARCHIVE.chestBonus : 0);
+/** Picks up to three unlit, unpinned places near active Ring 3 heroes to shimmer and fade next round. */
+function pickFading(s: BState): string[] {
+  const a = s.archive; if (told(s) !== 3 || !a) return [];
+  const active = s.crew.filter(k => up(s, k) && ringOf(hero(s, k).at) === 3); if (!active.length) return [];
+  const list = inRing(3).map(x => x.id).filter(id => !heldStill(s, id) && !sunk(s, id) && id !== ARCHIVE.in && id !== ARCHIVE.gate && !ARCHIVE.lamps.includes(id));
+  const dist = (id: string) => Math.min(...active.map(k => steps(hero(s, k).at, id, roadsOf(s))));
+  const near = list.filter(id => dist(id) <= 3);
+  return shuffle(s, near.length >= ARCHIVE.fadeCount ? near : list.sort((x, y) => dist(x) - dist(y)).slice(0, 8)).slice(0, ARCHIVE.fadeCount);
+}
+/** A ward lamp or Reading Lamp that is still out. */
+export const lampOut = (s: BState, id: string) => (!!s.ward && WARD.lamps.includes(id) && !s.ward.lamps.includes(id) && lit(s) < 2) || (!!s.archive && !s.archive.opened && ARCHIVE.lamps.includes(id) && !s.archive.lamps.includes(id));
 /** Spends a night's points on a mix of dangers. It only needs to know the ring and how many heroes there are. */
 export function mix(s: { seed: number }, ring: Ring, heroes: number): Record<DangerId, number> {
   const more_ = Math.floor((heroes - 1) / DANGER.each), out: Record<DangerId, number> = { trap: 0, road: 0, ambush: 0, awake: 0 }; let left = DANGER.points[ring] + more_ * DANGER.more;
@@ -504,12 +552,12 @@ export const wakesAt = (s: BState, id: string): Foe => !s.chapter ? 'unnamed' : 
 /** How many hits are left when each of the boss's two moves happens. */
 export const marks = (s: BState) => { const n = bossOf(s).hits; return { steps: Math.floor(n * (1 - CHAPTER.steps) + .001), asks: Math.floor(n * (1 - CHAPTER.asks) + .001) }; };
 /** Where the boss is, if it is awake: finding the key wakes it, and it never leaves the gate. */
-export const bossAt = (s: BState): string | null => { const t = told(s); return t === 2 ? s.ward!.met ? WARD.gate : null : t && s.chapter!.found ? CHAPTER.gate : null; };
+export const bossAt = (s: BState): string | null => { const t = told(s); return t === 3 ? s.archive!.found ? ARCHIVE.gate : null : t === 2 ? s.ward!.met ? WARD.gate : null : t && s.chapter!.found ? CHAPTER.gate : null; };
 export const bossOf = (s: BState) => (RINGS[told(s)] ?? RINGS[1]!).boss[s.crew.length];
 /** Hits on this ring's boss so far. */
-export const landedOn = (s: BState) => (told(s) === 2 ? s.ward!.landed : s.chapter?.landed) ?? 0;
+export const landedOn = (s: BState) => (told(s) === 3 ? s.archive!.landed : told(s) === 2 ? s.ward!.landed : s.chapter?.landed) ?? 0;
 /** What an enemy at this place takes from one hero beside it when the round ends. A Bandage Roller only hits somebody it has wrapped. */
-export const strikeAt = (s: BState, id: string, k?: HeroId) => { const f = foeAt(s, id); return bossAt(s) === id ? bossOf(s).strike : s.still?.[id] ? 0 : f === 'bearers' ? WARD.bearers : f === 'roller' ? k && !hero(s, k).wrapped ? 0 : WARD.roller : BOARD.strikes[ringOf(id)]; };
+export const strikeAt = (s: BState, id: string, k?: HeroId) => { const f = foeAt(s, id); return bossAt(s) === id ? bossOf(s).strike : s.still?.[id] ? 0 : f === 'bearers' ? WARD.bearers : f === 'roller' ? k && !hero(s, k).wrapped ? 0 : WARD.roller : s.chapter && ringOf(id) === 3 ? ARCHIVE.strike : BOARD.strikes[ringOf(id)]; };
 /** This or more wins a fight at this place, or lands a hit on the boss. */
 export const foeNeeds = (s: BState, id: string) => (bossAt(s) === id ? bossOf(s).need : fightNeeds(s, ringOf(id))) - weakness(s, id);
 /** How much easier the Prism and the Surety have made this enemy. */
@@ -517,16 +565,16 @@ export const weakness = (s: BState, id: string) => (s.weak ?? []).reduce((n, w) 
 /** The places the key could still be in, going by the clues and by where people have looked. */
 export const maybe = (s: BState): string[] => { const c = s.chapter; return !c || c.found ? [] : HIDING.filter(id => !c.hunted.includes(id) && c.clues.every(x => CLUES[x.id].includes(id))); };
 /** What the chapter asks for now. */
-export type Quest = 'clues' | 'key' | 'boss' | 'gate' | 'rounds' | 'matron';
-export const quest = (s: BState): Quest | null => { const c = s.chapter; return !c ? null : told(s) === 2 ? s.ward!.met ? 'boss' : s.ward!.known.length >= WARD.enough ? 'matron' : 'rounds' : c.opened ? 'gate' : c.found ? 'boss' : knows(s) ? 'key' : 'clues'; };
+export type Quest = 'clues' | 'key' | 'boss' | 'gate' | 'rounds' | 'matron' | 'vaults' | 'vaultKey';
+export const quest = (s: BState): Quest | null => { const c = s.chapter; return !c ? null : told(s) === 3 ? s.archive!.found ? 'boss' : s.archive!.known.length >= 3 ? 'vaultKey' : 'vaults' : told(s) === 2 ? s.ward!.met ? 'boss' : s.ward!.known.length >= WARD.enough ? 'matron' : 'rounds' : c.opened ? 'gate' : c.found ? 'boss' : knows(s) ? 'key' : 'clues'; };
 /** The crew has enough clues to know the key when they see it. */
 export const knows = (s: BState) => (s.chapter?.clues.length ?? 0) >= CHAPTER.enough;
 /** Places searched tonight in the ring the crew is working on, and what enemies have told them. Every few of these leave a clue. */
 export const learned = (s: BState) => s.searched.filter(id => ringOf(id) === (told(s) || 1)).length + (s.heard ?? 0);
 /** How many more places until tonight's next clue. 0 when the dark has left no more. */
-export const nextClue = (s: BState) => { const c = s.chapter; if (told(s) === 2) return s.ward!.met || s.ward!.known.length >= WARD.enough || c!.given >= CHAPTER.perNight ? 0 : CHAPTER.clueEvery - learned(s) % CHAPTER.clueEvery; return !c || c.found || c.given >= CHAPTER.perNight || maybe(s).length < 2 ? 0 : CHAPTER.clueEvery - learned(s) % CHAPTER.clueEvery; };
+export const nextClue = (s: BState) => { const c = s.chapter; if (told(s) === 3) { const a = s.archive!, left = [0, 1, 2].filter(i => !a.known.includes(a.vaults[i])).map(i => Math.max(0, ARCHIVE.searchesPerThird - a.counts[i])); return a.found || !left.length ? 0 : Math.min(...left); } if (told(s) === 2) return s.ward!.met || s.ward!.known.length >= WARD.enough || c!.given >= CHAPTER.perNight ? 0 : CHAPTER.clueEvery - learned(s) % CHAPTER.clueEvery; return !c || c.found || c.given >= CHAPTER.perNight || maybe(s).length < 2 ? 0 : CHAPTER.clueEvery - learned(s) % CHAPTER.clueEvery; };
 /** Somewhere a search could still turn up a clue, or the key itself. */
-export const promising = (s: BState, id: string) => told(s) === 2 ? ringOf(id) === 2 && nextClue(s) > 0 && !s.searched.includes(id) : !!s.chapter && !s.chapter.found && ringOf(id) === 1 && ((knows(s) && maybe(s).includes(id)) || (nextClue(s) > 0 && !s.searched.includes(id)));
+export const promising = (s: BState, id: string) => { if (told(s) === 3) { const a = s.archive!, t = thirdOf(id); return ringOf(id) === 3 && !a.found && ((t !== -1 && !a.known.includes(a.vaults[t]) && !s.searched.includes(id)) || (a.known.includes(id) && !a.ruled.includes(id))); } return told(s) === 2 ? ringOf(id) === 2 && nextClue(s) > 0 && !s.searched.includes(id) : !!s.chapter && !s.chapter.found && ringOf(id) === 1 && ((knows(s) && maybe(s).includes(id)) || (nextClue(s) > 0 && !s.searched.includes(id))); };
 export const jobOf = (s: BState, id: TaskId) => s.tasks.find(t => t.id === id && (t.ring === 1 || s.chapter) && !taskDone(t));
 /** Jobs that carry something from one place to another. */
 export const carried = (s: BState) => s.tasks.filter(t => (t.id === 'errand' || t.id === 'flowers' || t.id === 'cart') && !taskDone(t));
@@ -636,7 +684,7 @@ export interface Danger { level: 'ready' | 'dangerous' | 'deadly'; /** This or m
 /** How a ring would treat this crew right now. It uses the real odds, so the warning is never a bluff. */
 export function danger(s: BState, ring: number): Danger {
   const live = s.crew.filter(k => up(s, k));
-  const best = Math.max(0, ...live.map(k => own(s, k))), roll = Math.max(1, fightNeeds(s, ring) - best), wounds = BOARD.strikes[ring], weakest = [...live].sort((a, b) => hero(s, a).hp - hero(s, b).hp)[0] ?? s.crew[0], hits = Math.max(1, Math.ceil(hero(s, weakest).hp / wounds)), light = ring <= lit(s) || live.some(k => hero(s, k).gift === 'A3') || live.includes('P') || live.reduce((n, k) => n + hero(s, k).gems, 0) >= law(s).light;
+  const best = Math.max(0, ...live.map(k => own(s, k))), roll = Math.max(1, fightNeeds(s, ring) - best), wounds = s.chapter && ring === 3 ? ARCHIVE.strike : BOARD.strikes[ring], weakest = [...live].sort((a, b) => hero(s, a).hp - hero(s, b).hp)[0] ?? s.crew[0], hits = Math.max(1, Math.ceil(hero(s, weakest).hp / wounds)), light = ring <= lit(s) || live.some(k => hero(s, k).gift === 'A3') || live.includes('P') || live.reduce((n, k) => n + hero(s, k).gems, 0) >= law(s).light;
   const score = Math.max(0, 7 - roll) / 6 * hits - (light ? 0 : .5); return { level: score >= 2 ? 'ready' : score >= 1 ? 'dangerous' : 'deadly', roll, wounds, hits, weakest, light };
 }
 export const stride = (h: BHero, k?: HeroId) => ((h.back && k !== 'H' || h.leads || h.cart) && h.gift !== 'S2' || h.wrapped ? BOARD.burden : BOARD.stride) + (h.gift === 'T' ? GIFT.stride : 0) + (k === 'D' ? POWER.stride : 0);
@@ -789,7 +837,11 @@ export function legal(s: BState): BAction[] {
       else if (!h.back && searchable(s, h.at)) a.push({ type: 'search', hero: k });
       if (!foe && !h.back && diggable(s, h.at)) a.push({ type: 'dig', hero: k });
       if (!foe && !h.back && h.gems && lampHere(s, h.at)) a.push({ type: 'light', hero: k });
-      if (!foe && !h.back && h.gems >= WARD.lamp && lampOut(s, h.at)) a.push({ type: 'kindle', hero: k });
+      if (!foe && !h.back && h.gems >= lampCost(s, h.at) && lampOut(s, h.at)) a.push({ type: 'kindle', hero: k });
+      if (told(s) === 3 && !foe && !h.back && ringOf(h.at) === 3 && !s.archive!.pins.includes(h.at) && !s.archive!.ruled.includes(h.at)) a.push({ type: 'pin', hero: k });
+      if (told(s) === 3 && !foe && !h.back && !s.archive!.found && s.archive!.known.includes(h.at) && !s.archive!.ruled.includes(h.at) && !s.archive!.checked.includes(h.at)) a.push({ type: 'checkVault', hero: k });
+      if (told(s) === 3 && bossAt(s) === h.at && s.archive!.slips.includes(k) && !s.archive!.filed.includes(k)) a.push({ type: 'fileSlip', hero: k });
+      if (told(s) === 3 && bossAt(s) === h.at && s.archive!.readRound !== s.round) a.push({ type: 'readAloud', hero: k });
       if (!foe && matronSeen(s)?.at === h.at) a.push({ type: 'askKey', hero: k });
       if (!foe && !h.back) { if (carried(s).some(t => !t.by && t.at[0] === h.at)) a.push({ type: 'pick', hero: k }); if (carried(s).some(t => t.by === k && t.at[1] === h.at)) a.push({ type: 'deliver', hero: k }); }
       if (!foe && !h.back && h.hp < h.max && s.rests.includes(h.at)) a.push({ type: 'rest', hero: k });
@@ -885,9 +937,41 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     if (ready && at === c.key) { c.found = true; c.landed = 0; c.struck = {}; s.awake = s.awake.filter(x => x !== CHAPTER.gate); if (s.still) delete s.still[CHAPTER.gate]; e.push({ type: 'keyFound', hero: k }, { type: 'bossWakes' }); } else if (first && c.given < CHAPTER.perNight && learned(s) % CHAPTER.clueEvery === 0) clue(k);
   };
   /** A gate is open for good. Everybody has a step to take, and the sun gets used to the new ring. */
-  const through = (ring: Ring) => { const c = s.chapter!; c.hunger = hunger(s); c.since = s.night; if (ring === 2) c.opened = s.night; else s.ward!.opened = s.night; c.owed = crew.filter(q => !H[q].lost); s.open = Math.max(s.open, ring) as Ring; if (ring === 2) s.ward = newWard(s); e.push({ type: 'opened', ring }); };
+  const through = (ring: Ring) => { const c = s.chapter!; c.hunger = hunger(s); c.since = s.night; if (ring === 2) c.opened = s.night; else if (ring === 3) s.ward!.opened = s.night; c.owed = crew.filter(q => !H[q].lost); s.open = Math.max(s.open, ring) as Ring; if (ring === 2) s.ward = newWard(s); if (ring === 3) s.archive = newArchive(s); e.push({ type: 'opened', ring }); };
+  /** Reveals the Fading Vault in this third of Ring 3. Known vaults stay on the map for good. */
+  const revealVault = (k: HeroId, third: 0 | 1 | 2 | -1) => { const a = s.archive; if (told(s) !== 3 || !a || third === -1) return; const spot = a.vaults[third]; if (a.known.includes(spot)) return; a.known.push(spot); e.push({ type: 'vaultFound', hero: k, spot }); };
+  /** Once two vaults are both held still and known empty, the key is trapped in the remaining third. */
+  const checkLock = () => { const a = s.archive; if (!a || a.found || a.locked) return; const emptyHeld = a.vaults.filter(v => heldStill(s, v) && (a.ruled.includes(v) || a.checked.includes(v))); if (emptyHeld.length >= 2) { a.locked = a.keyAt; e.push({ type: 'vaultLocked', spot: a.locked }); } };
   /** A hit on the boss. Enough of them, over as many nights as it takes, and the gate is open for good. */
   const land = (k: HeroId) => {
+    if (told(s) === 3) {
+      const a = s.archive!; const left = Math.max(0, bossOf(s).hits - ++a.landed); (a.struck ??= {})[k] = (a.struck[k] ?? 0) + 1; s.off = s.off.filter(o => o.at !== ARCHIVE.gate); e.push({ type: 'bossHit', hero: k, left });
+      const m = marks(s), real = realRoads(s), roads = nextTo(ARCHIVE.gate, real).filter(id => ringOf(id) === 3 && !s.awake.includes(id)).sort((x, y) => steps(ARCHIVE.in, x, real) - steps(ARCHIVE.in, y, real));
+      /* 1/3 hits: unheld spots beside the gate fade, and a stand-in enemy wakes on the farthest open road from the entry */
+      if (left && left === m.steps) {
+        const fadedNow = nextTo(ARCHIVE.gate, real).filter(id => ringOf(id) === 3 && !heldStill(s, id) && !sunk(s, id));
+        if (fadedNow.length) {
+          for (const id of fadedNow) {
+            s.kinds[id] = s.kinds[id] === 'quiet' ? 'risky' : s.kinds[id] === 'risky' ? 'quiet' : (s.round + +id.slice(2)) % 2 ? 'risky' : 'quiet';
+            s.empty = s.empty.filter(x => x !== id); s.searched = s.searched.filter(x => x !== id); s.seen = s.seen.filter(x => x !== id);
+          }
+          e.push({ type: 'faded', spots: fadedNow });
+        }
+        if (roads.length) { const spot = roads.pop()!; rouse(s, spot); e.push({ type: 'bossSteps', spot }); }
+      }
+      /* 2/3 hits: heroes at the gate pay 1 gem or are pushed 1 place back */
+      if (left && left === m.asks) {
+        const here = crew.filter(q => up(s, q) && H[q].at === ARCHIVE.gate), gave = here.filter(q => H[q].gems > 0), pushed = here.filter(q => !gave.includes(q)), to = roads[0] ?? null;
+        for (const q of gave) H[q].gems--;
+        if (to) for (const q of pushed) { H[q].at = to; H[q].guard = false; if (H[q].back) H[H[q].back!].at = to; }
+        if (here.length) e.push({ type: 'bossAsks', gave, pushed: to ? pushed : [], to });
+      }
+      if (left) return;
+      a.opened = s.night; e.push({ type: 'bossFalls', hero: k }, { type: 'opened', ring: 3 });
+      /* Saving the third power for Ring 4: opening Ring 3 gives every surviving hero back one thing sold to a god (or +1 max health), and grows the Market Chest to 14. */
+      for (const q of crew) { const h = H[q]; if (h.lost) continue; if (h.sold.length) { const what = h.sold.pop()!; if (what === 'year') { h.max++; h.hp++; } e.push({ type: 'keptName', hero: q, what }); } else { h.max++; h.hp++; e.push({ type: 'keptName', hero: q, what: 'health' }); } }
+      return;
+    }
     if (told(s) === 2) {
       const w = s.ward!; let left = Math.max(0, bossOf(s).hits - ++w.landed); (w.struck ??= {})[k] = (w.struck[k] ?? 0) + 1; s.off = s.off.filter(o => o.at !== WARD.gate); e.push({ type: 'bossHit', hero: k, left }); const m = marks(s), real = realRoads(s), roads = nextTo(WARD.gate, real).filter(id => ringOf(id) === 2 && !s.awake.includes(id)).sort((a, b) => steps(WARD.in, a, real) - steps(WARD.in, b, real));
       /* one of the visitors goes to fetch a nurse, who stands on the road farthest from the way back */
@@ -925,7 +1009,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
   const shelter = (k: HeroId) => { const h = H[k], f = h.back, dropped = (hide(k), spill(k)); h.back = null; h.hp = Math.max(1, h.hp); h.at = MARKET; e.push({ type: 'sheltered', hero: k, dropped }); arrive(k); h.sheltered = true; if (f) { H[f].at = MARKET; arrive(f); } };
   /** The gods collect, and then there is another night, or there isn't. */
   const dawn = () => {
-    const c = s.choosing!, d = s.dawn = { toll: [], taken: [], wait: [], rose: null } as NonNullable<BState['dawn']>, chest = s.chapter?.chest; if (chest && c.pool) { const count = Math.min(c.pool, DEALS.chest - chest.gems); chest.gems += count; e.push({ type: 'stored', count, over: c.pool - count }); c.pool = 0; }
+    const c = s.choosing!, d = s.dawn = { toll: [], taken: [], wait: [], rose: null } as NonNullable<BState['dawn']>, chest = s.chapter?.chest; if (chest && c.pool) { const count = Math.min(c.pool, chestMax(s) - chest.gems); chest.gems += count; e.push({ type: 'stored', count, over: c.pool - count }); c.pool = 0; }
     for (const k of crew) { const h = H[k]; if (h.lent) { h.lent = false; h.max++; } if (h.brawn) { h.brawn = false; h.max -= GIFT.brawn; h.hp = Math.min(h.hp, h.max); } if (h.meal) { h.meal = false; h.max -= DEALS.meal; h.hp = Math.min(h.hp, h.max); } } const owed = tolls(s); s.sun = tomorrow(s); e.push({ type: 'dawns', sun: s.sun });
     for (const k of [...crew, ...resting(s)]) { const h = H[k]; if (crew.includes(k)) h.relics = h.relics.filter(r => c.relics.includes(r)); if (h.lost || s.trip?.settled) continue; if (owed.free.includes(k)) { e.push({ type: h.favours?.includes('O') ? 'spared' : 'free', hero: k }); continue; } if (owed.wait.includes(k)) d.wait!.push(k); if (!owed.toll.includes(k) && !owed.taken.includes(k)) continue; h.max--; h.scars = (h.scars ?? 0) + 1; h.hp = Math.min(h.hp, h.max); if (owed.taken.includes(k)) { d.taken.push(k); empty(k); h.lost = true; e.push({ type: 'taken', hero: k }); } else { d.toll.push(k); e.push({ type: 'toll', hero: k }); } }
     /* the gate is open, or the city is gone: nothing is secret any more */
@@ -940,7 +1024,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     /* nobody who went out came back, so somebody who stayed behind has to go */
     let newcomer: HeroId | null = null; if (!s.crew.length) { const next = resting(s)[0] ?? strangers(s)[0]; if (s.bench) s.bench = s.bench.filter(k => k !== next); if (!H[next]) { H[next] = recruit(0); newcomer = next; aim(s, next); } s.crew = [next]; }
     s.night++; if (s.chapter) { unlock(s); more(s); hideRelics(s); } s.omen = s.omens.shift() ?? null; const now = sizeOf(s), reach_ = lit(s), bent = law(s);
-    Object.assign(s, { phase: 'bargain', round: 1, fed: 0, dawn: null, choosing: null, trip: null, fight: null, edge: 3, rises: 0, gems: [0, now.gems[1] + bent.gems[0], now.gems[2] + bent.gems[1], -1], breathUsed: false, gloveUsed: false, awake: [], still: {}, who: {}, bolts: [], shown: {}, weak: [], marked: null, woke: [], held: [], calm: null, dug: [], bare: [], beaten: [], heard: 0, off: [], searched: [], empty: [], open: s.chapter ? s.open : Math.max(1, Math.min(s.open, reach_)) }); if (s.chapter) s.chapter.given = 0; if (s.chapter?.opened) { /* a game saved before Ring 2 had a story starts it now, unless its gate is open already */ s.ward ??= { ...newWard(s), ...(s.open > 2 ? { met: true, opened: s.night } : {}) }; s.ward.start = d6(s) - 1; s.ward.lamps = []; s.ward.wrong = []; } /* whoever went home from the boss's line stays home */
+    Object.assign(s, { phase: 'bargain', round: 1, fed: 0, dawn: null, choosing: null, trip: null, fight: null, edge: 3, rises: 0, gems: [0, now.gems[1] + bent.gems[0], now.gems[2] + bent.gems[1], now.gems[3]], breathUsed: false, gloveUsed: false, awake: [], still: {}, who: {}, bolts: [], shown: {}, weak: [], marked: null, woke: [], held: [], calm: null, dug: [], bare: [], beaten: [], heard: 0, off: [], searched: [], empty: [], open: s.chapter ? s.open : Math.max(1, Math.min(s.open, reach_)) }); if (s.chapter) s.chapter.given = 0; if (s.chapter?.opened) { /* a game saved before Ring 2 had a story starts it now, unless its gate is open already */ s.ward ??= { ...newWard(s), ...(s.open > 2 ? { met: true, opened: s.night } : {}) }; s.ward.start = d6(s) - 1; s.ward.lamps = []; s.ward.wrong = []; } if (s.ward?.opened) { /* a game saved before Ring 3 had a chapter starts it now; pinned empty vaults and known vaults persist across nights */ s.archive ??= newArchive(s); Object.assign(s.archive, { lamps: [], freeUsed: 0, pins: [], checked: [], fading: [], slips: [], filed: [], readRound: 0 }); } /* whoever went home from the boss's line stays home */
     /* a Surety far enough along their path never owes anything new */
     const grown = (k: HeroId) => k === 'U' && H[k].rank > 1 || s.chapter && CHAPTER.mercy && s.sun === 'guttering' ? 0 : bent.debt;
     for (const k of resting(s)) { const h = H[k]; Object.assign(h, { hp: h.max, at: MARKET, gems: 0, debt: h.debt + grown(k), ...FRESH, favours: [], back: null, home: false }); }
@@ -967,9 +1051,10 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     const what = s.snares![spot], h = H[k]; delete s.snares![spot]; if (what === 'ambush' && (boltedAt(s, spot) || calmed(s, spot))) return; if (what === 'ambush' && h.latch) { h.latch--; e.push({ type: 'latched', hero: k }); return; }
     if (h.sheet && what !== 'ambush') { h.sheet = false; e.push({ type: 'covered', hero: k }); return; }
     e.push({ type: 'sprung', hero: k, what, spot });
-    if (what === 'hole') { if (h.actions) h.actions--; else h.slow = true; } if (what === 'nails') hurt(k, SNARES.hurt, 'trap');
-    if (what === 'jar') hurt(k, SNARES.hurt, 'trap'); if (what === 'bed') { h.slow = true; heal(k, WARD.tuck); }
-    if (what === 'cord') { const path = s.awake.filter(x => x !== spot && !s.still?.[x]).map(x => ({ x, path: roam(s, x, spot) })).filter(x => x.path?.length).sort((a, b) => a.path!.length - b.path!.length)[0]; if (path) { let n = Math.min(2, path.path!.length); while (n && s.awake.includes(path.path![n - 1])) n--; if (n) { const to = path.path![n - 1]; s.awake[s.awake.indexOf(path.x)] = to; moved(path.x, to); s.off = s.off.filter(o => o.at !== path.x); e.push({ type: 'hunts', from: path.x, to, path: path.path!.slice(0, n), hero: k }); } } }
+    if (what === 'hole') { if (h.actions) h.actions--; else h.slow = true; } if (what === 'nails' || what === 'jar' || what === 'type') hurt(k, SNARES.hurt, 'trap');
+    if (what === 'blank') { h.slow = true; s.kinds[spot] = s.kinds[spot] === 'quiet' ? 'risky' : 'quiet'; s.empty = s.empty.filter(x => x !== spot); s.searched = s.searched.filter(x => x !== spot); s.seen = s.seen.filter(x => x !== spot); e.push({ type: 'faded', spots: [spot] }); }
+    if (what === 'bed') { h.slow = true; heal(k, WARD.tuck); }
+    if (what === 'cord' || what === 'ribbon') { const path = s.awake.filter(x => x !== spot && !s.still?.[x]).map(x => ({ x, path: roam(s, x, spot) })).filter(x => x.path?.length).sort((a, b) => a.path!.length - b.path!.length)[0]; if (path) { let n = Math.min(2, path.path!.length); while (n && s.awake.includes(path.path![n - 1])) n--; if (n) { const to = path.path![n - 1]; s.awake[s.awake.indexOf(path.x)] = to; moved(path.x, to); s.off = s.off.filter(o => o.at !== path.x); e.push({ type: 'hunts', from: path.x, to, path: path.path!.slice(0, n), hero: k }); } } }
     if (what === 'bell') { const near = s.awake.filter(x => x !== spot && !hushedBy(s, x) && foeAt(s, x) === 'unnamed' && roam(s, x, spot)).sort((a, b) => steps(a, spot, realRoads(s)) - steps(b, spot, realRoads(s)))[0]; if (near && !enemyAt(s, spot)) come(near, k, 'drawn'); else { const at = nextTo(spot, realRoads(s)).find(x => x !== MARKET && ringOf(x) === ringOf(spot) && !sunk(s, x) && !enemyAt(s, x) && !personAt(s, x) && wakesAt(s, x) === 'unnamed'); if (at) { s.awake.push(at); (s.woke ??= []).push(at); e.push({ type: 'enemy', hero: k, spot: at }); } } }
     if (what === 'ambush') { rouse(s, spot); (s.woke ??= []).push(spot); e.push({ type: 'enemy', hero: k, spot }); hurt(k, SNARES.hurt, 'trap'); }
   };
@@ -988,7 +1073,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
   const arrive = (k: HeroId) => { H[k].home = true; const d = dealOf(s, k); if (d?.ask === 'last' && d.said && crew.every(q => H[q].home || H[q].lost)) d.done = true; e.push({ type: 'home', hero: k }); };
   const rollFight = (): void => { const f = s.fight!, h = H[f.hero], value = die(f.hero), plus = bonus(s, f.hero), need = foeNeeds(s, h.at); e.push({ type: 'roll', why: 'fight', value, bonus: plus, need, hero: f.hero }); if (value + plus >= need) return win(false); if (f.bet && h.streak) { h.streak--; e.push({ type: 'streak', hero: f.hero }); return rollFight(); } if (rewind(f.hero, 'fight')) return rollFight(); e.push({ type: 'fightLost', hero: f.hero }); s.phase = 'fight'; if (legal(s).length === 1) lost(); };
   const win = (ate: boolean) => { const k = s.fight!.hero, h = H[k], bet = s.fight!.bet; h.fought = true; if (bossAt(s) === h.at) { s.fight = null; s.phase = 'dive'; e.push({ type: 'fightWon', hero: k, ate }); if (bet) take(k, POWER.bet.gems); if (h.gift === 'V3') heal(k, GIFT.heals); relish(k); land(k); settle(); return; } s.off = s.off.filter(o => o.at !== h.at); s.fight = null; s.phase = 'dive'; e.push({ type: 'fightWon', hero: k, ate }); const bare = s.bare?.includes(h.at); collect(k, h.at); gone(h.at, k); ease(k); if (!bare) take(k, prize(s, k)); if (bet) take(k, POWER.bet.gems); did('beat', k); if (h.gift === 'V3') heal(k, GIFT.heals); if (k === 'R') { if (h.devour < (h.rank ? RANK.devourMax : RULES.devourMax)) { h.devour++; e.push({ type: 'devoured', hero: k }); } } relish(k); settle(); };
-  const lost = () => { const f = s.fight!; H[f.hero].fought = true; trip(H[f.hero].at, f.hero); s.fight = null; s.phase = 'dive'; hurt(f.target, RULES.fightWounds[ringOf(H[f.hero].at)] + (f.bet ? POWER.bet.hurt : 0), 'fight'); settle(); };
+  const lost = () => { const f = s.fight!; H[f.hero].fought = true; trip(H[f.hero].at, f.hero); s.fight = null; s.phase = 'dive'; hurt(f.target, (s.chapter && ringOf(H[f.hero].at) === 3 ? ARCHIVE.fightWounds : RULES.fightWounds[ringOf(H[f.hero].at)]) + (f.bet ? POWER.bet.hurt : 0), 'fight'); settle(); };
   const endRound = () => {
     s.phase = 'dive'; if (s.hidden) for (const k of crew) { const d = dealOf(s, k), x = s.hidden[k]; if (!up(s, k) || H[k].at === MARKET) continue; if (d?.ask === 'idle' && d.said && H[k].actions >= ASKS.idle) d.done = true; if (x?.aim === 'loner' && crew.every(q => q === k || !up(s, q) || steps(H[q].at, H[k].at, roadsOf(s)) > 1)) x.have++; }
     /* the Lull saves actions for the next round, and so does a friend standing with them */
@@ -1003,7 +1088,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     const holds = calm ? undefined : value + s.round >= rules.darkAt ? crew.find(k => H[k].waits && !H[k].lost) : undefined;
     if (calm) { /* nothing moves, not even the dark */ }
     else if (holds) { H[holds].waits = false; e.push({ type: 'seaHeld', hero: holds }); }
-    else if (value + s.round >= rules.darkAt && s.edge <= lit(s)) { s.rises++; e.push({ type: 'lightHolds', ring: s.edge, last: s.rises >= BOARD.rises }); }
+    else if (value + s.round >= rules.darkAt && s.edge <= darkFloor(s)) { s.rises++; e.push({ type: 'lightHolds', ring: s.edge, last: s.rises >= BOARD.rises }); }
     else if (value + s.round >= rules.darkAt) {
       s.rises++; const ring = s.edge, part = closed(s) && ring > 1; e.push({ type: 'seaRises', ring, ...(part ? { streets: true, ...(told(s) === 2 ? { steps: true } : {}) } : {}) }); s.awake = s.awake.filter(x => depthOf(s, x) !== ring); for (const x of Object.keys(s.still ?? {})) if (depthOf(s, x) === ring) delete s.still![x]; for (const x of Object.keys(s.who ?? {})) if (depthOf(s, x) === ring) delete s.who![x]; const out = Object.fromEntries(crew.map(k => [k, washed(s, H[k].at)]));
       for (const k of crew) { const h = H[k]; if (h.lost || h.home || depthOf(s, h.at) !== ring || h.at === MARKET) continue; const held = crew.some(q => H[q].back === k && up(s, q)); if (h.hp <= 0 && !held && !part && !s.away?.includes(k)) { lose(k); continue; } swallow(k, out[k]!, held); }
@@ -1013,6 +1098,27 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     if (!calm) for (const k of dozing(s)) { H[k].slow = true; e.push({ type: 'dozes', hero: k, spot: H[k].at }); }
     for (const k of crew) H[k].lay = told(s) === 2 && up(s, k) && ringOf(H[k].at) === 2 ? H[k].at : null;
     s.bolts = []; s.round++; /* whoever hit a guard is still off balance when the next round starts */ s.off = held.filter(o => up(s, o.by) && H[o.by].at === o.at); s.breathUsed = s.gloveUsed = false; for (const k of crew) { H[k].guard = false; H[k].passed = false; H[k].fresh = 0; H[k].actions = up(s, k) ? Math.max(1, actionsOf(s, k) - (H[k].slow ? 1 : 0)) : 0; H[k].slow = false; H[k].spent = false; H[k].swift = H[k].gift === 'T3'; H[k].reread = H[k].gift === 'I2'; ready(s, k); const n = up(s, k) && kept[k]; if (n) { H[k].actions += n; e.push({ type: 'banked', hero: k, count: n }); } } s.weak = s.weak?.filter(w => w.until >= s.round); s.woke = []; s.held = []; s.calm = null; e.push({ type: 'round', round: s.round });
+    /* Ring 3: unheld vaults shift (same warning shimmer on all unheld known vaults), warned places near heroes fade and are forgotten, then pick next round's warnings. */
+    if (!calm && told(s) === 3) {
+      const a = s.archive!;
+      if (!a.found && !a.locked) {
+        const unheld = a.vaults.filter(v => !heldStill(s, v));
+        if (unheld.includes(a.keyAt) && unheld.length >= 2) {
+          a.keyAt = shuffle(s, unheld.filter(v => v !== a.keyAt))[0];
+          a.checked = a.checked.filter(v => !unheld.includes(v));
+          const shown = a.known.filter(v => unheld.includes(v)); if (shown.length) e.push({ type: 'vaultsShift', spots: shown });
+        }
+      }
+      const goneSpots = a.fading.filter(id => !heldStill(s, id) && !sunk(s, id));
+      if (goneSpots.length) {
+        for (const id of goneSpots) {
+          s.kinds[id] = s.kinds[id] === 'quiet' ? 'risky' : s.kinds[id] === 'risky' ? 'quiet' : (s.round + +id.slice(2)) % 2 ? 'risky' : 'quiet';
+          s.empty = s.empty.filter(x => x !== id); s.searched = s.searched.filter(x => x !== id); s.seen = s.seen.filter(x => x !== id);
+        }
+        e.push({ type: 'faded', spots: goneSpots });
+      }
+      a.fading = pickFading(s); if (a.fading.length) e.push({ type: 'fading', spots: [...a.fading] });
+    }
     /* the Matron walks on to the next stop. Whoever is there is put to bed, unless the crew knows their rounds already */
     const here = matronAt(s); if (here) { const seen = matronSeen(s); if (seen) e.push({ type: 'rounds', ...seen }); else for (const k of crew) if (up(s, k) && H[k].at === here && !enemyAt(s, here)) { H[k].slow = true; e.push({ type: 'tucked', hero: k, spot: here }); heal(k, WARD.tuck); stopSeen(k, here); } }
   };
@@ -1034,13 +1140,13 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     case 'search': {
       const k = action.hero, h = H[k], at = h.at, odds = oddsAt(s, at, k), bet = 'bet' in action, first = !s.searched.includes(at); h.actions--; if (bet) { h.bets!--; e.push({ type: 'bets', hero: k }); } if (first) s.searched.push(at);
       const spent = (id: string) => { if (!s.empty.includes(id)) s.empty.push(id); };
-      const after = () => { seek(k, at, first); if (first) did('search', k, at); const key = s.tasks.find(t => t.id === 'key' && t.at.includes(at) && !taskDone(t)); if (key) { if (s.keys.includes(at)) did('key', k, at); else key.at = key.at.filter(x => x !== at); } };
+      const after = () => { if (told(s) === 3 && first && ringOf(at) === 3) { const a = s.archive!, t = thirdOf(at); if (t !== -1) { a.counts[t]++; if (a.counts[t] >= ARCHIVE.searchesPerThird) revealVault(k, t); } } seek(k, at, first); if (first) did('search', k, at); const key = s.tasks.find(t => t.id === 'key' && t.at.includes(at) && !taskDone(t)); if (key) { if (s.keys.includes(at)) did('key', k, at); else key.at = key.at.filter(x => x !== at); } };
       let seen_ = s.shown?.[at]; if (seen_) delete s.shown![at];
       const roll = () => { const v = seen_ ?? die(k); seen_ = undefined; e.push({ type: 'roll', why: 'search', value: v, bonus: 0, need: 0, hero: k, found: v <= odds.enemy || (bet && v < odds.gems) ? 'enemy' : v < odds.gems ? 'nothing' : 'glow' }); return v; };
       let value = roll(); if (h.reread && value < odds.gems) { h.reread = false; e.push({ type: 'reread', hero: k }); value = roll(); } if (bet && value < odds.gems && h.streak) { h.streak--; e.push({ type: 'streak', hero: k }); value = roll(); } if (value < odds.gems && rewind(k, 'search')) value = roll(); const relic = s.relicDeck[s.relicDeck.length - 1] as RelicId | undefined;
       if (value <= odds.enemy || (bet && value < odds.gems)) wake(k); else if (value < odds.gems) e.push({ type: 'nothing', hero: k });
       else if (value >= odds.relic && relic && load(h) + RELIC[relic].size <= RULES.capacity) { spent(at); s.relicDeck.pop(); e.push({ type: 'relic', hero: k, relic }); gain(k, relic); }
-      else if (take(k, odds.finds + (bet ? POWER.bet.gems : 0))) spent(at);
+      else if (take(k, odds.finds + (bet ? POWER.bet.gems : 0))) { spent(at); if (told(s) === 3 && ringOf(at) === 3 && at !== ARCHIVE.gate && !s.archive!.slips.includes(k) && !s.archive!.filed.includes(k)) { s.archive!.slips.push(k); e.push({ type: 'slipFound', hero: k, spot: at }); } }
       after(); /* nothing here, but a bell somewhere */ const bell = value > odds.enemy && value < odds.gems && ringOf(at) === 2 && !matronSeen(s) ? matronAt(s) : null; if (bell) e.push({ type: 'rings', part: depthOf(s, bell) }); break;
     }
     case 'dig': { const k = action.hero, h = H[k], at = h.at, o = digOdds(s, k), value = (h.actions--, (s.dug ??= []).push(at), die(k)); e.push({ type: 'digs', hero: k }, { type: 'roll', why: 'search', value, bonus: 0, need: 0, hero: k, found: value <= o.enemy ? 'enemy' : value < o.gems ? 'nothing' : 'glow' }); if (value <= o.enemy) wake(k); else if (value < o.gems) e.push({ type: 'nothing', hero: k }); else take(k, o.finds); break; }
@@ -1073,7 +1179,11 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     case 'lift': H[action.hero].actions--; H[action.hero].back = action.friend; e.push({ type: 'lifted', hero: action.hero, friend: action.friend }); break;
     case 'light': { const h = H[action.hero]; h.actions--; h.gems -= BOARD.tasks.gem; e.push({ type: 'lit', hero: action.hero, spot: h.at }); did('lamp', action.hero); break; }
     case 'rest': { const h = H[action.hero]; h.actions--; s.rests = s.rests.filter(x => x !== h.at); e.push({ type: 'rested', hero: action.hero }); heal(action.hero, BOARD.rest + (ringOf(h.at) === 2 && s.ward ? WARD.rest : 0)); break; }
-    case 'kindle': { const h = H[action.hero]; h.actions--; h.gems -= WARD.lamp; s.ward!.lamps.push(h.at); e.push({ type: 'kindled', hero: action.hero, spot: h.at }); did('lamps', action.hero); break; }
+    case 'kindle': { const h = H[action.hero], at = h.at; h.actions--; if (ringOf(at) === 3 && s.archive) { const cost = lampCost(s, at); if (cost) h.gems -= cost; else s.archive.freeUsed++; s.archive.lamps.push(at); const litNow = new Set([at, ...NEXT[at]]); s.archive.fading = s.archive.fading.filter(x => !litNow.has(x)); e.push({ type: 'kindled', hero: action.hero, spot: at }); revealVault(action.hero, thirdOf(at)); checkLock(); } else { h.gems -= WARD.lamp; s.ward!.lamps.push(at); e.push({ type: 'kindled', hero: action.hero, spot: at }); did('lamps', action.hero); } break; }
+    case 'pin': { const h = H[action.hero], at = h.at, a = s.archive!; h.actions--; a.pins.push(at); a.fading = a.fading.filter(x => x !== at); e.push({ type: 'pinned', hero: action.hero, spot: at }); if (a.checked.includes(at) && !a.ruled.includes(at)) a.ruled.push(at); checkLock(); break; }
+    case 'checkVault': { const k = action.hero, h = H[k], at = h.at, a = s.archive!; h.actions--; if (at === a.keyAt || at === a.locked) { a.found = true; a.keyAt = ''; a.locked = ''; a.ruled = []; a.checked = []; a.landed = 0; a.struck = {}; s.awake = s.awake.filter(x => x !== ARCHIVE.gate); if (s.still) delete s.still[ARCHIVE.gate]; e.push({ type: 'keyFound', hero: k }, { type: 'bossWakes' }); } else { if (!a.checked.includes(at)) a.checked.push(at); const ruled = a.pins.includes(at) || glows(s, at); if (a.pins.includes(at) && !a.ruled.includes(at)) a.ruled.push(at); e.push({ type: 'vaultEmpty', hero: k, spot: at, ruled }); checkLock(); } break; }
+    case 'fileSlip': { const k = action.hero, h = H[k], a = s.archive!; h.actions--; a.slips = a.slips.filter(q => q !== k); a.filed.push(k); e.push({ type: 'slipFiled', hero: k }); land(k); break; }
+    case 'readAloud': { const k = action.hero, h = H[k], a = s.archive!; h.actions--; a.readRound = s.round; weaken(ARCHIVE.gate, ARCHIVE.readBonus, s.round, k); const beside = new Set(nextTo(ARCHIVE.gate, roadsOf(s))); a.fading = a.fading.filter(x => !beside.has(x)); e.push({ type: 'readAloud', hero: k }); break; }
     case 'askKey': { const w = s.ward!, h = H[action.hero]; h.actions--; w.met = true; w.landed = 0; w.struck = {}; s.awake = s.awake.filter(x => x !== WARD.gate); if (s.still) delete s.still[WARD.gate]; e.push({ type: 'gotKey', hero: action.hero, spot: h.at }, { type: 'bossWakes' }); break; }
     case 'pick': { const h = H[action.hero], t = carried(s).find(x => !x.by && x.at[0] === h.at)!; h.actions--; t.by = action.hero; if (t.id === 'cart') h.cart = true; e.push({ type: 'picked', hero: action.hero }); break; }
     case 'deliver': { const h = H[action.hero], t = carried(s).find(x => x.by === action.hero && x.at[1] === h.at)!; h.actions--; if (t.id === 'cart') h.cart = false; did(t.id, action.hero); break; }
@@ -1111,7 +1221,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     case 'stop': s.phase = 'end'; e.push({ type: 'finished' }); break;
   }
   /* whoever does something after all is not staying put */ if (s.round === old.round) for (const k of crew) if (H[k].passed && old.heroes[k]?.passed && (H[k].actions !== old.heroes[k]!.actions || H[k].at !== old.heroes[k]!.at)) H[k].passed = false;
-  if (s.phase === 'dive') { for (const k of crew) if (up(s, k)) scout(k); pace(); beds(); if (told(s) === 2 && !s.ward!.asked && crew.some(k => up(s, k) && (H[k].at === CHAPTER.gate || ringOf(H[k].at) === 2))) { s.ward!.asked = true; e.push({ type: 'greta' }); } }
+  if (s.phase === 'dive') { for (const k of crew) if (up(s, k)) scout(k); pace(); beds(); if (told(s) === 2 && !s.ward!.asked && crew.some(k => up(s, k) && (H[k].at === CHAPTER.gate || ringOf(H[k].at) === 2))) { s.ward!.asked = true; e.push({ type: 'greta' }); } if (told(s) === 3 && !s.archive!.fading.length && crew.some(k => up(s, k) && ringOf(H[k].at) === 3)) { s.archive!.fading = pickFading(s); if (s.archive!.fading.length) e.push({ type: 'fading', spots: [...s.archive!.fading] }); } }
   if (s.phase === 'dive') show(crew.filter(k => up(s, k) && H[k].gift === 'G').flatMap(k => nextTo(H[k].at, roadsOf(s))));
   s.off = s.off.filter(o => enemyAt(s, o.at)); tally(s, e); return { state: s, events: e };
 }

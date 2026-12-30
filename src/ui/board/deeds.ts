@@ -1,14 +1,14 @@
 import type { BAction, BEvent } from '../../engine/board.ts';
 import type { HeroId } from '../../engine/types.ts';
 import { MARKET } from '../../engine/board-map.ts';
-import { PLACE, RING, STEPS, STREETS } from '../../content/board-text.ts';
+import { PLACE, QUARTERS, RING, STEPS, STREETS } from '../../content/board-text.ts';
 import { QUEUE } from '../../content/queue.ts';
 import { GOD, HERO, RELICS } from '../../content/text.ts';
 import { plural } from '../dom.ts';
 import { joined } from './net.ts';
 
-/** What the dark took: a part of Ring 1, or a whole ring. */
-export const taken = (e: { ring: number; streets?: boolean; steps?: boolean }) => e.streets ? (e.steps ? STEPS : STREETS)[e.ring] : RING[e.ring];
+/** What the dark took: a part of a ring, or a whole ring. */
+export const taken = (e: { ring: number; streets?: boolean; steps?: boolean; quarter?: boolean }) => e.streets ? (e.quarter ? QUARTERS : e.steps ? STEPS : STREETS)[e.ring] : RING[e.ring];
 const the = (s: string) => s.replace(/^The /, 'the ');
 /** What just happened, in one line for the big screen: who did it, and how it went. Nothing, if it was small or private. */
 export function deedOf(a: BAction | null, events: BEvent[], who: string | undefined, at: string | null): string | null {
@@ -28,7 +28,7 @@ export function deedOf(a: BAction | null, events: BEvent[], who: string | undefi
     case 'fight': return find('fightWon') || find('bossFalls') ? `won a fight at ${place}.` : find('bossHit') ? `hit the enemy at the gate.` : `missed in a fight at ${place}.`;
     case 'give': return `gave ${plural(a.gems, 'gem')} to ${hurt(a.to)}.`; case 'pass': return `gave ${the(RELICS[a.relic].name)} to ${hurt(a.to)}.`;
     case 'lift': return `is carrying ${hurt(a.friend)}.`; case 'guard': return 'stands guard.'; case 'light': return 'lit the way.'; case 'rest': return `rested at ${place}.`; case 'take': return `took something from ${place}.`;
-    case 'keepsake': return `found something small at ${place}.`; case 'help': case 'deliver': case 'lead': return `is helping somebody at ${place}.`; case 'listen': return 'listened to the enemy.'; case 'kindle': return `lit the ward lamp at ${place}.`; case 'askKey': return 'asked the Matron for the key.'; case 'rouse': return find('woken') ? `woke somebody at ${place}.` : `tried to wake somebody at ${place}.`; case 'ride': return 'got a ride to Ring 1.'; case 'unwrap': return a.hero === a.friend ? 'got free of the bandages.' : `freed ${hurt(a.friend)}.`;
+    case 'keepsake': return `found something small at ${place}.`; case 'help': case 'deliver': case 'lead': return `is helping somebody at ${place}.`; case 'listen': return 'listened to the enemy.'; case 'kindle': return `lit a lamp at ${place}.`; case 'pin': return `pinned ${place} in place.`; case 'checkVault': return find('keyFound') ? `found the key at ${place}!` : `checked the vault at ${place}.`; case 'fileSlip': return 'filed a Lost Slip at the gate.'; case 'readAloud': return 'read aloud at the gate.'; case 'askKey': return 'asked the Matron for the key.'; case 'rouse': return find('woken') ? `woke somebody at ${place}.` : `tried to wake somebody at ${place}.`; case 'ride': return 'got a ride to Ring 1.'; case 'unwrap': return a.hero === a.friend ? 'got free of the bandages.' : `freed ${hurt(a.friend)}.`;
     case 'buy': return `took a gift from ${GOD[a.god].name}.`; case 'favour': return `bought a favour from ${GOD[a.god].name}.`; case 'rise': return 'grew stronger.';
     default: return null; } })();
   const dark = find('seaRises'), night = dark ? `Then the dark took ${taken(dark)}.` : find('ebbEnds') ? 'The night is over.' : '';

@@ -3,6 +3,7 @@ import { BOARD, LAMP, type Sun, type TaskId } from '../engine/board.ts';
 import { placeIcon } from '../ui/place-icons.ts';
 import { PLACES } from './text.ts';
 import { WARD_PLACES, WARD_VOICE } from './ward.ts';
+import { ARCHIVE_PLACES, ARCHIVE_VOICE } from './archive.ts';
 /** Names, one-line looks and signs for every place on the big board, by id. */
 export interface Named { name: string; look: string; icon: string }
 const line = (d: string, w = 2.4) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}"/>`, solid = (d: string) => `<path d="${d}" fill="currentColor"/>`, cut = (d: string, w = 1.7) => `<path class="cut" d="${d}" stroke-width="${w}"/>`;
@@ -38,7 +39,7 @@ const FIRST: Named[] = [
   { name: 'The Glasshouse', look: 'Nothing grows. Something has been watering it.', icon: sign(line('M8 33V18L20 8l12 10v15zM8 18h24M20 8v25M14 13v20M26 13v20', 2.200)) },
   { name: 'The Bakery', look: 'The oven is cold. The bread is still in it.', icon: sign(solid('M7 31V19c0-9 26-9 26 0v12z') + cut('M14 31v-7q6-6 12 0v7M11 17.500h4M25 17.500h4', 2)) },
 ];
-export const PLACE: Record<string, Named> = { M: { name: 'The Godmarket', look: 'Lanterns, brass and bargains.', icon: '' }, ...Object.fromEntries([FIRST, WARD_PLACES, [0, 1, 2, 3, 4].map(i => old(3, i))].flatMap((list, n) => list.map((x, i) => [`${n + 1}:${i}`, x]))) };
+export const PLACE: Record<string, Named> = { M: { name: 'The Godmarket', look: 'Lanterns, brass and bargains.', icon: '' }, ...Object.fromEntries([FIRST, WARD_PLACES, ARCHIVE_PLACES].flatMap((list, n) => list.map((x, i) => [`${n + 1}:${i}`, x]))) };
 /** The walled rings around the city, counting outwards. Past the sun's light they lie under the sea of darkness. */
 export const RING = ['the Market', 'Ring 1', 'Ring 2', 'Ring 3'], RING_NAME = ['The Godmarket', 'The Bread Harbour', 'The Pale Ward', 'The Blank Archives'];
 /** The sun's stages. `short` goes beside the round, `lights` under each step in the morning, and `says` is what the city says. */
@@ -53,6 +54,8 @@ export const SUNS: Record<Sun, { name: string; short: string; lights: string; no
 export const STREETS: Record<number, string> = { 3: 'the streets by the wall', 2: 'the middle streets', 1: 'the last streets' };
 /** The same for Ring 2, which two rivers cut in three. */
 export const STEPS: Record<number, string> = { 3: 'the lower town', 2: 'the middle town', 1: 'the upper town' };
+/** The same for Ring 3, which two flat Book-Cart Ways split in three. */
+export const QUARTERS: Record<number, string> = { 3: 'the Vault Grounds', 2: 'the Reading Courts', 1: 'the Press Quarter' };
 /** What the sun means while there is only Ring 1. */
 export const SUNS_SHUT: Partial<Record<Sun, Partial<(typeof SUNS)[Sun]>>> = {
   bright: { short: 'The sun is bright', lights: 'Holds most of Ring 1', now: 'It is bright. The dark can only take the streets by the wall.', says: 'The light reaches the wall. Children are playing in the street.', next: 'Tonight, the dark can only take the streets by the wall.' },
@@ -123,4 +126,4 @@ export type HintId = keyof typeof HINT;
 /** How each task reads in the list. `n` is how many are needed. */
 export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', errand: () => 'Bring someone’s belongings home', rescue: () => 'Lead somebody home', trail: () => 'Follow a trail', choose: () => 'Help one of two people', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places`, lamps: n => `Light ${n} ward lamps`, flowers: () => 'Bring somebody flowers', cart: () => 'Push a cart back to the yard', doctor: () => 'Ring for the doctor', air: () => 'Open the curtains' };
 /** What a place sounds like when you point at it. */
-export const VOICE: Record<string, string> = Object.fromEntries(['water', 'creak', 'creak', 'creak', 'fire', 'stone', 'tick', 'creak', 'water', 'toll', 'creak', 'wind', 'stone', 'wind', 'glass', 'water', 'page', 'gull', 'gull', 'water', 'creak', 'creak', 'wind', 'water', 'tick', 'glass', 'fire'].map((v, i) => [`1:${i}`, v]).concat(WARD_VOICE.map((v, i) => [`2:${i}`, v]), ['wind', 'stone', 'fire', 'creak', 'wind'].map((v, i) => [`3:${i}`, v])));
+export const VOICE: Record<string, string> = Object.fromEntries(['water', 'creak', 'creak', 'creak', 'fire', 'stone', 'tick', 'creak', 'water', 'toll', 'creak', 'wind', 'stone', 'wind', 'glass', 'water', 'page', 'gull', 'gull', 'water', 'creak', 'creak', 'wind', 'water', 'tick', 'glass', 'fire'].map((v, i) => [`1:${i}`, v]).concat(WARD_VOICE.map((v, i) => [`2:${i}`, v]), ARCHIVE_VOICE.map((v, i) => [`3:${i}`, v])));
