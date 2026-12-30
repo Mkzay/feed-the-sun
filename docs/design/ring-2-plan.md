@@ -1,12 +1,12 @@
 # Ring 2: the Pale Ward
 
-*30 December 2026. A plan to read before anything is built. The numbers are first guesses, until practice games have tested them.*
+*30 December 2026. Agreed with you the same day, with your changes in it. The numbers come from practice games. On 30 December, steps 1 and 2 of part 10 were built on a separate branch, and the live game is unchanged.*
 
 **This file is safe to share.** It doesn't give away the story secret.
 
 ## 1. In short
 
-1. **The place:** one huge old hospital, the size of a town. 34 places, against 27 in Ring 1.
+1. **The place:** a whole district whose trade was medicine. People lived there, grew the herbs, wove the bandages, blew the glass for the jars and trained the healers. The hospital is only one part of it.
 2. **The story:** everybody here was told to sleep until morning. Morning never came.
 3. **The goal:** the key moves. Somebody carries it on their rounds, and you have to work out where they'll be next.
 4. **The danger:** staying still. The Ward wants you to lie down.
@@ -15,7 +15,7 @@
 
 Ring 1 was about people waiting for bread. Ring 2 is about people waiting for somebody to wake up.
 
-The Pale Ward cared for the whole city. The day the sun went out, nobody there knew what to do, so they told everybody the same kind thing: *“Sleep. It will be morning when you wake.”* They drew the curtains and put out the lamps. The sick are still asleep. The nurses still do their rounds. The visitors still sit beside the beds, because nobody told them they could go.
+Every ring is a district with its own trade, and the Pale Ward's was medicine. It cared for the whole city. The day the sun went out, nobody there knew what to do, so they told everybody the same kind thing: *“Sleep. It will be morning when you wake.”* They drew the curtains and put out the lamps, in the wards and then in every house. The sick are still asleep, and so are their neighbours. The nurses still do their rounds. The visitors still sit beside the beds, because nobody told them they could go.
 
 **Who you're looking for.** In Ring 1 there's a note on a pillow: *“Gone for bread. Back before you wake up. Greta.”* When Greta gets home at the end of Ring 1, the bed is empty. **Nell** woke up alone, went out to look for Greta, and was carried to the Ward. So Ring 2 starts with Greta at the open gate: *“Nell doesn't sleep well without me. Would you look?”*
 
@@ -27,12 +27,12 @@ The screen still shows one goal at a time.
 
 | | Goal | How it works |
 |---|---|---|
-| **1** | **Learn the rounds** | The Matron has every key in the Ward on her belt, and she never stopped doing her rounds. She walks a circle of 6 places, one each round, and it's a new circle each game. Each clue shows one of her stops. You also hear her bell, which tells you which part of the map she's in |
-| **2** | **Meet the Matron** | With 3 stops known, the map shows where she'll be next. Be there before she is, and ask for the key. It costs 1 action and always works |
+| **1** | **Learn the rounds** | The Matron has every key in the Ward on their belt, and never stopped doing the rounds. They walk a circle of 6 places, one each round, and it's a new circle each game. Every 4 places you search show one stop, up to 2 a night. A search that finds nothing lets you hear their bell, which tells you which part of the map they're in |
+| **2** | **Meet the Matron** | With 3 stops known, the map shows where the Matron is and where they go next. Be in the same place, and ask for the key. It costs 1 action and always works |
 | **3** | **Beat the boss at the gate** | See part 7 |
 | **4** | **Go through** | The gate stays open for good |
 
-**She isn't an enemy.** If she walks in on you before you know her rounds, she puts you to bed: you heal 1, and you're sleepy next round.
+**The Matron isn't an enemy.** If they walk in on you before you know their rounds, they put you to bed: you heal 1, have 1 less action next round, and learn that stop.
 
 **Why not a hidden key again?** Testers said Ring 1's searching gets repetitive. Here you follow somebody instead. With friends you can close in from both sides.
 
@@ -40,29 +40,31 @@ The screen still shows one goal at a time.
 
 Ring 1's wall stands small at the top, with the city's glow behind it. The land then comes down in three wide steps, with the last gate at the bottom.
 
-**The first painting is ready:** [the map](look/ring-2-first-look.webp), and [the map with its names](look/ring-2-names.webp).
+**The painting is ready, now as a town and not a hospital:** [the map](look/ring-2-first-look.webp), and [the map as you play it](look/ring-2-names.webp). It has 34 places. Ring 1 has 27.
 
 | Part | Places |
 |---|---|
-| **The Front Hall**, top left (6) | Front Desk, Cart Yard, Flower Stall, Waiting Hall, Lamp Room, Benches |
-| **The Long Wards**, top right (7) | First Ward, Curtain Hall, East Ward, Empty Beds, Bell-Pull Row, Children's Ward, Glass Porch |
-| **The Stone Gardens**, middle left (6) | Stone Garden, Open Hand, Black Garden, Crutch Tree, Quiet Bench, Hedge Maze |
-| **The Works**, middle right (7) | Laundry, Tall Chimney, Kitchen, Apothecary, Covered Walk, Bandage Loft, Linen Shed |
-| **The Fever Side**, by the outer wall (8) | Shut Ward, Fever Huts, Mask Rack, Folding Chairs, Smoke Pits, Morning Bell, Standing Stones, Visiting Gate |
+| **The top step, left** (7) | Waiting Hall, Doctor's House, Flower Stall, Nurses' Row, Front Desk, Cart Yard, Lamp Room |
+| **The top step, right** (7) | First Ward, Curtain Hall, East Ward, Empty Beds, Bell-Pull Row, Children's Ward, Glass Porch |
+| **The middle step, left** (6) | Stone Garden, Open Hand, Black Garden, Crutch Tree, Quiet Bench, Hedge Maze |
+| **The middle step, right** (5) | Laundry, Kitchen, Apothecary, Covered Walk, Bandage Loft |
+| **The lowest step** (9) | Shut Ward, Glassblower's, Fever Huts, Mask Rack, Visiting Gate, Smoke Pits, Morning Bell, White Stones, Healers' School |
 
-**Three shortcuts**, opened once from the far side: the Covered Walk, the laundry chute, and the back stairs by the Shut Ward.
+**The dark comes one step at a time.** First it takes the lowest step, then the middle one, then the top. When the sun is bright, it can only take the lowest.
+
+**Three shortcuts**, opened once from the far side: the laundry chute, the back stairs, and the ringer's ladder at the bell tower.
 
 **Both looks.** The new carved board and the legacy flat map, on phone, tablet, laptop and TV, alone and with friends.
 
 ## 5. Two rules that only Ring 2 has
 
-**The Soft Sleep.** Resting in Ring 2 heals 1 more. But if you end two rounds in the same place, you fall asleep, and have 1 less action next round. A friend beside you keeps you awake.
+**The Soft Sleep.** Resting in Ring 2 heals 1 more. But if you end two rounds in the same place, you fall asleep, and have 1 less action next round. Nobody sleeps beside an enemy. A friend beside you keeps you awake.
 
-**The ward lamps.** Ring 2 is dark unless the sun is bright. There are 5 lamps on the map. Light one with 1 gem, and the places around it stay lit all night, for everybody. So the light becomes a road you build together, instead of a gem burned every round.
+**The ward lamps.** Ring 2 is dark unless the sun is bright. There are 5 lamps on the map. Light one with 1 action and 1 gem, and the places around it stay lit all night, for everybody. So the light becomes a road you build together, instead of a gem burned every round.
 
 ## 6. Traps, ambushes and shut roads
 
-The system is the one from Ring 1. Ring 2 gets **13 danger points** a night, against 10.
+The system is the one from Ring 1. Ring 2 gets **15 danger points** a night, against 10.
 
 | | In Ring 2 it is | What happens |
 |---|---|---|
@@ -70,15 +72,40 @@ The system is the one from Ring 1. Ring 2 gets **13 danger points** a night, aga
 | | A bell-cord across the path | The nearest enemy comes 2 places closer |
 | | A broken jar | You lose 1 health |
 | **Ambushes** | Something behind a drawn curtain | An enemy wakes on your place |
-| **Shut roads you can clear** (2 actions) | Beds pushed together, or a curtain sewn shut | |
+| **Shut roads you can clear** (2 actions) | Beds pushed together, or a curtain sewn shut | You find 2 gems behind it |
 | **Shut roads you can't** | A fallen roof, or a bolted ward door | You go round |
 | **New: enemies already walking about** | 1 or 2 are awake when the night starts, far from the gate | You see them on the map from the start |
 
 Ring 1's three promises still hold: there is always a way back, every place can be reached, and the first road is never shut.
 
+**What practice games say.** A computer played Ring 2 like a careful person, 131 whole games with the final numbers:
+
+| Heroes | Got through | Key on night | Gate open on night |
+|---|---|---|---|
+| 1 (51 games) | 88% | 2 | 4 to 5 |
+| 2 (31) | 97% | 2 | 4 |
+| 3 (21) | 100% | 2 | 3 |
+| 4 (14) | 93% | 2 | 5 |
+| 6 (9) | 100% | 3 | 4 |
+| 9 (5) | 100% | 2 | 3 |
+
+In Ring 1, one hero gets through 83% of the time, two 93%, and three 100%. So Ring 2 is about as hard to finish, but it takes a little longer and hits harder on the way: enemies hunt you about five times as often. Real people play less carefully than a computer. Crews of four or more were only tried a few times, so take those as a rough guess. The numbers will be set again once the real enemies and boss are in.
+
 ## 7. Enemies and the boss
 
 **These wait for you.** You said you'd look at Gemini's designs, so nothing here is decided. Everything else can be built first.
+
+**Your rule for every ring: the farther from the Market, the more the darkness has changed them.**
+
+| Ring | How they look |
+|---|---|
+| **1** | Almost human. You could mistake them for people |
+| **2** | Still people in shape and clothes, but with clear monster features: arms too long, a face that isn't there, too many hands |
+| **3** | More monster than person. Something human is left, like a voice, a coat or a gesture |
+| **4** | Grotesque. And here stands **the first giant**: one huge monster that all the heroes have to fight together, at the same time |
+| **5 and farther** | Each ring goes further than the last |
+
+It stays sad first and frightening second, with no gore.
 
 To help you choose, these fit the story best:
 
@@ -127,8 +154,10 @@ These answer the feedback on your later list.
 
 Until all of it is ready, the live game keeps the small Ring 2 it has now.
 
-## 11. Three things to decide
+## 11. What you decided
 
-1. **Nell and Greta.** Is this the story you want for Ring 2? I'd say **yes**: it ties the two rings together.
-2. **The key that walks.** Follow the Matron, or hide the key again as in Ring 1? I'd say **follow the Matron**.
-3. **A first small hint about one of the gods.** An empty doctor's office, with a worn leather bag and no name on the door. It wouldn't explain anything. I'd say **yes**, because the big story has to start somewhere.
+1. **Nell and Greta:** yes.
+2. **The key walks with the Matron:** yes.
+3. **A first small hint about one of the gods:** yes. An empty doctor's house, with a worn leather bag and no name on the door. It explains nothing.
+4. **Your change:** a ring is a district, so Ring 2 is a town that lived from medicine, and not one single hospital.
+5. **Your rule for the monsters:** more grotesque with every ring outwards (part 7).

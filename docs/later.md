@@ -17,7 +17,7 @@
 ## 3. Rings 2 and 3
 
 - [ ] Go through Gemini's monsters and bosses for Rings 2 and 3 together, and choose. *The designs are finished*
-- [ ] **Ring 2 as a full chapter. Started 30 December.** [The plan](design/ring-2-plan.md) and the first painting of its map are ready to read: a map of 34 places, a story, a key that moves, traps and ambushes, and at least three kinds of enemy
+- [ ] **Ring 2 as a full chapter. Started 30 December.** [The plan](design/ring-2-plan.md) is agreed. **Built so far, on the branch `ring-2`:** the painted map with 34 places, the key that walks with the Matron, the Soft Sleep, the ward lamps, traps, ambushes and shut roads. **Still to do:** the carved board, the story told in the game, the enemies and boss you choose, and the film at the end
 - [ ] Ring 3 as a full chapter, the same way
 - [ ] **Less of the same.** *From the feedback, 28 December.* The long walk from Ring 1 to Ring 2, and searching and digging again and again with bad rolls
 - [ ] Traps, ambushes and monsters: set the numbers for Rings 2 and 3 once their maps are drawn. This is also where enemies start already walking about. *The system itself is built, and works in Ring 1*
@@ -29,7 +29,7 @@
 
 ## 5. The bigger world
 
-- [ ] Rings 4 to 10: maps, enemies and bosses. *Gemini's designs for Rings 4 to 6 are finished, and wait for us to go through them*
+- [ ] Rings 4 to 10: maps, enemies and bosses. Ring 4 has the first giant, fought by all the heroes at once. *Gemini's designs for Rings 4 to 6 are finished, and wait for us to go through them*
 - [ ] Rare, huge things you can't fight, only avoid, in the farther rings
 - [ ] The blazing sun, which lights as far as Ring 4
 - [ ] The view of the whole world, with all ten rings
@@ -43,6 +43,11 @@
 ## The mood for the monsters
 
 The Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tibetan spirits. They are our own creatures, never copies.
+
+**Your two rules, 30 December:**
+
+- **The farther from the Market, the more the darkness has changed them.** Ring 1 looks almost human. Ring 2 is still human in shape, with clear monster features. Ring 3 is more monster than person. From Ring 4 on they are grotesque, and each ring goes further
+- **Ring 4 brings the first giant:** one huge monster that all the heroes have to fight together, at the same time
 
 ## Done, or not needed
 

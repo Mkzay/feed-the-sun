@@ -4,9 +4,10 @@ import { faceUrl } from './art.ts';
 import { sound } from '../audio/audio.ts';
 import { refocus } from '../platform/input.ts';
 import { saveGame, savedGames, type Game } from '../platform/games.ts';
-import { BOARD, CHAPTER, quest, type BState } from '../engine/board.ts';
+import { BOARD, CHAPTER, WARD, quest, told, type BState } from '../engine/board.ts';
 import { HERO } from '../content/text.ts';
 import { BOSS } from '../content/clues.ts';
+import { WARD_BOSS } from '../content/ward.ts';
 
 /** "The Ravener", "Ravener and Bearer", "Ravener, Bearer and Lacuna". */
 export const crewOf = (s: BState) => { const all = s.crew.map(k => HERO[k].name); if (all.length === 1) return all[0]; const n = all.map(x => x.replace('The ', '')); return `${n.slice(0, -1).join(', ')} and ${n.at(-1)}`; };
@@ -15,7 +16,7 @@ export const whereOf = (s: BState) => s.phase === 'bargain' ? 'in the Market' : 
 /** How far the story has got, in one line. */
 export function storyOf(s: BState) {
   const q = quest(s); if (!q) return 'An older game, played over three nights';
-  return q === 'gate' ? 'The gate to Ring 2 is open' : q === 'boss' ? `You have the key. ${BOSS.name} guards the gate` : q === 'key' ? 'You know what the key looks like. Find it' : `${s.chapter!.clues.length} of ${CHAPTER.enough} clues to the key`;
+  return q === 'rounds' ? `In Ring 2. ${s.ward!.known.length} of ${WARD.enough} of the Matron’s stops` : q === 'matron' ? 'In Ring 2. You know the Matron’s rounds' : q === 'gate' ? `The gate to Ring ${s.ward?.opened ? 3 : 2} is open` : q === 'boss' ? `You have the key. ${(told(s) === 2 ? WARD_BOSS : BOSS).name} guards the gate` : q === 'key' ? 'You know what the key looks like. Find it' : `${s.chapter!.clues.length} of ${CHAPTER.enough} clues to the key`;
 }
 /** Days are counted by the calendar, so last night is "yesterday" even if it was an hour ago. */
 export function agoOf(saved: number, now = new Date()) {

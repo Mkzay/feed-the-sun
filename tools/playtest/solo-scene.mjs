@@ -2,13 +2,16 @@
  *  Usage: node tools/playtest/solo-scene.mjs <scene> <screen,screen> <picture folder>. Scenes are at the bottom of this file. */
 import { CLUE } from '../../src/content/clues.ts';
 import { keyUnder } from './key-under.mjs';
-import { newBoard, play } from '../../src/engine/board.ts';
+import { matronAt, newBoard, play } from '../../src/engine/board.ts';
 import { open, wait, layout } from './browser.mjs';
 const shrines = (open_, crew = ['R', 'B']) => { let s = newBoard(11, crew); s.phase = 'dawn'; s.sun = 'bright'; s.dawn = { rose: null }; s = play(s, { type: 'nextNight' }).state; s.omen = 'slow'; s.shrines = [...open_]; for (const g of open_) s.offers[g] = [null, g]; s.chapter.chest.gems = 5; s.chapter.chest.mood = open_[1]; for (const k of s.crew) s.heroes[k].debt = 2; return s; };
 /** The first hero has this gift, and is out in Ring 1. */
 const out = (gift, change = () => {}) => { let s = shrines([gift[0], 'V', 'A']); s.offers[gift[0]] = [null, gift]; s = play(s, { type: 'buy', hero: 'R', god: gift[0], pay: 'year' }).state; s = play(s, { type: 'setOut' }).state; change(s, s.heroes.R); return s; };
 /** This crew, out in Ring 1 with no enemies about. */
 const crewOut = (crew, change = () => {}) => { let s = newBoard(11, crew); s.chapter.finds.hid = {}; s = play(s, { type: 'setOut' }).state; s.awake = []; change(s, s.heroes); return s; };
+/** This crew in Ring 2, on a night with nothing in the way yet. */
+const ward = (crew, change = () => {}) => { let s = newBoard(5, crew); s.phase = 'dawn'; s.sun = 'dimming'; s.night = 7; s.open = 2; Object.assign(s.chapter, { found: true, opened: 7, since: 7 }); s = play(play(s, { type: 'nextNight' }).state, { type: 'setOut' }).state; s.sun = 'bright'; Object.assign(s, { snares: {}, shut: [], awake: [], still: {}, trod: [], scouted: [], omen: null }); s.seen.push(...SPOTS_2); for (const k of crew) Object.assign(s.heroes[k], { at: '2:0', actions: 4, hp: 5, gems: 3 }); change(s, s.heroes); return s; };
+const SPOTS_2 = Array.from({ length: 34 }, (_, i) => `2:${i}`);
 /** The same moment, just after a fight has gone badly. */
 const badFight = s => { for (let i = 1; ; i++) { const t = play({ ...structuredClone(s), seed: i * 77 }, { type: 'fight', hero: 'R' }).state; if (t.phase === 'fight') return t; } };
 const SPOTS_1 = Array.from({ length: 27 }, (_, i) => `1:${i}`);
@@ -76,14 +79,22 @@ export const SCENES = {
   ...Object.fromEntries(Object.entries({ canal: '1:9', stage: '1:11', watch: '1:24' }).map(([way, at]) => ['way-' + way, { state: () => crewOut(['R', 'B'], (s, h) => { h.R.at = h.B.at = at; s.seen.push(at); }), press: ['open!'], after: true }])),
   rise: { state: () => { const s = shrines(['G', 'K', 'T'], ['R', 'B', 'L']); s.phase = 'dawn'; s.dawn = { toll: [], taken: [], rose: null }; s.open = 2; s.chapter.opened = 2; s.chapter.owed = ['R', 'B', 'L']; return s; }, press: ['rising!', 'rise-R!'] },
   grown: { state: () => crewOut(['R', 'B'], (s, h) => { h.R.rank = 1; h.R.at = '1:14'; h.B.at = '1:14'; }), press: ['hero-R!', 'crew!'] },
+  /* Ring 2: the first steps in, the rounds half known, the Matron in reach, the key asked for, the lamps, the dark on the lowest step, traps and shut roads, and the gate */
+  ward: { state: () => ward(['R', 'B']), press: ['2:8', '2:5'] },
+  rounds: { state: () => ward(['R', 'B'], (s, h) => { s.ward.known = s.ward.route.slice(0, 2); h.R.at = '2:10'; h.B.at = '2:15'; s.searched = ['2:10', '2:7', '2:8']; }), press: ['quest!', 'read!', '2:10'] },
+  matron: { state: () => ward(['R', 'B'], (s, h) => { s.ward.known = s.ward.route.slice(0, 3); h.R.at = matronAt(s); h.B.at = '2:18'; }), press: ['quest!', 'read!', 'askKey!'] },
+  wardlamp: { state: () => ward(['R', 'B'], (s, h) => { s.sun = 'dimming'; h.R.at = '2:5'; h.B.at = '2:17'; s.ward.lamps = ['2:17']; }), press: ['2:17', '2:5', 'kindle!'] },
+  warddark: { state: () => ward(['R', 'B'], (s, h) => { s.sun = 'dimming'; s.edge = 2; s.rises = 1; s.round = 8; h.R.at = '2:17'; h.B.at = '2:21'; }), press: ['2:29'] },
+  wardroads: { state: () => ward(['R', 'B'], (s, h) => { h.R.at = '2:7'; h.B.at = '2:21'; s.scouted = ['2:7', '2:21']; s.shut = [['2:7|2:8', 'beds'], ['2:18|2:7', 'curtain'], ['2:20|2:21', 'roof'], ['2:21|2:23', 'door']].map(([road, what]) => ({ road, what, found: true })); }), press: ['2:8', '2:21'] },
+  wardgate: { state: () => ward(['R', 'B'], (s, h) => { s.ward.met = true; s.ward.landed = 4; s.sun = 'bright'; h.R.at = '2:29'; h.B.at = '2:28'; }), press: ['quest!', 'read!', '2:28'] },
   again: { state: () => { let s = out('N2', (s, h) => { h.at = '1:4'; s.awake = ['1:4']; }); for (let i = 1; ; i++) { const t = play({ ...structuredClone(s), seed: i * 77 }, { type: 'fight', hero: 'R' }).state; if (t.phase === 'fight') return t; } }, press: ['again!'] },
 };
-const [name = 'new1', screens = 'phone,laptop', dir = '.'] = process.argv.slice(2), scene = SCENES[name]; let bad = 0;
+const [name = 'new1', screens = 'phone,laptop', dir = '.'] = process.argv.slice(2), scene = SCENES[name], peeked = []; let bad = 0;
 await Promise.all(screens.split(',').map(async screen => {
   const { page, browser, errors, touch } = await open(screen, { settings: { speed: 'quick', motion: false } }); await page.evaluate(s => { localStorage.setItem('godmarket.board', JSON.stringify(s)); localStorage.setItem('godmarket.board.hints', JSON.stringify(['walk', 'search', 'next', 'end', 'clues', 'sea', 'follow', 'help', 'guard', 'call', 'full', 'gem', 'enemy', 'folk', 'jobs', 'glint', 'meet', 'trade', 'dig', 'dark', 'lit'])); }, scene.state()); await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.title');
   if (touch) await page.touchscreen.tap(150, 300); else await page.keyboard.press('Enter'); await page.waitForSelector('.menu'); await wait(500); await page.evaluate(() => [...document.querySelectorAll('.menu .item, .menu [data-menu]')].find(x => /Continue/.test(x.dataset.menu ?? x.innerText)).click()); await page.waitForSelector('.board-game:not(.busy)', { timeout: 45000 }); await wait(900);
-  const still = async what => { await page.waitForFunction(() => !document.querySelector('.board-game.busy'), { timeout: 15000 }); await wait(900); await page.screenshot({ path: `${dir}/${name}-${screen}-${what}.jpg`, type: 'jpeg', quality: 80 }); for (const f of await layout(page)) { bad++; console.log(screen, what, f); } };
+  const still = async what => { await page.waitForFunction(() => !document.querySelector('.board-game.busy'), { timeout: 15000 }); await wait(900); /* PEEK="a selector" says where those things are and how they look */ if (process.env.PEEK) peeked.push(screen + ' ' + what + ' ' + await page.evaluate(q => JSON.stringify([...document.querySelectorAll(q)].filter(e => e.offsetParent || e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.closest('[data-key]')?.dataset.key, e.className?.baseVal ?? e.className, e.dataset.kind, ...[r.x, r.y, r.width, r.height].map(Math.round), c.fontSize, c.opacity].join(' '); })), process.env.PEEK)); await page.screenshot({ path: `${dir}/${name}-${screen}-${what}.jpg`, type: 'jpeg', quality: 80 }); for (const f of await layout(page)) { bad++; console.log(screen, what, f); } };
   await still('0'); for (const [i, p] of scene.press.entries()) { const go = p.endsWith('!'), key = p.replace('!', ''), ok = await page.evaluate((key, go) => { const e = [...document.querySelectorAll(`.board-game [data-key="${key}"]`)].find(x => !x.disabled); if (!e) return false; e.focus(); if (go || key === 'back') e.click(); return true; }, key, go); if (!ok) { bad++; console.log(screen, 'nothing to press:', p); } if (/^rise-/.test(key)) for (const t of [700, 1900]) { await wait(t); await page.screenshot({ path: `${dir}/${name}-${screen}-grow${t}.jpg`, type: 'jpeg', quality: 80 }); } if (scene.after) { await page.waitForSelector('.bd-way-pic', { timeout: 6000 }).catch(() => { bad++; console.log(screen, 'no picture'); }); await wait(500); await page.screenshot({ path: `${dir}/${name}-${screen}-opens.jpg`, type: 'jpeg', quality: 80 }); } await still(`${i + 1}-${key.replace(':', '')}${go ? '-in' : ''}`); }
   if (errors.length) { bad++; console.log(screen, errors); } await browser.close();
 }));
-console.log(name, bad ? 'has problems' : 'looks right'); process.exit(bad ? 1 : 0);
+if (process.env.PEEK) console.log(peeked.join('\n')); console.log(name, bad ? 'has problems' : 'looks right'); process.exit(bad ? 1 : 0);

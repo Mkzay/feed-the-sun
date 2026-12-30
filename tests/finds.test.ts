@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHAPTER, FINDS, PEOPLE, bossOf, coming, foeAt, goal, hero, legal, marks, mend, newBoard, oddsAt, play, route, secrets, spoonWith, threeNights, waysOf, type BAction, type BState } from '../src/engine/board.ts';
-import { LENGTH, MARKET, WAYS, WAY_IDS, pathTo, steps } from '../src/engine/board-map.ts';
+import { LENGTH, MARKET, WAYS, wayRing, WAY_IDS, pathTo, steps } from '../src/engine/board-map.ts';
 import { CLUES, GUESTS, TABLES } from '../src/engine/clues.ts';
 import { lengthOf, road } from '../src/content/world.ts';
 import type { HeroId, RelicId } from '../src/engine/types.ts';
@@ -53,7 +53,7 @@ test('the Porter keeps one gem, and the rest are safe even if you fall', () => {
 });
 
 test('a shortcut opens only from its far side, and stays open', () => {
-  for (const w of WAY_IDS) { const { near, far } = WAYS[w]; if (near !== MARKET) { const n = out(); put(n, 'R', near); assert.equal(has(n, 'open').length, 0); } const s = out(); put(s, 'R', far); const was = steps(near, far); assert.ok(was >= 3); const a = play(s, { type: 'open', hero: 'R', way: w }).state; assert.deepEqual(waysOf(a), [w]); assert.equal(steps(near, far, waysOf(a)), 1); assert.equal(steps(near, far), was); assert.equal(route(a, 'R', near)!.path.length, 1); assert.equal(has(a, 'open').length, 0); const n = play({ ...a, phase: 'dawn', sun: 'dimming' }, { type: 'nextNight' }).state; assert.deepEqual(waysOf(n), [w]); }
+  for (const w of WAY_IDS) { if (wayRing(w) > 1) continue; const { near, far } = WAYS[w]; if (near !== MARKET) { const n = out(); put(n, 'R', near); assert.equal(has(n, 'open').length, 0); } const s = out(); put(s, 'R', far); const was = steps(near, far); assert.ok(was >= 3); const a = play(s, { type: 'open', hero: 'R', way: w }).state; assert.deepEqual(waysOf(a), [w]); assert.equal(steps(near, far, waysOf(a)), 1); assert.equal(steps(near, far), was); assert.equal(route(a, 'R', near)!.path.length, 1); assert.equal(has(a, 'open').length, 0); const n = play({ ...a, phase: 'dawn', sun: 'dimming' }, { type: 'nextNight' }).state; assert.deepEqual(waysOf(n), [w]); }
 });
 test('enemies use open shortcuts too', () => { const s = out(); put(s, 'R', '1:5'); s.awake = ['1:9']; assert.ok(coming(s).some(x => x.type === 'hunt')); const far = coming(s).find(x => x.type === 'hunt'); F(s).ways = ['canal']; const near = coming(s).find(x => x.type === 'hunt'); assert.ok(near?.type === 'hunt' && near.path.length === 1 && near.to === '1:5'); assert.ok(far?.type === 'hunt' && far.to !== '1:5'); });
 test('a shortcut never makes a clue wrong', () => { for (const [id, sign] of [['far', 1], ['near', -1]] as const) for (const p of CLUES[id]) assert.ok((steps(MARKET, p) - 4) * sign >= 0); });

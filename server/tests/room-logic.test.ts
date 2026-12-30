@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { legal } from '../../src/engine/board.ts';
+import { legal, matronAt, matronSeen, play } from '../../src/engine/board.ts';
 import type { HeroId } from '../../src/engine/types.ts';
 import {
   HEARTBEAT_TIMEOUT_MS,
@@ -516,4 +516,27 @@ test('nobody is sent the traps in the streets, or a shut road nobody has found',
   }
   assert.equal(Object.keys(room.state!.snares!).length, 2);
   assert.equal(room.state!.shut!.length, 2);
+});
+
+test('nobody is sent the Matron’s round before the crew has learned it', () => {
+  const room = createRoomRecord({ code: 'WARD2', mode: 'table', maxPlayers: 2 });
+  joinRoomSeat(room, { playerId: 'p1', role: 'player' });
+  joinRoomSeat(room, { playerId: 'p2', role: 'player' });
+  assert.equal(startRoomGame(room, { playerId: 'p1', isDisplay: false, seed: 77 }).ok, true);
+  const s = room.state!;
+  s.phase = 'dawn'; s.open = 2; s.night = 5; Object.assign(s.chapter!, { found: true, opened: 5 });
+  room.state = play(play(s, { type: 'nextNight' }).state, { type: 'setOut' }).state;
+  const ward = room.state.ward!, seen = (role: 'player' | 'display') => buildSnapshotFor(room, { role, playerId: role === 'player' ? 'p1' : null }).state!;
+  for (const role of ['player', 'display'] as const) {
+    ward.known = [];
+    assert.deepEqual(seen(role).ward!.route, ward.route.map(() => ''));
+    ward.known = ward.route.slice(0, 2);
+    assert.deepEqual(seen(role).ward!.route.filter(Boolean), ward.known);
+    // Three stops are enough to see where they are, and where they go next, but no more than that.
+    ward.known = ward.route.slice(0, 3);
+    assert.deepEqual(matronSeen(seen(role) as never), matronSeen(room.state!));
+    const told = new Set(seen(role).ward!.route.filter(Boolean));
+    assert.deepEqual(told, new Set([...ward.known, matronAt(room.state!), matronAt(room.state!, 1)]));
+  }
+  assert.equal(ward.route.filter(Boolean).length, 6);
 });

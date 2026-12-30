@@ -1,20 +1,20 @@
 import type { BAction, BEvent } from '../../engine/board.ts';
 import type { HeroId } from '../../engine/types.ts';
 import { MARKET } from '../../engine/board-map.ts';
-import { PLACE, RING, STREETS } from '../../content/board-text.ts';
+import { PLACE, RING, STEPS, STREETS } from '../../content/board-text.ts';
 import { QUEUE } from '../../content/queue.ts';
 import { GOD, HERO, RELICS } from '../../content/text.ts';
 import { plural } from '../dom.ts';
 import { joined } from './net.ts';
 
 /** What the dark took: a part of Ring 1, or a whole ring. */
-export const taken = (e: { ring: number; streets?: boolean }) => e.streets ? STREETS[e.ring] : RING[e.ring];
+export const taken = (e: { ring: number; streets?: boolean; steps?: boolean }) => e.streets ? (e.steps ? STEPS : STREETS)[e.ring] : RING[e.ring];
 const the = (s: string) => s.replace(/^The /, 'the ');
 /** What just happened, in one line for the big screen: who did it, and how it went. Nothing, if it was small or private. */
 export function deedOf(a: BAction | null, events: BEvent[], who: string | undefined, at: string | null): string | null {
   const find = <T extends BEvent['type']>(type: T) => events.find((e): e is Extract<BEvent, { type: T }> => e.type === type);
   const place = !at || at === MARKET ? 'the Market' : the(PLACE[at]?.name ?? 'a dark place'), hurt = (k: HeroId) => the(HERO[k].name);
-  const after = () => { const out: string[] = []; for (const e of events) { if (e.type === 'clue') out.push('They found a clue.'); if (e.type === 'keepsake') out.push(`They learned a name: ${QUEUE[e.who].name}.`); if (e.type === 'keyFound') out.push('They found the key!'); if (e.type === 'fell') out.push(`${HERO[e.hero].name} has fallen.`); if (e.type === 'bossFalls') out.push('The gate is free!'); if (e.type === 'opened') out.push(`The way to ${RING[e.ring]} is open!`); } return out.length ? ' ' + [...new Set(out)].join(' ') : ''; };
+  const after = () => { const out: string[] = []; for (const e of events) { if (e.type === 'clue') out.push('They found a clue.'); if (e.type === 'keepsake') out.push(`They learned a name: ${QUEUE[e.who].name}.`); if (e.type === 'keyFound' || e.type === 'gotKey') out.push('They have the key!'); if (e.type === 'stopKnown') out.push('They know one more of the Matron’s stops.'); if (e.type === 'fell') out.push(`${HERO[e.hero].name} has fallen.`); if (e.type === 'bossFalls') out.push('The gate is free!'); if (e.type === 'opened') out.push(`The way to ${RING[e.ring]} is open!`); } return out.length ? ' ' + [...new Set(out)].join(' ') : ''; };
   const lost = () => { const sum = new Map<HeroId, number>(); for (const e of events) if (e.type === 'wound') sum.set(e.hero, (sum.get(e.hero) ?? 0) + e.count); return [...sum].map(([k, n]) => `${HERO[k].name} lost ${n} health.`).join(' '); };
   if (!a || a.type === 'endRound') {
     if (!events.length || !(find('round') || find('ebbEnds') || find('seaRises'))) return null;
@@ -28,7 +28,7 @@ export function deedOf(a: BAction | null, events: BEvent[], who: string | undefi
     case 'fight': return find('fightWon') || find('bossFalls') ? `won a fight at ${place}.` : find('bossHit') ? `hit the enemy at the gate.` : `missed in a fight at ${place}.`;
     case 'give': return `gave ${plural(a.gems, 'gem')} to ${hurt(a.to)}.`; case 'pass': return `gave ${the(RELICS[a.relic].name)} to ${hurt(a.to)}.`;
     case 'lift': return `is carrying ${hurt(a.friend)}.`; case 'guard': return 'stands guard.'; case 'light': return 'lit the way.'; case 'rest': return `rested at ${place}.`; case 'take': return `took something from ${place}.`;
-    case 'keepsake': return `found something small at ${place}.`; case 'help': case 'deliver': case 'lead': return `is helping somebody at ${place}.`; case 'listen': return 'listened to the enemy.';
+    case 'keepsake': return `found something small at ${place}.`; case 'help': case 'deliver': case 'lead': return `is helping somebody at ${place}.`; case 'listen': return 'listened to the enemy.'; case 'kindle': return `lit the ward lamp at ${place}.`; case 'askKey': return 'asked the Matron for the key.';
     case 'buy': return `took a gift from ${GOD[a.god].name}.`; case 'favour': return `bought a favour from ${GOD[a.god].name}.`; case 'rise': return 'grew stronger.';
     default: return null; } })();
   const dark = find('seaRises'), night = dark ? `Then the dark took ${taken(dark)}.` : find('ebbEnds') ? 'The night is over.' : '';

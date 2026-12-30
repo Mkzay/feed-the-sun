@@ -62,7 +62,7 @@ test('shut roads are hidden from the second night, and never once the gate is op
   const s = newBoard(9, ['R']); assert.equal(s.shut ?? null, null); endanger(s, 1); assert.equal(s.shut, null); s.night = 2; endanger(s, 1); assert.ok(s.shut); s.chapter!.opened = 2; endanger(s, 1); assert.equal(s.shut, null); assert.equal(s.snares, null);
 });
 test('a night spends its points, never more, and the mix changes', () => {
-  for (const [ring, heroes, points] of [[1, 1, 10], [1, 3, 10], [1, 4, 13], [1, 7, 16], [1, 9, 16], [2, 1, 13], [3, 1, 16]] as [Ring, number, number][]) {
+  for (const [ring, heroes, points] of [[1, 1, 10], [1, 3, 10], [1, 4, 13], [1, 7, 16], [1, 9, 16], [2, 1, 15], [3, 1, 18]] as [Ring, number, number][]) {
     const kinds = new Set<string>(), s = { seed: 7 + ring * heroes }; let left = 0; for (let i = 0; i < 400; i++) { const n = mix(s, ring, heroes), spent = (Object.keys(n) as DangerId[]).reduce((q, x) => q + n[x] * DANGER.cost[x], 0); assert.ok(spent <= points); left += points - spent; if (ring < DANGER.roams) assert.equal(n.awake, 0, 'nothing walks about in Ring 1 yet'); kinds.add(JSON.stringify(n)); } if (ring < 3) assert.ok(kinds.size > 5, `${kinds.size} mixes`); if (ring < 3) assert.ok(left / 400 < .5, `ring ${ring}, ${heroes} heroes leave ${left / 400}`);
   }
 });

@@ -48,9 +48,9 @@ test('the key is only found once the crew knows what to look for, and finding it
 });
 test('the boss takes as many hits as it should, then the gate opens for good and everyone has a step to take', () => {
   for (const crew of CREWS) {
-    let s = facing(crew), n = 0; const k = crew[0]; assert.equal(foeNeeds(s, CHAPTER.gate), bossOf(s).need);
+    let s = facing(crew), n = 0; const k = crew[0], { hits } = bossOf(s); assert.equal(foeNeeds(s, CHAPTER.gate), bossOf(s).need);
     while (!s.chapter!.opened && n++ < 500) { hero(s, k).hp = hero(s, k).max; hero(s, k).actions = 5; hero(s, k).at = CHAPTER.gate; s.awake = []; const a = legal(s).find(x => x.type === 'fight' && 'hero' in x && x.hero === k) ?? legal(s).find(x => x.type !== 'endRound')!; s = play(s, a).state; }
-    assert.equal(s.chapter!.landed, bossOf(s).hits); assert.ok(s.open >= 2); assert.deepEqual(s.chapter!.owed, crew); assert.equal(quest(s), 'gate'); assert.ok(!enemyAt(s, CHAPTER.gate));
+    assert.equal(s.chapter!.landed, hits); assert.ok(s.open >= 2); assert.deepEqual(s.chapter!.owed, crew); assert.equal(quest(s), 'rounds', 'Ring 2 has a goal of its own'); assert.ok(!enemyAt(s, CHAPTER.gate));
     s.phase = 'dawn'; assert.deepEqual(risers(s), crew); assert.ok(legal(s).some(a => a.type === 'stop'));
   }
 });

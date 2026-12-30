@@ -46,7 +46,14 @@ The browser pane changes its size by itself, so read `innerWidth * devicePixelRa
 
 ## Where we are now, 30 December 2026
 
-**The main checklist is empty. Ring 2 has started: the user asked for it before the monsters.** [The plan](design/ring-2-plan.md) waits for the user's three answers (part 11), and its enemies wait until the user has looked at Gemini's designs. The full-size map is `art/source/full/map-ring-2.png`. Build in the order of part 10. The live game keeps the small Ring 2 until all of it is ready.
+**The main checklist is empty. Ring 2 has started: the user asked for it before the monsters.** [The plan](design/ring-2-plan.md) is agreed (part 11), and its enemies wait until the user has looked at Gemini's designs. Steps 1 and 2 of part 10 are built on the branch `ring-2`: the map and the rules. The live game keeps the small Ring 2 until all of it is ready.
+
+- **Ring 2's rules:** `WARD` and `s.ward` in `src/engine/board.ts`; `told(s)` says which ring's chapter is on. The words, signs and marks are in `src/content/ward.ts`. Tests: `tests/ward.test.ts`
+- **Ring 2's map:** the full painting is `art/source/full/map-ring-2.png`, the game's is `public/art/map-2-ward.webp`, and `tools/art-prep/ward-dark.py` paints which step goes dark first
+- **To play Ring 2 yourself:** `npm run dev`, then http://localhost:5178/?ring=2 (add `&crew=RBL` to choose heroes), and Continue. It adds one saved game and touches no other. `src/platform/try-ring.ts`, never in the published game
+- **To play Ring 2 by computer:** `tests/ward-plan.ts` chooses the moves, and `tools/playtest/ward-bot.mjs` presses the real buttons with it. Scenes in `solo-scene.mjs`: `ward`, `rounds`, `matron`, `wardlamp`, `warddark`, `wardroads`, `wardgate`
+- **The boss at Ring 2's gate is a stand-in** (“The Last Visitor”, with an old picture) until the user has chosen
+- **When it is published:** the server hides the Matron's route from friends' devices, so the server has to go out together with the game
 
 - **Two films, one player:** `src/ui/intro.ts` plays the opening (`playIntro`) and the end of Ring 1 (`playEnding`). The files are in `public/film/`. The words and times are written into `src/content/film.ts` and `ending.ts` by `tools/film/cut.py game` and `tools/film/ending.py game`; change them there
 - **The nine names:** the places are `KEEPSAKES` in `src/engine/clues.ts`, the words are `src/content/queue.ts`, the rules are tested by `tests/names.test.ts`. Names found are kept in `godmarket.queue` on the device

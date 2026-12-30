@@ -2,6 +2,7 @@ import {
   heardBy,
   isSecret,
   legal,
+  matronSeen,
   newBoard,
   play,
   resting,
@@ -948,7 +949,7 @@ export function nextDeadlineForRoom(room: RoomRecord, opts: TimeoutOptions = {})
 
 /** The board with every secret blanked out. It keeps its shape, so the same screens can draw it. */
 export function sanitizeState(state: BState, mine: HeroId | null = null): PublicBoardState {
-  const seen = new Set(state.seen), { chapter } = state, finds = chapter?.finds;
+  const seen = new Set(state.seen), { chapter } = state, finds = chapter?.finds, matron = matronSeen(state), shown = new Set([...(state.ward?.known ?? []), matron?.at, matron?.next]);
   const kinds: Record<string, Kind> = {};
   for (const [spot, kind] of Object.entries(state.kinds)) if (seen.has(spot)) kinds[spot] = kind;
   // Only tonight's gifts, in tonight's place in the list.
@@ -969,6 +970,8 @@ export function sanitizeState(state: BState, mine: HeroId | null = null): Public
     // What waits in the streets stays a secret. An empty list still tells a device that there is something to watch for.
     snares: state.snares && {},
     shut: state.shut && state.shut.filter(x => x.found),
+    // The Matron's round is for the crew to learn. A device is sent the stops they know, and where the Matron is once that is enough to tell.
+    ...(state.ward ? { ward: { ...state.ward, route: state.ward.route.map(at => shown.has(at) ? at : '') } } : {}),
     chapter: chapter && {
       ...chapter,
       key: '',
