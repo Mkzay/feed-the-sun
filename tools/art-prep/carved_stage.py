@@ -100,6 +100,37 @@ def ward(only=''):
         for i, name in enumerate(names): ys, xs = np.where((own == i + 1) & (a[..., 3] > .5)); piece(a, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, i + 1), name, 1, own)
     print('ward', only, {k: (v['w'], v['h']) for k, v in info.items()}); info.clear(); OUT = was
 
+# Ring 3, the Blank Archives: two pieces per sheet (three on archive-23). Max edge capped for phone VRAM budget.
+ARCHIVE = {'01': ['gatehouse', 'printersrow'], '02': ['pressbakery', 'inkmill'], '03': ['typefoundry', 'papermill'], '04': ['dryingyard', 'raghouse'],
+    '05': ['glueboiler', 'proofhouse'], '06': ['broadsheethall', 'stampoffice'], '07': ['cartdepot', 'readinggarden'], '08': ['clerkscottages', 'bookshop'],
+    '09': ['threadshop', 'tallyhouse'], '10': ['silentlibrary', 'indexrotunda'], '11': ['echobooth', 'copyistsinn'], '12': ['cardhouse', 'bindingloft'],
+    '13': ['tornhall', 'maphouse'], '14': ['watchmanslodge', 'binderscottages'], '15': ['clerksschool', 'deedcellars'], '16': ['waxhouse', 'sortingbarn'],
+    '17': ['recordhouse', 'ledgerhall'], '18': ['registervault', 'archivisthouse'], '19': ['oldoffice', 'doortonothing'], '20': ['namestones', 'lanternshed'],
+    '21': ['archivegate', 'archrow'], '22': ['archhome', 'archhut'], '23': ['bookcart', 'paperstack', 'ironpost']}
+ARCHIVE_LARGE = {'silentlibrary', 'indexrotunda', 'copyistsinn', 'broadsheethall', 'readinggarden', 'recordhouse', 'ledgerhall', 'registervault', 'namestones', 'lanternshed', 'doortonothing', 'archivegate'}
+ARCHIVE_SMALL = {'archrow', 'archhome', 'archhut', 'bookcart', 'paperstack', 'ironpost'}
+def archive(only=''):
+    """archive cuts every sheet; archive:07 cuts only that one. Caps longest edge (640 major, 512 standard, 384 filler/prop) for phone VRAM."""
+    global OUT
+    was, OUT = OUT, OUT + 'archive/'; os.makedirs(OUT, exist_ok=True)
+    for src, names in ARCHIVE.items():
+        if only and src != only: continue
+        if not os.path.exists(f'{SRC}archive-{src}.png'): print('not painted yet:', src); continue
+        a = cut.key(sheet('archive-' + src)); near = (nd.distance_transform_edt(a[..., 3] > .9) < 3)[..., None]; r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        pink = ((r > g * 1.5) & (b > g * 1.5) & (np.abs(r - b) < .25))[..., None]; a[..., :3] = np.where(near & pink & (nd.distance_transform_edt(a[..., 3] > .5) < 3)[..., None], np.stack([g, g, g], -1), a[..., :3])
+        solid = nd.binary_dilation(a[..., 3] > .5, iterations=3); lab, n = nd.label(solid); size = nd.sum_labels(np.ones_like(lab), lab, np.arange(n + 1)); size[0] = 0; a[..., 3] *= (size > 160)[lab] | (lab == 0)
+        big = sorted(np.argsort(size)[::-1][:len(names)], key=lambda i: nd.center_of_mass(lab == i)[1]); own = np.stack([nd.distance_transform_edt(lab != i) for i in big]).argmin(0) + 1
+        for i, name in enumerate(names):
+            ys, xs = np.where((own == i + 1) & (a[..., 3] > .5))
+            p = cut.cut(a, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, i + 1), own)
+            cap = 640 if name in ARCHIVE_LARGE else 384 if name in ARCHIVE_SMALL else 512
+            if max(p.width, p.height) > cap:
+                k = cap / max(p.width, p.height)
+                rgb = p.convert('RGB').resize((round(p.width * k), round(p.height * k)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.1, 60, 2))
+                rgb.putalpha(p.getchannel('A').resize(rgb.size, Image.LANCZOS)); p = rgb
+            save(name, p, 84); info[name] = {'w': p.width, 'h': p.height}
+    print('archive', only, {k: (v['w'], v['h']) for k, v in info.items()}); info.clear(); OUT = was
+
 def seamless(im, edge=150):
     """Lets a texture repeat: each edge is melted into the picture shifted by half."""
     a = np.asarray(im, np.float32); h, w = a.shape[:2]; b = np.roll(a, (h // 2, w // 2), (0, 1)); y, x = np.mgrid[:h, :w]
@@ -417,7 +448,7 @@ def foes(only=''):
     """python tools/art-prep/carved_stage.py foes:queue cuts one sheet."""
     os.makedirs(OUT + 'foes', exist_ok=True)
     for n in [only] if only else FOES: puppet('foes/' + n, 'foe-' + n, FOES[n]); json.dump({n: info.pop('foes/' + n)}, open(OUT + 'foes/' + n + '.json', 'w'), separators=(',', ':')); print(n)
-GROUPS = {'foes': foes, 'props': props, 'places': places, 'country': country, 'market': market, 'ward': ward, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'lacuna': lambda: puppet('lacuna', 'lacuna-parts', LACUNA), 'prism': lambda: puppet('prism', 'prism-parts', PRISM), 'warden': lambda: puppet('warden', 'warden-parts', WARDEN), 'gambit': lambda: puppet('gambit', 'gambit-parts', GAMBIT), 'surety': lambda: puppet('surety', 'surety-parts', SURETY), 'lull': lambda: puppet('lull', 'lull-parts', LULL), 'heir': lambda: puppet('heir', 'heir-parts', HEIR), 'gods': gods, 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
+GROUPS = {'foes': foes, 'props': props, 'places': places, 'country': country, 'market': market, 'ward': ward, 'archive': archive, 'flat': flat, 'ravener': lambda: puppet('ravener', 'ravener-parts', BODY), 'bearer': lambda: puppet('bearer', 'bearer-parts', BEARER), 'lacuna': lambda: puppet('lacuna', 'lacuna-parts', LACUNA), 'prism': lambda: puppet('prism', 'prism-parts', PRISM), 'warden': lambda: puppet('warden', 'warden-parts', WARDEN), 'gambit': lambda: puppet('gambit', 'gambit-parts', GAMBIT), 'surety': lambda: puppet('surety', 'surety-parts', SURETY), 'lull': lambda: puppet('lull', 'lull-parts', LULL), 'heir': lambda: puppet('heir', 'heir-parts', HEIR), 'gods': gods, 'guest': lambda: puppet('guest', 'guest-parts', GUEST)}
 if __name__ == '__main__':
     # each group can run by itself: python tools/art-prep/carved_stage.py ravener
     os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or list(GROUPS)

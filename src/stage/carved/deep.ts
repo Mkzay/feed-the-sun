@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { metres } from '../../content/world.ts';
 import type { Deep, Look, World } from '../stage.ts';
 import { clamp, layOut, makeBoard, OUTSIDE, type XZ } from './board-world.ts';
-import { WARD_TWO } from './plans.ts'; import * as ward from './ward-plan.ts';
+import { WARD_TWO, ARCHIVE_THREE } from './plans.ts'; import * as ward from './ward-plan.ts'; import * as archive from './archive-plan.ts';
 import { makeMarket } from './market-world.ts';
 import type { Standing } from './people.ts'; import { inPieces } from './figures.ts';
 import { breath, paintings, type Host } from './host.ts';
@@ -12,6 +12,9 @@ const V = 2 * Math.tan(Math.PI / 12);
 /** How far the light of Ring 2 still reaches, from the wall outside to the open gate. It rests on each river. */
 const EDGES: [number, number][] = [[0, ward.OUTSIDE], [.42, 143], [.585, 117], [.685, 110], [.79, 83], [.89, 77], [1.25, 34]];
 export const wardDark = (t: number) => { let i = 1; while (i < EDGES.length - 1 && EDGES[i][0] < t) i++; const [a, b] = [EDGES[i - 1], EDGES[i]]; return a[1] + (b[1] - a[1]) * clamp((t - a[0]) / (b[0] - a[0])); };
+/** How far the light of Ring 3 reaches, pausing at each flat Book-Cart Way. */
+const ARCHIVE_EDGES: [number, number][] = [[0, archive.OUTSIDE], [.42, 152], [.585, 126], [.685, 118], [.79, 90], [.89, 82], [1.25, 36]];
+export const archiveDark = (t: number) => { let i = 1; while (i < ARCHIVE_EDGES.length - 1 && ARCHIVE_EDGES[i][0] < t) i++; const [a, b] = [ARCHIVE_EDGES[i - 1], ARCHIVE_EDGES[i]]; return a[1] + (b[1] - a[1]) * clamp((t - a[0]) / (b[0] - a[0])); };
 /** What the stage needs from either board. */
 interface Board {
   size: { w: number; h: number; left: number }; view: { x: number; z: number; zoom: number; up?: number }; to: { x: number; z: number; zoom: number; up?: number };
@@ -43,14 +46,15 @@ export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanv
       onScreen: ([x, z]) => b.onScreen(x, 0, z), floorAt: (x, y) => b.floorAt(x, y), hit: (x, y) => b.hit(x, y), perMetre: () => dots(b.view.zoom), figure: zoom => grown(log(zoom)),
     };
   };
-  let two: Awaited<ReturnType<typeof makeBoard>> | null = null, level = 0; const ready = async (b: { scene: THREE.Scene; cam: THREE.Camera }) => { gl.resetState(); gl.setRenderTarget(target); const done = gl.compileAsync(b.scene, b.cam); gl.setRenderTarget(null); await done; }, sent = new Set<THREE.Texture>(), /* each painting goes over once. The game may be drawing in between, so going through all of them again took very long */ send = async () => { for (const t of await paintings()) { if (sent.has(t)) continue; sent.add(t); gl.resetState(); gl.initTexture(t); await breath(); } };
+  let two: Awaited<ReturnType<typeof makeBoard>> | null = null, three: Awaited<ReturnType<typeof makeBoard>> | null = null, level = 0; const ready = async (b: { scene: THREE.Scene; cam: THREE.Camera }) => { gl.resetState(); gl.setRenderTarget(target); const done = gl.compileAsync(b.scene, b.cam); gl.setRenderTarget(null); await done; }, sent = new Set<THREE.Texture>(), /* each painting goes over once. The game may be drawing in between, so going through all of them again took very long */ send = async () => { for (const t of await paintings()) { if (sent.has(t)) continue; sent.add(t); gl.resetState(); gl.initTexture(t); await breath(); } };
   return {
-    ward: null,
+    ward: null, archive: null,
     addWard: async () => { const b = two = await makeBoard(host, WARD_TWO); b.mark(() => 0x2a332e); b.setLevel(level); await ready(b); await send(); return world(b, { at: ward.layOut, middle: tall => [tall ? 0 : -9, 14], reach: [125, 95], most: 1, up: 0, trace: (p, far) => b.line(p, far), look: (l, now) => { b.state.open = !!l.open; b.state.sun = l.sun ?? 1; b.state.shining = l.shining ?? []; b.state.dark = wardDark(l.tide ?? 0); if (now) b.dark(b.state.dark); } }); },
+    addArchive: async () => { const b = three = await makeBoard(host, ARCHIVE_THREE); b.mark(() => 0x2a2634); b.setLevel(level); await ready(b); await send(); return world(b, { at: archive.layOut, middle: tall => [tall ? 0 : -9, 16], reach: [136, 102], most: 1, up: 0, trace: (p, far) => b.line(p, far), look: (l, now) => { b.state.open = !!l.open; b.state.sun = l.sun ?? 1; b.state.shining = l.shining ?? []; b.state.fading = l.fading ?? []; b.state.dark = archiveDark(l.tide ?? 0); if (now) b.dark(b.state.dark); } }); },
     ring: world(ring, { at: layOut, middle: tall => [0, tall ? 22 : 28], reach: [98, 74], most: 1, up: 0, trace: (p, far) => ring.line(p, far), look: (l, now) => { const t = l.tide ?? 0; ring.state.open = !!l.open; ring.state.sun = l.sun ?? 1; ring.state.dark = t <= .42 ? OUTSIDE - 45 * t : Math.max(12, 112 - (t - .42) * 120); if (now) ring.dark(ring.state.dark); } }),
     market: world(city, { at: (x, y) => metres([x, y]), middle: tall => [0, tall ? 0 : 25], reach: [74, 74], most: 1.2, up: 9, look: l => { city.state.sun = l.sun ?? 1; if (l.gods) city.lightUp(l.gods); }, call: city.call }),
     get picture() { return (gl.properties.get(target.texture) as { __webglTexture: WebGLTexture }).__webglTexture; },
-    size: (w, h) => target.setSize(w, h), level: n => { level = n; ring.setLevel(n); city.setLevel(n); two?.setLevel(n); const s = n ? 4 : 0; if (target.samples !== s) { target.samples = s; target.dispose(); } },
+    size: (w, h) => target.setSize(w, h), level: n => { level = n; ring.setLevel(n); city.setLevel(n); two?.setLevel(n); three?.setLevel(n); const s = n ? 4 : 0; if (target.samples !== s) { target.samples = s; target.dispose(); } },
     warm: async () => { for (const b of [ring, city]) await ready(b); await send(); },
   };
 }

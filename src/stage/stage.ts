@@ -4,7 +4,7 @@ import { settings } from '../platform/settings.ts';
 import type { GodId } from '../engine/types.ts';
 
 /** How a place looks and feels. x, y and sizes are fractions of the picture. */
-export interface Look { art: string; dark: number; warm: number; silt: number; embers: number; sea: number; bright?: number; sun?: number; /** Wide maps only: how far the sea has crept over the land, from 0 to 1.2. */ tide?: number; /** The rings from above only: how far the light reaches from the middle. 0.293 is Ring 4. */ light?: number; /** Shown as a carved board, if this device can. */ carved?: boolean; /** Carved rings: the outer gate stands open. */ open?: boolean; /** Carved Ring 2: the places whose ward lamp is lit. */ shining?: string[]; /** Carved Market: the gods who are in tonight. */ gods?: GodId[] }
+export interface Look { art: string; dark: number; warm: number; silt: number; embers: number; sea: number; bright?: number; sun?: number; /** Wide maps only: how far the sea has crept over the land, from 0 to 1.2. */ tide?: number; /** The rings from above only: how far the light reaches from the middle. 0.293 is Ring 4. */ light?: number; /** Shown as a carved board, if this device can. */ carved?: boolean; /** Carved rings: the outer gate stands open. */ open?: boolean; /** Carved Ring 2/3: the places whose lamp is lit. */ shining?: string[]; /** Carved Ring 3: unlit, unpinned places shimmering before they fade. */ fading?: string[]; /** Carved Market: the gods who are in tonight. */ gods?: GodId[] }
 export interface Lamp { x: number; y: number; r: number; s: number }
 /** `at` is a spot on a carved board, in metres. It counts instead of x and y. */
 export interface Cam { x: number; y: number; zoom: number; at?: XZ }
@@ -21,7 +21,7 @@ export interface World {
   size(w: number, h: number, under: number, left: number): void; update(dt: number, c: { x: number; y: number; zoom: number }): void;
   onScreen(p: XZ): { x: number; y: number }; floorAt(x: number, y: number): XZ | null; hit(x: number, y: number): string | null; perMetre(): number; /** How tall a hero is at this zoom, in metres. */ figure(zoom: number): number;
 }
-export interface Deep { ring: World; market: World; /** Ring 2's board. It is only made when somebody can go there. */ ward: World | null; addWard(): Promise<World>; readonly picture: WebGLTexture; size(w: number, h: number): void; level(n: number): void; warm(): Promise<void> }
+export interface Deep { ring: World; market: World; /** Ring 2's board. It is only made when somebody can go there. */ ward: World | null; addWard(): Promise<World>; /** Ring 3's board. Lazy-loaded only once Ring 2's gate is open. */ archive: World | null; addArchive(): Promise<World>; readonly picture: WebGLTexture; size(w: number, h: number): void; level(n: number): void; warm(): Promise<void> }
 const ASPECT = 16 / 9;
 /**
  * Maps are named `map-…`. `pixels`: how wide the picture is; a wider one can be seen from closer. `frame`: the part that must fit on every screen (left, top, right, bottom).
@@ -59,7 +59,7 @@ export class Stage {
   /** The graphics card let go of the picture, and did not take it back. */ onLost: (() => void) | null = null;
   private drawn = 0; private faults = 0; private tries = 0;
   /** Gives up the carved boards, so the flat map shows. Tries to make them again, but not for ever. */
-  private flatten(why: unknown) { console.warn('The carved board stopped, so the flat map is back', why); this.deep = null; this.loading = this.wardLoading = null; this.level = -1; this.faults = 0; const back = this.tries++ < 2 ? new Promise(r => setTimeout(r, 1500)).then(() => this.carve()) : Promise.resolve(false); this.onFlat?.(back); }
+  private flatten(why: unknown) { console.warn('The carved board stopped, so the flat map is back', why); this.deep = null; this.loading = this.wardLoading = this.archiveLoading = null; this.level = -1; this.faults = 0; const back = this.tries++ < 2 ? new Promise(r => setTimeout(r, 1500)).then(() => this.carve()) : Promise.resolve(false); this.onFlat?.(back); }
   /** Extra room below the picture, so the map sits above the controls. */
   pad = 0;
   /** On wide maps: the share of the screen covered by controls at the top and bottom, so nothing hides behind them. */
@@ -78,11 +78,16 @@ export class Stage {
   carveWard(): Promise<boolean> {
     return this.wardLoading ??= (async () => { const ok = await this.carve(), d = this.deep, gl = this.gl; if (!ok || !d || !gl) { this.wardLoading = null; return false; } try { await this.caught(gl); const w = await d.addWard(); w.size(this.size.w, this.size.h, 0, 0); await this.caught(gl); if (this.deep !== d) return false; w.update(.001, { ...this.metres(w.home(), w) }); d.ward = w; return true; } catch (e) { console.warn('Ring 2 stays flat', e); return false; } })();
   }
+  private archiveLoading: Promise<boolean> | null = null;
+  /** Loads Ring 3's board lazily in the background. False if it can't be shown, and then Ring 3 stays flat. */
+  carveArchive(): Promise<boolean> {
+    return this.archiveLoading ??= (async () => { const ok = await this.carve(), d = this.deep, gl = this.gl; if (!ok || !d || !gl) { this.archiveLoading = null; return false; } try { await this.caught(gl); const w = await d.addArchive(); w.size(this.size.w, this.size.h, 0, 0); await this.caught(gl); if (this.deep !== d) return false; w.update(.001, { ...this.metres(w.home(), w) }); d.archive = w; return true; } catch (e) { console.warn('Ring 3 stays flat', e); return false; } })();
+  }
   private detail() { const phone = matchMedia('(pointer: coarse)').matches, most = settings.detail === 'low' ? 0 : phone || settings.detail !== 'high' ? 2 : 3; return Math.max(0, most - this.pace.less); }
   /** The carved board for a ring, or null where the map is still flat. 0 is the Market. */
-  worldOf(ring: number): World | null { const d = this.deep; return d ? [d.market, d.ring, d.ward][ring] ?? null : null; }
+  worldOf(ring: number): World | null { const d = this.deep; return d ? [d.market, d.ring, d.ward, d.archive][ring] ?? null : null; }
   /** The carved board on screen now. */
-  get world(): World | null { return this.look.carved && this.deep && isWide(this.look.art) ? this.look.art === 'map-1' ? this.deep.ring : this.look.art.startsWith('map-2') ? this.deep.ward : this.deep.market : null; }
+  get world(): World | null { return this.look.carved && this.deep && isWide(this.look.art) ? this.look.art === 'map-1' ? this.deep.ring : this.look.art.startsWith('map-2') ? this.deep.ward : this.look.art.startsWith('map-3') ? this.deep.archive : this.deep.market : null; }
   /** On a carved board the camera moves over the ground, in metres. */
   private metres(c: Cam, w: World) { const [x, y] = c.at ?? w.at(c.x, c.y); return { x, y, zoom: c.zoom }; }
   private place(c: Cam): Cam { const w = this.world; return w ? this.metres(c, w) : c; }
