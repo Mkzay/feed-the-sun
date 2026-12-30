@@ -541,7 +541,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   /** Something small that somebody in the queue left behind, and whose it was. */
   function keepsakeCard(who: NameId) {
     const n = namesKnown().length, x = QUEUE[who]; backTo = leaveCard; sound('focus');
-    open('bd-over bd-clue bd-name', h('p', { class: 'kicker' }, `At ${the(KEEPSAKES[who])}: ${x.what}`), h('h2', {}, x.name), h('p', { class: 'city-says' }, x.story), h('p', { class: 'lights' }, n === NINE.length ? ALL_NINE : n === 1 ? 'Nine people wait in the queue at the gate. Now one of them has a name again.' : `${n} of the nine in the bread queue have a name again.`), h('div', { class: 'bd-row' }, pick('read', 'Go on', '', leaveCard, true), n > 1 ? pick('in-line', 'See the queue', '', () => namesCard(leaveCard)) : null));
+    open('bd-over bd-omen bd-spoon bd-scene bd-name', h('i', { class: 'view', style: `background-image:url(${artUrl('left-' + who)})` }), h('p', { class: 'kicker' }, `At ${the(KEEPSAKES[who])}: ${x.what}`), h('h2', {}, x.name), h('p', { class: 'city-says' }, x.story), h('p', { class: 'lights' }, n === NINE.length ? ALL_NINE : n === 1 ? 'Nine people wait in the queue at the gate. Now one of them has a name again.' : `${n} of the nine in the bread queue have a name again.`), h('div', { class: 'bd-row' }, pick('read', 'Go on', '', leaveCard, true), n > 1 ? pick('in-line', 'See the queue', '', () => namesCard(leaveCard)) : null));
   }
   /** The nine at the gate, from the front to the back. */
   function namesCard(back: () => void) {

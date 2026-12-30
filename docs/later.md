@@ -1,6 +1,6 @@
 # To be done later
 
-*Brought up to date 30 December 2026. The story of Ring 1 and the legacy look are done, so what is left is 2 to 6. We start with number 2, the two of us together.*
+*Brought up to date 30 December 2026. **Ring 2 comes first now.** You asked for this. You'll look at Gemini's monsters (number 2) yourself before Ring 2 is finished.*
 
 # First: Ring 1
 
@@ -17,7 +17,7 @@
 ## 3. Rings 2 and 3
 
 - [ ] Go through Gemini's monsters and bosses for Rings 2 and 3 together, and choose. *The designs are finished*
-- [ ] Ring 2 as a full chapter: a bigger map, its own clues, key and boss, and at least three kinds of enemy
+- [ ] **Ring 2 as a full chapter. Started 30 December.** [The plan](design/ring-2-plan.md) and the first painting of its map are ready to read: a map of 34 places, a story, a key that moves, traps and ambushes, and at least three kinds of enemy
 - [ ] Ring 3 as a full chapter, the same way
 - [ ] **Less of the same.** *From the feedback, 28 December.* The long walk from Ring 1 to Ring 2, and searching and digging again and again with bad rolls
 - [ ] Traps, ambushes and monsters: set the numbers for Rings 2 and 3 once their maps are drawn. This is also where enemies start already walking about. *The system itself is built, and works in Ring 1*
@@ -48,7 +48,7 @@ The Cthulhu mythos most of all, then Lord of the Mysteries, Shadow Slave and Tib
 
 - [x] **1. The story of Ring 1.** *You asked for this, 30 December.*
   - **A proper end:** when the boss falls, a short film plays, 46 seconds, with its own music and the same narrator. The queue leaves one by one, nine windows light up in the Bread Harbour, and the gate opens. It plays alone, with friends and on the TV, can be skipped, and can be watched again from the gate's page
-  - **Hidden extras:** the nine people in the bread queue each left something small behind in Ring 1. Look at it, for free, and that person has a name again. Known names are used in the boss fight, and in the film as each window lights up. They are remembered on your device
+  - **Hidden extras:** the nine people in the bread queue each left something small behind in Ring 1. Look at it, for free, and that person has a name again. Each has its own small painting. Known names are used in the boss fight, and in the film as each window lights up. They are remembered on your device
   - The Lamplighter and the Porter have something new to say once the gate is open
 - [x] **7. A legacy look in Settings.** *You asked for this, 30 December.* “Map look: New or Legacy”, in the menu and during a game. Each player chooses for their own screen. From now on, every new ring and enemy has to work in both looks
 - [x] **The phone view.** *You marked it done, 30 December.* Buttons that fit every phone came with round 7. Ring 1's map on a phone stays as it is: you tested it, and it looked perfect

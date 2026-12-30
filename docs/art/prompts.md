@@ -955,3 +955,11 @@ Then WHAT MOVES, WHAT NEVER CHANGES, "No cuts, no text, no letters", and the sou
 Made by Gemini on 30 December with "Create music", length "Standard": `art/source/film/music.mp3`, 2:05. In short, the prompt asked for an emotional orchestral film score, about 60 beats a minute, D minor, no singing, no synths and no trailer booms: a solo cello melody, felt piano, small strings, a low flute and one frame drum. It named each part by its seconds: a warm golden morning; a sudden stop and one low cello note; a grieving melody; the saddest and largest part; quiet and stubborn, climbing; a bloom of warm strings; careful and lonely; a child's lullaby on piano that stops unfinished; then the whole melody once more, hopeful, and one long warm chord.
 
 **What we learned:** it kept to the seconds almost exactly.
+
+# Ring 2's map, and what the nine left behind
+
+*30 December 2026.*
+
+- **[Ring 2's map](../../art/source/full/map-ring-2.png).** The dry Ring 1 map was attached for the style. It asked for a hospital the size of a town on three wide curved stone terraces, with Ring 1's wall small at the top, and named all the landmarks part by part. The first try had every one of them. Its names are on [this picture](../design/look/ring-2-names.webp).
+- **[What the nine left behind](../../art/source/full/left-behind.png).** One square sheet, nine scenes, three by three. The six finds were attached for the style. `tools/prepare-art.py` cuts them apart.
+- **Lesson:** a new Gemini chat can lose its picture. If nothing has come after three minutes, start again.

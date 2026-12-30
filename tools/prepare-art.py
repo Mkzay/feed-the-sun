@@ -40,4 +40,7 @@ for n, (x, y, w) in {'ravener': (512, 325, 320), 'bearer': (478, 385, 350), 'lac
 # Ring 1's people and shortcuts: six scenes on one sheet, three across and two down
 for i, n in enumerate(['lamplighter', 'baker', 'porter', 'canal', 'stage', 'watch']):
     x, y = 556 - 502 + i % 3 * 502, 54 + i // 3 * 493; save(pic['finds'].crop((x, y, x + 447, y + 437)).resize((760, 743), Image.LANCZOS), 'find-' + n)
+# What the nine in the bread queue left behind: nine scenes on one sheet, from the front of the queue to the back
+for i, n in enumerate(['greta', 'edda', 'joss', 'pip', 'wren', 'hob', 'cass', 'dunn', 'stranger']):
+    x, y = 54 + i % 3 * 668, 54 + i // 3 * 668; save(pic['left-behind'].crop((x, y, x + 604, y + 604)).resize((640, 640), Image.LANCZOS), 'left-' + n, 84)
 print(len(os.listdir(out)), 'pictures,', sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) // 1024, 'KB')

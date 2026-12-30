@@ -46,7 +46,7 @@ The browser pane changes its size by itself, so read `innerWidth * devicePixelRa
 
 ## Where we are now, 30 December 2026
 
-**The main checklist is empty. Next: go through Gemini's Ring 1 monsters with the user (number 2 in [later](later.md)), then Rings 2 and 3.**
+**The main checklist is empty. Ring 2 has started: the user asked for it before the monsters.** [The plan](design/ring-2-plan.md) waits for the user's three answers (part 11), and its enemies wait until the user has looked at Gemini's designs. The full-size map is `art/source/full/map-ring-2.png`. Build in the order of part 10. The live game keeps the small Ring 2 until all of it is ready.
 
 - **Two films, one player:** `src/ui/intro.ts` plays the opening (`playIntro`) and the end of Ring 1 (`playEnding`). The files are in `public/film/`. The words and times are written into `src/content/film.ts` and `ending.ts` by `tools/film/cut.py game` and `tools/film/ending.py game`; change them there
 - **The nine names:** the places are `KEEPSAKES` in `src/engine/clues.ts`, the words are `src/content/queue.ts`, the rules are tested by `tests/names.test.ts`. Names found are kept in `godmarket.queue` on the device
