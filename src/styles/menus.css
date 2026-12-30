@@ -22,6 +22,11 @@
 .item.locked { color: #8d8570; } .item.locked:focus { color: var(--dim); } .lock { width: .8em; height: .8em; } .item.no { animation: no .35s; } @keyframes no { 25% { transform: translateX(-.5rem); } 50% { transform: translateX(.7rem); } 75% { transform: translateX(-.2rem); } }
 .about { min-height: 3em; max-width: 25rem; margin-top: 1.3rem; color: var(--bone); font-size: 1.12rem; }
 
+/* the maker's tip page, on the home screen only */
+.menu > .support { position: absolute; right: var(--pad-r); bottom: calc(var(--pad-b) + 2.2rem); } [data-device=touch] .menu > .support { bottom: var(--pad-b); } .ph-play > .support { justify-self: end; }
+.support { display: flex; align-items: center; gap: .6rem; min-height: max(2.9rem, 44px); padding: .3rem 1.1rem .3rem .8rem; font: 1.15rem/1 var(--head); color: var(--bone); background: #0c0d0ce0; box-shadow: inset 0 -.16rem 0 var(--line, #37312a); clip-path: polygon(1.5% 4%, 99% 0, 100% 96%, 0 100%); transition: color .15s, background-color .15s; }
+.support[hidden] { display: none; } .support .can { width: 1.15rem; height: 1.9rem; flex: none; } .support .can svg { width: 100%; height: 100%; display: block; } .support:focus { color: var(--ink); background: var(--amber); }
+
 /* pages over the scene */
 .page { display: grid; grid-template-rows: auto 1fr; gap: 1rem; padding-bottom: calc(var(--pad-b) + 3rem); background: linear-gradient(90deg, #050505f7 36%, #050505c8 72%, #05050590); }
 .page { padding-left: calc(var(--pad-l) + 3vw); padding-right: calc(var(--pad-r) + 2vw); padding-top: calc(var(--pad-t) + 1.4vh); } .page header h2 { font-size: 2.7rem; }

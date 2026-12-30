@@ -10,12 +10,13 @@
   - [x] [The script](design/opening-script.md). *You liked the second version, 29 December*
   - [x] The pictures, [two for each line and one to end on](design/opening-shots.md). All 21, [side by side](art/previews/film-all.jpg)
   - [x] The first whole film: moving pictures, sound and words. Six shots are moved by Gemini, fifteen by us. *You like the pictures: nothing there changes, 30 December*
-  - [ ] New, more emotional music. *It's made and under the film. Your word on it is next*
-  - [ ] A better narrator than the last one. *Four are ready to listen to: Riko, Algenib, Enceladus and Zali. You choose, then all ten lines are recorded*
+  - [x] New, more emotional music, 30 December
+  - [x] A better narrator, 30 December. *You chose Enceladus, low and breathy.* All ten lines are recorded, and every shot and the music are fitted to the voice
+  - [ ] Your word on [the whole film with the voice](../art/source/film/opening-film.mp4)
   - [ ] Put it in the game, alone and with friends
 - [ ] **2. Check that it runs smoothly on real devices.** *You asked for this, 29 December.* How fast it loads, how smoothly it moves, how sharp it is, and how warm it makes a phone: on a real phone, a laptop and the TV. So far everything was tried on your laptop, with screens of the right size, pretend fingers and a pretend controller
 
-Nothing on Ring 2 starts before these two are done. After that comes [everything that waits](later.md).
+Nothing on Ring 2 starts before these two are done. After that comes [everything that waits](later.md): first the story of Ring 1, then its new monsters, and only then Rings 2 and 3.
 
 ## Done
 
@@ -26,6 +27,8 @@ Nothing on Ring 2 starts before these two are done. After that comes [everything
 - **Your feedback on Ring 1 and the Market is done**, 29 December. [Everything, in one list](playtests/round-5.md). One point waits for Ring 2: the long walk there, and searching that feels the same
 
 ### Working today
+
+- [x] **A donation button on the home screen,** 30 December. *You asked for this.* “Buy me a Coke Zero”, bottom right. It opens your own page inside the game. It's never there during play, and it stays away if your page can't be reached. Tried on 16 screen sizes, also with keys
 
 - [x] **Everything from round 7,** 29 December: your seven points and the reports from Gemini, Muse and Claude. [Everything, in one list](playtests/round-7.md)
 - [x] **Buttons on every screen,** 29 December. *You made this the priority.* The map and the buttons never share a spot any more, a press is never lost, and a place you can't see can't be chosen. Tried on 25 screen sizes, from the smallest phone to a big TV, with mouse, finger, keys and controller. [The rules for every screen](design/screens.md)

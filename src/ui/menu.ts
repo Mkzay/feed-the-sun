@@ -20,6 +20,7 @@ import { playTutorial } from './tutorial.ts';
 import { invitedTo, openTogether } from './online-screen.ts';
 import { savedRooms } from '../platform/rooms.ts';
 import { serverUrl } from '../online/server.ts';
+import { supportButton } from './support.ts';
 
 const logo = () => h('h1', { class: 'logo' }, h('img', { src: import.meta.env.BASE_URL + 'logo.svg', alt: 'Feed the Sun' }));
 export async function boot(stage: Stage) {
@@ -76,8 +77,8 @@ export function mainMenu(stage: Stage, list = false, invited: string | null = nu
     const card = last ? h('button', { class: 'ph-card', 'data-f': true, 'data-menu': 'Continue', onclick: () => { sound('step'); item('Continue').run(); } }, facesOf(last.state), h('span', { class: 'say' }, h('b', {}, 'Continue'), h('span', {}, crewOf(last.state)), h('small', {}, `${nightOf(last.state)}, ${whereOf(last.state)}`), h('small', {}, storyOf(last.state))))
       : h('button', { class: 'ph-card first', 'data-f': true, 'data-menu': 'Single player', onclick: () => { sound('step'); void begin(null); } }, h('span', { class: 'say' }, h('b', {}, 'Start your first night'), h('small', {}, 'One to three heroes. Find the key to the next ring, feed the sun, and bring everyone home.')));
     const more = h('div', { class: 'ph-more' }, last ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'New game', onclick: () => { sound('step'); void begin(null); } }, 'New game') : null, last ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'Single player', onclick: () => { sound('step'); games(); } }, saves.length > 1 ? `All ${saves.length} games` : 'Saved games') : null, rooms.length && serverUrl() ? h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'Room', onclick: () => { sound('step'); together(); } }, rooms.length > 1 ? `Friends: ${rooms.length} games` : `Friends: ${rooms[0].code}`) : null, h('button', { class: 'ph-small', 'data-f': true, 'data-menu': 'Tutorial', onclick: () => { sound('step'); item('Tutorial').run(); } }, 'Tutorial'));
-    layer = openLayer('menu phone-home', [logo(), h('div', { class: 'ph-play' }, card, more), dock('home')], {}, () => card); if (list) games(); if (invited) together(invited); return;
+    layer = openLayer('menu phone-home', [logo(), h('div', { class: 'ph-play' }, supportButton(), card, more), dock('home')], {}, () => card); if (list) games(); if (invited) together(invited); return;
   }
-  setDock(null); layer = openLayer('menu', [logo(), h('nav', { 'aria-label': 'Main menu' }, buttons), about, promptBar([{ key: 'ok', label: 'Choose' }])], {}, () => buttons[0]); if (list) games(); if (invited) together(invited);
+  setDock(null); layer = openLayer('menu', [logo(), h('nav', { 'aria-label': 'Main menu' }, buttons), about, supportButton(), promptBar([{ key: 'ok', label: 'Choose' }])], {}, () => buttons[0]); if (list) games(); if (invited) together(invited);
 }
 export { goBack };

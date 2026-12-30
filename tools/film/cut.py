@@ -7,7 +7,7 @@
     python tools/film/cut.py times  <work folder>               when every line starts, for the game
 
 A shot takes a clip from art/source/film/<shot>.mp4 when there is one. Otherwise the picture itself is brought to life here:
-the camera moves, the light flickers, the dark creeps over it. The narrator's lines are <work folder>/voice/line-1.wav and so on;
+the camera moves, the light flickers, the dark creeps over it. The narrator's lines are art/source/film/voice/line-1.wav and so on;
 the music is art/source/film/music.mp3 (or .wav, .m4a, .mp4), and then the made sounds stay far behind it; a line without a recording gets as long as it takes to read it aloud."""
 import subprocess, sys, os, glob, math, wave
 import numpy as np
@@ -31,7 +31,6 @@ LINES = [
     ('But the gems are out there, in the rings we lost. When the dark draws back, someone has to go and find them. Tonight, that’s you.', 13.2),
     ('Be home before the dark is. And try to remember who you’re going home to.', 9.0),
 ]
-GAP = .9   # quiet between two lines
 LEAD = 1.0  # quiet before the first one
 END = 9.0  # the last shot, without words
 
@@ -199,7 +198,7 @@ def light_reach(img, r, reach, glow=.05): return img * (.045 + .955 * np.clip((r
 
 def feed(img, t, d):  # 8b: the light goes out over the rings, then shrinks back to the city
     if not hasattr(feed, 'r'): feed.r = ellipse(672, 385, 700, 440) + (noise(12, 14) - .5) * .05
-    reach = .20 + .82 * ramp(t, .2, d * .42) - .80 * ramp(t, d * .56, d * .97)
+    reach = .20 + .82 * ramp(t, .2, d * .36) - .80 * ramp(t, d * .40, d * .92)
     sun = np.exp(-(ellipse(670, 185, 120, 120)) ** 2)[..., None]
     out = light_reach(img, feed.r, reach, .09); return out * (1 - sun) + img * sun * (.72 + .28 * ease(reach)) * flicker(t, 1, .06)
 
@@ -257,7 +256,8 @@ SHOTS = {
     '10c': ('opening-06-rings', last, (.503, .5, 2.6), (.503, .5, 1.02), 'black'),
 }
 # where inside its line the second picture comes in, from 0 to 1
-SECOND = {1: .54, 2: .80, 3: .52, 4: .42, 5: .40, 6: .30, 7: .56, 8: .30, 9: .42, 10: .46}
+# line: (quiet before it, when the second picture comes, quiet after it), in seconds; the second one counts from the first word
+PACE = {1: (0, 4.7, 1.3), 2: (0, 6.9, 2.8), 3: (0, 5.5, 1.7), 4: (0, 3.5, 1.2), 5: (0, 4.0, 1.2), 6: (.4, 4.1, 1.8), 7: (.5, 5.7, 1.7), 8: (0, 3.0, 1.3), 9: (.3, 5.9, 1.4), 10: (1.2, 2.5, 3.1)}
 MELT = .5  # seconds one shot melts into the next
 
 
@@ -267,13 +267,13 @@ def lamps_out(img, t, d):  # Gemini's 6b leaves some lamps burning behind the da
 
 
 # a clip from Gemini: (start inside the clip, speed, what to put right in it)
-CLIP = {'1a': (0, 1, None), '2a': (0, .85, None), '3a': (1.7, 1, None), '5b': (.3, 1, None), '6b': (0, .76, lamps_out), '8a': (5.4, 1, None)}
+CLIP = {'1a': (0, 1, None), '2a': (0, .8, None), '3a': (1.7, 1, None), '5b': (.3, 1, None), '6b': (0, .76, lamps_out), '8a': (5.4, 1, None)}
 BURST = 1.75  # seconds into 8a when the light bursts out
-SUN_OUT = 5 / .85  # seconds into 2a when the sun goes out
+SUN_OUT = 5 / .8  # seconds into 2a when the sun goes out
 
 
 def voice(work, k):
-    f = f'{work}/voice/line-{k}.wav'
+    f = f'{CLIPS}voice/line-{k}.wav'
     if not os.path.exists(f): return None
     with wave.open(f) as w: return w.getnframes() / w.getframerate()
 
@@ -282,7 +282,7 @@ def plan(work):
     """Every shot with its start and length, and every line with its start."""
     t, shots, lines = LEAD, [], []
     for k, (words, guess) in enumerate(LINES, 1):
-        long = voice(work, k) or guess; a = t if k > 1 else 0; b = t + long + GAP; mid = t + (long + GAP) * SECOND[k]
+        long = voice(work, k) or guess; before, second, after = PACE[k]; a = t if k > 1 else 0; t += before; b = t + long + after; mid = t + second
         lines.append((t, long)); shots += [(f'{k}a', a, mid - a), (f'{k}b', mid, b - mid)]; t = b
     shots.append(('10c', t, END)); return shots, lines
 
@@ -372,14 +372,21 @@ def sound(work, shots, lines, total, words_only=False):
     else: bed = np.stack([out, out], 1) * 1.5
     talk = np.zeros(n)
     for k, (a, d) in enumerate(lines, 1):
-        f = f'{work}/voice/line-{k}.wav'
+        f = f'{CLIPS}voice/line-{k}.wav'
         if os.path.exists(f):
             raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(sr), '-f', 'f32le', '-']); v = np.frombuffer(raw, np.float32); i = int(a * sr); talk[i:i + len(v)] += v[:n - i]
-    loud = np.abs(talk); k = int(.25 * sr); loud = np.convolve(loud, np.ones(k) / k, 'same') if loud.any() else loud; duck = 1 - .55 * np.clip(loud * 14, 0, 1)
+    # the music steps back while there is talking, and does not jump up in the short pauses
+    power = lambda x: math.sqrt(float((x ** 2).mean()) + 1e-12); duck = np.ones(n)
+    if talk.any():
+        points = []
+        for a, d in lines:
+            i, j = int(a * sr), int((a + d) * sr); far = min(.9, power(talk[i:j]) * 10 ** (-CLEAR / 20) / power(bed[i:j])); points += [(a - .5, 1), (a, far), (a + d - .2, far), (a + d + .9, 1)]
+        duck = env(points)
     bed = np.tanh(bed * duck[:, None] + talk[:, None] * 1.15); bed *= np.clip((total - T) / 1.2, 0, 1)[:, None]; bed /= max(1, np.abs(bed).max() / .89)
     with wave.open(f'{work}/sound.wav', 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((bed * 32767).astype(np.int16).tobytes())
 
 
+CLEAR = 12  # how many decibels the narrator stands above the music
 EFFECTS = .16  # how loud the made wind and blows are behind real music
 MEET = [(16.0, '2a', SUN_OUT), (56.0, '6b', 0), (83.0, '8a', BURST), (94.4, '9a', 0), (107.6, '10c', 0), (122.8, 'end', 0)]  # second in music.mp3, the shot it belongs to, seconds into that shot
 
@@ -459,7 +466,7 @@ def join(work, out):
 
 
 if __name__ == '__main__':
-    what, work = sys.argv[1], sys.argv[2].replace('\\', '/'); os.makedirs(work + '/voice', exist_ok=True)
+    what, work = sys.argv[1], sys.argv[2].replace('\\', '/'); os.makedirs(work, exist_ok=True)
     if what == 'shots':
         only = sys.argv[3:]
         for sid, a, d in plan(work)[0]:

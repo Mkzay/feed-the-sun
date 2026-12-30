@@ -37,8 +37,9 @@
 - [x] Six clips by Gemini: 1a, 2a, 3a, 5b, 6b and 8a, in `art/source/film/`. *Then its limit for the day was reached, 30 December*
 - [x] The other fifteen move without Gemini: the camera, the light and the dark are drawn over the picture by `tools/film/cut.py`
 - [x] The first whole film, with sound and words, 30 December. *You like the pictures and want nothing changed there*
-- [x] New music instead of the made hum, 30 December: `art/source/film/music.mp3`, by Gemini. *You listen to it now*
-- [ ] The narrator's voice. Four narrators read three lines each: Riko, Algenib, Enceladus and Zali. *You choose one*
+- [x] New music instead of the made hum, 30 December: `art/source/film/music.mp3`, by Gemini
+- [x] The narrator's voice, 30 December: Enceladus, low and breathy. *You chose it.* Ten lines in `art/source/film/voice/`, and every shot is as long as its words need
+- [ ] Your word on the film with the voice
 - [ ] If you want them: Gemini clips of the shots with people, where real movement helps most: 9b, 7a, 10a, 6a, 4a, 1b, 2b, 5a
 
 ## What the first two clips taught us
