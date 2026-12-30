@@ -19,7 +19,7 @@ import { device, glyph, leanFromStick, onDevice, refocus, rumble, stepBack } fro
 import { beat, stroll, settings } from '../../platform/settings.ts';
 import type { Cam, Lamp, Look, Person, Stage } from '../../stage/stage.ts';
 import { inPieces } from '../../stage/carved/figures.ts';
-import { loadWard, artUrl, faceUrl, grownArt } from '../art.ts';
+import { loadArchive, loadWard, artUrl, faceUrl, grownArt } from '../art.ts';
 import { h, plural, svg, wait } from '../dom.ts';
 import { odds, rollDie } from '../dice.ts';
 import { GEM, HEART, LOCK, MARK, goBack, openLayer, promptBar, type Layer } from '../shell.ts';
@@ -45,6 +45,7 @@ import { newcomer, offerTutorial, playTutorial } from '../tutorial.ts';
 import { agreed, isAway, isShared, joined, keyOf, mineIn, namesOf, playersOf, saidYes, waitingFor, type Net, type Update } from './net.ts';
 import { without } from '../../engine/aside.ts';
 import { MARKET_SIGN } from '../place-icons.ts';
+import { renderCharacterSheet, renderQuickStrip, type SheetContext } from './sheet.ts';
 
 const SEEN = 'godmarket.board.hints', LAST = 'godmarket.board.crew', HID = 'godmarket.board.hid', LESSON = 'godmarket.board.lesson';
 const read = <T>(key: string, or: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T ?? or; } catch { return or; } };
@@ -162,8 +163,8 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   const isGod = (g: StallId): g is GodId => g in GOD, stallKey = (g: StallId) => isGod(g) ? 'god-' + g : g, IDS = Object.keys(STALLS) as StallId[], /** Closed tonight. Something sold there can still be bought back. */ closed = (g: StallId) => isGod(g) && !openGods(G).includes(g), shutUp = (g: StallId) => closed(g) && !trades(g as GodId);
   /** The Market is painted for wide screens and again for phones held upright. */
   const upright = () => innerWidth < innerHeight * .9, square = () => deep ? CARVED : SQUARE[upright() ? 'tall' : 'wide'];
-  /** True while this game is shown on the carved boards. Ring 2's comes later, when somebody can go there. Ring 3 is still flat. */
-  let deep = false, deepWard = false; const carved = (r: Ring = ring) => deep && (r !== 2 || deepWard) ? stage.worldOf(r) : null;
+  /** True while this game is shown on the carved boards. Ring 2's and Ring 3's come later, when somebody can go there. */
+  let deep = false, deepWard = false, deepArchive = false; const carved = (r: Ring = ring) => deep && (r !== 2 || deepWard) && (r !== 3 || deepArchive) ? stage.worldOf(r) : null;
   const stall = Object.fromEntries(IDS.map(g => [g, h('button', { class: 'bd-pin stall' + (isGod(g) ? ' god' : ''), 'data-f': true, 'data-key': stallKey(g), 'aria-label': STALLS[g].label, style: isGod(g) ? `--c:${GOD[g].colour}` : '', onfocus: () => lookStall(g, true), onclick: (e: MouseEvent) => { if (!busy && !e.detail) enter(g); } }, h('i', { class: 'halo' }), svg(STALLS[g].icon, 'sign'), h('b', { class: 'label' }, isGod(g) ? GOD[g].name : STALLS[g].label, isGod(g) ? h('small') : null))])) as unknown as Record<StallId, HTMLElement>;
   pins.append(...SPOTS.map(s => pin[s.id]), gate, ...IDS.map(g => stall[g]));
   const faceOf = (k: HeroId) => faceUrl(grownArt(HERO[k].art, G.heroes[k]?.rank ?? 0));
@@ -211,7 +212,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   function lamps(): Lamp[] { const few = ring === 1 || !!carved(), r = few ? .062 : .14; return [sel, ...G.crew.filter(k => k !== sel)].filter(k => stand.get(token[k])?.on === ring && !hero(G, k).lost && !hero(G, k).home).filter((k, i, all) => all.findIndex(q => where[q] === where[k]) === i || all.length < 5).slice(0, 4).map(k => { const p = stand.get(token[k])!.p; return { x: p[0], y: p[1] - .012, r: k === sel ? r * 1.25 : r, s: few ? k === sel ? .5 : .25 : k === sel ? .95 : .65 }; }); }
   const lights = () => stage.setLamps(ring ? lamps() : []);
   /** The dark creeps over the outermost ring as it gets ready to come in, but never over a ring the sun is lighting. A lit ring is brighter, too. */
-  function lookOf(r: Ring): Look { const m = MAPS[r], safe = r <= lit(G), streets = r > 0 && r === toldRing(G), late = r && (streets ? G.edge > lit(G) : r === G.edge && !safe) && !over_() ? Math.max(0, Math.min(1, (G.round - (law(G).darkAt - 7)) / 6)) : 0; return { art: r ? m.art : square().art, carved: !!carved(r), open: r > 0 && G.open > r, shining: r === 2 ? G.ward?.lamps : undefined, gods: r ? undefined : openGods(G), ...m.look, ...(r === 0 ? { sun: GLOW[G.sun] } : { ...(carved(r) ? { sun: practice && !safe ? EMBER : GLOW[G.sun] } : {}), dark: r === 1 || carved(r) ? safe ? .1 : .46 : safe ? m.look.dark * .45 : m.look.dark }), tide: streets ? G.phase === 'choose' || !over_() ? [1.25, .79, .585, 0][G.edge] + late * (G.edge > 2 ? .42 : .1) : 0 : practice && over_() && !safe ? 1.25 : late * .42 }; }
+  function lookOf(r: Ring): Look { const m = MAPS[r], safe = r <= lit(G), streets = r > 0 && r === toldRing(G), late = r && (streets ? G.edge > lit(G) : r === G.edge && !safe) && !over_() ? Math.max(0, Math.min(1, (G.round - (law(G).darkAt - 7)) / 6)) : 0; return { art: r ? m.art : square().art, carved: !!carved(r), open: r > 0 && G.open > r, shining: r === 2 ? G.ward?.lamps : r === 3 ? G.archive?.lamps : undefined, fading: r === 3 ? G.archive?.fading : undefined, gods: r ? undefined : openGods(G), ...m.look, ...(r === 0 ? { sun: GLOW[G.sun] } : { ...(carved(r) ? { sun: practice && !safe ? EMBER : GLOW[G.sun] } : {}), dark: r === 1 || carved(r) ? safe ? .1 : .46 : safe ? m.look.dark * .45 : m.look.dark }), tide: streets ? G.phase === 'choose' || !over_() ? [1.25, .79, .585, 0][G.edge] + late * (G.edge > 2 ? .42 : .1) : 0 : practice && over_() && !safe ? 1.25 : late * .42 }; }
   /** What the sun means tonight: with the gate shut, everything is about the streets of Ring 1. */
   const partOf = (n: number, r = toldRing(G)) => (r === 2 ? STEPS : STREETS)[n], sunIs = (x: Sun) => toldRing(G) ? { ...SUNS[x], ...(toldRing(G) === 2 ? SUNS_WARD : SUNS_SHUT)[x] } : SUNS[x], /** What the dark takes next. */ nextOut = () => gateShut(G) ? partOf(G.edge) ?? RING[toldRing(G)] : RING[G.edge];
   /** How low the sun burns in the tutorial, before it is fed. */ const EMBER = .1;
@@ -276,12 +277,18 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     await stage.travel(lookOf(r), plain || !ready ? 'cut' : out ? 'down' : 'up', { from: near(go, 2.6), to: near(come, 2.4), cam: camOf(r), mid: () => { ring = r; layer.el.dataset.ring = String(r); layer.el.dataset.look = carved() ? 'new' : 'legacy'; place(); drawPins(); drawWay(); drawRail(); drawTasks(); stage.setLamps(lamps(), true); } }); moving = false; layer.el.classList.remove('moving'); if (!gone) { room(); stage.aim(camOf(r)); }
   }
   /** The carved boards came late, so the game began on the flat maps. It changes over at the first quiet moment. */
-  async function unfold(two = false) {
-    if (gone || (two ? deepWard : deep) || settings.look === 'legacy') return; if (!ready || busy || moving || inside || panel.classList.contains('open')) { setTimeout(() => void unfold(two), 600); return; }
-    if (two) deepWard = true; else deep = true; fetchWard(); if (!carved() || (two && ring !== 2)) return; busy = true; layer.el.classList.add('busy'); await view(ring, true, true); if (gone) return; busy = false; layer.el.classList.remove('busy'); draw(); refocus(start()); if (net) void pump();
+  async function unfold(which: 0 | 2 | 3 = 0) {
+    const done = which === 3 ? deepArchive : which === 2 ? deepWard : deep;
+    if (gone || done || settings.look === 'legacy') return; if (!ready || busy || moving || inside || panel.classList.contains('open')) { setTimeout(() => void unfold(which), 600); return; }
+    if (which === 3) deepArchive = true; else if (which === 2) deepWard = true; else deep = true; fetchWard(); if (!carved() || (which && ring !== which)) return; busy = true; layer.el.classList.add('busy'); await view(ring, true, true); if (gone) return; busy = false; layer.el.classList.remove('busy'); draw(); refocus(start()); if (net) void pump();
   }
-  /** Ring 2's board is only loaded once its gate is open, or about to be. */ let fetching = false;
-  function fetchWard() { if (G.open > 1) void loadWard(stage); if (fetching || !deep || deepWard || G.open < 2) return; fetching = true; void stage.carveWard().then(ok => { fetching = ok; if (ok) void unfold(true); }); }
+  /** Ring 2's and Ring 3's boards are only loaded once their gate is open, or about to be. */ let fetching = false, fetchingArchive = false;
+  function fetchWard() {
+    if (G.open > 1) void loadWard(stage);
+    if (!fetching && deep && !deepWard && G.open >= 2) { fetching = true; void stage.carveWard().then(ok => { fetching = ok; if (ok) void unfold(2); }); }
+    if (G.open > 2 || G.archive) void loadArchive(stage);
+    if (!fetchingArchive && deep && !deepArchive && (G.open >= 3 || G.archive)) { fetchingArchive = true; void stage.carveArchive().then(ok => { fetchingArchive = ok; if (ok) void unfold(3); }); }
+  }
   /** The player went back to the flat paintings, or to the carved boards. Either way it waits for a quiet moment. */
   async function relook() {
     if (gone) return; if (settings.look === 'new') { if (await stage.carve()) void unfold(); return; }
@@ -491,7 +498,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     chestBtn.hidden = !market() || !G.chapter?.chest || !!practice; if (!chestBtn.hidden) { const ok = canSpend(); chestBtn.classList.toggle('new', ok); chestBtn.replaceChildren(svg(GEM, 'gem'), h('b', {}, String(chestOf(G))), h('span', {}, ok ? 'Spend gems' : 'What gems buy')); chestBtn.setAttribute('aria-label', `The chest holds ${plural(chestOf(G), 'gem')}. ${ok ? 'Spend gems' : 'See what gems can buy'}`); }
     const s_ = own_(); secretBtn.hidden = !s_ || over || !!G.bared; if (s_) { const d = whispering(), word = dealOf(G, mineIn(net!)!), owes_ = dive && word?.said && word.ask === 'keep' && s_.keep < ASKS.keep; secretBtn.classList.toggle('new', !!d || !knowsSecret() || !!owes_); secretBtn.replaceChildren(svg(EYE), h('span', {}, d ? `${GOD[d.god].name} whispers` : owes_ ? `Keep ${ASKS.keep} gems back` : knowsSecret() ? 'Your secrets' : 'You have a secret')); }
     fetchWard(); drawPins(); drawRail(); drawTasks();
-    for (const k of G.crew) { const x = hero(G, k); token[k].classList.toggle('chosen', k === sel && (dive || market()) && up(G, k)); token[k].classList.toggle('down', down(G, k)); token[k].classList.toggle('lost', x.lost); token[k].classList.toggle('home', x.home); token[k].classList.toggle('guard', x.guard); where[k] = x.at; } boss = bossAt(G); sent = landedOn(G); full_hits = bossOf(G).hits; awake = [...G.awake, ...(boss ? [boss] : [])]; dress(); place(); stage.look_({ tide: lookOf(ring).tide, shining: lookOf(ring).shining });
+    for (const k of G.crew) { const x = hero(G, k); token[k].classList.toggle('chosen', k === sel && (dive || market()) && up(G, k)); token[k].classList.toggle('down', down(G, k)); token[k].classList.toggle('lost', x.lost); token[k].classList.toggle('home', x.home); token[k].classList.toggle('guard', x.guard); where[k] = x.at; } boss = bossAt(G); sent = landedOn(G); full_hits = bossOf(G).hits; awake = [...G.awake, ...(boss ? [boss] : [])]; dress(); place(); stage.look_({ tide: lookOf(ring).tide, shining: lookOf(ring).shining, fading: lookOf(ring).fading });
     const c = dive ? coming(G) : [], hits = c.filter(x => x.type === 'strike' && x.wounds), held = c.some(x => x.type === 'strike' && !x.wounds && hero(G, x.hero).guard), light = c.reduce((n, x) => n + (x.type === 'light' ? x.cost : 0), 0), dark = c.some(x => x.type === 'dark' && x.heroes.length), gone_ = dive && !safe && !G.calm && sea <= 7 ? doomed() : [], low = G.crew.filter(k => { const x = hero(G, k); return !x.lost && !x.home && !x.mask && x.hp > 0 && atRisk(G, x.at); }), pays = low.filter(k => G.chapter && hero(G, k).gems), hurts = low.filter(k => !pays.includes(k)), wet = dive && !G.calm && !safe && sea <= 6 && low.length > 0, took = c.filter(x => x.type === 'steal'), slow = c.filter(x => x.type === 'slow'), prey = c.find(x => x.type === 'hunt' && x.to === hero(G, x.hero).at), warn = [gone_.length ? `${gone_.map(short).join(' and ')} will be lost if the dark comes in${sea > 6 ? ' next round' : ''}. Carry them` : wet ? `${sea <= 1 ? 'The dark comes in' : `On ${sea}${sea < 6 ? ' or more' : ''}, the dark comes in`}: ${[pays.length ? `${pays.map(short).join(' and ')} ${pays.length > 1 ? 'burn a gem each' : 'burns a gem'}` : '', hurts.length ? `${hurts.map(short).join(' and ')} ${hurts.length > 1 ? 'lose' : 'loses'} 2 health${hurts.some(k => hero(G, k).gems || hero(G, k).relics.length) ? ' and everything they carry' : ''}` : ''].filter(Boolean).join(', ')}` : '', hits.length ? hits.map(x => x.type === 'strike' ? `${short(x.hero)} loses ${x.wounds} health${x.to ? ', and is carried farther out' : ''}` : '').join('. ') : '', c.some(x => x.type === 'wrap') ? `${c.flatMap(x => x.type === 'wrap' ? [short(x.hero)] : []).join(' and ')} will be wrapped up, and slow` : '', prey?.type === 'hunt' ? `An enemy reaches ${short(prey.hero)}` : '', c.some(x => x.type === 'darkToll' && !x.pays) ? `${c.flatMap(x => x.type === 'darkToll' && !x.pays ? [short(x.hero)] : []).join(' and ')} will be swept out of the dark: no gem to burn` : '', c.some(x => x.type === 'darkToll' && x.pays) ? `The dark takes 1 gem from ${c.flatMap(x => x.type === 'darkToll' && x.pays ? [short(x.hero)] : []).join(' and ')}` : '', took.length ? `The Guest takes ${plural(took.length, 'gem')} from ${[...new Set(took.map(x => x.type === 'steal' ? short(x.hero) : ''))].join(' and ')}` : '', slow.length ? `${slow.map(x => x.type === 'slow' ? short(x.hero) : '').join(' and ')}: 1 less action next round` : '', dark ? 'No light: 2 health lost' : '', light ? `Burns ${plural(light, 'gem')} for light` : '', held && !hits.length ? 'The guard holds' : '', G.calm ? 'Nothing moves. The dark waits' : ''].filter(Boolean);
     endBtn.hidden = watching || (!dive && !market()); endBtn.classList.toggle('ready', false); endBtn.disabled = dive; endBtn.toggleAttribute('data-f', !dive); endBtn.classList.toggle('next', dive); if (net && market() && (agreed(net, 'setOut').length || agreed(net, 'setOut:far').length)) { const key = agreed(net, 'setOut:far').length ? 'setOut:far' : 'setOut'; endBtn.replaceChildren(h('b', {}, saidYes(net, key) || saidYes(net, 'setOut') ? 'You’re ready' : 'Set out'), h('small', {}, agreed(net, 'setOut').length && agreed(net, 'setOut:far').length ? `City gate: ${few(agreed(net, 'setOut'))}. Open gate: ${few(agreed(net, 'setOut:far'))}` : votes(key, ''))); } else if (market()) endBtn.replaceChildren(h('b', {}, 'Set out'), h('small', {}, legal(G).some(a => 'far' in a) ? 'From either gate' : 'Through the gate, to Ring 1')); else endBtn.replaceChildren(h('b', {}, 'Next: the dark'), h('small', { class: hits.length || dark || wet || gone_.length ? 'bad' : '' }, warn.join('. ') || (sea > 6 ? 'It can’t come in yet' : safe && G.rises >= BOARD.rises - 1 ? 'The light holds. Morning is close' : 'It moves when all actions are used')));
     look(aim && aim !== here() ? aim : null); drawHint(); keep();
@@ -816,7 +823,7 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
         case 'rounds': sound('toll'); drawPins(); drawTasks(); tell(`The Matron is at ${the(e.at)}. Next: ${the(e.next)}.`, 2600); await pauseFor(500); break;
         case 'tucked': sound('calm'); await say(MATRON.tucked(name(e.hero).replace('The', 'the')), 2600); break;
         case 'dozes': sound('calm'); pop(e.hero, '1 less action', 'red'); await say(MATRON.dozes(name(e.hero)), 2000); break;
-        case 'kindled': zoom(e.spot); sound('ignite'); stage.look_({ bright: 1.3, shining: G.ward?.lamps }); drawPins(); pop(e.hero, 'The lamp is lit', 'gold'); await say('The ward lamp catches. It’s bright here until morning, for everyone.', 1900); stage.look_({ bright: 1 }); break;
+        case 'kindled': zoom(e.spot); sound('ignite'); stage.look_({ bright: 1.3, shining: ring === 3 ? G.archive?.lamps : G.ward?.lamps, fading: ring === 3 ? G.archive?.fading : undefined }); drawPins(); pop(e.hero, 'The lamp is lit', 'gold'); await say(ring === 3 ? 'The reading lamp catches. It’s bright and still here until morning.' : 'The ward lamp catches. It’s bright here until morning, for everyone.', 1900); stage.look_({ bright: 1 }); break;
         case 'gotKey': { sound('key'); pop(e.hero, 'The key!', 'gold'); cards.push(() => matronCard(), bossCard); await pauseFor(900); break; }
         case 'keepsake': { learn(e.who); sound('clue'); pop(e.hero, QUEUE[e.who].name, 'gold'); const who = e.who; cards.push(() => keepsakeCard(who)); await pauseFor(700); break; }
         case 'bossHit': if (e.left) { sound('bossHit'); void loadEnding(boss && ringOf(boss) === 2 ? 2 : 1); } if (e.left) await say(`${goesHome(e.left)} ${plural(e.left, 'more hit')} to go.`, 1500); break;
@@ -1045,18 +1052,81 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
   }
   /** Which kind of shard. `done` goes back to where the question was asked. */
   function shardFor(k: HeroId, done: () => void) { const back_ = () => { sound('back'); done(); }; backTo = back_; open('bd-hall bd-shard', h('h2', {}, `A shard for ${name(k).replace('The', 'the')}`), h('p', { class: 'hall-note' }, `It takes ${DEALS.shard} gems from the chest, and becomes part of them. It can never come out.`), h('div', { class: 'bd-list' }, SHARDS.map(w => h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'into-' + w, onclick: () => quick({ type: 'shard', hero: k, what: w }, () => { sound('enough'); stage.flash(); draw(); done(); }) }, h('b', {}, SHARD[w].name), h('small', {}, SHARD[w].text)))), h('div', { class: 'bd-row' }, pick('back', 'Not now', '', back_))); }
-  /** The guild hall: how everyone is, and who goes out tonight. The board starts again with the new crew when you leave. */
-  function hall(was = G.crew, who: HeroId = net ? sel : G.crew.includes(sel) ? sel : G.crew[0]) {
-    const out = () => { backTo = null; sound('back'); if (was.join() !== G.crew.join()) { const now = G; if (!net) quit(() => void startBoard(stage, slot, now, leave)); return; } shut(); draw(); refocus(stall.crew); }; backTo = out;
-    const move = (a: BAction, k: HeroId) => { if (busy) return; if (net) { sound('good'); net.client.chooseSeat({ hero: k }); return; } G = play(G, a).state; keep(); if (!G.crew.includes(sel)) sel = G.crew[0]; sound(a.type === 'join' ? 'good' : 'calm'); hall(was, k); refocus(panel.querySelector<HTMLElement>(`[data-key="hall-${k}"]:not([disabled])`)); };
-    const facts = (k: HeroId) => { const x = G.heroes[k]; if (!x) return [HERO[k].brief.replace(/\.$/, ''), `Starts at Rank 9, owing ${RULES.debt}`]; const sold = x.sold.filter(isFriend), years = x.sold.filter(p => p === 'year').length + (x.scars ?? 0); return [x.nights ? `Lived through ${plural(x.nights, 'night')}` : 'Has not been out yet', x.debt ? `Owes ${x.debt}` : 'Owes nothing', years ? `Lost ${plural(years, 'year')} of life` : '', sold.length ? `Forgot ${sold.map(q => name(q).replace('The', 'the')).join(' and ')}` : '', x.sold.includes('past') ? 'Forgot their own power' : '', ...x.sold.flatMap(p => p === 'year' || p === 'past' || isFriend(p) ? [] : [`Sold ${PRICES[p].their}: ${(PRICES[p].text.charAt(0).toLowerCase() + PRICES[p].text.slice(1)).replace(/\byour\b/g, 'their').replace(/\byou\b/g, 'them')}`]), ...SHARDS.map(w => { const n = x.shards?.filter(y => y === w).length ?? 0; return !n ? '' : w === 'health' ? `${n} more health` : w === 'carry' ? `Carries ${n} more` : `${n} more on the first fight each night`; }), x.rank ? RANKS[k].slice(0, x.rank).map(r => r.name).join(', ') : ''].filter(Boolean); };
-    const card_ = (k: HeroId) => { const L = legal(G), on = G.crew.includes(k), gone_ = G.gone.includes(k), a: BAction | undefined = net ? net.room.you.canPlay.includes(k) ? { type: 'join', hero: k } : undefined : L.find(q => (q.type === 'join' || q.type === 'stay') && q.hero === k), x = G.heroes[k], why = net && !gone_ ? a ? `Play as ${name(k).replace('The', 'the')}` : k === mineIn(net) ? 'You play them' : on ? `${namesOf(net, k)} plays them` : 'Resting' : gone_ ? 'Gone for good' : a ? on ? 'Stay home tonight' : 'Bring along' : on ? x!.god || x!.favours?.length ? 'Has already bought something' : 'Somebody has to go' : 'Three are going already';
-      return h('div', { class: 'hall-card' + (on ? ' on' : '') + (gone_ ? ' gone' : ''), style: `--c:${HERO[k].colour}` }, h('i', { class: 'face', style: `background-image:url(${faceOf(k)})` }), h('div', { class: 'say' }, h('small', {}, gone_ ? 'Lost' : on ? 'Going out tonight' : x ? 'Resting' : 'New'), h('b', {}, name(k)), x && !gone_ ? hearts(x.hp, x.max) : null, x && !gone_ ? h('span', { class: 'sockets', 'aria-label': `Rank ${rankOf(x)}. ${x.shards?.length ?? 0} of ${plural(sockets(x), 'shard')}` }, `Rank ${rankOf(x)}`, Array.from({ length: sockets(x) }, (_, i) => svg(GEM, 'gem' + (i < (x.shards?.length ?? 0) ? '' : ' empty')))) : null, h('p', {}, gone_ ? 'The dark has them.' : facts(k).join('. ') + (x ? '.' : ''))), h('button', { class: 'bd-act', 'data-f': !!a || undefined, disabled: !a, 'data-key': 'hall-' + k, onclick: () => { if (a) move(a, k); } }, h('b', {}, why)), L.some(q => q.type === 'shard' && q.hero === k) ? h('button', { class: 'bd-act shard', 'data-f': true, 'data-key': 'shard-' + k, onclick: () => { sound('open'); into(k); } }, h('b', {}, 'Give a shard'), h('small', {}, gems(DEALS.shard))) : null); };
-    let looking = who; const about = h('div', { class: 'hall-about' }), tellOf = (k: HeroId) => { looking = k; about.replaceChildren(card_(k)); for (const e of panel.querySelectorAll<HTMLElement>('.hall-tile')) e.setAttribute('aria-current', String(e.dataset.key === 'who-' + k)); };
-    /** One portrait each. Looking at somebody tells you about them, and choosing them goes to what you can do. */
-    const tile = (k: HeroId, i: number) => { const on = G.crew.includes(k), gone_ = G.gone.includes(k); return h('button', { class: 'hall-tile' + (on ? ' on' : '') + (gone_ ? ' gone' : ''), 'data-f': true, 'data-key': 'who-' + k, style: `--c:${HERO[k].colour};--i:${i}`, 'aria-label': `${name(k)}. ${gone_ ? 'Lost' : on ? 'Going out tonight' : G.heroes[k] ? 'Resting' : 'New'}`, onfocus: () => { if (looking !== k) tellOf(k); }, onpointerenter: (e: PointerEvent) => { if (e.pointerType === 'mouse' && looking !== k) tellOf(k); }, onclick: () => { sound('step'); tellOf(k); const b = about.querySelector<HTMLElement>('.bd-act:not([disabled])'); if (b) refocus(b); } }, h('i', { style: `--face:url(${faceOf(k)});--whole:url(${artUrl(grownArt(HERO[k].art, G.heroes[k]?.rank ?? 0))})` }), h('b', {}, short(k)), h('small', {}, gone_ ? 'Lost' : on ? 'Going out' : G.heroes[k] ? 'Resting' : '\u00a0')); };
-    const into = (k: HeroId) => shardFor(k, () => { hall(was, k); refocus(panel.querySelector<HTMLElement>(`[data-key="shard-${k}"]`) ?? panel.querySelector<HTMLElement>('[data-key=back]')); });
-    panel.style.setProperty('--hall', `url(${artUrl('hall')})`); panel.style.setProperty('--hall-tall', `url(${artUrl('hall-tall')})`); open('bd-hall bd-room', h('h2', {}, 'The guild hall'), h('p', { class: 'hall-note' }, net?.room.you.lost ? 'Your hero is gone for good. Choose somebody else to play.' : 'Whoever stays home rests, but their debt still grows by 1 a night.'), h('div', { class: 'hall-who' }, HEROES.map(tile)), about, h('div', { class: 'bd-row' }, pick('back', 'Back to the Market', '', out, true))); tellOf(who); redo = () => hall(was, looking);
+  /** The guild hall: how everyone is, their full RPG character sheet, and who goes out tonight. The board starts again with the new crew when you leave. */
+  function hall(was = G.crew, who: HeroId = net ? sel : G.crew.includes(sel) ? sel : G.crew[0], sheetOpen = false) {
+    let looking = who, showSheet = sheetOpen;
+    const out = () => { backTo = null; sound('back'); if (was.join() !== G.crew.join()) { const now = G; if (!net) quit(() => void startBoard(stage, slot, now, leave)); return; } shut(); draw(); refocus(stall.crew); };
+    const move = (a: BAction, k: HeroId) => { if (busy) return; if (net) { sound('good'); net.client.chooseSeat({ hero: k }); return; } G = play(G, a).state; keep(); if (!G.crew.includes(sel)) sel = G.crew[0]; sound(a.type === 'join' ? 'good' : 'calm'); hall(was, k, showSheet); refocus(panel.querySelector<HTMLElement>(`[data-key="hall-${k}"]:not([disabled])`) ?? panel.querySelector<HTMLElement>(`[data-key="who-${k}"]`)); };
+    const buyBack = (a: BAction, k: HeroId, label: string) => { if (busy) return; if (net) { send(a); return; } quick(a, () => { sound('pay'); tell(`${name(k)} has ${label.toLowerCase()} back.`, 2400); draw(); hall(was, k, showSheet); refocus(panel.querySelector<HTMLElement>('[data-key="sheet-close"]') ?? panel.querySelector<HTMLElement>('[data-key=back]')); }); };
+    const into = (k: HeroId) => shardFor(k, () => { hall(was, k, showSheet); refocus(panel.querySelector<HTMLElement>(`[data-key="shard-${k}"]`) ?? panel.querySelector<HTMLElement>('[data-key=back]')); });
+    const ctxFor = (k: HeroId): SheetContext => {
+      const L = legal(G), on = G.crew.includes(k), gone_ = G.gone.includes(k), x = G.heroes[k];
+      const a: BAction | undefined = net ? net.room.you.canPlay.includes(k) ? { type: 'join', hero: k } : undefined : L.find(q => (q.type === 'join' || q.type === 'stay') && q.hero === k);
+      const actionLabel = net && !gone_ ? a ? `Play as ${name(k).replace('The', 'the')}` : k === mineIn(net) ? 'You play them' : on ? `${namesOf(net, k)} plays them` : 'Resting' : gone_ ? 'Gone for good' : a ? on ? 'Stay home tonight' : 'Bring along' : on ? x!.god || x!.favours?.length ? 'Has already bought something' : 'Somebody has to go' : 'Three are going already';
+      return {
+        legal: L,
+        action: a,
+        actionLabel,
+        canShard: L.some(q => q.type === 'shard' && q.hero === k),
+        isGone: gone_,
+        inCrew: on,
+        faceOf,
+        portraitOf: id => artUrl(grownArt(HERO[id].art, G.heroes[id]?.rank ?? 0)),
+        onMove: move,
+        onShard: id => { sound('open'); into(id); },
+        onRegain: buyBack,
+        onOpenSheet: id => { sound('open'); setSheet(true, id, true); },
+        onCloseSheet: id => { sound('back'); setSheet(false, id, true); },
+      };
+    };
+    const about = h('div', { class: 'hall-about' });
+    const rowEl = h('div', { class: 'bd-row hall-foot' });
+    const syncFoot = () => {
+      rowEl.replaceChildren(
+        ...(showSheet ? [pick('sheet-back', 'Room view', '', () => { sound('back'); setSheet(false, looking, true); })] : []),
+        pick('back', 'Back to the Market', '', out, !showSheet),
+      );
+    };
+    const tellOf = (k: HeroId) => {
+      looking = k;
+      const ctx = ctxFor(k);
+      about.replaceChildren(showSheet ? renderCharacterSheet(G, k, ctx) : renderQuickStrip(G, k, ctx));
+      for (const e of panel.querySelectorAll<HTMLElement>('.hall-tile')) e.setAttribute('aria-current', String(e.dataset.key === 'who-' + k));
+    };
+    const setSheet = (open_: boolean, k = looking, focus = false) => {
+      showSheet = open_;
+      panel.classList.toggle('sheet-open', open_);
+      backTo = open_ ? () => { sound('back'); setSheet(false, looking, true); } : out;
+      syncFoot();
+      tellOf(k);
+      if (open_) panel.scrollTop = 0;
+      if (focus) refocus(open_ ? panel.querySelector<HTMLElement>('[data-key="sheet-close"]') ?? about.querySelector<HTMLElement>('[data-f]') : panel.querySelector<HTMLElement>(`[data-key="who-${k}"]`));
+    };
+    /** One portrait each. Hovering or focusing previews stats; selecting opens the full RPG character sheet. */
+    const tile = (k: HeroId, i: number) => {
+      const on = G.crew.includes(k), gone_ = G.gone.includes(k);
+      return h('button', {
+        class: 'hall-tile' + (on ? ' on' : '') + (gone_ ? ' gone' : ''),
+        'data-f': true,
+        'data-key': 'who-' + k,
+        style: `--c:${HERO[k].colour};--i:${i}`,
+        'aria-label': `${name(k)}. ${gone_ ? 'Lost' : on ? 'Going out tonight' : G.heroes[k] ? 'Resting' : 'New'}. Press to open character sheet.`,
+        onfocus: () => { if (looking !== k) tellOf(k); },
+        onpointerenter: (e: PointerEvent) => { if (e.pointerType === 'mouse' && looking !== k) tellOf(k); },
+        onclick: () => {
+          sound(showSheet ? 'step' : 'open');
+          if (!showSheet) setSheet(true, k, true);
+          else { tellOf(k); panel.scrollTop = 0; }
+        },
+      }, h('i', { style: `--face:url(${faceOf(k)});--whole:url(${artUrl(grownArt(HERO[k].art, G.heroes[k]?.rank ?? 0))})` }), h('b', {}, short(k)), h('small', {}, gone_ ? 'Lost' : on ? 'Going out' : G.heroes[k] ? 'Resting' : '\u00a0'));
+    };
+    panel.style.setProperty('--hall', `url(${artUrl('hall')})`);
+    panel.style.setProperty('--hall-tall', `url(${artUrl('hall-tall')})`);
+    backTo = showSheet ? () => { sound('back'); setSheet(false, looking, true); } : out;
+    syncFoot();
+    open('bd-hall bd-room' + (showSheet ? ' sheet-open' : ''), h('h2', {}, 'The guild hall'), h('p', { class: 'hall-note' }, net?.room.you.lost ? 'Your hero is gone for good. Choose somebody else to play.' : 'Select any hero to inspect their rank, stats, powers, and deals. Resting heroes still owe 1 more each night.'), h('div', { class: 'hall-who' }, HEROES.map(tile)), about, rowEl);
+    tellOf(who);
+    redo = () => hall(was, looking, showSheet);
   }
   const giftOf = (g: GodId) => GIFTS[offer(G, g)].text;
   function enter(g: StallId) {
@@ -1165,9 +1235,9 @@ export async function startBoard(stage: Stage, slot: number, first: BState, leav
     const l = openLayer('pause-menu', [h('h2', {}, 'Paused'), h('nav', {}, item('Keep playing', () => void l.close()), practice ? null : item('Show the tips again', () => { told.clear(); write(SEEN, null); toLesson(0); void l.close(); draw(); }), item('Rules', () => openRules()), item('Settings', () => openSettings(stage)), item(practice ? 'Skip the tutorial' : 'Main menu', () => { void l.close(); /* the others hear that this is a goodbye, not a lost connection */ net?.goodbye(); quit(leave); })), h('ul', { class: 'bd-gifts' }, G.crew.map(k => h('li', {}, h('b', {}, name(k)), ' ', bargained(k), hero(G, k).gift ? ` ${GIFTS[hero(G, k).gift!].text}` : '', RANKS[k].slice(0, hero(G, k).rank).map(x => h('span', { class: 'step-line' }, `${x.name}. ${x.text}`))))), h('p', { class: 'about' }, net ? `Game code ${net.room.code}. Leave whenever you like. Your place is kept for a week.` : practice ? 'This is only practice. It changes nothing in your games.' : 'Your game is saved after every move.')], { back: close, menu: close });
   }
   if (practice) practice.stop = () => { for (let i = 0; i < 4 && layer.el.inert; i++) stepBack(); if (!gone) quit(() => {}); };
-  stage.onLook = () => void relook(); stage.onFrame = frame; stage.onLost = () => { lineEl.textContent = 'The map can’t be drawn. Reload the page. Your game is kept.'; lineEl.hidden = false; }; /* the carved board had to be given up, for now or for good: go on with the flat map */ stage.onFlat = async back => { if (gone) return; const had = deep; deep = deepWard = fetching = false; if (had && ready) { while ((busy || moving) && !gone) await wait(120); if (gone) return; await view(ring, true, true); draw(); } if (await back) void unfold(); };
+  stage.onLook = () => void relook(); stage.onFrame = frame; stage.onLost = () => { lineEl.textContent = 'The map can’t be drawn. Reload the page. Your game is kept.'; lineEl.hidden = false; }; /* the carved board had to be given up, for now or for good: go on with the flat map */ stage.onFlat = async back => { if (gone) return; const had = deep; deep = deepWard = deepArchive = fetching = fetchingArchive = false; if (had && ready) { while ((busy || moving) && !gone) await wait(120); if (gone) return; await view(ring, true, true); draw(); } if (await back) void unfold(); };
   addEventListener('resize', turned); layer.el.dataset.phase = G.phase; room();
   /* the carved boards load behind the menus. If somebody is quicker than that, the game waits a little */
-  { const two = wanted() === 2, load = stage.carve().then(async ok => { if (ok && two) deepWard = await stage.carveWard(); return ok; }); let quick = await Promise.race([load, wait(400).then(() => null)]); if (quick === null) { says.textContent = 'Unfolding the board'; says.classList.add('on'); /* nothing has a place on the map yet */ map.classList.add('unfolding'); quick = await Promise.race([load, wait(20000).then(() => false)]); says.classList.remove('on'); map.classList.remove('unfolding'); } deep = quick && settings.look === 'new'; if (gone) return; if (!quick) void load.then(ok => { if (ok) void unfold(); }); }
+  { const two = wanted() === 2, three = wanted() === 3, load = stage.carve().then(async ok => { if (ok && two) deepWard = await stage.carveWard(); if (ok && three) deepArchive = await stage.carveArchive(); return ok; }); let quick = await Promise.race([load, wait(400).then(() => null)]); if (quick === null) { says.textContent = 'Unfolding the board'; says.classList.add('on'); /* nothing has a place on the map yet */ map.classList.add('unfolding'); quick = await Promise.race([load, wait(20000).then(() => false)]); says.classList.remove('on'); map.classList.remove('unfolding'); } deep = quick && settings.look === 'new'; if (gone) return; if (!quick) void load.then(ok => { if (ok) void unfold(); }); }
   await view(wanted(), true); if (gone) return; ready = true; busy = false; layer.el.classList.remove('busy'); if (!net && !practice) stay({ slot }); if (net) { net.onNews = () => void pump(); net.onTrouble = text => { sent_ = 0; for (const x of layer.el.querySelectorAll('.wanted')) x.classList.remove('wanted'); const now = net.client.getSnapshot()?.state as BState | undefined; if (asked && now && now.phase !== 'dive' && now.phase !== 'fight') { asked = null; missed = true; if (!busy && !reading) step(); return; } asked = null; if (text) { sound('locked'); tell(text, 2600); } if (!busy && !panel.classList.contains('open')) step(); }; net.onLine = there => { lineEl.hidden = there; }; } step(); if (net) void pump();
 }
