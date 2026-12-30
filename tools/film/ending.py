@@ -21,6 +21,7 @@ MELT = {'leave': .02, 'door': 1.0, 'street': 1.1, 'gate': 1.2}  # how long each 
 WINDOWS = [(396, 342), (560, 398), (286, 532), (653, 400), (906, 602), (852, 322), (1091, 355), (60, 322), (1303, 400)]
 LIT = [23.3 + k * 1.0 for k in range(9)]
 MUSIC = [(0, 2.5), (93.4, 17.1)]  # second in the music, second in the film
+NAME, VOICE = 'ending', 'end'  # what the finished files and the narrator's recordings are called. ending_2.py uses this tool with its own names, shots and noises
 
 # ------------------------------------------------------------------ the queue, on a bigger sheet
 
@@ -162,8 +163,27 @@ def film(work):
             else: q = ease(since / MELT[names[k]]); fr = prev * (1 - q) + fr * q
         enc.stdin.write(np.clip(fr * (1 - .9 * ramp(t, TOTAL - 1.0, TOTAL)), 0, 255).astype(np.uint8).tobytes())
     enc.stdin.close(); enc.wait()
-    for name, more in (('ending', []), ('ending-phone', ['-vf', 'scale=1024:576:flags=lanczos'])):
+    for name, more in ((NAME, []), (NAME + '-phone', ['-vf', 'scale=1024:576:flags=lanczos'])):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{work}/bare.mp4', '-an', *more, '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', '27', '-g', '48', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', f'{ROOT}/public/film/{name}.mp4'], check=True)
+
+
+def noises(sr, n, T, r, env, band):
+    """The sounds that belong to the pictures: wind, a soft breath for every window, and the heavy gate."""
+    made = band(250, 900, 1) * env([(0, 0), (1.2, .5), (10, .42), (17.5, .30), (22, .16), (38, .14), (41, .5), (45.5, .3), (TOTAL, 0)]) * (1 + .4 * np.sin(T * .7))
+    for a in LIT:  # a soft breath of flame for every window
+        i = int(a * sr); m = min(n - i, sr); u = np.arange(m) / sr; made[i:i + m] += .55 * np.convolve(r.standard_normal(m), np.ones(28) / 28, 'same') * np.minimum(1, u * 30) * np.exp(-u * 7) * 2.2
+    i = int((SHOTS['gate'][0] + .9) * sr); m = n - i; u = np.arange(m) / sr; made[i:] += band(34, 95, 3)[i:] * 1.0 * np.clip(u / 1.2, 0, 1) * np.exp(-np.maximum(0, u - 2.4) * .9)  # the gate is heavy
+    return made
+
+
+def times(long):
+    """Tells the game when everything happens."""
+    with open(ROOT + '/src/content/ending.ts', 'w', encoding='utf-8', newline='\n') as f:
+        f.write('/** The end of Ring 1, "The line goes home". Written by `python tools/film/ending.py game`: change the words and times there. */\nexport const ENDING_LENGTH = %.2f;\nexport const ENDING_LINES: { text: string; at: number; long: number }[] = [\n' % TOTAL)
+        f.writelines("  { at: %.2f, long: %.2f, text: '%s' },\n" % (a, d, w) for (w, a), d in zip(LINES, long)); f.write('];\n/** When each shot begins. */\nexport const ENDING_SHOTS = { ' + ', '.join(f"'{s}': {a:.2f}" for s, (a, _) in SHOTS.items()) + ' };\n/** When each of the nine windows lights up. */\nexport const WINDOWS_LIT = [' + ', '.join(f'{a:.2f}' for a in LIT) + '];\n')
+
+
+LOUD, SWELL = .12, [(0, 1)]  # how loud the made noises are, and where the music steps back
 
 
 def sound(work):
@@ -171,26 +191,21 @@ def sound(work):
     def env(points): return np.interp(T, [p[0] for p in points], [p[1] for p in points])
     def load(f, ch): return np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', f, '-vn', '-ac', str(ch), '-ar', str(sr), '-f', 'f32le', '-']), np.float32)
     def band(lo, hi, seed): x = np.fft.rfft(np.random.default_rng(seed).standard_normal(n)); f = np.fft.rfftfreq(n, 1 / sr); x *= np.exp(-((np.log(np.maximum(f, 1)) - math.log(math.sqrt(lo * hi))) / (math.log(hi / lo) / 2)) ** 2); y = np.fft.irfft(x, n); return y / np.abs(y).max()
-    made = band(250, 900, 1) * env([(0, 0), (1.2, .5), (10, .42), (17.5, .30), (22, .16), (38, .14), (41, .5), (45.5, .3), (TOTAL, 0)]) * (1 + .4 * np.sin(T * .7))
-    for a in LIT:  # a soft breath of flame for every window
-        i = int(a * sr); m = min(n - i, sr); u = np.arange(m) / sr; made[i:i + m] += .55 * np.convolve(r.standard_normal(m), np.ones(28) / 28, 'same') * np.minimum(1, u * 30) * np.exp(-u * 7) * 2.2
-    i = int((SHOTS['gate'][0] + .9) * sr); m = n - i; u = np.arange(m) / sr; made[i:] += band(34, 95, 3)[i:] * 1.0 * np.clip(u / 1.2, 0, 1) * np.exp(-np.maximum(0, u - 2.4) * .9)  # the gate is heavy
-    score = warp(load(f'{CLIPS}music.mp3', 2).reshape(-1, 2), sr, n, MUSIC); score = score * (10 ** (-19 / 20) / np.sqrt((score ** 2).mean() + 1e-9)); bed = score + (.12 * made / np.abs(made).max())[:, None]
+    made = noises(sr, n, T, r, env, band)
+    score = warp(load(f'{CLIPS}music.mp3', 2).reshape(-1, 2), sr, n, MUSIC); score = score * (10 ** (-19 / 20) / np.sqrt((score ** 2).mean() + 1e-9)); bed = score * env(SWELL)[:, None] + (LOUD * made / np.abs(made).max())[:, None]
     talk = np.zeros(n); power = lambda x: math.sqrt(float((x ** 2).mean()) + 1e-12); points = [(0, 1)]
     for k, (_, a) in enumerate(LINES, 1):
-        v = load(f'{CLIPS}voice/end-{k}.wav', 1); d = len(v) / sr; long.append(d); i = int(a * sr); talk[i:i + len(v)] += v[:n - i]
+        v = load(f'{CLIPS}voice/{VOICE}-{k}.wav', 1); d = len(v) / sr; long.append(d); i = int(a * sr); talk[i:i + len(v)] += v[:n - i]
     level = power(np.concatenate([load(f'{CLIPS}voice/line-{k}.wav', 1) for k in (1, 5, 10)])) / power(talk[np.abs(talk) > 0]); talk *= level  # as loud as in the opening
     for (_, a), d in zip(LINES, long):
         i, j = int(a * sr), int((a + d) * sr); far = min(.95, power(talk[i:j]) * 10 ** (-11 / 20) / power(bed[i:j])); points += [(a - .4, 1), (a, far), (a + d - .3, far), (a + d + .8, 1)]
     out = np.clip((TOTAL - T) / 1.0, 0, 1); bed = bed * env(sorted(points))[:, None] * out[:, None]; talk = talk * 1.15 * out; top = .8 / max(np.abs(bed.mean(1) + talk).max(), .8)
-    for name, x, how in (('ending-music', bed, ['-b:a', '128k']), ('ending-voice', np.stack([talk, talk], 1), ['-ac', '1', '-b:a', '80k'])):
+    for name, x, how in ((NAME + '-music', bed, ['-b:a', '128k']), (NAME + '-voice', np.stack([talk, talk], 1), ['-ac', '1', '-b:a', '80k'])):
         p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', *how, f'{ROOT}/public/film/{name}.mp3'], stdin=subprocess.PIPE); p.communicate((np.tanh(x * 1.42) * top).astype(np.float32).tobytes())
-    with open(ROOT + '/src/content/ending.ts', 'w', encoding='utf-8', newline='\n') as f:
-        f.write('/** The end of Ring 1, "The line goes home". Written by `python tools/film/ending.py game`: change the words and times there. */\nexport const ENDING_LENGTH = %.2f;\nexport const ENDING_LINES: { text: string; at: number; long: number }[] = [\n' % TOTAL)
-        f.writelines("  { at: %.2f, long: %.2f, text: '%s' },\n" % (a, d, w) for (w, a), d in zip(LINES, long)); f.write('];\n/** When each shot begins. */\nexport const ENDING_SHOTS = { ' + ', '.join(f"'{s}': {a:.2f}" for s, (a, _) in SHOTS.items()) + ' };\n/** When each of the nine windows lights up. */\nexport const WINDOWS_LIT = [' + ', '.join(f'{a:.2f}' for a in LIT) + '];\n')
+    times(long)
 
 
-if __name__ == '__main__':
+def main():
     what, work = sys.argv[1], sys.argv[2].replace('\\', '/'); os.makedirs(work, exist_ok=True)
     if what == 'shot': draw(work, sys.argv[3])
     elif what == 'sheet': sheet(work)
@@ -199,3 +214,6 @@ if __name__ == '__main__':
             name = [n for n, (a, _) in SHOTS.items() if s >= a][-1]; a, b = SHOTS[name]; fr, at = ACT[name](s - a, b - a); camera(fr, at, at, 0, 0, s).save(f'{work}/look-{s:.1f}.jpg', quality=90)
     elif what == 'game': sound(work); film(work)
     elif what == 'sound': sound(work)
+
+
+if __name__ == '__main__': main()

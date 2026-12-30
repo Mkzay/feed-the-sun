@@ -2,6 +2,7 @@ import { boardPlan } from './board-plan.ts';
 import { roadsPlan } from './roads-plan.ts';
 import { atRisk, bonus, bossAt, enemyAt, foeNeeds, goal, hero, helpers, legal, lit, matronSeen, newBoard, nextClue, play, quest, result, route, seaNeeds, up, washed, type BAction, type BState } from '../src/engine/board.ts';
 import { MARKET, inRing, ringOf, steps } from '../src/engine/board-map.ts';
+import { SLEEPERS } from '../src/engine/ward.ts';
 import type { HeroId } from '../src/engine/types.ts';
 /** The night after Ring 1's gate opened: everybody has taken one step, and owes a little. */
 export function wardStart(seed: number, crew: HeroId[]): BState {
@@ -13,6 +14,8 @@ function plan(s: BState): BAction {
   if (s.phase === 'bargain') return (s.sun === 'guttering' ? undefined : all.find(a => a.type === 'setOut' && 'far' in a)) ?? all.find(a => a.type === 'setOut')!; /* gems kept in the chest at home feed the sun too */ if (s.phase === 'choose' && !s.choosing!.pool && goal(s).sun) { const f = all.find(a => a.type === 'fetch'); if (f) return f; } if (s.phase !== 'dive') return boardPlan(s, 'none', 2);
   const q = quest(s), boss = bossAt(s), m = matronSeen(s), crew = s.crew.filter(k => up(s, k)), go = (k: HeroId, to: string): BAction | undefined => { const h = hero(s, k), r = route(s, k, to); if (!r) return; if (r.cost <= h.actions) return { type: 'walk', hero: k, to }; for (let i = r.path.length - 1; i >= 0; i--) { const a = all.find(x => x.type === 'walk' && x.hero === k && x.to === r.path[i]); if (a) return a; } };
   const ask = all.find(a => a.type === 'askKey'); if (ask) return ask;
+  /* get free of the bandages, wake whoever sleeps here (what lies by the bed says which name is right), and take what costs nothing */
+  const helps = all.find(a => a.type === 'unwrap' && a.hero !== a.friend) ?? all.find(a => a.type === 'unwrap' && !enemyAt(s, hero(s, a.hero).at)) ?? all.find(a => a.type === 'rouse' && SLEEPERS[a.name].at === hero(s, a.hero).at) ?? all.find(a => a.type === 'sheet') ?? all.find(a => a.type === 'deliver'); if (helps) return helps;
   if (seaNeeds(s) <= 4) for (const k of crew) { const h = hero(s, k); if (h.actions === 1 && h.gems && atRisk(s, h.at)) { const a = go(k, washed(s, h.at)); if (a) return a; } }
   if (boss) {
     const fit = (k: HeroId) => hero(s, k).hp > 2 && !hero(s, k).back, there = crew.filter(k => hero(s, k).at === boss), ready = crew.filter(k => hero(s, k).hp >= Math.min(5, hero(s, k).max)), fed = s.sun !== 'guttering' && s.round <= 2 || goal(s).have >= Math.ceil(goal(s).sun / 2) || s.round > 4, keen = there.length ? crew.filter(fit) : fed && ready.length === crew.length && s.round <= 6 ? crew : [];

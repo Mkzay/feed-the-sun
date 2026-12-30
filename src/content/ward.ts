@@ -1,4 +1,5 @@
 import { WARD } from '../engine/board.ts';
+import type { SleeperId } from '../engine/ward.ts';
 /** Everything Ring 2 says. The Pale Ward is a district whose trade was medicine, and everybody in it was told to sleep until morning. */
 export const MATRON = {
   name: 'The Matron', line: 'The Matron never stopped doing the rounds. Every key in the Ward hangs on their belt.',
@@ -9,14 +10,35 @@ export const MATRON = {
   gives: '“You should be asleep.” The Matron looks at you for a while, and then unhooks a key.',
   key: 'It’s small, and worn smooth. The tag on it says “Visiting hours”.',
 };
-/** The boss of Ring 2. A stand-in with a stand-in picture, until its own design is chosen. */
+/** The boss of Ring 2: everybody who ever came to visit, grown together round one small bed. */
 export const WARD_BOSS = {
-  name: 'The Last Visitor', art: 'enemy-2', line: 'Visiting hours ended years ago. Nobody could bring themselves to say goodbye.',
+  name: 'The Visiting Hour', art: 'ward-boss', line: 'Visiting time ended years ago. They’re still holding hands round the bed, and they can’t tell whose hand is whose.',
   wakes: 'Something at the last gate has heard the key. The visitors are standing up.', hit: ['Somebody puts down their flowers, and goes home.', 'Somebody straightens the blanket, and lets go of it.', 'Somebody says goodnight, and means it.', 'Two of them leave together, holding hands.', 'Somebody kisses the pillow, and goes.', 'Somebody picks up their coat at last.'],
-  steps: '', asks: '', falls: 'The last visitor bends down, says “goodnight”, and walks out through the gate. Far away, a bell rings for morning.',
+  steps: 'One of them goes to fetch a nurse.', asks: '“Who are you here for?” It wants a gem from each of you, or you wait outside.',
+  met: (who: string) => `“Who are you here for?” ${who} is standing at the gate, wide awake. “You can go home now,” they say. One of the visitors does.`,
+  falls: 'The last visitor lets go of a small hand, says “goodnight”, and leaves. In the bed, Nell opens one eye. Then a bell rings for morning.',
 };
-/** What an enemy in Ring 2 says when a hero listens to it. */
+/** Greta, at the open gate, the first time somebody goes through it. */
+export const GRETA = { kicker: 'At the gate to Ring 2', title: 'Greta has a question', says: '“You got me home. But Nell is still out there, in the Ward. The healers told everybody to sleep until morning, and morning never came. Nell doesn’t sleep well without me. Would you look?”', how: 'Nell is in the bed at the last gate. Seven more people are asleep in Ring 2, and somebody at home is waiting for each of them.' };
+/** The seven who are still asleep. `bed` is what you see beside them, which says who is waiting, and `wakes` is what they say when they hear the right name. */
+export const SLEEPER: Record<SleeperId, { name: string; bed: string; wakes: string }> = {
+  edda: { name: 'Ivo', bed: 'Ivo is holding a folded newspaper. The ink has come off on the blanket.', wakes: '“Edda always said I’d sleep through the end of the world.” Ivo asks what day it is, and goes home to find out.' },
+  joss: { name: 'Marla', bed: 'Marla’s lips are moving. It’s one line, over and over: “I’ll only be a minute.”', wakes: '“Joss got that line wrong every night. I used to whisper it.” Marla gets up, to go and whisper it.' },
+  pip: { name: 'Dot', bed: 'Dot fell asleep over a school book, with one hand still on the page. Half of the sums are done.', wakes: '“Pip said there would be bread.” Dot is out of bed before you can say yes.' },
+  wren: { name: 'Bea', bed: 'One small red shoe stands beside Bea’s bed. It’s new, and nobody has ever worn it.', wakes: '“That’s for Wren! I was looking after it.” Bea runs home with the shoe in one hand, and nothing on their own feet.' },
+  hob: { name: 'Sil', bed: 'A fishing net lies over Sil like a blanket. Every hole in it is mended.', wakes: '“Did Hob let everybody go first again?” You say yes. Sil sighs, and looks for a coat.' },
+  cass: { name: 'Rue', bed: 'Rue sleeps with a chart rolled up in both arms. It says “Visitor, every day at noon”, with a tick for every day, and then no more.', wakes: '“Is it noon?” You say it’s long past. “Then Cass will be worried,” says Rue, and hurries off.' },
+  dunn: { name: 'Arlo', bed: 'Arlo fell asleep in the chair by the window. There’s a lantern in it, turned to face the dark.', wakes: '“Dunn? Then who’s watching the light?” You tell Arlo about the sun, and Arlo wants to see it.' },
+};
+export const BEDS = {
+  seen: (place: string) => `Somebody is asleep at ${place}. The right name might wake them.`,
+  ask: 'Who is waiting for them at home? Say the right name, and they wake up.', wrong: '“That’s nobody I know.” They turn over, and sleep on. Try again tomorrow night.', gone: (n: number, all: number) => n === all ? 'All seven are awake. Only Nell is left.' : `${n} of ${all} are awake.`,
+  told: (sleeper: string, place: string, who: string) => `“${sleeper}, at ${place}? Talks in their sleep. It’s always about ${who}.”`,
+};
+/** What an enemy in Ring 2 says when a hero listens to it, in a game from before there were three kinds. */
 export const WARD_TELLS = ['“We carried them here. We only wanted to help.” You say they did. They put the empty stretcher down, and go.', '“Which of us was the sick one?” You don’t know. They don’t mind. They go home together.', '“Hush, people are sleeping.” So you whisper. They nod, and tiptoe away.'];
+/** In the film at the end of the ring, the lamps light up beside these, from the nearest bed to the farthest. */
+export const RISES: SleeperId[] = ['edda', 'hob', 'cass', 'dunn', 'joss', 'pip', 'wren'];
 export const WARD_DAY = 'The gate stands open. On the step outside, somebody has left a folded blanket.';
 const line = (d: string, w = 2.6) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}"/>`, solid = (d: string) => `<path d="${d}" fill="currentColor"/>`, cut = (d: string, w = 1.8) => `<path class="cut" d="${d}" stroke-width="${w}"/>`;
 const sign = (inner: string) => `<svg viewBox="0 0 40 40"><path class="seal" d="M20.500.8 32.800 5.700 39 18.600 34.500 32 21.200 39.200 7.300 35 .9 21.500 5.600 7.200z"/><g transform="translate(20 20) scale(.8) translate(-20 -20)">${inner}</g></svg>`;
@@ -69,4 +91,6 @@ export const WARD_MARK = {
   shining: '<svg viewBox="0 0 40 40"><path d="M12 15h16l3 18H9z"/><path class="ln" d="M13 14q7-13 14 0"/><path class="fl" d="M20 18q6 6 0 12-6-6 0-12z"/></svg>',
 };
 export type WardMark = keyof typeof WARD_MARK;
+/** Tonight’s small jobs in Ring 2, once they are done. */
+export const WARD_JOBS = { lamps: 'Three lamps. From the hill, it almost looks like a town again.', flowers: 'You put the paper flowers in the glass. Somebody asleep smiles at them.', cart: 'The cart rolls into its place, and the row is full.', doctor: 'The third bell rings, and a door opens in the empty house. Nobody comes out. But everyone feels better.', air: 'The curtains are open in all three wards. It’s still dark out, but it’s a better kind of dark.' };
 export const WARD_SAYS: Record<WardMark, string> = { matron: 'The Matron is here now', next: 'The Matron comes here next', stop: 'The Matron stops here on their rounds', unlit: `Light the ward lamp for ${WARD.lamp} gem, and it stays bright here all night`, shining: 'The ward lamp shines here until morning' };

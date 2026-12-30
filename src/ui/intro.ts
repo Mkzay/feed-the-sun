@@ -1,12 +1,13 @@
 import type { Stage } from '../stage/stage.ts';
 import { ENDING_LENGTH, ENDING_LINES, ENDING_SHOTS, WINDOWS_LIT } from '../content/ending.ts';
+import { LAMPS_LIT, MORNING_LENGTH, MORNING_LINES, MORNING_SHOTS } from '../content/ending-2.ts';
 import { FILM_LENGTH, FILM_LINES, FILM_SHOTS } from '../content/film.ts';
 import { filmSound, music, recording } from '../audio/audio.ts';
 import { settings } from '../platform/settings.ts';
 import { h, wait } from './dom.ts';
 import { openLayer, promptBar } from './shell.ts';
 /**
- * The game's two films. The opening plays once by itself, and again whenever it is asked for. The other one is the end of Ring 1. Made with tools/film/cut.py and ending.py.
+ * The game's films. The opening plays once by itself, and again whenever it is asked for. The others are the ends of Rings 1 and 2. Made with tools/film/cut.py, ending.py and ending_2.py.
  * The picture is silent. The voice and the music go through the game's own sound, because phones block a player that doesn't start on a press,
  * and because each has its own volume in the settings. The film is fetched whole first: the site can't send it in pieces, and iPhones won't play it otherwise.
  */
@@ -16,7 +17,7 @@ export const markIntroSeen = () => { try { localStorage.setItem(KEY, '1'); } cat
 
 /** Held upright, only a slice of a film fits. For each shot: where that slice begins and ends, and how much of the width must stay in view when a slice is not enough. */
 type Slice = [from: number, to: number, show?: [number, number]];
-interface Film { /** The files begin with this. */ name: string; voice: string; score: string; length: number; lines: { text: string; at: number; long: number }[]; shots: { id: string; at: number; end: number; tall: Slice }[]; /** While it is being fetched. */ wait: string }
+interface Film { /** The files begin with this. */ name: string; voice: string; score: string; length: number; lines: { text: string; at: number; long: number }[]; shots: { id: string; at: number; end: number; tall: Slice }[]; /** While it is being fetched. */ wait: string; /** The shot in which names come up, one by one, and when. */ calls?: { shot: string; at: number[] }; /** For a phone beside the big screen. */ above?: string }
 const shotsOf = (at: Record<string, number>, tall: Record<string, Slice>, length: number) => Object.entries(at).map(([id, from], i, all) => ({ id, at: from, end: all[i + 1]?.[1] ?? length, tall: tall[id] }));
 const OPENING: Film = { name: 'opening', voice: 'voice', score: 'music', length: FILM_LENGTH, lines: FILM_LINES, wait: 'Lighting the sun', shots: shotsOf(FILM_SHOTS, {
   '1a': [.3, .6], '1b': [.36, .42], '2a': [.2, .4], '2b': [.36, .72], '3a': [.34, .59], '3b': [.86, .82], '4a': [.18, .5], '4b': [.5, .5, [.42, .74]], '5a': [.26, .5], '5b': [.5, .5], '6a': [.5, .5], '6b': [.7, .42],
@@ -24,7 +25,11 @@ const OPENING: Film = { name: 'opening', voice: 'voice', score: 'music', length:
 }, FILM_LENGTH) };
 const ENDING: Film = { name: 'ending', voice: 'ending-voice', score: 'ending-music', length: ENDING_LENGTH, lines: ENDING_LINES, wait: 'The queue is moving', shots: shotsOf(ENDING_SHOTS, {
   queue: [.44, .44, [.4, .62]], leave: [.44, .36, [.6, .4]], door: [.62, .66], street: [.4, .5, [.42, .98]], gate: [.5, .5, [.34, .72]],
-}, ENDING_LENGTH) };
+}, ENDING_LENGTH), calls: { shot: 'street', at: WINDOWS_LIT }, above: 'The line at the gate is going home.' };
+const MORNING: Film = { name: 'ending-2', voice: 'ending-2-voice', score: 'ending-2-music', length: MORNING_LENGTH, lines: MORNING_LINES, wait: 'It’s nearly morning', shots: shotsOf(MORNING_SHOTS, {
+  visit: [.5, .47, [.62, .42]], bell: [.36, .55, [.5, .62]], ward: [.14, .5, [.34, .96]], bridge: [.66, .34, [.5, .72]], nell: [.36, .42, [.62, .66]],
+}, MORNING_LENGTH), calls: { shot: 'ward', at: LAMPS_LIT }, above: 'Somebody is ringing the morning bell.' };
+const endOf = (ring: 1 | 2) => ring === 2 ? MORNING : ENDING;
 const cutAt = (f: Film, t: number) => f.shots.find(c => t < c.end) ?? f.shots[f.shots.length - 1];
 const file = (name: string) => `${import.meta.env.BASE_URL}film/${name}`;
 
@@ -38,7 +43,7 @@ const load = (f: Film) => { let got = fetched.get(f.name); if (!got) fetched.set
     for (;;) { const { done, value } = await reader.read(); if (done) break; bits.push(value); n += value.length; if (all) part = Math.min(1, n / all); } return new Blob(bits, { type: 'video/mp4' });
   } catch { fetched.delete(f.name); return null; }
 })()); return got; };
-export const loadFilm = () => load(OPENING), loadEnding = () => load(ENDING);
+export const loadFilm = () => load(OPENING), loadEnding = (ring: 1 | 2 = 1) => load(endOf(ring));
 
 /** Lays the film over the screen: filled to the edges on wide screens, a slice that follows the picture on upright ones. */
 function frame(film: HTMLVideoElement, f: Film, t: number) {
@@ -54,14 +59,15 @@ function frame(film: HTMLVideoElement, f: Film, t: number) {
 
 /** `shared` is the big screen of a shared game: nothing here skips it, because the players do that on their phones. It hands over the way to stop it early. */
 export const playIntro = async (stage: Stage, shared?: (stop: () => void) => void) => { await play(stage, OPENING, shared); markIntroSeen(); };
-/** The end of Ring 1. `names` are the nine who go home, the last in the line first. Each name comes with its own window. */
-export function playEnding(stage: Stage, names: string[], shared?: (stop: () => void) => void) {
+/** The end of a ring. `names` are the ones who go home. Each name comes with its own window, or its own lamp. */
+export function playEnding(stage: Stage, ring: 1 | 2, names: string[], shared?: (stop: () => void) => void) {
+  const film = endOf(ring), lit = film.calls!.at;
   const row = h('p', { class: 'film-words film-names', 'aria-live': 'polite' }, names.map((n, i) => h('span', {}, n + (i < names.length - 1 ? ', ' : '.')))), spans = [...row.children];
-  return play(stage, ENDING, shared, { el: row, at: t => { const over = t > WINDOWS_LIT[8] + .7 || t < WINDOWS_LIT[0]; row.classList.toggle('show', !over); spans.forEach((s, i) => s.classList.toggle('on', t >= WINDOWS_LIT[i])); } });
+  return play(stage, film, shared, { el: row, at: t => { const over = t > lit[lit.length - 1] + (ring === 1 ? .7 : 1.6) || t < lit[0]; row.classList.toggle('show', !over); spans.forEach((s, i) => s.classList.toggle('on', t >= lit[i])); } });
 }
-/** The end of Ring 1 for a phone beside the big screen, which shows it to everybody. */
-export function endingAbove(): Promise<void> {
-  return new Promise(done => { const l = openLayer('prologue look-up', [h('div', {}, h('h2', {}, 'Look at the big screen'), h('p', {}, 'The line at the gate is going home.'), h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'skip-film', onclick: () => end() }, h('b', {}, 'Go on'), h('small', {}, 'Only for you')))], { back: () => {}, menu: () => {} }); let over = false; const end = () => { if (over) return; over = true; clearTimeout(late); void l.close(); done(); }, late = setTimeout(end, (ENDING_LENGTH + 3) * 1000); });
+/** The end of a ring for a phone beside the big screen, which shows it to everybody. */
+export function endingAbove(ring: 1 | 2 = 1): Promise<void> {
+  return new Promise(done => { const l = openLayer('prologue look-up', [h('div', {}, h('h2', {}, 'Look at the big screen'), h('p', {}, endOf(ring).above!), h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'skip-film', onclick: () => end() }, h('b', {}, 'Go on'), h('small', {}, 'Only for you')))], { back: () => {}, menu: () => {} }); let over = false; const end = () => { if (over) return; over = true; clearTimeout(late); void l.close(); done(); }, late = setTimeout(end, (endOf(ring).length + 3) * 1000); });
 }
 async function play(stage: Stage, f: Film, shared?: (stop: () => void) => void, more?: { el: HTMLElement; at(t: number): void }) {
   let done = false, over: () => void = () => {}, jump: (to: number) => void = () => {}; const ended = new Promise<void>(r => { over = () => { done = true; r(); }; });
@@ -81,7 +87,7 @@ async function play(stage: Stage, f: Film, shared?: (stop: () => void) => void, 
     const now = () => track ? track.at() : (asleep || performance.now()) / 1000 - from / 1000;
     const place = (t: number) => { if (!ready) return; film.currentTime = Math.min(t, f.length - .1); };
     /** With movement off, the film is a row of still pictures: the middle of each shot. */
-    const hold = (t: number) => { const c = cutAt(f, t), at = c.end === f.length ? f.length - 2 : more && c.id === 'street' ? Math.max(c.at + .5, t) : (c.at + c.end) / 2; if (Math.abs(film.currentTime - at) > (more && c.id === 'street' ? .9 : .05) && !film.seeking) place(at); return at; };
+    const hold = (t: number) => { const c = cutAt(f, t), calls = !!more && c.id === f.calls?.shot, at = c.end === f.length ? f.length - 2 : calls ? Math.max(c.at + .5, t) : (c.at + c.end) / 2; if (Math.abs(film.currentTime - at) > (calls ? .9 : .05) && !film.seeking) place(at); return at; };
     const go = (t: number) => { track?.stop(); track = filmSound(voice, score, t); from = performance.now() - t * 1000; place(t); if (ready && !still) void film.play().catch(() => {}); };
     jump = () => { const t = now(), to = f.lines.find(x => x.at > t + .4)?.at; if (to === undefined) over(); else go(Math.max(0, to - .25)); };
     const away = () => { if (document.hidden) { asleep = performance.now(); film.pause(); } else { if (asleep) from += performance.now() - asleep; asleep = 0; if (!still) void film.play().catch(() => {}); } }; document.addEventListener('visibilitychange', away);

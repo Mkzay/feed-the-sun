@@ -93,9 +93,9 @@ In Ring 1, one hero gets through 83% of the time, two 93%, and three 100%. So Ri
 
 ## 7. Enemies and the boss
 
-**These wait for you.** You said you'd look at Gemini's designs, so nothing here is decided. Everything else can be built first.
+**Chosen and built, 30 December.** You asked me to choose them for you, by your own rule:
 
-**Your rule for every ring: the farther from the Market, the more the darkness has changed them.**
+**The farther from the Market, the more the darkness has changed them.**
 
 | Ring | How they look |
 |---|---|
@@ -107,16 +107,22 @@ In Ring 1, one hero gets through 83% of the time, two 93%, and three 100%. So Ri
 
 It stays sad first and frightening second, with no gore.
 
-To help you choose, these fit the story best:
+The ideas come from Gemini's designs. I chose the four that belong to Nell's story, gave them the right amount of wrong for Ring 2, and wrote rules that fit the board:
 
-| Gemini's design | What it does | Why it fits |
+| Who | How they look | What they do |
 |---|---|---|
-| **The Procession** | Carries the most hurt hero farther out | They are who carried Nell here |
-| **The Night Nurse** | Hurt heroes near it lose 1 action | Goes with the Soft Sleep |
-| **The Bandage Roller** | Wraps a hero, so they walk slowly until a friend frees them | A good reason to stay together |
-| **The Visiting Hour** (boss) | Visitors around an empty bed who can't say goodbye | The end of the story |
+| **The Procession** | Stretcher-bearers who carried so long that they grew together under one cloak | Goes for the most hurt hero nearby. Hits for 1, and carries them 1 place farther out |
+| **The Night Nurse** | Six arms, and no face under the cap | Never moves. Hurt heroes near them have 1 action less in the next round |
+| **The Bandage Roller** | Wrapped up themselves, with arms much too long | Follows you. First they wrap a hero, who then walks slowly until freed, alone for 1 action or by a friend for nothing. Then they hit for 2 |
+| **The Visiting Hour** (boss) | Seven visitors grown together round one bed | Stands at Nell's bed. After some hits they call a Night Nurse. Later they ask who you are here for: a sleeper you woke answers and hits them for you. Nobody to name costs gems, or pushes you back |
 
-**One change I'd make to the boss.** In Gemini's version it goes back to full strength every night. In Ring 1 your hits count until the gate opens, and I'd keep that.
+- **What I changed from Gemini's boss:** your hits count until the gate opens, as in Ring 1. In Gemini's version it got all its strength back every night
+- **Waking the sleepers pays off here.** The more people you woke, the easier the boss. That way the extras and the story help each other
+- **The boss loses visitors as you hit it.** One group after another lets go of the bed, until one is left, holding a child's hand
+
+### The film at the end
+
+*Built, 30 December.* "The morning bell", 50 seconds, played when the gate opens, alone and with friends. The visitors let go. The bell rings for the first time since the sun went out. Seven lamps light up, each with the name of somebody you woke, or "Somebody" for the ones you didn't. They walk home over the bridge, and Greta is there when Nell wakes up. You can play it again at the gate.
 
 ## 8. Extras
 
@@ -147,9 +153,9 @@ These answer the feedback on your later list.
 1. *Done, 30 December.* The map: the places and the roads, on the painting that's ready
 2. *Done, 30 December.* The rules: the Matron, the Soft Sleep, the lamps, the dangers. Then thousands of practice games to set the numbers
 3. *Done, 30 December.* The carved board, with every building painted by itself
-4. The story: Greta at the gate, the clues, the seven sleepers, the people at night
-5. The enemies and the boss you choose
-6. The film at the end
+4. *Done, 30 December.* The story: Greta at the gate, the clues, the seven sleepers, the people at night
+5. *Done, 30 December.* The enemies and the boss (part 7)
+6. *Done, 30 December.* The film at the end (part 7)
 7. Testing on every screen, alone and with friends, and then publishing
 
 Until all of it is ready, the live game keeps the small Ring 2 it has now.
@@ -161,3 +167,4 @@ Until all of it is ready, the live game keeps the small Ring 2 it has now.
 3. **A first small hint about one of the gods:** yes. An empty doctor's house, with a worn leather bag and no name on the door. It explains nothing.
 4. **Your change:** a ring is a district, so Ring 2 is a town that lived from medicine, and not one single hospital.
 5. **Your rule for the monsters:** more grotesque with every ring outwards (part 7).
+6. **The enemies and the boss of every ring:** I choose and design them, by your rule.

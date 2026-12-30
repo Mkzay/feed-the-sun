@@ -17,10 +17,11 @@ export function outcome(events: BEvent[], before: BState, say: Words): string {
     /* the same words as the button: what the die itself had to show */ const least = Math.max(1, roll.need - roll.bonus), won = roll.value >= least, hurt = lost('fight');
     out.push(`Rolled ${roll.value}, and ${won ? 'you won' : `needed ${least} or more`}${won && got ? `: ${got}` : ''}`); if (!won) out.push(...hurt);
   } else if (ahead) out.push(say.look(ahead.spot)); else if (of('listens').length) out.push('You listened, and it left in peace');
+  const woke_ = of('woken').at(-1), off = of('carries').map(e => `the Procession carried ${say.hero(e.hero).replace(/^The /, 'the ')} farther out`), tied = of('wraps').map(e => `${say.hero(e.hero)} is wrapped up`); if (woke_) out.push('They are awake, and on the way home'); else if (of('sleepsOn').length) out.push('That was the wrong name');
   if (events.some(e => e.type === 'round' || e.type === 'steals' || e.type === 'seaRises')) {
     const took = of('steals'), guest = before.awake.some(id => before.still?.[id]?.kind === 'guest');
     if (took.length) out.push(`The Hollow Guest took ${plural(took.length, 'gem')} from ${[...new Set(took.map(e => say.hero(e.hero)))].join(' and ')}`); else if (guest && !before.calm) out.push('The Hollow Guest found nobody close by with gems');
-    out.push(...lost('strike'), ...of('guarded').map(e => `${say.hero(e.hero)}’s guard held`), ...lost('dark').slice(0, 1).map(t => `${t} without light`)); const paid = of('light').reduce((n, e) => n + (e.free ? 0 : e.cost), 0) + of('darkToll').length; if (paid) out.push(`${plural(paid, 'gem')} burned for light`); for (const e of of('seaRises')) out.push(`The dark took ${say.ring(e.ring, e.streets)}`);
+    out.push(...off, ...tied, ...lost('strike'), ...of('guarded').map(e => `${say.hero(e.hero)}’s guard held`), ...lost('dark').slice(0, 1).map(t => `${t} without light`)); const paid = of('light').reduce((n, e) => n + (e.free ? 0 : e.cost), 0) + of('darkToll').length; if (paid) out.push(`${plural(paid, 'gem')} burned for light`); for (const e of of('seaRises')) out.push(`The dark took ${say.ring(e.ring, e.streets)}`);
   }
   return out.slice(0, 2).map(cap).join('. ');
 }

@@ -43,4 +43,18 @@ for i, n in enumerate(['lamplighter', 'baker', 'porter', 'canal', 'stage', 'watc
 # What the nine in the bread queue left behind: nine scenes on one sheet, from the front of the queue to the back
 for i, n in enumerate(['greta', 'edda', 'joss', 'pip', 'wren', 'hob', 'cass', 'dunn', 'stranger']):
     x, y = 54 + i % 3 * 668, 54 + i // 3 * 668; save(pic['left-behind'].crop((x, y, x + 604, y + 604)).resize((640, 640), Image.LANCZOS), 'left-' + n, 84)
+# Ring 2: its three enemies on one wide sheet (left and right edge, then the close-up: centre x, centre y, width), and its boss, with fewer visitors each time
+s = pic['enemies-2'].convert('RGB')
+for n, (a, b, x, y, w) in {'ward-bearers': (60, 1000, 880, 830, 400), 'ward-nurse': (1080, 1776, 1345, 330, 420), 'ward-roller': (1810, 2618, 2050, 440, 420)}.items():
+    y0, y1 = 100, 1412; h = max(y1 - y0, round((b - a) / .72)); tall = Image.new('RGB', (round(h * .72), h)); tall.paste(s.crop((a, y0, b, y1)), ((tall.width - (b - a)) // 2, (h - (y1 - y0)) // 2)); save(tall.resize((720, 1000), Image.LANCZOS), n)
+    save(s.crop((x - w // 2, y - w // 2, x + w // 2, y + w // 2)).resize((256, 256), Image.LANCZOS), 'face-' + n, 90)
+for i in range(4):
+    if f'ward-boss-{i}' in pic or not i: save(pic[f'ward-boss-{i}' if i else 'ward-boss'].convert('RGB').resize((2688, 1512), Image.LANCZOS).crop((180, 80, 2568, 1440)).resize((1264, 720), Image.LANCZOS), 'ward-boss' + (f'-{i}' if i else ''))
+save(pic['ward-boss'].crop((1080, 90, 1600, 610)).resize((256, 256), Image.LANCZOS), 'face-ward-boss', 90)
+# Who still sleeps in Ring 2, Greta at the gate, and Nell's bed: nine scenes on one sheet, in the order of the bread queue
+for i, n in enumerate(['edda', 'joss', 'pip', 'wren', 'hob', 'cass', 'dunn', 'greta', 'nell']):
+    x, y = 51 + i % 3 * 664, 51 + i // 3 * 664; save(pic['beds'].crop((x, y, x + 616, y + 616)).resize((640, 640), Image.LANCZOS), 'bed-' + n, 84)
+# Ring 2's people and shortcuts: six scenes, three across and two down
+for i, n in enumerate(['ringer', 'laundry', 'driver', 'chute', 'back', 'ladder']):
+    x, y = 41 + i % 3 * 817, 43 + i // 3 * 808; save(pic['finds-2'].crop((x + 3, y + 3, x + 775, y + 768)).resize((760, 753), Image.LANCZOS), 'find-' + n)
 print(len(os.listdir(out)), 'pictures,', sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) // 1024, 'KB')

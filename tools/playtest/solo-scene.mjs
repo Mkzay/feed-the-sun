@@ -86,6 +86,13 @@ export const SCENES = {
   wardlamp: { state: () => ward(['R', 'B'], (s, h) => { s.sun = 'dimming'; h.R.at = '2:5'; h.B.at = '2:17'; s.ward.lamps = ['2:17']; }), press: ['2:17', '2:5', 'kindle!'] },
   warddark: { state: () => ward(['R', 'B'], (s, h) => { s.sun = 'dimming'; s.edge = 2; s.rises = 1; s.round = 8; h.R.at = '2:17'; h.B.at = '2:21'; }), press: ['2:29'] },
   wardroads: { state: () => ward(['R', 'B'], (s, h) => { h.R.at = '2:7'; h.B.at = '2:21'; s.scouted = ['2:7', '2:21']; s.shut = [['2:7|2:8', 'beds'], ['2:18|2:7', 'curtain'], ['2:20|2:21', 'roof'], ['2:21|2:23', 'door']].map(([road, what]) => ({ road, what, found: true })); }), press: ['2:8', '2:21'] },
+  /* somebody asleep, the right name, and a person who is up at night */
+  wardbed: { state: () => ward(['R', 'B'], (s, h) => { h.R.at = '2:10'; h.B.at = '2:31'; s.chapter.finds.person = 'ringer'; s.chapter.finds.done = false; }), press: ['bed!', 'say-edda!', 'read!'] },
+  wardfolk: { state: () => ward(['R', 'B'], (s, h) => { h.R.at = '2:20'; h.B.at = '2:8'; s.chapter.finds.person = 'laundry'; s.chapter.finds.done = false; }), press: ['meet!', 'sheet!'] },
+  /* the boss, one hit before it asks who they are here for, with somebody awake who can answer */
+  wardboss: { state: () => ward(['R', 'B'], (s, h) => { s.ward.met = true; s.ward.landed = 0; s.ward.woken = ['hob']; h.R.at = h.B.at = '2:29'; h.R.devour = 9; }), press: ['fight!'] },
+  /* the first time through the gate, and all three enemies */
+  wardgreta: { state: () => ward(['R', 'B'], (s, h) => { delete s.ward.asked; h.R.at = '1:6'; h.R.gems = 0; s.searched = []; }), press: ['search!', 'read!'] },
   wardgate: { state: () => ward(['R', 'B'], (s, h) => { s.ward.met = true; s.ward.landed = 4; s.sun = 'bright'; h.R.at = '2:29'; h.B.at = '2:28'; }), press: ['quest!', 'read!', '2:28'] },
   again: { state: () => { let s = out('N2', (s, h) => { h.at = '1:4'; s.awake = ['1:4']; }); for (let i = 1; ; i++) { const t = play({ ...structuredClone(s), seed: i * 77 }, { type: 'fight', hero: 'R' }).state; if (t.phase === 'fight') return t; } }, press: ['again!'] },
 };

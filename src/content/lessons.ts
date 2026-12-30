@@ -17,6 +17,6 @@ export const EARLY = ['walk', 'search', 'fight', 'listen', 'forgetMe', 'kindness
 /** With friends, a hero's player may be waited for, so staying, trading and moving a friend's hero can't wait. */
 export const EARLY_TOGETHER = [...EARLY, 'wait', 'trade'];
 /** Tips about something that can hurt you now. They may always speak. Of the others, only one new one comes in a round. */
-export const DANGER: readonly HintId[] = ['enemy', 'guest', 'turned', 'fallen', 'dark', 'sea', 'follow', 'help', 'call', 'guard'];
+export const DANGER: readonly HintId[] = ['enemy', 'guest', 'turned', 'bearers', 'nurse', 'roller', 'wrapped', 'fallen', 'dark', 'sea', 'follow', 'help', 'call', 'guard'];
 /** Whoever has done it doesn't need to be told about it. */
 export const DID: Partial<Record<BAction['type'], HintId[]>> = { walk: ['walk'], search: ['search'], fight: ['enemy'], dig: ['dig'], listen: ['listen'], spend: ['gem'], guard: ['guard'], call: ['call', 'lure', 'taunt'], lift: ['fallen'], open: ['open'], dismantle: ['shut'], take: ['spoon'], ask: ['meet', 'folk'], give: ['trade'], pass: ['trade'] };

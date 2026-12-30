@@ -79,6 +79,11 @@ export const HINT = {
   guest: { text: 'The Hollow Guest takes a gem every round. Beat it, or move away.', glow: '.bd-foe.guest' },
   turned: { text: 'The Turned Away slows you down. End your round away from it.', glow: '.bd-foe.turned' },
 
+  bearers: { text: 'The Procession goes for whoever is hurt most, and carries them farther out.', glow: '.bd-foe.bearers' },
+  nurse: { text: 'The Night Nurse slows down anyone who is hurt. Heal, or move away.', glow: '.bd-foe.nurse' },
+  roller: { text: 'The Bandage Roller wraps you first. If it reaches you again, it hits.', glow: '.bd-foe.roller' },
+  wrapped: { text: 'You’re wrapped up, so you walk slowly. Get free for 1 action.', glow: '[data-key^=unwrap]' },
+  bed: { text: 'Somebody is asleep here. Say who is waiting for them, and they wake.', glow: '[data-key=bed]' },
   rounds: { text: 'The Matron has the gate key. Find 3 of the places where they stop.', glow: '.bd-quest' },
   matron: { text: 'You know the rounds. Be where the bell is, and ask for the key.', glow: '.bd-find[data-kind=matron], .bd-find[data-kind=next]' },
   doze: { text: 'End two rounds in the same place here, alone, and you fall asleep.', glow: '' },
@@ -116,6 +121,6 @@ export const HINT = {
 export const POWER: Record<HeroId, string> = { P: 'Lose See the Crack: looking ahead, and finding weak spots', W: 'Lose Not Tonight: pushing enemies back', D: 'Lose Double or Nothing: betting on a roll', U: 'Lose Seal the Debt: marking an enemy', Q: 'Lose Hold Still: stopping the dark for a round', H: 'Lose Claim the Work: finishing a job at once', R: 'Lose Never Full: eating a gem to win a lost fight', B: 'Lose Shared Breath: rolling a lost fight again', L: 'Lose Forget Me: slipping away from an enemy' };
 export type HintId = keyof typeof HINT;
 /** How each task reads in the list. `n` is how many are needed. */
-export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', errand: () => 'Bring someone’s belongings home', rescue: () => 'Lead somebody home', trail: () => 'Follow a trail', choose: () => 'Help one of two people', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places` };
+export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', errand: () => 'Bring someone’s belongings home', rescue: () => 'Lead somebody home', trail: () => 'Follow a trail', choose: () => 'Help one of two people', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places`, lamps: n => `Light ${n} ward lamps`, flowers: () => 'Bring somebody flowers', cart: () => 'Push a cart back to the yard', doctor: () => 'Ring for the doctor', air: () => 'Open the curtains' };
 /** What a place sounds like when you point at it. */
 export const VOICE: Record<string, string> = Object.fromEntries(['water', 'creak', 'creak', 'creak', 'fire', 'stone', 'tick', 'creak', 'water', 'toll', 'creak', 'wind', 'stone', 'wind', 'glass', 'water', 'page', 'gull', 'gull', 'water', 'creak', 'creak', 'wind', 'water', 'tick', 'glass', 'fire'].map((v, i) => [`1:${i}`, v]).concat(WARD_VOICE.map((v, i) => [`2:${i}`, v]), ['wind', 'stone', 'fire', 'creak', 'wind'].map((v, i) => [`3:${i}`, v])));

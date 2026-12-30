@@ -1,6 +1,6 @@
 # To be done later
 
-*Brought up to date 30 December 2026. **Ring 2 comes first now.** You asked for this. You'll look at Gemini's monsters (number 2) yourself before Ring 2 is finished.*
+*Brought up to date 30 December 2026. **Ring 2 comes first now.** You asked for this. You also handed me the monsters and bosses of every ring, so I choose and design them by your rules.*
 
 # First: Ring 1
 
@@ -8,16 +8,17 @@
 
 *Gemini has finished the designs: the Table Setter, the Scrap Collector and the Long Table, plus three small things to do: light the cold oven, deliver lost letters, and ring the watchman's bell. They are in Gemini's own folder, not in the game yet.*
 
-- [ ] Go through Gemini's Ring 1 designs together, and choose which ones to build
-- [ ] Paint and build the ones you choose
+- [ ] Choose which of Gemini's Ring 1 designs to build. *You handed this to me*
+- [ ] Paint and build them
 - [ ] The Long Table: rare and huge. You can't fight it, only avoid it
 
 # Then: everything else
 
 ## 3. Rings 2 and 3
 
-- [ ] Go through Gemini's monsters and bosses for Rings 2 and 3 together, and choose. *The designs are finished*
-- [ ] **Ring 2 as a full chapter. Started 30 December.** [The plan](design/ring-2-plan.md) is agreed. **Built so far, on the branch `ring-2`:** the painted map with 34 places, the key that walks with the Matron, the Soft Sleep, the ward lamps, traps, ambushes and shut roads. **Still to do:** the carved board, the story told in the game, the enemies and boss you choose, and the film at the end
+- [x] Ring 2's monsters and boss: chosen, painted and built
+- [ ] Ring 3's monsters and boss: I choose and design them, worse than Ring 2's
+- [ ] **Ring 2 as a full chapter. Started 30 December.** [The plan](design/ring-2-plan.md) is agreed. **Built, on the branch `ring-2`:** the map with 34 places and its 3D board, the key that walks with the Matron, the Soft Sleep, the ward lamps, the dangers, the story with its seven sleepers, three enemies, the boss and the film at the end. **Still to do:** testing on every screen, alone and with friends, and then publishing
 - [ ] Ring 3 as a full chapter, the same way
 - [ ] **Less of the same.** *From the feedback, 28 December.* The long walk from Ring 1 to Ring 2, and searching and digging again and again with bad rolls
 - [ ] Traps, ambushes and monsters: set the numbers for Rings 2 and 3 once their maps are drawn. This is also where enemies start already walking about. *The system itself is built, and works in Ring 1*

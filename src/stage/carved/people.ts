@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { texture } from './host.ts';
 import type { Atlas } from './paper.ts';
 import { ART, foeSheet, SHEET } from './figures.ts';
-import { Foe, Line, type Figure } from './foes.ts'; import { FOES, QUEUE } from './foe-builds.ts';
+import { Foe, Line, type Figure } from './foes.ts'; import { FOES, LINES } from './foe-builds.ts';
 import { BUILDS, Ravener } from './ravener.ts';
 const maps = import.meta.glob('./art/{ravener,bearer,lacuna,prism,warden,gambit,surety,lull,heir}.json', { eager: true, import: 'default' }) as Record<string, Record<string, unknown>>, foeMaps = import.meta.glob('./art/{guest,foes/*}.json', { eager: true, import: 'default' }) as Record<string, Record<string, unknown>>;
 /** `x`, `z`: where the figure stands. `rx`, `rz`: the same without the space left for friends, to tell walking from making room. */
@@ -24,7 +24,7 @@ export function makePeople(scene: THREE.Scene, gl: THREE.WebGLRenderer, bright =
   const make = (p: Standing): One => {
     const g = new THREE.Group(), blot = new THREE.Mesh(round, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .5, depthWrite: false })), ring = new THREE.Mesh(hoop, new THREE.MeshBasicMaterial({ color: p.colour, transparent: true, depthWrite: false })); blot.scale.z = ring.scale.z = .55; if (bright) { blot.scale.set(1.75, 1, 1); blot.material.opacity = .62; } blot.position.y = .05; ring.position.y = .07; blot.renderOrder = 4; ring.renderOrder = 5; g.add(blot, ring); scene.add(g);
     const one: One = { g, hero: null, foe: !!p.foe, acts: p.foe?.acts ?? 0, ring, rx: p.rx, rz: p.rz, quick: 0, fall: 0, size: p.size, seen: false, pale: { value: new THREE.Color(PALE) }, wide: { value: 1.5 } }; g.visible = false;
-    if (p.foe) { const sheet = SHEET[p.id]; void texture(foeSheet(p.id)).then(t => { const a = (foeMaps[`./art/foes/${sheet}.json`] ?? foeMaps[`./art/${sheet}.json`])[sheet] as Atlas; one.hero = p.id in FOES ? new Foe(t, a, FOES[p.id]) : new Line(t, a, QUEUE); edge(one.hero, t, one.pale, one.wide, { value: new THREE.Color(RED) }); g.add(one.hero); }); return one; }
+    if (p.foe) { const sheet = SHEET[p.id]; void texture(foeSheet(p.id)).then(t => { const a = (foeMaps[`./art/foes/${sheet}.json`] ?? foeMaps[`./art/${sheet}.json`])[sheet] as Atlas; one.hero = p.id in FOES ? new Foe(t, a, FOES[p.id]) : new Line(t, a, LINES[p.id]); edge(one.hero, t, one.pale, one.wide, { value: new THREE.Color(RED) }); g.add(one.hero); }); return one; }
     void texture(ART[`./art/${p.id}.webp`]).then(t => { one.hero = new Ravener(t, maps[`./art/${p.id}.json`][p.id] as Atlas, BUILDS[p.id]) as Ravener & Figure; edge(one.hero, t, one.pale, one.wide, { value: new THREE.Color(p.colour) }); g.add(one.hero); }); return one;
   };
   return (list: Standing[], lean: number, dt: number) => { const on = gl.domElement, dots = on.width / (on.clientWidth || on.width); size.value.set(on.width, on.height);
