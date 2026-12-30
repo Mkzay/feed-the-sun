@@ -46,10 +46,11 @@ The browser pane changes its size by itself, so read `innerWidth * devicePixelRa
 
 ## Where we are now, 30 December 2026
 
-**The main checklist is empty. Ring 2 has started: the user asked for it before the monsters.** [The plan](design/ring-2-plan.md) is agreed (part 11), and its enemies wait until the user has looked at Gemini's designs. Steps 1 and 2 of part 10 are built on the branch `ring-2`: the map and the rules. The live game keeps the small Ring 2 until all of it is ready.
+**The main checklist is empty. Ring 2 has started: the user asked for it before the monsters.** [The plan](design/ring-2-plan.md) is agreed (part 11), and its enemies wait until the user has looked at Gemini's designs. Steps 1, 2 and 3 of part 10 are built on the branch `ring-2`: the map, the rules and the 3D board. **Next is step 4, the story.** The live game keeps the small Ring 2 until all of it is ready.
 
 - **Ring 2's rules:** `WARD` and `s.ward` in `src/engine/board.ts`; `told(s)` says which ring's chapter is on. The words, signs and marks are in `src/content/ward.ts`. Tests: `tests/ward.test.ts`
 - **Ring 2's map:** the full painting is `art/source/full/map-ring-2.png`, the game's is `public/art/map-2-ward.webp`, and `tools/art-prep/ward-dark.py` paints which part of the town goes dark first
+- **Ring 2's 3D board:** `src/stage/carved/ward-plan.ts` says where everything stands, `ward-builds.ts` which painting belongs to which place, and `plans.ts` holds what differs from Ring 1. After a change to `ward-plan.ts`, run `node tools/art-prep/ring-land.ts`. It loads after the other two boards and only when Ring 2 is open; until then the painted map shows. `deep.ts` adds it (`addWard`)
 - **To play Ring 2 yourself:** `npm run dev`, then http://localhost:5178/?ring=2 (add `&crew=RBL` to choose heroes), and Continue. It adds one saved game and touches no other. `src/platform/try-ring.ts`, never in the published game
 - **To play Ring 2 by computer:** `tests/ward-plan.ts` chooses the moves, and `tools/playtest/ward-bot.mjs` presses the real buttons with it. Scenes in `solo-scene.mjs`: `ward`, `rounds`, `matron`, `wardlamp`, `warddark`, `wardroads`, `wardgate`
 - **The boss at Ring 2's gate is a stand-in** (“The Last Visitor”, with an old picture) until the user has chosen

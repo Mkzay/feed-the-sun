@@ -144,9 +144,9 @@ These answer the feedback on your later list.
 
 ## 10. The order I'd build it in
 
-1. The map: the places and the roads, on the painting that's ready
-2. The rules: the Matron, the Soft Sleep, the lamps, the dangers. Then thousands of practice games to set the numbers
-3. The carved board, with every building painted by itself
+1. *Done, 30 December.* The map: the places and the roads, on the painting that's ready
+2. *Done, 30 December.* The rules: the Matron, the Soft Sleep, the lamps, the dangers. Then thousands of practice games to set the numbers
+3. *Done, 30 December.* The carved board, with every building painted by itself
 4. The story: Greta at the gate, the clues, the seven sleepers, the people at night
 5. The enemies and the boss you choose
 6. The film at the end

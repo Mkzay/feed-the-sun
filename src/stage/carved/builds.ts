@@ -1,6 +1,6 @@
 /** The painted building at each of the 27 places. */
 /** What stands at each place: the painting, how wide it is in metres, and whether its lamps glow. The hero stops just in front. Order follows the game's own list. */
-export const BUILD: { art: string; wide: number; glow?: number; foot?: number }[] = [
+export const BUILD: { art: string; wide: number; glow?: number; foot?: number; /** Lies on the ground instead of standing up: a garden, a maze, a yard. */ flat?: boolean }[] = [
   { art: 'well', wide: 3.6 },
   { art: 'gates', wide: 9.6, glow: .3 },
   { art: 'empty', wide: 10.5 },

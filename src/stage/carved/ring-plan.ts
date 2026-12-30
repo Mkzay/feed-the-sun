@@ -26,7 +26,7 @@ export const SPOT = Object.fromEntries(IDS.map(id => [id, at(groundOf(id, 1))]))
 /** How far a place is from the middle of the ring. The dark comes from outside. */
 export const farOut = ([x, z]: XZ) => Math.hypot(x - RING.x, z - RING.z);
 /** The way as it is really walked: every corner is rounded off, so he never turns on the spot. */
-const round = (pts: XZ[], times = 2) => { for (let n = 0; n < times; n++) pts = [pts[0], ...pts.slice(1).flatMap((b, i) => { const a = pts[i]; return [[a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]] as XZ[]; }), pts[pts.length - 1]]; return pts; };
+export const round = (pts: XZ[], times = 2) => { for (let n = 0; n < times; n++) pts = [pts[0], ...pts.slice(1).flatMap((b, i) => { const a = pts[i]; return [[a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]] as XZ[]; }), pts[pts.length - 1]]; return pts; };
 export const walkLine = (from: string, path: string[]) => round(journey(from, path).flatMap(j => j.pts.map(at)));
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t: number) => t * t * (3 - 2 * t), mix = (a: number, b: number, t: number) => a + (b - a) * t, soft = (a: number, b: number, x: number) => ease(clamp((x - a) / (b - a)));
 /** The dry canals, in the flat map's own dots. */
