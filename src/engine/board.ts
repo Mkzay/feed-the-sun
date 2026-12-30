@@ -168,8 +168,14 @@ export const SHUT = { busy: 2, soft: .5, cost: 1, /** Gems lying under whatever 
 export type BlockId = 'net' | 'carts' | 'wall' | 'hole' | 'beds' | 'curtain' | 'roof' | 'door';
 export const BLOCKS: Record<'soft' | 'hard', BlockId[]> = { soft: ['net', 'carts'], hard: ['wall', 'hole'] }, WARD_BLOCKS: typeof BLOCKS = { soft: ['beds', 'curtain'], hard: ['roof', 'door'] };
 export const isSoft = (what: BlockId) => BLOCKS.soft.includes(what) || WARD_BLOCKS.soft.includes(what);
+/** What differs between rings told as chapters: gates, parts the dark takes, boss stats, gems, shut roads, traps and clearing cost. */
+export interface RingSpec { gate: string; in: string; wall: string[]; middle: string[]; boss: typeof CHAPTER.boss; gems: Record<number, number>; blocks: typeof BLOCKS; traps: Snare[]; clear: { cost: number; pays: number } }
+export const RINGS: Partial<Record<Ring, RingSpec>> = {
+  1: { gate: CHAPTER.gate, in: MARKET, wall: CHAPTER.wall, middle: CHAPTER.middle, boss: CHAPTER.boss, gems: CHAPTER.gems, blocks: BLOCKS, traps: ['hole', 'nails', 'bell'], clear: { cost: SHUT.cost, pays: SHUT.pays } },
+  2: { gate: WARD.gate, in: WARD.in, wall: WARD.wall, middle: WARD.middle, boss: WARD.boss, gems: WARD.gems, blocks: WARD_BLOCKS, traps: ['bed', 'jar', 'cord'], clear: { cost: WARD.clear, pays: WARD.clear } },
+};
 /** How many actions it takes to clear a road, and how many gems lie under it. */
-export const clearing = (x: Block) => ringOf(endsOf(x.road)[0]) === 2 ? { cost: WARD.clear, pays: WARD.clear } : { cost: SHUT.cost, pays: SHUT.pays };
+export const clearing = (x: Block) => RINGS[ringOf(endsOf(x.road)[0])]?.clear ?? { cost: SHUT.cost, pays: SHUT.pays };
 /** A road nobody can walk through tonight, not even an enemy. The crew finds out when somebody stands at either end of it. */
 export interface Block { road: RoadId; what: BlockId; found: boolean }
 /** An enemy that jumps out, a hole that costs an action, nails that cost a health, a wire that rings a bell, or a purse somebody dropped.
@@ -196,9 +202,9 @@ export const told = (s: { chapter?: Chapter | null; ward?: Ward | null }): Ring 
 /** A ring while its gate is still shut: then the dark takes it part by part. */
 export const closed = (s: { chapter?: Chapter | null; ward?: Ward | null }) => told(s) > 0;
 /** The gate of a ring told as a chapter. */
-export const gateOf = (ring: Ring) => ring === 2 ? WARD.gate : CHAPTER.gate;
+export const gateOf = (ring: Ring) => RINGS[ring]?.gate ?? CHAPTER.gate;
 /** How far out a place is, for the dark: 3 goes first. Once the gate is open, that is simply its ring. */
-export const depthOf = (s: BState, id: string): number => !closed(s) || ringOf(id) !== told(s) ? ringOf(id) : (told(s) === 2 ? WARD : CHAPTER).wall.includes(id) ? 3 : (told(s) === 2 ? WARD : CHAPTER).middle.includes(id) ? 2 : 1;
+export const depthOf = (s: BState, id: string): number => { const t = told(s), r = RINGS[t]; return !t || !r || ringOf(id) !== t ? ringOf(id) : r.wall.includes(id) ? 3 : r.middle.includes(id) ? 2 : 1; };
 /** The dark has this place tonight. */
 export const sunk = (s: BState, id: string) => id !== MARKET && depthOf(s, id) > s.edge;
 /** The dark takes this place the next time it comes in. */
@@ -287,7 +293,7 @@ export type BEvent =
 export const openGods = (s: BState): GodId[] => s.shrines ?? GODS;
 /** Other gods first, so every night is different and nobody waits long for a favourite. */
 function unlock(s: BState) { /* gifts planned for nights that never came were never seen */ if (!s.shrines) for (const g of GODS) s.offers[g] = s.offers[g]?.slice(0, s.night - 1); const last = openGods(s), n = Math.max(3, s.crew.length); s.shrines = [...shuffle(s, ALL_GODS.filter(g => !last.includes(g))), ...shuffle(s, [...last])].slice(0, n); }
-export const sizeOf = (s: BState): Size => { const x = BOARD.size[s.crew.length]; return s.chapter ? { ...x, grows: 0, gems: [0, CHAPTER.gems[s.crew.length], WARD.gems[s.crew.length], x.gems[3]] } : x; };
+export const sizeOf = (s: BState): Size => { const x = BOARD.size[s.crew.length]; return s.chapter ? { ...x, grows: 0, gems: [0, RINGS[1]!.gems[s.crew.length], RINGS[2]!.gems[s.crew.length], RINGS[3]?.gems[s.crew.length] ?? x.gems[3]] } : x; };
 /** A new game. `last` is where the key was the time before, so it is never close to there. `shared` is a game with friends, where everyone has something to hide. */
 export function newBoard(seed: number, crew: HeroId[], last = '', shared = false): BState {
   const s = threeNights(seed, crew); if (crew.length > 3) s.most = crew.length; const far = HIDING.filter(id => !last || steps(id, last) >= CHAPTER.apart);
@@ -408,7 +414,7 @@ function shutRoads(s: BState, ring: Ring, n: number): Block[] {
   const { all, busy } = worthShutting(ring);
   for (; n > 0; n--) for (let tries = 0; tries < 20; tries++) {
     const first = shuffle(s, [...busy]).slice(0, SHUT.busy), pick = [...first, ...shuffle(s, all.filter(r => !first.includes(r)))].slice(0, n); if (!fair(ring, pick, waysOf(s))) continue;
-    const one = (list: BlockId[]) => shuffle(s, [...list])[0], kinds = ring === 2 ? WARD_BLOCKS : BLOCKS; return shuffle(s, pick).map((road, i) => ({ road, what: one(i < Math.round(n * SHUT.soft) ? kinds.soft : kinds.hard), found: false }));
+    const one = (list: BlockId[]) => shuffle(s, [...list])[0], kinds = RINGS[ring]?.blocks ?? BLOCKS; return shuffle(s, pick).map((road, i) => ({ road, what: one(i < Math.round(n * SHUT.soft) ? kinds.soft : kinds.hard), found: false }));
   }
   return [];
 }
@@ -416,7 +422,7 @@ function shutRoads(s: BState, ring: Ring, n: number): Block[] {
 export function endanger(s: BState, ring: Ring, tonight?: Record<DangerId, number>) {
   s.snares = null; s.shut = null; s.trod = []; s.scouted = []; if (told(s) !== ring || s.night < DANGER.from) return; const n = tonight ?? mix(s, ring, s.crew.length), doors = ringDoors(ring);
   s.shut = shutRoads(s, ring, n.road);
-  const spots = shuffle(s, inRing(ring).map(x => x.id).filter(id => !doors.includes(id) && id !== gateOf(ring) && !personAt(s, id))), traps = shuffle(s, (ring === 2 ? ['bed', 'jar', 'cord'] : ['hole', 'nails', 'bell']) as Snare[]), plain = (id: string) => roams(wakesAt(s, id));
+  const spots = shuffle(s, inRing(ring).map(x => x.id).filter(id => !doors.includes(id) && id !== gateOf(ring) && !personAt(s, id))), traps = shuffle(s, [...(RINGS[ring]?.traps ?? ['hole', 'nails', 'bell'])] as Snare[]), plain = (id: string) => roams(wakesAt(s, id));
   const spot = (fits: (id: string) => boolean = () => true) => { const at = spots.findIndex(fits); return at < 0 ? undefined : spots.splice(at, 1)[0]; }, put = (what: Snare, fits?: (id: string) => boolean) => { const at = spot(fits); if (at) s.snares![at] = what; };
   s.snares = {}; for (let i = 0; i < n.ambush; i++) put('ambush', plain); for (let i = 0; i < n.trap; i++) put(traps[i % traps.length]); for (let i = 0; i < SNARES.purse; i++) put('purse');
   for (let i = 0; i < n.awake; i++) { const at = spot(id => plain(id) && steps(wayIn(ring), id, roadsOf(s)) >= DANGER.away); if (at) rouse(s, at); }
@@ -499,7 +505,7 @@ export const wakesAt = (s: BState, id: string): Foe => !s.chapter ? 'unnamed' : 
 export const marks = (s: BState) => { const n = bossOf(s).hits; return { steps: Math.floor(n * (1 - CHAPTER.steps) + .001), asks: Math.floor(n * (1 - CHAPTER.asks) + .001) }; };
 /** Where the boss is, if it is awake: finding the key wakes it, and it never leaves the gate. */
 export const bossAt = (s: BState): string | null => { const t = told(s); return t === 2 ? s.ward!.met ? WARD.gate : null : t && s.chapter!.found ? CHAPTER.gate : null; };
-export const bossOf = (s: BState) => (told(s) === 2 ? WARD : CHAPTER).boss[s.crew.length];
+export const bossOf = (s: BState) => (RINGS[told(s)] ?? RINGS[1]!).boss[s.crew.length];
 /** Hits on this ring's boss so far. */
 export const landedOn = (s: BState) => (told(s) === 2 ? s.ward!.landed : s.chapter?.landed) ?? 0;
 /** What an enemy at this place takes from one hero beside it when the round ends. A Bandage Roller only hits somebody it has wrapped. */
