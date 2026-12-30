@@ -33,7 +33,7 @@ Ring 3 exists as a smaller, older map. It gets its full chapter next, and more r
 
 ## Run it yourself
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need [Node.js](https://nodejs.org) 22.18 or newer.
 
 ```
 npm install
@@ -87,6 +87,7 @@ TypeScript and [Vite](https://vite.dev), with [three.js](https://threejs.org) fo
 | Ring 2, from idea to finished | [docs/design/ring-2-plan.md](docs/design/ring-2-plan.md) |
 | Testing it | [docs/playtests/how-to-test.md](docs/playtests/how-to-test.md) |
 | What comes next | [docs/later.md](docs/later.md) |
+| Everything at once, for whoever builds Ring 3 | [docs/HANDOVER.md](docs/HANDOVER.md) |
 
 ## Credits
 

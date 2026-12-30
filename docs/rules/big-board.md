@@ -310,14 +310,11 @@ Two heroes can't do any of this for each other once one has sold their memory of
 
 **One hero each.** In one room, a TV or computer shows the board and everyone plays on their own phone. Far apart, everyone has the whole board on their own screen. Either way, friends join with a code of five letters.
 
-**The lantern.** Only the hero holding the lantern can act, and every screen follows them.
+**Everybody plays at once.** Nobody waits for a turn. Each player moves their own hero, and may do it while the others move theirs.
 
-- If nobody has it, the first to move picks it up.
-- You can pass it before your actions run out, and take it again later in the round.
-- If the holder does nothing for 45 seconds, anyone can take it.
-- You can always look around the map while you wait.
+**The round ends by itself** when everyone has used their actions. If everyone else is done and one player does nothing for 45 seconds, the round goes on without them. They can ask for more time.
 
-**Being ready.** A round ends when everyone still standing says so. You can change your mind until then. The whole crew also has to agree to set out, to share out the gems and to start the next night. In the Market everyone chooses at once, each for their own hero.
+**The crew votes on the gems.** In the morning, everyone chooses a way to spend them. Most votes win, and a draw feeds the sun first. Once somebody has voted, the others have 45 seconds. In the Market, everyone chooses at once, each for their own hero.
 
 **Nobody waits for a friend who has lost the connection.** The crew can move that hero for them. If the dark comes while they're away, their hero gets home with empty hands, so bad internet never loses a hero for good. Their place is kept for a week.
 
@@ -398,7 +395,6 @@ The game warns you a round before this can happen, and says who would be gone.
 - Each hero owes **1 more gem every night**.
 - A hero who still owes anything loses 1 health. After a bright morning, a hero who owes nothing gets 1 back. One who owes **4 or more** is taken by the gods.
 - **There is a way back after a bad morning.** The sun is never out after one bad night: it gutters first. While it gutters, the gods take no health for a debt, and nobody owes more for that night. Debts and sold years never leave a hero with less than 3 health for good.
-- **You can go back out.** After you pay, you may go out again for the last 2 rounds of the same night, once. Nobody heals first, and the ruins are as you left them. With friends, everyone has to agree.
 - Kept for the next night: clues, the key, open gates, the sun, debts, sold years and memories, and relics. Health, gifts, tasks and the places in each ring start fresh.
 - After you open a gate, everyone who made it home may climb a rank (see below).
 

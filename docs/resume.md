@@ -44,7 +44,7 @@ The browser pane changes its size by itself, so read `innerWidth * devicePixelRa
 
 ## Where we are now, 30 December 2026
 
-**Ring 2 is published,** 30 December, the game and its server together. [The plan](design/ring-2-plan.md) says what it is and why. The user's own agents test it on every screen, and their feedback comes next. **Ring 3 has not started.** The user may hand it to Gemini, and wants to talk about that first.
+**Ring 2 is published,** 30 December, the game and its server together. [The plan](design/ring-2-plan.md) says what it is and why. The user's own agents test it on every screen, and their feedback comes next. **Ring 3 has not started.** [The handover](HANDOVER.md) holds everything another model needs to build it, with the steps and where to stop. The plan comes first, and the user approves it before anything is built.
 
 - **Ring 2's rules:** `WARD` and `s.ward` in `src/engine/board.ts`; `told(s)` says which ring's chapter is on. The words, signs and marks are in `src/content/ward.ts`. Tests: `tests/ward.test.ts`
 - **Ring 2's map:** the full painting is `art/source/full/map-ring-2.png`, the game's is `public/art/map-2-ward.webp`, and `tools/art-prep/ward-dark.py` paints which part of the town goes dark first

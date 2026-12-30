@@ -1,6 +1,6 @@
 # To be done later
 
-*Brought up to date 30 December 2026. Ring 2 is live. Before Ring 3 starts, we talk about handing it over to Gemini.*
+*Brought up to date 30 December 2026. Ring 2 is live. Ring 3 is next, and [the handover](HANDOVER.md) has everything for whoever builds it.*
 
 # First: Ring 1
 
@@ -18,7 +18,7 @@
 
 - [x] Ring 2's monsters and boss: chosen, painted and built
 - [ ] Small: in a small window (780 wide), the Pause button is partly off screen on the last page of a shared game
-- [ ] Ring 3's monsters and boss: I choose and design them, worse than Ring 2's
+- [ ] Ring 3's monsters and boss: whoever builds the ring chooses and designs them, worse than Ring 2's
 - [x] **Ring 2 as a full chapter.** Live since 30 December: the healers' town with 34 places and its 3D board, the key that walks with the Matron, the Soft Sleep, the ward lamps, the dangers, seven sleepers to wake, three enemies, the boss and the film at the end. [The plan](design/ring-2-plan.md)
 - [ ] Ring 2 tested on every screen, alone and with friends. *Your agents do this, and you give me the feedback*
 - [ ] Ring 3 as a full chapter, the same way
