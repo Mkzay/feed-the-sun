@@ -41,11 +41,11 @@ Some older files were written before these decisions. This order wins:
 1. This file
 2. `docs/rules/big-board.md` (how the game plays today) and `docs/design/opening-script.md`
 3. `docs/art/art-bible.md` for the look
-4. `docs/gemini-brainstorm-story.md` and `docs/brainstorm.md`. They hold good ideas, but still talk about water, drowning and terraces. Turn those into darkness. Don't edit either file
+4. `private/story/gemini-brainstorm-story.md` and `private/story/brainstorm.md` (not on GitHub). They hold good ideas, but still talk about water, drowning and terraces. Turn those into darkness. Don't edit either file
 
 ### Secrets a monster must never give away
 
-The full story is in `docs/gemini-brainstorm-story.md`. Read it, so your monsters fit it. But no name, line, picture, picture prompt or file name may reveal or hint at:
+The full story is in `private/story/gemini-brainstorm-story.md`, which isn’t on GitHub. Read it, so your monsters fit it. But no name, line, picture, picture prompt or file name may reveal or hint at:
 
 - why the dark draws back on some nights
 - what the gems really are

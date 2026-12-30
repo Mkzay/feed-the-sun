@@ -10,3 +10,6 @@ art/source/film/opening-film.mp4
 art/source/film/narrators.mp4
 
 __pycache__/
+
+# Notes that would spoil the story, kept only on the maker's computer
+private/

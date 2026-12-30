@@ -45,7 +45,7 @@ To test a copy of the game on another port, set `GAME_URL` first.
 - Don't change any file in the project. Put pictures in the scratch folder you were given.
 - Don't open or touch the Browser pane. It belongs to the person who owns the game.
 - Don't send anything about the game to outside services.
-- Don't open docs/world/brief.md, docs/brainstorm.md or docs/gemini-brainstorm-story.md. They hold the story secret.
+- Don't open the `private/` folder. It holds the story secret.
 - Quit your session when you finish. Use one browser at a time.
 
 ## Report

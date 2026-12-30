@@ -261,4 +261,4 @@ They tested every crew. A hero alone opens Ring 1's gate 56 to 92 times in 100, 
 ### More reading
 
 - [Every choice you approved on 26 December](design/approval-b-to-d.md)
-- [The brainstorm, with all the ideas](brainstorm.md)
+- The brainstorm, with all the ideas, is in `private/story/`. It would spoil the story, so it isn’t on GitHub

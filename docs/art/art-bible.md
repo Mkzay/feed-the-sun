@@ -1,6 +1,6 @@
 # Feed the Sun: art bible
 
-*v1, 25 December 2026. Companion to [the brief](../world/brief.md), [the pathways](../world/pathways.md) and [the tested prompts](prompts.md).*
+*v1, 25 December 2026. Companion to [the tested prompts](prompts.md).*
 
 This is the rulebook for how the game looks. If a new image breaks a rule here, fix the image or change the rule on purpose. Sections marked **DRAFT** are proposals that haven't been approved or tested.
 
