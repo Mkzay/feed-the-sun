@@ -1,6 +1,6 @@
 # Ring 3: the Blank Archives
 
-*30 December 2026. Revised plan, waiting for your yes before painting the map. Follows the same shape as [Ring 2’s plan](ring-2-plan.md).*
+*30 December 2026. Approved plan, with the three vault rules fixed. Follows the same shape as [Ring 2’s plan](ring-2-plan.md).*
 
 **This file is safe to share.** It doesn't give away the story secret.
 
@@ -31,12 +31,12 @@ The screen still shows one goal at a time, and remembers everything for you so n
 
 | | Goal | How it works |
 |---|---|---|
-| **1** | **Find the 3 matching vaults** | Three places in the district (one in each third, different every game) hold matching **Fading Vaults**. Every 3 places you search reveal one vault, up to 2 a night. Even a bad search roll tells you which third still hides an unfound vault |
-| **2** | **Corner the key** | All three vaults look the same, and the Archive Key sits in one of them. At the end of any round, the key **switches** between vaults that aren’t held still — always warned a full round ahead. Hold a vault still by standing on it, lighting its Reading Lamp, or **Pinning** it for the night (1 action, free). Check a vault (1 action, no dice): if it’s empty and held still, it stays ruled out. Once **2 vaults are held still and checked empty**, the key can’t move — the **3rd vault** locks in amber as the real one for the rest of the night. Walk in and take it (or get lucky on an earlier check) |
+| **1** | **Find the 3 matching vaults** | Three places in the district (one in each third, different every game) hold matching **Fading Vaults**. Lighting a Reading Lamp shows the vault in that third of the town. Searching any 2 places in that third does the same, whatever you roll — with **no limit per night**. Vaults you have found stay on the map for good |
+| **2** | **Corner the key** | All three vaults look the same, and the Archive Key sits in one of them. At the end of any round, the key **switches** between vaults that aren’t held still. The warning shimmers **the same on every vault that isn’t held**, a full round ahead, so it never gives away where the key is. In shared games, the server hides the key’s place from every device. Hold a vault still by standing on it, lighting its Reading Lamp, or **Pinning** it (1 action, free). Check a vault (1 action, no dice): if it’s empty and pinned, it **stays held and ruled out on later nights** until somebody takes the key. Once **2 vaults are held still and checked empty**, the key can’t move — the **3rd vault** locks in amber as the real one. Walk in and take it (or get lucky on an earlier check) |
 | **3** | **Calm the boss at the gate** | See part 7 |
 | **4** | **Go through** | The gate stays open for good |
 
-**Why this works alone and with friends.** Because Pins and Reading Lamps last all night, a **lone hero** can pin and check Vault 1, then pin and check Vault 2, trapping the key in Vault 3 on their own. With **friends**, you can split up and hold two vaults on the same round while a third hero takes the key.
+**Why this works alone and with friends.** Because vaults you have found stay on the map for good, and a vault you pinned and checked empty stays held and ruled out on later nights until somebody takes the key, a **lone hero** can spread the hunt across nights without losing progress — pin and check Vault 1, then pin and check Vault 2, trapping the key in Vault 3 on their own. With **friends**, you can split up and hold two vaults on the same round while a third hero takes the key.
 
 ## 4. The map
 
@@ -65,6 +65,7 @@ Both come from **one single idea**: *what you light or pin stays real; what you 
 **1. The Fading Map.** Only three things stop a place from fading: **standing right on it**, a **lit Reading Lamp** covering it, or a **Pin** placed on it for the night.
 - At the start of each round, **2 or 3 unlit, unpinned places near the heroes** shimmer with violet wisps to warn you they are about to fade — so you see the rule happening right next door and can step in, pin it, light a lamp, or let it change.
 - When the round ends, any marked place that is still unheld forgets what it was: a Quiet place and a Risky place swap, and an already-searched place may forget you were there (turning unsearched again). Any unheld Fading Vault also lets the key slip to another unheld Vault.
+- The fading shimmer looks **the same on every unheld vault**, so it never gives away where the key is. In shared games, the server hides the key’s place from every device.
 - **Always fair:** it never shifts the place you are standing on, and never moves a hero, an enemy, a road, a Reading Lamp or the Archive Gate. Every change is warned a full round ahead.
 
 **2. Reading Lamps, Pinning, and the Sun.** The city’s sun does not reach Ring 3 directly, so ending a round outside lit places burns 1 gem (or 2 health). **How well you feed the sun still matters every night:**
@@ -75,8 +76,8 @@ Both come from **one single idea**: *what you light or pin stays real; what you 
 | **Dimming** | **1 free lamp** | Lit by Ring 2’s glow | All three thirds, one Book-Cart Way at a time (lower → middle → upper) |
 | **Guttering** | **0 free lamps** | Dark | All three thirds, and the dark comes in **1 round sooner** |
 
-- **7 Reading Lamps** stand across the district (2 in the Press Quarter, 3 in the Reading Courts, 2 in the Vault Grounds). Lighting one (1 action) lights that place **and every place next to it** until morning — and **holds all of them still** so they cannot fade. After your free lamps from the sun, each extra lamp costs **1 gem**.
-- **Pin a place (1 action, free):** anywhere without a lamp, a hero can pin the place they stand on for the night so it won’t fade (or to hold a Vault still).
+- **7 Reading Lamps** stand across the district (2 in the Press Quarter, 3 in the Reading Courts, 2 in the Vault Grounds). Lighting one (1 action) lights that place **and every place next to it** until morning, **holds all of them still** so they cannot fade, and **shows the Fading Vault in that third of the town**. After your free lamps from the sun, each extra lamp costs **1 gem**.
+- **Pin a place (1 action, free):** anywhere without a lamp, a hero can pin the place they stand on for the night so it won’t fade. A **Fading Vault** you pinned and checked empty **stays held and ruled out on later nights** until somebody takes the key.
 - **Limited gems:** Ring 3 no longer has endless gems. Each night holds a set pool (starting around **15 gems** for one hero up to **42** for nine, tuned in practice games), so feeding the sun, lighting lamps and paying debts all pull against each other.
 
 ## 6. Traps, ambushes and shut roads
@@ -138,7 +139,7 @@ The last drawer clicks shut. Loose blank pages settle like snow. Eight reading l
 
 - **No long walk.** Once Ring 2’s gate is open, a night can start at Ring 2’s gate whatever the sun is doing.
 - **A third way to find the key.** Instead of ruling out clues or chasing rounds, you corner a moving key using the Fading rule itself.
-- **One rule teaches the other.** Light, pinning and memory are all the same act, and places fade right near you so you learn it in one round without reading a page of rules.
+- **One rule teaches the other.** Light, pinning and memory are all the same act: lighting a lamp or searching 2 places in a third always reveals its vault with no per-night limit, and places fade right near you so you learn the rule in one round without reading a page of rules.
 
 ## 10. Reward for opening Ring 3’s gate
 
