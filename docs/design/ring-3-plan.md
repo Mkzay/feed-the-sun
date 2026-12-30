@@ -46,6 +46,8 @@ Ring 2’s outer wall stands small at the top centre, with the city’s warm glo
 
 **The look.** Cool pale stone with **muted violet-slate roofs** (Ring 1 is dark red, Ring 2 teal slate), broken concentric circles carved into the plazas, and torn bone-white pages drifting across empty streets.
 
+**The map is painted, waiting for your yes before building on it:** [the map](look/ring-3-first-look.webp), and [the map as you play it](look/ring-3-names.webp).
+
 **Size:** **41 places** across three parts (Ring 1 has 27, Ring 2 has 34). Every place is a distinct building or outdoor landmark you can recognise from above, with open ground around it, including homes, a bakery, an inn and a school.
 
 | Part | Places |
