@@ -79,7 +79,7 @@ export const SCENES = {
   ...Object.fromEntries(Object.entries({ canal: '1:9', stage: '1:11', watch: '1:24' }).map(([way, at]) => ['way-' + way, { state: () => crewOut(['R', 'B'], (s, h) => { h.R.at = h.B.at = at; s.seen.push(at); }), press: ['open!'], after: true }])),
   rise: { state: () => { const s = shrines(['G', 'K', 'T'], ['R', 'B', 'L']); s.phase = 'dawn'; s.dawn = { toll: [], taken: [], rose: null }; s.open = 2; s.chapter.opened = 2; s.chapter.owed = ['R', 'B', 'L']; return s; }, press: ['rising!', 'rise-R!'] },
   grown: { state: () => crewOut(['R', 'B'], (s, h) => { h.R.rank = 1; h.R.at = '1:14'; h.B.at = '1:14'; }), press: ['hero-R!', 'crew!'] },
-  /* Ring 2: the first steps in, the rounds half known, the Matron in reach, the key asked for, the lamps, the dark on the lowest step, traps and shut roads, and the gate */
+  /* Ring 2: the first steps in, the rounds half known, the Matron in reach, the key asked for, the lamps, the dark on the lower town, traps and shut roads, and the gate */
   ward: { state: () => ward(['R', 'B']), press: ['2:8', '2:5'] },
   rounds: { state: () => ward(['R', 'B'], (s, h) => { s.ward.known = s.ward.route.slice(0, 2); h.R.at = '2:10'; h.B.at = '2:15'; s.searched = ['2:10', '2:7', '2:8']; }), press: ['quest!', 'read!', '2:10'] },
   matron: { state: () => ward(['R', 'B'], (s, h) => { s.ward.known = s.ward.route.slice(0, 3); h.R.at = matronAt(s); h.B.at = '2:18'; }), press: ['quest!', 'read!', 'askKey!'] },

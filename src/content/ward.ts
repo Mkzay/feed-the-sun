@@ -2,8 +2,8 @@ import { WARD } from '../engine/board.ts';
 /** Everything Ring 2 says. The Pale Ward is a district whose trade was medicine, and everybody in it was told to sleep until morning. */
 export const MATRON = {
   name: 'The Matron', line: 'The Matron never stopped doing the rounds. Every key in the Ward hangs on their belt.',
-  /** What the bell tells you after a search that found nothing, by part of the map: 1 is the top step, 3 the lowest. */
-  rings: { 1: 'Nothing here. A small bell rings somewhere on the top step.', 2: 'Nothing here. A small bell rings somewhere on the middle step.', 3: 'Nothing here. A small bell rings down on the lowest step.' } as Record<number, string>,
+  /** What the bell tells you after a search that found nothing, by part of the map: 1 is the upper town, 3 the lower. */
+  rings: { 1: 'Nothing here. A small bell rings somewhere in the upper town.', 2: 'Nothing here. A small bell rings somewhere in the middle town.', 3: 'Nothing here. A small bell rings down in the lower town.' } as Record<number, string>,
   tucked: (who: string) => `The Matron finds ${who} still up, and puts them to bed. It’s kind, and it makes you sleepy.`,
   dozes: (who: string) => `${who} stayed in one place too long, and falls asleep. 1 less action this round.`,
   gives: '“You should be asleep.” The Matron looks at you for a while, and then unhooks a key.',

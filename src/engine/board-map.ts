@@ -25,13 +25,13 @@ export const LINKS: Link[] = [
   stairs('1:1', '2:0'),
   // the upper step, by Ring 1's wall: west of the main road, and east of it
   ...walk(2, [[0, 1], [0, 6], [1, 2], [2, 3], [2, 5], [3, 4], [5, 6], [0, 7], [7, 8], [7, 10], [8, 9], [8, 10], [9, 10], [9, 11], [11, 12], [11, 13], [12, 13]]),
-  // the three painted stairs down to the middle step
+  // the three painted bridges to the middle town
   ...walk(2, [[5, 15], [6, 15], [0, 17], [7, 18], [11, 21], [11, 22]]),
-  // the middle step, from the stone garden to the bandage loft
+  // the middle town, from the stone garden to the bandage loft
   ...walk(2, [[14, 15], [15, 16], [16, 17], [17, 18], [17, 19], [18, 19], [19, 20], [20, 21], [21, 23], [21, 22], [22, 23], [22, 24], [23, 24]]),
-  // the ways down to the lowest step
+  // the bridges to the lower town
   ...walk(2, [[14, 25], [15, 25], [16, 27], [17, 28], [19, 30], [23, 33]]),
-  // the lowest step, along the outer wall
+  // the lower town, along the outer wall
   ...walk(2, [[25, 26], [26, 27], [27, 28], [28, 29], [29, 30], [30, 31], [31, 32], [32, 33]]),
   stairs('2:29', '3:0'),
   ...walk(3, [[0, 1], [1, 2], [2, 3], [3, 4]]),

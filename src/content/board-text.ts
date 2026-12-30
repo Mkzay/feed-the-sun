@@ -51,18 +51,18 @@ export const SUNS: Record<Sun, { name: string; short: string; lights: string; no
 };
 /** While the gate of Ring 1 is shut, the dark takes that ring in three parts, from the wall inwards. */
 export const STREETS: Record<number, string> = { 3: 'the streets by the wall', 2: 'the middle streets', 1: 'the last streets' };
-/** The same for Ring 2, which comes down in three steps. */
-export const STEPS: Record<number, string> = { 3: 'the lowest step', 2: 'the middle step', 1: 'the top step' };
+/** The same for Ring 2, which two rivers cut in three. */
+export const STEPS: Record<number, string> = { 3: 'the lower town', 2: 'the middle town', 1: 'the upper town' };
 /** What the sun means while there is only Ring 1. */
 export const SUNS_SHUT: Partial<Record<Sun, Partial<(typeof SUNS)[Sun]>>> = {
   bright: { short: 'The sun is bright', lights: 'Holds most of Ring 1', now: 'It is bright. The dark can only take the streets by the wall.', says: 'The light reaches the wall. Children are playing in the street.', next: 'Tonight, the dark can only take the streets by the wall.' },
   dimming: { short: 'The sun is dim', lights: 'Holds the streets close by', now: 'It is dimming. The dark can take all but the streets close to the city.', next: 'Tonight, the dark can take everything except the streets close to the city.' },
   guttering: { short: 'The sun is almost out', lights: 'Holds nothing', now: 'It is almost out. Only the streets close to the city still have light.', says: 'Most of the streets went dark last night. Some of the neighbours didn’t come to breakfast.', next: 'Tonight, only the streets close to the city have light. Go further, and you burn gems. The dark can take it all.' },
 };
-/** What it means while the crew is in Ring 2, which comes down in three steps. */
+/** What it means while the crew is in Ring 2, which two rivers cut in three. */
 export const SUNS_WARD: Partial<Record<Sun, Partial<(typeof SUNS)[Sun]>>> = {
-  bright: { next: 'Tonight, Rings 1 and 2 are lit, and no gems burn there. The dark can only take the lowest step of Ring 2.' },
-  dimming: { next: 'Tonight, only Ring 1 is lit. In Ring 2 you burn gems, and the dark can take all but the top step.' },
+  bright: { next: 'Tonight, Rings 1 and 2 are lit, and no gems burn there. In Ring 2, the dark can only take the lower town.' },
+  dimming: { next: 'Tonight, only Ring 1 is lit. In Ring 2 you burn gems, and the dark can take all but the upper town.' },
 };
 /** What each size of crew is like. */
 export const CREW: Record<number, { title: string; good: string[]; bad: string[] }> = {

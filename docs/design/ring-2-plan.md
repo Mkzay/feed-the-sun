@@ -38,21 +38,21 @@ The screen still shows one goal at a time.
 
 ## 4. The map
 
-Ring 1's wall stands small at the top, with the city's glow behind it. The land then comes down in three wide steps, with the last gate at the bottom.
+Ring 1's wall stands small at the top, with the city's glow behind it. The town then lies on one open slope, with the last gate at the bottom. Two rivers cut it in three, with bridges over them. The only walls are the two big ones: you asked for that on 30 December, because walls inside the ring looked like more rings.
 
 **The painting is ready, now as a town and not a hospital:** [the map](look/ring-2-first-look.webp), and [the map as you play it](look/ring-2-names.webp). It has 34 places. Ring 1 has 27.
 
 | Part | Places |
 |---|---|
-| **The top step, left** (7) | Waiting Hall, Doctor's House, Flower Stall, Nurses' Row, Front Desk, Cart Yard, Lamp Room |
-| **The top step, right** (7) | First Ward, Curtain Hall, East Ward, Empty Beds, Bell-Pull Row, Children's Ward, Glass Porch |
-| **The middle step, left** (6) | Stone Garden, Open Hand, Black Garden, Crutch Tree, Quiet Bench, Hedge Maze |
-| **The middle step, right** (5) | Laundry, Kitchen, Apothecary, Covered Walk, Bandage Loft |
-| **The lowest step** (9) | Shut Ward, Glassblower's, Fever Huts, Mask Rack, Visiting Gate, Smoke Pits, Morning Bell, White Stones, Healers' School |
+| **The upper town, left** (7) | Waiting Hall, Doctor's House, Flower Stall, Nurses' Row, Front Desk, Cart Yard, Lamp Room |
+| **The upper town, right** (7) | First Ward, Curtain Hall, East Ward, Empty Beds, Bell-Pull Row, Children's Ward, Glass Porch |
+| **The middle town, left** (6) | Stone Garden, Open Hand, Black Garden, Crutch Tree, Quiet Bench, Hedge Maze |
+| **The middle town, right** (5) | Laundry, Kitchen, Apothecary, Covered Walk, Bandage Loft |
+| **The lower town** (9) | Shut Ward, Glassblower's, Fever Huts, Mask Rack, Visiting Gate, Smoke Pits, Morning Bell, White Stones, Healers' School |
 
-**The dark comes one step at a time.** First it takes the lowest step, then the middle one, then the top. When the sun is bright, it can only take the lowest.
+**The dark comes one river at a time.** First it takes the lower town, then the middle, then the upper. When the sun is bright, it can only take the lower town.
 
-**Three shortcuts**, opened once from the far side: the laundry chute, the back stairs, and the ringer's ladder at the bell tower.
+**Three shortcuts**, opened once from the far side: the laundry chute, the gardener's bridge, and the ringer's boat at the bell tower.
 
 **Both looks.** The new carved board and the legacy flat map, on phone, tablet, laptop and TV, alone and with friends.
 
