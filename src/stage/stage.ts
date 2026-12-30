@@ -225,9 +225,10 @@ export class Stage {
   private keepUp(dt: number) { if (document.hidden || dt >= .1) return; if (this.pace.frame(dt)) this.resize(); }
   /** The surface is lent to the carved boards, so everything they may have changed is put back before the picture is drawn. */
   private takeBack(gl: WebGL2RenderingContext) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.program); gl.bindVertexArray(this.sheet); for (const x of [gl.DEPTH_TEST, gl.CULL_FACE, gl.BLEND, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.POLYGON_OFFSET_FILL]) gl.disable(x); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.activeTexture(gl.TEXTURE0); }
+  /** While the opening film covers the whole screen, nothing is drawn behind it. */ rest = false;
   private frame(ms: number, late = false) {
     if (!late) requestAnimationFrame(t => this.frame(t)); this.drawn = performance.now();
-    if (performance.now() < this.held) return; const dt = Math.max(0, Math.min(late ? 1 : .05, (ms - this.last) / 1000 || 0)); this.last = ms; if (!late) this.keepUp(dt); const k = (r: number) => 1 - Math.exp(-dt * r);
+    if (this.rest || performance.now() < this.held) return; const dt = Math.max(0, Math.min(late ? 1 : .05, (ms - this.last) / 1000 || 0)); this.last = ms; if (!late) this.keepUp(dt); const k = (r: number) => 1 - Math.exp(-dt * r);
     if (this.tween) { const w = this.tween, p = Math.min(1, (performance.now() - w.start) / w.ms), q = ease(p); this.cam = { x: mix(w.from.x, w.to.x, q), y: mix(w.from.y, w.to.y, q), zoom: Math.exp(mix(Math.log(w.from.zoom), Math.log(w.to.zoom), q)) }; if (p >= 1) { this.tween = null; w.done(); } }
     else { const g = this.clampCam(this.goal); this.cam.x = mix(this.cam.x, g.x, k(4)); this.cam.y = mix(this.cam.y, g.y, k(4)); this.cam.zoom = mix(this.cam.zoom, g.zoom, k(4)); }
     this.lean.x = mix(this.lean.x, this.leanGoal.x, k(2.5)); this.lean.y = mix(this.lean.y, this.leanGoal.y, k(2.5));

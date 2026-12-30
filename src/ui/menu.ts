@@ -13,8 +13,8 @@ import { openCharacters } from './characters-screen.ts';
 import { openGame } from './board/board.ts';
 import { loadGame, savedGames } from '../platform/games.ts';
 import { crewOf, facesOf, nightOf, openGames, storyOf, whereOf } from './games-screen.ts';
-import { loadArt, loadOpening } from './art.ts';
-import { introSeen } from './intro.ts';
+import { loadArt } from './art.ts';
+import { introSeen, loadFilm } from './intro.ts';
 import { comeBack, stay } from '../platform/here.ts';
 import { playTutorial } from './tutorial.ts';
 import { invitedTo, openTogether } from './online-screen.ts';
@@ -41,7 +41,7 @@ export async function boot(stage: Stage) {
 }
 const TITLE = { sun: 1, art: 'title', dark: .1, warm: .45, silt: .35, embers: .5, sea: 0 };
 async function title(stage: Stage, clicked: () => boolean) {
-  const seen = stage.travel(TITLE, 'cut', { cam: stage.upright ? { x: .5, y: .41, zoom: 1 } : stage.narrow ? { x: .74, y: .5, zoom: 1 } : { x: .5, y: .5, zoom: 1.04 } }); stage.setLamps([]); if (!introSeen()) void loadOpening(stage);
+  const seen = stage.travel(TITLE, 'cut', { cam: stage.upright ? { x: .5, y: .41, zoom: 1 } : stage.narrow ? { x: .74, y: .5, zoom: 1 } : { x: .5, y: .5, zoom: 1.04 } }); stage.setLamps([]); if (!introSeen()) void loadFilm();
   const hint = h('p', { class: 'press', hidden: true }); onDevice(() => { hint.textContent = device === 'touch' ? 'Tap to begin' : device === 'mouse' ? 'Click or press any key' : 'Press any button'; });
   const layer = openLayer('title', [logo(), hint]);
   /* the picture first, then the invitation. The boards are built after that, in small steps, so a click is always heard */

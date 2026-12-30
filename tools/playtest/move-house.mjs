@@ -16,7 +16,7 @@ const saved = () => page.evaluate(() => Object.fromEntries(Object.keys(localStor
 const put = bag => page.evaluate(b => { for (const [k, v] of Object.entries(b)) localStorage.setItem(k, v); }, bag);
 /** Opens an address and waits until a title page stands still somewhere. */
 const go = async url => { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {}); for (let n = 0; n < 60; n++) { await wait(500); if (await page.evaluate(() => !!document.querySelector('.title, .bd-room, .board-game, .intro')).catch(() => false)) break; } await wait(600); return new URL(page.url()); };
-const GAMES = { 'godmarket.board': JSON.stringify({ probe: 'first game', night: 2 }), 'godmarket.board.2': JSON.stringify({ probe: 'second game', night: 3 }), 'godmarket.settings': JSON.stringify({ text: 'large' }), 'godmarket.intro.3': '1', 'godmarket.tutorial': '1', 'godmarket.playerToken': 'a-secret-name', 'godmarket.flat': '1' };
+const GAMES = { 'godmarket.board': JSON.stringify({ probe: 'first game', night: 2 }), 'godmarket.board.2': JSON.stringify({ probe: 'second game', night: 3 }), 'godmarket.settings': JSON.stringify({ text: 'large' }), 'godmarket.intro.4': '1', 'godmarket.tutorial': '1', 'godmarket.playerToken': 'a-secret-name', 'godmarket.flat': '1' };
 
 newIsUp = false; let at = await go(OLD); ok('the new address is down: the old one opens the game and stays', at.href === OLD, at.href);
 await put(GAMES); newIsUp = true;

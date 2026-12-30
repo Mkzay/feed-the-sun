@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core'; import { CHROME, SCREENS, wait } from '.
 const [screen = 'desktop', url = 'http://localhost:4178/', least = '80', slow = '1', long = '9'] = process.argv.slice(2), [width, height, deviceScaleFactor, touch] = SCREENS[screen];
 const b = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }), p = await b.newPage(), cdp = await p.createCDPSession();
 await p.setViewport({ width, height, deviceScaleFactor, isMobile: touch, hasTouch: touch }); if (+slow > 1) await p.emulateCPUThrottling(+slow);
-await p.evaluateOnNewDocument(() => { localStorage.setItem('godmarket.intro.3', '1'); localStorage.setItem('godmarket.tutorial', '1'); });
+await p.evaluateOnNewDocument(() => { localStorage.setItem('godmarket.intro.4', '1'); localStorage.setItem('godmarket.tutorial', '1'); });
 await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start');
 await p.goto(url, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.title .press:not([hidden])', { timeout: 60000 }); const title = await p.evaluate(() => performance.now()); await wait(+long * 1000);
 const { profile } = await cdp.send('Profiler.stop'); await b.close();

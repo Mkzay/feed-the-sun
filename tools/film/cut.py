@@ -4,7 +4,9 @@
     python tools/film/cut.py sheet  <work folder>               one picture with four moments of every shot, to look at
     python tools/film/cut.py join   <work folder> <out.mp4>     joins them, with the words, the sound and the narrator
     python tools/film/cut.py sound  <work folder> <film.mp4>    only new sound under a film that is already joined: a few seconds
-    python tools/film/cut.py times  <work folder>               when every line starts, for the game
+    python tools/film/cut.py times  <work folder>               when every line starts
+    python tools/film/cut.py game   <work folder>               the film for the game, in public/film: no words in the picture (the game writes them),
+                                                                the voice and the music apart (each has its own volume), and the times in src/content/film.ts
 
 A shot takes a clip from art/source/film/<shot>.mp4 when there is one. Otherwise the picture itself is brought to life here:
 the camera moves, the light flickers, the dark creeps over it. The narrator's lines are art/source/film/voice/line-1.wav and so on;
@@ -338,7 +340,7 @@ def sheet(work):
 
 # ------------------------------------------------------------------ the sound: a quiet bed of wind and dark, and a few blows. In the game its own music plays
 
-def sound(work, shots, lines, total, words_only=False):
+def sound(work, shots, lines, total, words_only=False):  # words_only gives back the music and the voice apart, unsaved
     sr = 48000; n = int(total * sr); at = {s: a for s, a, _ in shots}; long = {s: d for s, _, d in shots}; T = np.arange(n) / sr; r = np.random.default_rng(3)
     def band(lo, hi, seed):
         x = np.random.default_rng(seed).standard_normal(n); f = np.fft.rfftfreq(n, 1 / sr); s = np.fft.rfft(x); s *= np.exp(-((np.log(np.maximum(f, 1)) - math.log(math.sqrt(lo * hi))) / (math.log(hi / lo) / 2)) ** 2); y = np.fft.irfft(s, n); return y / np.abs(y).max()
@@ -382,7 +384,9 @@ def sound(work, shots, lines, total, words_only=False):
         for a, d in lines:
             i, j = int(a * sr), int((a + d) * sr); far = min(.9, power(talk[i:j]) * 10 ** (-CLEAR / 20) / power(bed[i:j])); points += [(a - .5, 1), (a, far), (a + d - .2, far), (a + d + .9, 1)]
         duck = env(points)
-    bed = np.tanh(bed * duck[:, None] + talk[:, None] * 1.15); bed *= np.clip((total - T) / 1.2, 0, 1)[:, None]; bed /= max(1, np.abs(bed).max() / .89)
+    out_ = np.clip((total - T) / 1.2, 0, 1)
+    if words_only: return bed * duck[:, None] * out_[:, None], talk * 1.15 * out_
+    bed = np.tanh(bed * duck[:, None] + talk[:, None] * 1.15); bed *= out_[:, None]; bed /= max(1, np.abs(bed).max() / .89)
     with wave.open(f'{work}/sound.wav', 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr); w.writeframes((bed * 32767).astype(np.int16).tobytes())
 
 
@@ -432,10 +436,10 @@ def font(work, size, head=False):
     return ImageFont.truetype(ttf, size)
 
 
-def join(work, out):
-    shots, lines = plan(work); total = shots[-1][1] + shots[-1][2]; sound(work, shots, lines, total); n = round(total * FPS); ft, title = font(work, 33), font(work, 104, True)
+def join(work, out, bare=False):
+    shots, lines = plan(work); total = shots[-1][1] + shots[-1][2]; sound(work, shots, lines, total) if not bare else None; n = round(total * FPS); ft, title = font(work, 33), font(work, 104, True)
     def reader(sid): return subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{work}/{sid}.mp4', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
-    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{work}/sound.wav', '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', *(['-c:v', 'libx264', '-preset', 'fast', '-crf', '12'] if bare else ['-i', f'{work}/sound.wav', '-c:v', 'libx264', '-preset', 'fast', '-crf', '23', '-c:a', 'aac', '-b:a', '160k', '-shortest']), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     size = W * H * 3; k = 0; now = reader(shots[0][0]); old = None; begun = 0.; last_old = None
     LOW, TOP, END_ = 520, 470, 650
     # the words: two lines at most, low in the picture, with a soft shadow
@@ -458,11 +462,26 @@ def join(work, out):
         if k + 1 < len(shots) and SHOTS[shots[k + 1][0]][4] == 'black': fr = fr * ease((shots[k + 1][1] - t) / .35)
         for (a, d), (m, s) in zip(lines, said):
             q = ramp(t, a - .1, a + .3) * (1 - ramp(t, a + d + .25, a + d + .6))
-            if q > 0: fr = fr.copy(); fr[LOW:] = fr[LOW:] * (1 - s * q) * (1 - m * q) + np.array([247, 226, 190], np.float32) * m * q
+            if q > 0 and not bare: fr = fr.copy(); fr[LOW:] = fr[LOW:] * (1 - s * q) * (1 - m * q) + np.array([247, 226, 190], np.float32) * m * q
         q = ramp(t, total - END + 4.2, total - END + 5.8)
         if q > 0: fr = fr.copy(); fr[TOP:END_] = fr[TOP:END_] * (1 - ts * q) * (1 - tm * q) + np.array([255, 224, 168], np.float32) * tm * q
         fr = fr * (1 - ramp(t, total - .8, total - .1)) if t > total - .9 else fr; enc.stdin.write(np.clip(fr, 0, 255).astype(np.uint8).tobytes())
     enc.stdin.close(); enc.wait(); print(out, f'{total:.1f} seconds')
+
+
+def game_sound(work):
+    shots, lines = plan(work); total = shots[-1][1] + shots[-1][2]; music, talk = sound(work, shots, lines, total, True); level = .8 / max(np.abs(music.mean(1) + talk).max(), .8); os.makedirs(ROOT + '/public/film', exist_ok=True)
+    for name, x, how in (('music', music, ['-b:a', '128k']), ('voice', np.stack([talk, talk], 1), ['-ac', '1', '-b:a', '80k'])):
+        p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '48000', '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', *how, f'{ROOT}/public/film/{name}.mp3'], stdin=subprocess.PIPE); p.communicate((np.tanh(x) * level).astype(np.float32).tobytes())
+    with open(ROOT + '/src/content/film.ts', 'w', encoding='utf-8', newline='\n') as f:
+        f.write('/** The opening film. Written by `python tools/film/cut.py game`: change the words and times there. */\nexport const FILM_LENGTH = %.2f;\n/** What the narrator says, from which second, and for how long. */\nexport const FILM_LINES: { text: string; at: number; long: number }[] = [\n' % total)
+        f.writelines("  { at: %.2f, long: %.2f, text: '%s' },\n" % (a, d, w) for (w, _), (a, d) in zip(LINES, lines)); f.write('];\n/** When each shot begins. */\nexport const FILM_SHOTS = { ' + ', '.join(f"'{s}': {a:.2f}" for s, a, _ in shots) + ' };\n')
+
+
+def shrink(work):
+    '''The two files the game plays: one for computers and TVs, and a lighter one for phones.'''
+    for name, more in (('opening', []), ('opening-phone', ['-vf', 'scale=1024:576:flags=lanczos'])):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{work}/bare.mp4', '-an', *more, '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', '29', '-g', '48', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', f'{ROOT}/public/film/{name}.mp4'], check=True)
 
 
 if __name__ == '__main__':
@@ -476,6 +495,7 @@ if __name__ == '__main__':
     elif what == 'sound':
         shots, lines = plan(work); film = sys.argv[3]; sound(work, shots, lines, shots[-1][1] + shots[-1][2])
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', film, '-i', f'{work}/sound.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', film + '.new.mp4'], check=True); os.replace(film + '.new.mp4', film)
+    elif what == 'game': game_sound(work); join(work, f'{work}/bare.mp4', True); shrink(work)
     elif what == 'times':
         for s in plan(work)[0]: print(*[x if isinstance(x, str) else round(x, 2) for x in s])
         for l in plan(work)[1]: print('line', *[round(x, 2) for x in l])

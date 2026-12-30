@@ -13,13 +13,13 @@ export const sound = (name: string, delay = 0, stretch = 1) => synth?.play(name,
 /** A moment of near silence in the music. */
 export const hold = (level: number, ms: number) => synth?.duck(level, ms);
 export const music = (m: Mix) => { mix = m; synth?.scene(m); };
-/** Background soundscape for one scene of the opening (0..9), or null to fade it out. */
-export const openingScene = (index: number | null) => { synth?.opening?.(index); };
 /** A recording, ready to play, or null if it can't be had. It goes through the game's own sound, because phones block separate players that don't start on a press. */
 export const recording = (url: string): Promise<AudioBuffer | null> => { const c = ctx; return c ? fetch(url).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => c.decodeAudioData(b)).catch(() => null) : Promise.resolve(null); };
-/** Plays a recording and gives back a way to stop it, or null if there is no sound now. `ended` is only called when it is heard to the end. It waits with the rest of the sound while the player is in another app. */
-export function say(what: AudioBuffer, ended: () => void): (() => void) | null {
-  if (!ctx || ctx.state !== 'running') return null;
-  const from = ctx.createBufferSource(), level = ctx.createGain(), at = ctx; from.buffer = what; level.gain.value = Math.min(1, settings.effects * 1.15); from.connect(level).connect(ctx.destination); from.onended = ended; from.start();
-  return () => { from.onended = null; level.gain.setTargetAtTime(0, at.currentTime, .03); from.stop(at.currentTime + .2); };
+/** The sound of the opening film: the voice and the music, started together `from` so many seconds into it. `at` says where the sound is now, and stands still while the player is in another app. Null if there is no sound now. */
+export function filmSound(voice: AudioBuffer | null, score: AudioBuffer | null, from: number): { at(): number; stop(): void } | null {
+  if (!ctx || ctx.state !== 'running' || !(voice || score)) return null; const c = ctx, out = c.createGain(), start = c.currentTime + .06; out.connect(c.destination);
+  /* at the settings the game begins with, the two are as loud as in the film the maker approved */
+  const parts = ([[voice, settings.effects / .8], [score, settings.music / .7]] as const).flatMap(([what, loud]) => { if (!what || from >= what.duration) return []; const s = c.createBufferSource(), g = c.createGain(); s.buffer = what; g.gain.value = Math.min(1.15, loud) * .95; s.connect(g).connect(out); s.start(start, from); return [s]; });
+  out.gain.setValueAtTime(from ? 0 : 1, start); out.gain.linearRampToValueAtTime(1, start + .12);
+  return { at: () => Math.max(from, from + c.currentTime - start), stop() { out.gain.cancelScheduledValues(c.currentTime); out.gain.setTargetAtTime(0, c.currentTime, .06); for (const s of parts) s.stop(c.currentTime + .4); } };
 }

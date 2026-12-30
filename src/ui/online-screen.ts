@@ -15,7 +15,7 @@ import { gameUrl, serverUrl } from '../online/server.ts';
 import { qrPlate } from './qr-plate.ts';
 import { dock } from './phone-dock.ts';
 import { isPhone } from '../platform/phone.ts';
-import { introSeen, markIntroSeen, playIntro } from './intro.ts';
+import { introSeen, loadFilm, markIntroSeen, playIntro } from './intro.ts';
 import { markAsked, newcomer, playTutorial } from './tutorial.ts';
 import { startBoard } from './board/board.ts';
 import { makeChat } from './board/chat.ts';
@@ -111,6 +111,7 @@ function lobby(stage: Stage, client: OnlineClient, role: ClientRole, leaveMenu: 
     await startBoard(stage, 0, net.room.state!, () => { awake(); stay(null); note(); back(); }, false, net);
   }
   if (room().status !== 'lobby') { void begin(); return; }
+  if (big || !table && !introSeen()) void loadFilm(); // so nobody waits for it when the game starts
   draw(); layer = openLayer(`page together-page lobby-page${big ? ' big' : ''}`, [h('header', {}, h('h2', {}, big ? 'Get your phones' : 'Choose your hero', h('small', {}, big ? 'Each player joins with their own phone.' : table ? 'The board is on the big screen.' : 'Send the code to your friends.'))), chat.button, chat.heard, h('div', { class: 'scroll' }, invite, big ? null : figure, h('div', { class: 'lobby-crew' }, big ? null : h('label', { class: 'lobby-you' }, h('span', {}, 'Your name'), field), heroes, big || !newcomer() ? null : newHere, foot, says, big ? null : about)), promptBar([{ key: 'ok', label: 'Choose' }, { key: 'back', label: 'Leave', run: out }])], { back: out }, () => root.querySelector<HTMLElement>('.lobby-foot [data-f]:not([disabled]), .lobby-hero[data-f]'));
 }
 

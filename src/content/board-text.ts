@@ -107,16 +107,3 @@ export type HintId = keyof typeof HINT;
 export const TASK: Record<TaskId, (n: number, ring: number) => string> = { lamp: (_, r) => `Carry a gem to ${PLACE[LAMP[r]].name.replace(/^The/, 'the')}`, key: () => 'Find the gate key. It is in one of the marked places', errand: () => 'Bring someone’s belongings home', rescue: () => 'Lead somebody home', trail: () => 'Follow a trail', choose: () => 'Help one of two people', beat: n => n === 1 ? 'Beat an enemy' : `Beat ${n} enemies`, search: n => `Search ${n} different places` };
 /** What a place sounds like when you point at it. */
 export const VOICE: Record<string, string> = Object.fromEntries(['water', 'creak', 'creak', 'creak', 'fire', 'stone', 'tick', 'creak', 'water', 'toll', 'creak', 'wind', 'stone', 'wind', 'glass', 'water', 'page', 'gull', 'gull', 'water', 'creak', 'creak', 'wind', 'water', 'tick', 'glass', 'fire'].map((v, i) => [`1:${i}`, v]).concat(['stone', 'page', 'wind', 'creak', 'wind'].map((v, i) => [`2:${i}`, v]), ['wind', 'stone', 'fire', 'creak', 'wind'].map((v, i) => [`3:${i}`, v])));
-/** The narrator's opening, one line for each picture. Not recorded yet. */
-export const INTRO = [
-  'The morning the sun went out, people were buying bread.',
-  'The dark came in after it, slowly, like a tide. So the gods built walls, ring after ring, to keep it out.',
-  'Then the gods went to war with each other. The walls broke, and the dark came through.',
-  'Anyone it covers is gone. Sometimes a thing walks back out wearing their face.',
-  'One city is still lit. We built a sun of our own, and it eats gemstones.',
-  'Feed it well, and its light reaches the fourth ring. With enough gems, people say, it could light the whole world.',
-  'Feed it less, and the light stops at the second. Then the first. Then it’s only us, behind the wall.',
-  'Some nights the dark draws back, and nobody knows why. We go out then, to look for gems where our neighbours used to live.',
-  'The gods will help you, for a price. A memory, or your name. They have no use for money.',
-  'Be home before the dark is. And try to remember who you’re going home to.',
-];
