@@ -20,7 +20,17 @@ test('you can only keep what you brought', () => { let s = out(s => { s.heroes.R
 test('kept gems pay your own debt, or go back on the pile, and starting again does not undo it', () => {
   let s = home(play(out(s => { s.heroes.R!.gems = 4; s.heroes.R!.debt = 2; }), { type: 'keep', hero: 'R', gems: 2 }).state).state; assert.equal(s.heroes.R!.debt, 2);
   s = play(s, { type: 'pocket', hero: 'R', on: 'debt' }).state; s = play(s, { type: 'pocket', hero: 'R', on: 'pile' }).state; s = play(s, { type: 'resetChoice' }).state;
-  assert.deepEqual([s.heroes.R!.debt, s.choosing!.pool, s.hidden!.R!.pocket], [1, 3, 0]);
+  assert.deepEqual([s.heroes.R!.debt, s.choosing!.pool, s.hidden!.R!.pocket, s.hidden!.R!.returned, s.hidden!.R!.paidSelf], [1, 3, 0, 1, 1]);
+});
+
+test('returning all kept gems to the pile is tracked honestly', () => {
+  let s = home(play(out(s => { s.heroes.R!.gems = 4; }), { type: 'keep', hero: 'R', gems: 2 }).state).state;
+  s = play(s, { type: 'pocket', hero: 'R', on: 'pile' }).state;
+  s = play(s, { type: 'pocket', hero: 'R', on: 'pile' }).state;
+  assert.equal(s.hidden!.R!.kept, 2);
+  assert.equal(s.hidden!.R!.returned, 2);
+  assert.equal(s.hidden!.R!.pocket, 0);
+  assert.equal(s.hidden!.R!.paidSelf ?? 0, 0);
 });
 test('a whisper comes to one hero a night, from the second night, never twice running', () => {
   for (let i = 0; i < 40; i++) { let s = start(i), last: HeroId | undefined; assert.equal(s.crew.filter(k => dealOf(s, k)).length, 0);

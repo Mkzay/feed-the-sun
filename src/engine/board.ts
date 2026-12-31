@@ -162,8 +162,8 @@ export type AskId = 'keep' | 'idle' | 'last';
 export const WHISPERS: Record<FirstGod, { ask: AskId; gift: GiftId }> = { V: { ask: 'keep', gift: 'V' }, A: { ask: 'idle', gift: 'A2' }, I: { ask: 'last', gift: 'I' } };
 export const ASKS: Record<AskId, number> = { keep: 2, idle: 2, last: 1 };
 export interface Deal { god: FirstGod; ask: AskId; gift: GiftId; night: number; said: boolean | null; done: boolean }
-/** `keep` is how many gems this hero means to keep back tonight. `pocket` is what they have kept, and `kept` is all they ever kept. */
-export interface Hidden { aim: AimId; have: number; won: boolean; keep: number; pocket: number; kept: number; deals: Deal[] }
+/** `keep` is how many gems this hero means to keep back tonight. `pocket` is what they have kept, `kept` is all they ever kept, `returned` is what they put back on the crew pile, and `paidSelf` is what they used on their own debt. */
+export interface Hidden { aim: AimId; have: number; won: boolean; keep: number; pocket: number; kept: number; returned?: number; paidSelf?: number; deals: Deal[] }
 /** Three moves with a price. Digging again where you just found gems pays more than a second search, once, but wakes something more easily. Listening to an enemy costs actions but no risk, and counts as places searched towards the next clue. A gem, once a round, is worth one more action or a harder hit. */
 export const MOVES = { dig: { wakes: 1, gems: 4 }, listen: { cost: 2, places: 2 }, gem: { hit: 2, act: 1 } };
 /** What can happen on the way. A hero sees what is beside them, so walking 1 place is always safe, and going farther in one go is a gamble. */
@@ -367,6 +367,20 @@ function hideRelics(s: BState, first = false) {
 const recruit = (actions: number): BHero => ({ hp: RULES.health, max: RULES.health, at: MARKET, gems: 0, relics: [], debt: RULES.debt, actions, ...FRESH, rank: 0, sold: [], back: null, home: false, lost: false });
 /** What a night needs once the crew has changed: the gems out there, everyone's actions, and the jobs that count heads. */
 function regroup(s: BState) { const now = sizeOf(s), bent = law(s); s.gems = [0, now.gems[1] + bent.gems[0], now.gems[2] + bent.gems[1], now.gems[3]]; for (const k of s.crew) hero(s, k).actions = actionsOf(s, k); for (const t of s.tasks) if (t.id === 'beat') t.need = Math.min(2, s.crew.length); }
+/** Moves a disconnected or skipped hero to the Guild Hall bench during the Market so active players scale down cleanly. Keeps Rank, Shards, relics, and permanent history intact. */
+export function benchHero(from: BState, k: HeroId): BState {
+  if (from.phase !== 'bargain' || from.crew.length <= 1 || !from.crew.includes(k)) return from;
+  const s = structuredClone(from), h = hero(s, k);
+  if (h.meal) { h.meal = false; h.max = Math.max(1, h.max - DEALS.meal); h.hp = Math.min(h.hp, h.max); }
+  if (h.brawn) { h.brawn = false; h.max = Math.max(1, h.max - GIFT.brawn); h.hp = Math.min(h.hp, h.max); }
+  if (h.lent) { h.lent = false; h.max++; h.hp = h.max; }
+  h.god = null; h.gift = null; h.favours = undefined; h.shield = 0; h.mask = false; h.stand = false; h.reread = false; h.latch = 0; h.again = 0; h.spare = 0; h.swift = false; h.post = false; h.waits = false;
+  s.crew = s.crew.filter(q => q !== k);
+  s.bench = [...resting(s).filter(q => q !== k), k];
+  if (s.away) s.away = s.away.filter(q => q !== k);
+  regroup(s);
+  return s;
+}
 /** What a hero's steps on their path give them each night. */
 function wakeUp(s: BState, k: HeroId) { const h = hero(s, k); if (k === 'R' && h.rank > 0) h.devour = RANK.devour; if (k === 'R' && h.rank > 1) h.shield = RANK.swallow; if (k === 'B' && h.rank > 0) h.kindness = RANK.kindness; if (k === 'L' && h.rank > 0) h.forgetMe = RANK.forgetMe;
   if (k === 'D' && h.rank > 0) h.streak = RANK.streak; if (k === 'U') h.marks = h.rank > 0 ? RANK.marks : POWER.marks; if (k === 'Q') h.calms = h.rank > 1 ? RANK.calms : POWER.calms; if (k === 'H') h.claims = POWER.claims; ready(s, k); }
@@ -1259,7 +1273,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
     case 'regain': { const h = H[action.hero]; s.chapter!.chest!.gems -= DEALS.back; h.sold.splice(h.sold.lastIndexOf(action.what), 1); if (action.what === 'year') { h.max++; h.hp = h.max; } e.push({ type: 'regained', hero: action.hero, what: action.what }); break; }
     case 'deal': { const d = dealOf(s, action.hero)!; d.said = action.yes; if (action.yes) { if (d.gift === 'A2') H[action.hero].stand = true; if (d.gift === 'I') H[action.hero].mask = true; } e.push({ type: 'dealt', hero: action.hero, god: d.god, yes: action.yes }); break; }
     case 'keep': s.hidden![action.hero]!.keep = action.gems; e.push({ type: 'keeps', hero: action.hero, gems: action.gems }); break;
-    case 'pocket': { const c = s.choosing, k = action.hero; s.hidden![k]!.pocket--; if (action.on === 'debt') { H[k].debt--; if (c && c.start.debt[k]) c.start.debt[k]!--; } else { c!.pool++; c!.start.pool++; } break; }
+    case 'pocket': { const c = s.choosing, k = action.hero, hid = s.hidden![k]!; hid.pocket--; if (action.on === 'debt') { H[k].debt--; hid.paidSelf = (hid.paidSelf ?? 0) + 1; if (c && c.start.debt[k]) c.start.debt[k]!--; } else { c!.pool++; c!.start.pool++; hid.returned = (hid.returned ?? 0) + 1; } break; }
     case 'comeBack': { const h = H[action.hero]; delete h.sheltered; h.home = false; h.passed = false; h.actions = actionsOf(s, action.hero); e.push({ type: 'cameBack', hero: action.hero }); break; }
     case 'setOut': s.phase = 'dive'; if ('far' in action) for (const k of crew) H[k].at = s.ward?.opened ? WARD.gate : CHAPTER.gate; e.push({ type: 'setOut' }); if (s.chapter) for (const k of crew) lens(k); break;
     case 'walk': { const k = action.hero, h = H[k], r = route(s, k, action.to)!, fled = enemyAt(s, h.at), trip_ = r.path.findIndex((id, i) => i > 0 && s.snares?.[id] && s.snares[id] !== 'purse'), wall = s.shut?.length ? r.path.findIndex((id, i) => i > 0 && s.shut!.some(x => x.road === roadOf(r.path[i - 1], id))) : -1;

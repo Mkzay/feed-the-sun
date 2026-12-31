@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hero, legal, newBoard, oddsAt, play, searchable, type BAction, type BState } from '../src/engine/board.ts';
+import { DEALS, benchHero, hero, legal, newBoard, oddsAt, play, resting, searchable, sunNeeds, type BAction, type BState } from '../src/engine/board.ts';
 import { MARKET, NEXT } from '../src/engine/board-map.ts';
 import { plansFor } from '../src/engine/plans.ts';
 import type { HeroId } from '../src/engine/types.ts';
@@ -33,4 +33,88 @@ test('an enemy with nothing on it says so, instead of blaming a full bag', () =>
 });
 test('a ring whose easy gems are gone can still be searched, for one gem on a 6', () => {
   const s = go(newBoard(7, ['R']), { type: 'setOut' }); s.gems[1] = 0; const id = '1:9', o = oddsAt(s, id); assert.equal(searchable(s, id), true); assert.equal(o.gems, 6); assert.equal(o.finds, 1);
+});
+
+test('morning plans account for carried and chest gems accurately', () => {
+  // Use real sunNeeds(s) so carried + chest = need + 3 debts + 1 saved.
+  let s = go(newBoard(7, ['R', 'B', 'L'], '', true), { type: 'setOut' });
+  const need = sunNeeds(s);
+  for (const k of ['R', 'B', 'L'] as HeroId[]) {
+    hero(s, k).at = MARKET;
+    hero(s, k).home = true;
+    hero(s, k).gems = 0;
+    hero(s, k).debt = 1;
+  }
+  const carried = need + 1;
+  const chestStart = 3; // total = need + 4 -> need sun + 3 debts + 1 saved
+  hero(s, 'R').gems = carried;
+  s.chapter!.chest = { gems: chestStart, sold: [], mood: null };
+  s = go(s, { type: 'endRound' });
+  assert.equal(s.phase, 'choose');
+  assert.equal(s.choosing!.pool, carried);
+  const plans = plansFor(s);
+  const sun = plans.find(p => p.id === 'sun')!;
+  assert.ok(sun);
+  assert.equal(sun.carried, carried);
+  assert.equal(sun.chestBefore, chestStart);
+  assert.equal(sun.sunSpent, need);
+  assert.equal(sun.debtSpent, 3);
+  assert.equal(sun.owed, 0);
+  assert.equal(sun.saved, 1);
+  assert.equal(sun.lost, 0);
+  let after = s;
+  for (const a of sun.moves) after = go(after, a);
+  assert.equal(after.fed, sun.fed);
+  assert.equal((['R', 'B', 'L'] as HeroId[]).reduce((n, k) => n + hero(after, k).debt, 0), 0);
+  after = go(after, { type: 'finish' });
+  assert.equal(after.chapter!.chest!.gems, 1);
+
+  // When chest gems are needed to finish paying debts after bright sun, sun plan fetches from chest too.
+  let s2 = go(newBoard(11, ['R', 'B', 'L'], '', true), { type: 'setOut' });
+  const need2 = sunNeeds(s2);
+  for (const k of ['R', 'B', 'L'] as HeroId[]) {
+    hero(s2, k).at = MARKET;
+    hero(s2, k).home = true;
+    hero(s2, k).gems = 0;
+    hero(s2, k).debt = 1;
+  }
+  const carried2 = Math.max(0, need2 - 1);
+  const chest2 = 4; // total = need2 + 3 -> 0 owed, 0 saved, fetches all 4
+  hero(s2, 'R').gems = carried2;
+  s2.chapter!.chest = { gems: chest2, sold: [], mood: null };
+  s2 = go(s2, { type: 'endRound' });
+  const sun2 = plansFor(s2).find(p => p.id === 'sun')!;
+  assert.ok(sun2);
+  assert.equal(sun2.sunSpent, need2);
+  assert.equal(sun2.debtSpent, 3);
+  assert.equal(sun2.owed, 0);
+  assert.equal(sun2.fetched, chest2);
+  assert.equal(sun2.saved, 0);
+});
+
+test('benchHero cleanly benches a disconnected/skipped hero during bargain while keeping rank and shards', () => {
+  const s = newBoard(17, ['R', 'B', 'L'], '', true);
+  hero(s, 'B').rank = 1;
+  hero(s, 'B').shards = ['health'];
+  hero(s, 'B').god = 'A';
+  hero(s, 'B').gift = 'A';
+  hero(s, 'B').shield = 2;
+  const baseMax = hero(s, 'B').max;
+  hero(s, 'B').meal = true;
+  hero(s, 'B').max = baseMax + DEALS.meal;
+  hero(s, 'B').hp = hero(s, 'B').max;
+  s.away = ['B'];
+  const b = benchHero(s, 'B');
+  assert.deepEqual(b.crew, ['R', 'L']);
+  assert.ok(resting(b).includes('B'));
+  assert.equal(hero(b, 'B').rank, 1);
+  assert.deepEqual(hero(b, 'B').shards, ['health']);
+  assert.equal(hero(b, 'B').god, null);
+  assert.equal(hero(b, 'B').gift, null);
+  assert.equal(hero(b, 'B').shield, 0);
+  assert.equal(hero(b, 'B').meal, false);
+  assert.equal(hero(b, 'B').max, baseMax);
+  assert.ok(!b.away?.includes('B'));
+  // Original state stays unmutated.
+  assert.deepEqual(s.crew, ['R', 'B', 'L']);
 });

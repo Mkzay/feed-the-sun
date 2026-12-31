@@ -12,7 +12,7 @@ const old = (depth: number, i: number): Named => ({ name: PLACES[depth][i].name,
 /** In the order of the places on Ring 1: see content/world.ts for where each one stands. */
 const FIRST: Named[] = [
   old(1, 4),
-  { name: 'The Gate Houses', look: 'It was locked to keep something out. It is locked from outside.', icon: sign(line('M9 33V19a11 11 0 0 1 22 0v14', 3.400) + line('M15.500 33V14M20 33V11M24.500 33V14M11 24h18', 2)) },
+  { name: 'The Gate Houses', look: 'Old watch-houses by the road, not the outer gate. Locked from outside.', icon: sign(line('M9 33V19a11 11 0 0 1 22 0v14', 3.400) + line('M15.500 33V14M20 33V11M24.500 33V14M11 24h18', 2)) },
   { ...old(1, 2), look: 'Every door is open. Every bed is made.' },
   { name: 'The Stranded Boat', look: 'Its nets are full of door handles.', icon: sign(solid('M6 24h28l-5 8H11zM19 7v14H9z') + line('M21.500 6v17', 2.200)) },
   { name: 'Lantern Row', look: 'One lantern is lit. Nobody has been out here to light it.', icon: sign(solid('M13 14h14l2 14H11zM15 30h10v3H15z') + line('M20 14V8M14 8h12') + cut('M20 17.500v7', 3)) },
