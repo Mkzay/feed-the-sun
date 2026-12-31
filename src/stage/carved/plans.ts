@@ -27,12 +27,8 @@ export const WARD_TWO: Plan = { ids: two.IDS, spot: two.SPOT, city: two.CITY, ri
 export const ARCHIVE_THREE: Plan = { ids: three.IDS, spot: three.SPOT, city: three.CITY, ring: three.RING, outside: three.OUTSIDE, main: three.MAIN, roads: three.roads, canals: three.canals, stands: three.STANDS, build: ARCHIVE_BUILD, farOut: three.farOut, land: ARCHIVE_LAND as unknown as Plan['land'],
   art: pictures(import.meta.glob(['./art/archive/*.webp', './art/{ground,wall,sun,city,lamp,fence,birch,pine,tree,hedge,rocks,rubble,cart,hay}.webp', './art/ward/{wardhome,wardhut,wardrow}.webp'], { eager: true, query: '?url', import: 'default' })),
   alias: {
-    // Temporary woodcut stand-ins for archive-11..23 (image-gen quota hit). Replaced automatically as soon as each custom PNG is cut by carved_stage.py.
-    echobooth: 'papermill', copyistsinn: 'printersrow', cardhouse: 'papermill', bindingloft: 'raghouse', tornhall: 'dryingyard',
-    maphouse: 'silentlibrary', watchmanslodge: 'papermill', binderscottages: 'clerkscottages', clerksschool: 'stampoffice',
-    deedcellars: 'glueboiler', waxhouse: 'pressbakery', sortingbarn: 'cartdepot', recordhouse: 'stampoffice', ledgerhall: 'proofhouse',
-    registervault: 'gatehouse', archivisthouse: 'bookshop', oldoffice: 'threadshop', doortonothing: 'gatehouse',
-    namestones: 'indexrotunda', lanternshed: 'broadsheethall', archivegate: 'readinggarden',
+    // Temporary woodcut stand-ins for archive-21..23 (image-gen quota hit). Replaced automatically as soon as each custom PNG is cut by carved_stage.py.
+    archivegate: 'readinggarden',
     archrow: 'wardrow', archhome: 'wardhome', archhut: 'wardhut', bookcart: 'cart', paperstack: 'hay', ironpost: 'lamp',
   },
   grass: [[-60, -8, 22], [58, -10, 22], [-96, 16, 26], [96, 12, 26], [-116, 62, 22], [116, 60, 22], [-50, 92, 18], [52, 92, 18], [-104, -64, 58], [104, -64, 58], [0, -158, 56]],

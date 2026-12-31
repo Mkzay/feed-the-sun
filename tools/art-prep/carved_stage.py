@@ -109,6 +109,7 @@ ARCHIVE = {'01': ['gatehouse', 'printersrow'], '02': ['pressbakery', 'inkmill'],
     '21': ['archivegate', 'archrow'], '22': ['archhome', 'archhut'], '23': ['bookcart', 'paperstack', 'ironpost']}
 ARCHIVE_LARGE = {'silentlibrary', 'indexrotunda', 'copyistsinn', 'broadsheethall', 'readinggarden', 'recordhouse', 'ledgerhall', 'registervault', 'namestones', 'lanternshed', 'doortonothing', 'archivegate'}
 ARCHIVE_SMALL = {'archrow', 'archhome', 'archhut', 'bookcart', 'paperstack', 'ironpost'}
+ARCHIVE_GAP_SPLIT = {'20'}  # namestones has gaps between standing stones, so split by widest vertical empty column
 def archive(only=''):
     """archive cuts every sheet; archive:07 cuts only that one. Caps longest edge (640 major, 512 standard, 384 filler/prop) for phone VRAM."""
     global OUT
@@ -119,10 +120,27 @@ def archive(only=''):
         a = cut.key(sheet('archive-' + src)); near = (nd.distance_transform_edt(a[..., 3] > .9) < 3)[..., None]; r, g, b = a[..., 0], a[..., 1], a[..., 2]
         pink = ((r > g * 1.5) & (b > g * 1.5) & (np.abs(r - b) < .25))[..., None]; a[..., :3] = np.where(near & pink & (nd.distance_transform_edt(a[..., 3] > .5) < 3)[..., None], np.stack([g, g, g], -1), a[..., :3])
         solid = nd.binary_dilation(a[..., 3] > .5, iterations=3); lab, n = nd.label(solid); size = nd.sum_labels(np.ones_like(lab), lab, np.arange(n + 1)); size[0] = 0; a[..., 3] *= (size > 160)[lab] | (lab == 0)
-        big = sorted(np.argsort(size)[::-1][:len(names)], key=lambda i: nd.center_of_mass(lab == i)[1]); own = np.stack([nd.distance_transform_edt(lab != i) for i in big]).argmin(0) + 1
-        for i, name in enumerate(names):
-            ys, xs = np.where((own == i + 1) & (a[..., 3] > .5))
-            p = cut.cut(a, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, i + 1), own)
+        if src in ARCHIVE_GAP_SPLIT:
+            cols = (a[..., 3] > .5).any(0); mid = a.shape[1] // 2
+            runs, start = [], None
+            for x, v in enumerate(cols):
+                if not v and start is None: start = x
+                elif v and start is not None:
+                    if start > 0 and x < len(cols) and x - start >= 12: runs.append((abs((start + x) // 2 - mid), (start + x) // 2))
+                    start = None
+            cuts = [0, *sorted(c for _, c in sorted(runs)[:len(names) - 1]), a.shape[1]]
+            regions = []
+            for x0, x1 in zip(cuts[:-1], cuts[1:]):
+                on = a[:, x0:x1, 3] > .5; ys, xs = np.where(on.any(1))[0], np.where(on.any(0))[0]
+                regions.append((a[:, x0:x1], (xs[0], ys[0], xs[-1] + 1, ys[-1] + 1), None))
+        else:
+            big = sorted(np.argsort(size)[::-1][:len(names)], key=lambda i: nd.center_of_mass(lab == i)[1]); own = np.stack([nd.distance_transform_edt(lab != i) for i in big]).argmin(0) + 1
+            regions = []
+            for i in range(len(names)):
+                ys, xs = np.where((own == i + 1) & (a[..., 3] > .5))
+                regions.append((a, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, i + 1), own))
+        for name, (arr, box, lbl) in zip(names, regions):
+            p = cut.cut(arr, box, lbl)
             cap = 640 if name in ARCHIVE_LARGE else 384 if name in ARCHIVE_SMALL else 512
             if max(p.width, p.height) > cap:
                 k = cap / max(p.width, p.height)
