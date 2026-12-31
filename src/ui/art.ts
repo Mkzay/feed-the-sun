@@ -11,10 +11,11 @@ export const SCENES = ['title', 'title-tall', 'market', 'terrace-1', 'terrace-2'
 const FIGURES = ['ravener', 'bearer', 'lacuna', 'vessa', 'ansel', 'ilien', 'enemy-1', 'enemy-2', 'enemy-3', 'enemy-1b', 'enemy-1c', 'guest-1', 'guest-2', 'guest-3', 'turned-1', 'turned-2', 'turned-3', 'boss-1', 'boss-1-1', 'boss-1-2', 'boss-1-3', 'key-1', ...['lamplighter', 'baker', 'porter', 'canal', 'stage', 'watch'].map(n => 'find-' + n), 'hall', 'hall-tall', 'card-famine-spoon', 'card-plague-doctors-glove', 'card-marrows-blank-page', ...['cold-lens', 'master-key', 'six-sided-bone', 'brass-tally', 'stopped-watch', 'plumb-crown'].flatMap(n => ['card-' + n, 'icon-' + n]), 'board', 'face-ravener', 'face-bearer', 'face-lacuna', 'prism', 'warden', 'gambit', 'surety', 'lull', 'heir', 'face-prism', 'face-warden', 'face-gambit', 'face-surety', 'face-lull', 'face-heir', 'face-vessa', 'face-ansel', 'face-ilien', ...['maren', 'bram', 'tamsin', 'oswin', 'nora', 'simeon'].map(n => 'face-' + n), 'face-enemy-1', 'face-enemy-2', 'face-enemy-3', 'face-enemy-1b', 'face-enemy-1c', 'face-guest-1', 'face-guest-2', 'face-guest-3', 'face-turned-1', 'face-turned-2', 'face-turned-3', 'face-boss-1', 'icon-famine-spoon', 'icon-plague-doctors-glove', 'icon-marrows-blank-page'];
 const GROWN = ['ravener', 'bearer', 'lacuna', 'prism', 'warden', 'gambit', 'surety', 'lull', 'heir'];
 const kept: HTMLImageElement[] = [];
-/** A picture that is drawn on the stage: opened away from the page's own work, so the page can go on. */
+/** A picture that is drawn on the stage: opened away from the page's own work, so the page can go on. Revokes the blob URL after upload to avoid leaking CPU RAM. */
 async function drawn(stage: Stage, name: string, img: HTMLImageElement) {
-  const got = await fetch(url(name)); if (!got.ok) throw new Error(name); const file = await got.blob(); img.src = URL.createObjectURL(file);
-  if (!stage.draws) return void await img.decode(); await stage.take(name, img, await createImageBitmap(file, { premultiplyAlpha: 'none' }));
+  const got = await fetch(url(name)); if (!got.ok) throw new Error(name); const file = await got.blob(), blobUrl = URL.createObjectURL(file); img.src = blobUrl;
+  try { if (!stage.draws) return void await img.decode(); await stage.take(name, img, await createImageBitmap(file, { premultiplyAlpha: 'none' })); }
+  finally { URL.revokeObjectURL(blobUrl); }
 }
 /** What lives in Ring 2. It is fetched once the gate to it is open, so nobody waits for it before. */
 const WARD_ART = ['ward-bearers', 'ward-nurse', 'ward-roller', 'ward-boss', 'ward-boss-1', 'ward-boss-2', 'ward-boss-3', ...['ringer', 'laundry', 'driver', 'chute', 'back', 'ladder'].map(n => 'find-' + n), ...['edda', 'joss', 'pip', 'wren', 'hob', 'cass', 'dunn', 'greta', 'nell'].map(n => 'bed-' + n)]; let warding: Promise<void> | null = null;

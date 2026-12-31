@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ink, limb, type Atlas } from './paper.ts';
 /** One piece: what it hangs from and where, how far forward it lies, and how it moves. */
 export interface FoeLimb { part: string; /** The piece it hangs from, and the name of the pin there. */ on?: string; at: string; z: number; /** Its resting angle. */ turn?: number; /** How far, how fast and how late it swings. */ sway?: [number, number, number]; /** How much it turns when the enemy hits or takes something. */ act?: number; size?: number; flip?: boolean; /** How far it swings with every step, for legs. */ step?: number }
-export interface FoeBuild { body: string; /** How tall the body is. A hero is 1.95. */ tall: number; limbs: FoeLimb[]; /** Which way it looks in the painting: 1 is right, -1 is left, 0 if it never turns. */ looks: number; /** How much the cloth moves. */ cloth?: number; /** Its shoulders shake a little, all the time. */ sobs?: number; /** How far it leans forward when it acts. */ lunge?: number }
+export interface FoeBuild { body: string; /** How tall the body is. A hero is 1.95. */ tall: number; limbs: FoeLimb[]; /** Which way it looks in the painting: 1 is right, -1 is left, 0 if it never turns. */ looks: number; /** How much the cloth moves. */ cloth?: number; /** Its shoulders shake a little, all the time. */ sobs?: number; /** How far it leans forward when it acts. */ lunge?: number; /** Optional colour tint (e.g. Ring 3 violet-slate stand-in). */ tint?: number }
 /** One person in the boss's queue: the piece, and where they stand in it. */
 export interface Waiter { part: string; x: number; z: number; tall: number; limbs?: FoeLimb[]; /** How much the cloth moves. */ cloth?: number }
 const near = (a: number, b: number, k: number) => a + (b - a) * (1 - Math.exp(-k)), back = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2;
@@ -25,11 +25,11 @@ class Puppet extends THREE.Group {
     for (const { g, l } of this.joints) { const [amp, speed, late] = l.sway ?? [0, 1, 0]; g.rotation.z = (l.turn ?? 0) + Math.sin(t * speed + late) * amp * (1 + go * .6) + (l.step ? Math.sin(t * 6.5 + late) * l.step * Math.min(1, go) : 0) + (l.act ?? 0) * act; }
   }
 }
-const paper = (tex: THREE.Texture, glow: { value: number }) => ink(new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, bumpMap: tex, bumpScale: 1 }), glow, .5);
+const paper = (tex: THREE.Texture, glow: { value: number }, tint = 0xffffff) => ink(new THREE.MeshLambertMaterial({ map: tex, color: tint, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide, bumpMap: tex, bumpScale: 1 }), glow, .5);
 /** An enemy that stands alone. */
 export class Foe extends THREE.Group implements Figure {
   /** 1 to stand, 0 to fold away. */ here = 1; face = 1; speed = 0; private risen = 0; private turned = 1; private go = 0; private acts = 0; private t = 0; private glow = { value: .9 }; private hinge = new THREE.Group(); private it: Puppet; private build: FoeBuild;
-  constructor(tex: THREE.Texture, a: Atlas, build: FoeBuild) { super(); this.build = build; this.it = new Puppet(a, paper(tex, this.glow), build.body, build.tall, build.limbs, build.cloth, build.sobs); this.hinge.add(this.it); this.add(this.hinge); }
+  constructor(tex: THREE.Texture, a: Atlas, build: FoeBuild) { super(); this.build = build; this.it = new Puppet(a, paper(tex, this.glow, build.tint), build.body, build.tall, build.limbs, build.cloth, build.sobs); this.hinge.add(this.it); this.add(this.hinge); }
   /** It hits, or takes something. */ act() { this.acts = 1; }
   get gone() { return this.here < 1 && this.risen < .03; }
   update(dt: number) {

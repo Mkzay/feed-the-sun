@@ -54,7 +54,7 @@ export async function makeDeep(context: WebGL2RenderingContext, canvas: HTMLCanv
     ring: world(ring, { at: layOut, middle: tall => [0, tall ? 22 : 28], reach: [98, 74], most: 1, up: 0, trace: (p, far) => ring.line(p, far), look: (l, now) => { const t = l.tide ?? 0; ring.state.open = !!l.open; ring.state.sun = l.sun ?? 1; ring.state.dark = t <= .42 ? OUTSIDE - 45 * t : Math.max(12, 112 - (t - .42) * 120); if (now) ring.dark(ring.state.dark); } }),
     market: world(city, { at: (x, y) => metres([x, y]), middle: tall => [0, tall ? 0 : 25], reach: [74, 74], most: 1.2, up: 9, look: l => { city.state.sun = l.sun ?? 1; if (l.gods) city.lightUp(l.gods); }, call: city.call }),
     get picture() { return (gl.properties.get(target.texture) as { __webglTexture: WebGLTexture }).__webglTexture; },
-    size: (w, h) => target.setSize(w, h), level: n => { level = n; ring.setLevel(n); city.setLevel(n); two?.setLevel(n); three?.setLevel(n); const s = n ? 4 : 0; if (target.samples !== s) { target.samples = s; target.dispose(); } },
+    size: (w, h) => target.setSize(w, h), level: n => { level = n; ring.setLevel(n); city.setLevel(n); two?.setLevel(n); three?.setLevel(n); const s = n >= 2 ? 4 : n === 1 ? 2 : 0; if (target.samples !== s) { target.samples = s; target.dispose(); } },
     warm: async () => { for (const b of [ring, city]) await ready(b); await send(); },
   };
 }

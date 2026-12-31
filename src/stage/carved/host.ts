@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 export interface Host { gl: THREE.WebGLRenderer; /** Draws the board into the picture the game then shows. */ paint(scene: THREE.Scene, cam: THREE.Camera): void }
 const loader = new THREE.TextureLoader(), had = new Map<string, Promise<THREE.Texture>>();
+const aniso = () => matchMedia('(pointer: coarse)').matches ? 4 : 8;
 /** Both boards share some paintings, so each file is only loaded once. */
-export const texture = (url: string) => { let t = had.get(url); if (!t) had.set(url, t = loader.loadAsync(url).then(x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; })), t.catch(() => had.delete(url)); /* a picture that failed is asked for again next time */ return t; };
+export const texture = (url: string) => { let t = had.get(url); if (!t) had.set(url, t = loader.loadAsync(url).then(x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = aniso(); return x; })), t.catch(() => had.delete(url)); /* a picture that failed is asked for again next time */ return t; };
 /** Every painting that was asked for so far. */
 export const paintings = () => Promise.all(had.values());
 /** Lets the page do something else for a moment, such as hearing a click. */
