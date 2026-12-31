@@ -781,10 +781,11 @@
   }
   .bd-room:not(.sheet-open) .hall-note { font-size: .86rem; line-height: 1.2; }
   .bd-room:not(.sheet-open) .hall-about { min-height: 0; }
-  .bd-room:not(.sheet-open) > .bd-row.hall-foot {
-    position: static;
+  .bd-room:not(.sheet-open) > .bd-row.hall-foot,
+  .phone .bd-panel.bd-room:not(.sheet-open) > .bd-row.hall-foot {
+    position: static !important;
     margin: .2rem 0 0;
-    padding: .3rem 0 0;
+    padding: .3rem 0 calc(var(--pad-b) + .4rem);
     background: none;
   }
   .hs-quick { padding: .5rem .6rem; gap: .45rem .55rem; }

@@ -1,9 +1,54 @@
 /** Everything Ring 3 says. The Blank Archives is a district whose trade was books, printing, names and records. */
+import type { CardId } from '../engine/archive.ts';
+
 export const ARCHIVE_BOSS = {
   name: 'The Unread Index', art: 'enemy-3', line: 'A bowed head archivist whose back has grown into a crooked tower of card drawers, breathing out swirling ribbons of blank paper.',
   wakes: 'At the Archive Gate, the drawers rattle open. Something has heard the key.',
   hit: ['A top drawer slams shut, and the drifting paper slows.', 'A row of cards settles flat and quiet.', 'Another drawer clicks home, flush with the wood.', 'One side of the swirling paper drops to the cobbles.'],
+  met: (who: string) => `“Who is missing?” ${who}’s name card glows warm beside the gate. A drawer clicks shut on its own.`,
   falls: 'The last drawer clicks shut. Only one warm card lies in the centre, with a name written on it at last.',
+};
+/** The stranger from the back of Ring 1's bread queue, waiting at Ring 2's open gate. */
+export const BRYN = {
+  kicker: 'At the gate to Ring 3',
+  title: 'The stranger has a question',
+  says: '“You found everybody’s name in the queue. You woke everybody in the Ward. Mine is still out there, in the Blank Archives — filed in a drawer nobody opened. Would you look?”',
+  how: 'Edda adds one warning: out there, if you don’t pin a street down or light it, it forgets what it was right beside you.',
+};
+/** The eight Lost Name Cards hidden across Ring 3. */
+export const NAME_CARD: Record<CardId, { name: string; role: string; story: string; helpText: string }> = {
+  toma: { name: 'Toma', role: 'Press baker', story: '“Left the rolls in the brick oven so the printers could eat on the night shift.”', helpText: 'You find 2 gems tucked under the card.' },
+  mira: { name: 'Mira', role: 'Sheet hanger', story: '“Pinned clean pages out before dawn, so the whole yard stayed bright.”', helpText: 'A nearby Reading Lamp catches flame for free.' },
+  otto: { name: 'Otto', role: 'Stamp clerk', story: '“Pressed the wax seal so gently it never broke on the walk home.”', helpText: 'You find 2 gems sealed inside the fold.' },
+  fenn: { name: 'Fenn', role: 'Garden reader', story: '“Read the paper aloud on the stone benches when nobody else wanted to sit alone.”', helpText: 'Everyone here breathes easier and heals 2.' },
+  sara: { name: 'Sara', role: 'Tally keeper', story: '“Kept a lantern lit for whoever came in late along the flat rails.”', helpText: 'A nearby Reading Lamp catches flame for free.' },
+  corin: { name: 'Corin', role: 'Rafter mender', story: '“Tied every loose sheet down against the wind before the light went.”', helpText: 'You mend up and heal 2 health.' },
+  nessa: { name: 'Nessa', role: 'School clerk', story: '“Taught every apprentice to write their own name first, before anyone else’s.”', helpText: 'You find 2 gems inside the chalk box.' },
+  jules: { name: 'Jules', role: 'Ledger hand', story: '“Left the lamp trimmed beside the last drawer, ready for whoever looked next.”', helpText: 'A nearby Reading Lamp catches flame for free.' },
+};
+/** Tonight's small jobs in Ring 3, once they are done. */
+export const ARCHIVE_JOBS = {
+  lamps3: 'Three Reading Lamps glow along the rails. The district remembers its shape.',
+  proof: 'You lay the damp galley proof on the reading table. The lead type holds fast.',
+  echo: 'You listen inside the Echo Booth. A soft voice reads back one street that had slipped.',
+  tray: 'You slide the spilled tray back into its slot. The Reading Courts stay steady for two rounds, and a Lost Slip lies inside.',
+  slip: 'You bring the stray name slip back to the Gatehouse. One clerk is home on the list again.',
+};
+/** Marks drawn beside Ring 3 places. */
+export const ARCHIVE_MARK = {
+  card: '<svg viewBox="0 0 40 40"><rect x="7" y="10" width="26" height="20" rx="2"/><path class="ln" d="M12 17h16M12 23h10"/></svg>',
+  vault: '<svg viewBox="0 0 40 40"><rect x="9" y="8" width="22" height="24" rx="2"/><path class="ln" d="M15 20h10M20 15v10"/></svg>',
+  pinned: '<svg viewBox="0 0 40 40"><path d="M20 5l6 10h-4v14l-2 6-2-6V15h-4z"/></svg>',
+  unlit: '<svg viewBox="0 0 40 40"><path d="M12 15h16l3 18H9z"/><path class="ln" d="M13 14q7-13 14 0"/></svg>',
+  shining: '<svg viewBox="0 0 40 40"><path d="M12 15h16l3 18H9z"/><path class="ln" d="M13 14q7-13 14 0"/><path class="fl" d="M20 18q6 6 0 12-6-6 0-12z"/></svg>',
+};
+export type ArchiveMark = keyof typeof ARCHIVE_MARK;
+export const ARCHIVE_SAYS: Record<ArchiveMark, string> = {
+  card: 'A Lost Name Card lies here',
+  vault: 'A Fading Vault stands here',
+  pinned: 'Pinned still for the night',
+  unlit: 'Light the Reading Lamp to hold this street still and reveal this third’s vault',
+  shining: 'A Reading Lamp shines on this place tonight',
 };
 const line = (d: string, w = 2.6) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}"/>`, solid = (d: string) => `<path d="${d}" fill="currentColor"/>`, cut = (d: string, w = 1.8) => `<path class="cut" d="${d}" stroke-width="${w}"/>`;
 const sign = (inner: string) => `<svg viewBox="0 0 40 40"><path class="seal" d="M20.500.8 32.800 5.700 39 18.600 34.500 32 21.200 39.200 7.300 35 .9 21.500 5.600 7.200z"/><g transform="translate(20 20) scale(.8) translate(-20 -20)">${inner}</g></svg>`;

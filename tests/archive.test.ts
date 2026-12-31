@@ -1,7 +1,10 @@
 /** Ring 3, the Blank Archives: 41 places, Fading Vaults, Fading Map, Reading Lamps, sun rules, limited gems, boss actions, Kept Name reward, and practice games. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARCHIVE, DEALS, atRisk, bossAt, bossOf, chestMax, clearing, closed, darkFloor, endanger, enemyAt, fadingVaults, glows, heldStill, hero, lampCost, lampOut, law, legal, marks, play, quest, sunk, thirdOf, told, unlit, type BState, type Snare } from '../src/engine/board.ts';
+import { ARCHIVE, DEALS, PEOPLE, WARD, atRisk, bossAt, bossOf, cardAt, chestMax, clearing, closed, darkFloor, endanger, enemyAt, fadingVaults, glows, heldStill, hero, lampCost, lampOut, law, legal, marks, mend, play, quest, sunk, thirdOf, thirdSteady, told, unlit, type BState, type Snare } from '../src/engine/board.ts';
+import { CARD_IDS, ECHO_SPOT, NAME_CARDS, PROOF_FROM, PROOF_TO, SLIP_FROM, SLIP_TO, TRAY_SPOT } from '../src/engine/archive.ts';
+import { NAME_CARD, BRYN, ARCHIVE_JOBS } from '../src/content/archive.ts';
+import { PERSON } from '../src/content/finds.ts';
 import { LENGTH, LINKS, WAYS, endsOf, inRing, nextTo, ringOf, steps } from '../src/engine/board-map.ts';
 import { distances, fair, wayIn, worthShutting, WORTH } from '../src/engine/roads.ts';
 import { lengthOf, road } from '../src/content/world.ts';
@@ -84,7 +87,7 @@ test('sun rules control free lamps, Gatehouse glow, dark edge and guttering spee
     assert.equal(darkFloor(s), floor, sun + ' floor');
     assert.equal(lampCost(s, ARCHIVE.lamps[0]), free > 0 ? 0 : 1, sun + ' cost');
   }
-  const b = out(['R'], ARCHIVE.lamps[0]); b.sun = 'bright';
+  const b = out(['R'], ARCHIVE.lamps[0]); b.sun = 'bright'; b.tasks = [];
   let x = play(b, { type: 'kindle', hero: 'R' }).state;
   assert.equal(hero(x, 'R').gems, 4, 'first bright lamp is free');
   hero(x, 'R').at = ARCHIVE.lamps[1]; x = play(x, { type: 'kindle', hero: 'R' }).state;
@@ -181,4 +184,136 @@ test('practice games of Ring 3 finish cleanly and most crews open the gate', () 
   let open = 0; const all = [[1, ['R']], [2, ['R', 'B']], [3, ['R', 'B', 'L']], [4, ['R', 'B', 'L', 'P']]] as [number, HeroId[]][];
   for (const [g, crew] of all) { const x = playArchive(g, crew); assert.ok(!x.stuck); if (x.opened) open++; }
   assert.ok(open >= 3, `${open} of ${all.length}`);
+});
+
+test('Bryn asks once at Ring 2’s open gate or on entering Ring 3, and persists across nights', () => {
+  assert.ok(BRYN.says.length > 20);
+  const s = play(archiveStart(11, ['R']), { type: 'setOut', far: true }).state;
+  Object.assign(s, { snares: {}, shut: [], awake: [], still: {}, trod: [], scouted: [] });
+  s.archive!.asked = false;
+  hero(s, 'R').at = WARD.gate;
+  const r1 = play(s, { type: 'wait', hero: 'R' });
+  assert.ok(r1.events.some(e => e.type === 'bryn'));
+  assert.equal(r1.state.archive!.asked, true);
+  const r2 = end(r1.state);
+  assert.ok(!r2.events.some(e => e.type === 'bryn'));
+  r2.state.phase = 'dawn';
+  const next = play(r2.state, { type: 'nextNight' }).state;
+  assert.equal(next.archive!.asked, true);
+});
+
+test('8 Lost Name Cards sit on distinct valid spots, help once, persist, and land a free boss hit at 2/3', () => {
+  assert.equal(CARD_IDS.length, 8);
+  const spots = CARD_IDS.map(c => NAME_CARDS[c].at);
+  assert.equal(new Set(spots).size, 8);
+  for (const c of CARD_IDS) {
+    assert.ok(NAME_CARD[c].name && NAME_CARD[c].story.length > 10);
+    assert.notEqual(NAME_CARDS[c].at, ARCHIVE.in);
+    assert.notEqual(NAME_CARDS[c].at, ARCHIVE.gate);
+    assert.ok(![PEOPLE.setter, PEOPLE.binder, PEOPLE.watchman].includes(NAME_CARDS[c].at));
+  }
+  const s = out(['R'], NAME_CARDS.toma.at, st => { hero(st, 'R').gems = 1; });
+  assert.equal(cardAt(s, NAME_CARDS.toma.at), 'toma');
+  const rGems = play(s, { type: 'nameCard', hero: 'R' });
+  assert.equal(hero(rGems.state, 'R').gems, 1 + ARCHIVE.cardHelp.gems);
+  assert.ok(rGems.state.archive!.cards!.includes('toma'));
+  assert.equal(cardAt(rGems.state, NAME_CARDS.toma.at), null);
+
+  /* heal card */
+  hero(rGems.state, 'R').at = NAME_CARDS.fenn.at; hero(rGems.state, 'R').hp = 2;
+  const rHeal = play(rGems.state, { type: 'nameCard', hero: 'R' });
+  assert.equal(hero(rHeal.state, 'R').hp, 2 + ARCHIVE.cardHelp.heal);
+
+  /* free lamp card */
+  hero(rHeal.state, 'R').at = NAME_CARDS.mira.at;
+  const rLamp = play(rHeal.state, { type: 'nameCard', hero: 'R' });
+  assert.equal(rLamp.state.archive!.lamps.length, 1, 'mira lit a nearby Reading Lamp free');
+  assert.equal(hero(rLamp.state, 'R').gems, 1 + ARCHIVE.cardHelp.gems);
+
+  /* persists across nights */
+  rLamp.state.phase = 'dawn';
+  const next = play(rLamp.state, { type: 'nextNight' }).state;
+  assert.deepEqual(next.archive!.cards, ['toma', 'fenn', 'mira']);
+
+  /* boss 2/3 milestone lands free hit via bossCard instead of taxing gems */
+  const b = out(['R', 'B'], ARCHIVE.gate, st => {
+    st.archive!.found = true; st.archive!.slips = ['R']; st.archive!.cards = ['toma'];
+    st.archive!.landed = bossOf(st).hits - marks(st).asks - 1;
+    hero(st, 'R').gems = 2; hero(st, 'B').gems = 2;
+  });
+  const br = play(b, { type: 'fileSlip', hero: 'R' });
+  assert.ok(br.events.some(e => e.type === 'bossCard' && e.who === 'toma'));
+  assert.ok(!br.events.some(e => e.type === 'bossAsks'));
+  assert.equal(hero(br.state, 'R').gems, 2);
+});
+
+test('3 Ring 3 locals (setter, binder, watchman) work cleanly', () => {
+  for (const id of ['setter', 'binder', 'watchman'] as const) assert.ok(PERSON[id].name && PERSON[id].offer.length > 10);
+  /* Type-Setter pins 2 places for free */
+  const s1 = out(['R'], PEOPLE.setter, st => { st.chapter!.finds!.person = 'setter'; st.chapter!.finds!.done = false; st.archive!.known = [st.archive!.vaults[0]]; });
+  const r1 = play(s1, { type: 'setter', hero: 'R' });
+  assert.equal(r1.state.archive!.pins.length, 2);
+  assert.ok(r1.state.archive!.pins.includes(s1.archive!.vaults[0]));
+  assert.equal(hero(r1.state, 'R').actions, 4, 'setter is free');
+
+  /* Book-Binder heals 2 and clears slow/wrapped */
+  const s2 = out(['R'], PEOPLE.binder, st => { st.chapter!.finds!.person = 'binder'; st.chapter!.finds!.done = false; hero(st, 'R').hp = 2; hero(st, 'R').slow = true; hero(st, 'R').wrapped = true; });
+  const r2 = play(s2, { type: 'binder', hero: 'R' });
+  assert.equal(hero(r2.state, 'R').hp, 4);
+  assert.equal(hero(r2.state, 'R').slow, false);
+  assert.equal(hero(r2.state, 'R').wrapped, false);
+
+  /* Night Watchman reveals an unfound vault, or a shortcut when all 3 vaults are known */
+  const s3 = out(['R'], PEOPLE.watchman, st => { st.chapter!.finds!.person = 'watchman'; st.chapter!.finds!.done = false; });
+  const r3 = play(s3, { type: 'watch', hero: 'R' });
+  assert.equal(r3.state.archive!.known.length, 1);
+  const s4 = out(['R'], PEOPLE.watchman, st => { st.chapter!.finds!.person = 'watchman'; st.chapter!.finds!.done = false; st.archive!.known = [...st.archive!.vaults]; });
+  const r4 = play(s4, { type: 'watch', hero: 'R' });
+  assert.ok(r4.events.some(e => e.type === 'watched' && !!e.way));
+});
+
+test('5 Ring 3 small jobs rotate 2 per night, never repeat, and tray steadies non-vault courts + grants slip', () => {
+  for (const id of ['lamps3', 'proof', 'echo', 'tray', 'slip'] as const) assert.ok(ARCHIVE_JOBS[id].length > 10);
+  const s1 = archiveStart(19, ['R']);
+  const j1 = s1.tasks.filter(t => t.ring === 3).map(t => t.id);
+  assert.equal(j1.length, 2);
+  s1.phase = 'dawn';
+  const s2 = play(s1, { type: 'nextNight' }).state;
+  const j2 = s2.tasks.filter(t => t.ring === 3).map(t => t.id);
+  assert.equal(j2.length, 2);
+  assert.ok(j2.every(id => !j1.includes(id)), 'no repeat jobs on consecutive nights');
+
+  /* proof & slip carry cleanly */
+  const sp = out(['R'], PROOF_FROM, st => { st.tasks = [{ id: 'proof', ring: 3, have: 0, need: 1, at: [PROOF_FROM, PROOF_TO], by: null }]; hero(st, 'R').gems = 0; });
+  let rp = play(sp, { type: 'pick', hero: 'R' }).state;
+  hero(rp, 'R').at = PROOF_TO;
+  rp = play(rp, { type: 'deliver', hero: 'R' }).state;
+  assert.equal(hero(rp, 'R').gems, ARCHIVE.pays.proof);
+
+  const ss = out(['R'], SLIP_FROM, st => { st.tasks = [{ id: 'slip', ring: 3, have: 0, need: 1, at: [SLIP_FROM, SLIP_TO], by: null }]; hero(st, 'R').gems = 0; });
+  let rs = play(ss, { type: 'pick', hero: 'R' }).state;
+  hero(rs, 'R').at = SLIP_TO;
+  rs = play(rs, { type: 'deliver', hero: 'R' }).state;
+  assert.equal(hero(rs, 'R').gems, ARCHIVE.pays.slip);
+
+  /* echo reveals vault + pays 2 gems */
+  const se = out(['R'], ECHO_SPOT, st => { st.tasks = [{ id: 'echo', ring: 3, have: 0, need: 1, at: [ECHO_SPOT], by: null }]; hero(st, 'R').gems = 0; });
+  const re = play(se, { type: 'echo', hero: 'R' });
+  assert.equal(re.state.archive!.known.length, 1);
+  assert.equal(hero(re.state, 'R').gems, ARCHIVE.pays.echo);
+
+  /* tray steadies middle non-vault spots for 2 rounds and grants Lost Slip */
+  const st = out(['R'], TRAY_SPOT, st_ => { st_.tasks = [{ id: 'tray', ring: 3, have: 0, need: 1, at: [TRAY_SPOT], by: null }]; });
+  const rt = play(st, { type: 'tidy', hero: 'R' }).state;
+  assert.ok(rt.archive!.slips.includes('R'));
+  hero(rt, 'R').at = ARCHIVE.in; /* move away so the hero isn't personally holding the vault */
+  const nonVault = ARCHIVE.middle.find(id => !rt.archive!.vaults.includes(id))!;
+  assert.ok(thirdSteady(rt, nonVault));
+  assert.ok(heldStill(rt, nonVault), 'non-vault middle spot held steady');
+  assert.ok(!heldStill(rt, rt.archive!.vaults[1]), 'vault itself is NOT auto-held by tray');
+
+  /* old Ring 3 save missing optional Step 5 fields loads cleanly via mend */
+  const old = archiveStart(21, ['R']);
+  delete old.archive!.cards; delete old.archive!.asked; delete old.archive!.last; delete old.archive!.steady;
+  assert.ok(mend(old));
 });
