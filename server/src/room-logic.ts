@@ -722,7 +722,7 @@ function checkOwnership(
     !hero || seat.hero === hero || !playerOf(room, hero) || room.idle?.includes(playerOf(room, hero)!.seatId) ? { ok: true } : notYours;
 
   if (action.type === 'sharedBreath' || action.type === 'takePain' || action.type === 'skipPain') return answers('B');
-  if (action.type === 'neverFull' || action.type === 'again' || action.type === 'takeWounds') return answers(state.fight?.hero);
+  if (action.type === 'neverFull' || action.type === 'again' || action.type === 'takeWounds' || action.type === 'pressFight' || action.type === 'braceFight') return answers(state.fight?.hero);
 
   // Changing heroes goes through chooseSeat, so nobody can send a friend's hero home.
   if (action.type === 'join' || action.type === 'stay') return notYours;

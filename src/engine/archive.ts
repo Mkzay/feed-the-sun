@@ -16,6 +16,10 @@ export const NAME_CARDS: Record<CardId, { at: string; help: 'gems' | 'heal' | 'l
 
 export const CARD_IDS = Object.keys(NAME_CARDS) as CardId[];
 
+/** Ring 3 enemy homes (never 3:0, 3:40, locals 3:4/3:23/3:26, or Reading Lamps). All other Ring 3 places wake The Empty Ruler. */
+export const BOOKMARKS = ['3:18', '3:22', '3:28', '3:34']; // Silent Library, Card House, Clerks' School, Register Vault
+export const REDACTEDS = ['3:7', '3:10', '3:24', '3:32', '3:33']; // Rag House, Broadsheet Hall, Torn Hall, Record House, Ledger Hall
+
 /** Ring 3 small job places (matching exact indices in content/archive.ts). */
 export const PROOF_FROM = '3:9';  // The Proof House
 export const PROOF_TO = '3:18';   // The Silent Library

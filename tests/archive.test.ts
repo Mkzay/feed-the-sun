@@ -1,8 +1,8 @@
 /** Ring 3, the Blank Archives: 41 places, Fading Vaults, Fading Map, Reading Lamps, sun rules, limited gems, boss actions, Kept Name reward, and practice games. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARCHIVE, DEALS, PEOPLE, WARD, atRisk, bossAt, bossOf, cardAt, chestMax, clearing, closed, darkFloor, endanger, enemyAt, fadingVaults, glows, heldStill, hero, lampCost, lampOut, law, legal, marks, mend, play, quest, sunk, thirdOf, thirdSteady, told, unlit, type BState, type Snare } from '../src/engine/board.ts';
-import { CARD_IDS, ECHO_SPOT, NAME_CARDS, PROOF_FROM, PROOF_TO, SLIP_FROM, SLIP_TO, TRAY_SPOT } from '../src/engine/archive.ts';
+import { ARCHIVE, DEALS, PEOPLE, WARD, atRisk, bonus, bossAt, bossOf, cardAt, chestMax, clearing, closed, coming, copyOf, darkFloor, endanger, enemyAt, fadingVaults, foeAt, foeNeeds, foretold, glows, heldStill, hero, lampCost, lampOut, law, legal, listenCost, marks, mend, own, play, quest, silenced, stride, sunk, swornTo, thirdOf, thirdSteady, told, unlit, wakesAt, weakness, type BState, type Snare } from '../src/engine/board.ts';
+import { BOOKMARKS, CARD_IDS, ECHO_SPOT, NAME_CARDS, PROOF_FROM, PROOF_TO, REDACTEDS, SLIP_FROM, SLIP_TO, TRAY_SPOT } from '../src/engine/archive.ts';
 import { NAME_CARD, BRYN, ARCHIVE_JOBS } from '../src/content/archive.ts';
 import { PERSON } from '../src/content/finds.ts';
 import { LENGTH, LINKS, WAYS, endsOf, inRing, nextTo, ringOf, steps } from '../src/engine/board-map.ts';
@@ -316,4 +316,151 @@ test('5 Ring 3 small jobs rotate 2 per night, never repeat, and tray steadies no
   const old = archiveStart(21, ['R']);
   delete old.archive!.cards; delete old.archive!.asked; delete old.archive!.last; delete old.archive!.steady;
   assert.ok(mend(old));
+});
+
+test('Empty Ruler silences heroes’ first base power while on or beside it', () => {
+  const s = out(['R', 'D', 'U', 'H'], '3:1', st => {
+    st.awake = ['3:2']; /* plain Ring 3 spot -> Empty Ruler */
+    hero(st, 'R').devour = 2;
+    hero(st, 'D').at = '3:1';
+    hero(st, 'U').at = '3:1'; hero(st, 'U').bond = 'R';
+    hero(st, 'H').at = '3:1';
+  });
+  assert.equal(wakesAt(s, '3:1'), 'ruler');
+  assert.equal(foeAt(s, '3:2'), 'ruler');
+  assert.ok(silenced(s, 'R'));
+  assert.equal(own(s, 'R'), 0, 'Ravener Devour bonus paused while silenced');
+  assert.equal(swornTo(s), null, 'Surety Sworn Bond silenced');
+  /* Gambit stride loses +1 while silenced */
+  assert.equal(stride(hero(s, 'D'), 'D', silenced(s, 'D')), 2);
+  assert.ok(steps('3:1', '3:2') <= 1);
+  /* Move far away from the Ruler -> powers come back */
+  hero(s, 'R').at = '3:20';
+  assert.ok(!silenced(s, 'R'));
+  assert.equal(own(s, 'R'), 2, 'Ravener Devour bonus returns out of Ruler shadow');
+  /* Heir silenced gives no Stand Tall to R; when H moves beside R away from Ruler it does */
+  hero(s, 'H').at = '3:20';
+  assert.ok(bonus(s, 'R') > own(s, 'R'));
+});
+
+test('Bookmark tags by ribbon, pulls 1 step closer, telegraphs in coming(), and snaps cleanly', () => {
+  const bm = BOOKMARKS[0]; /* 3:18 Silent Library */
+  const adj = nextTo(bm).find(id => ringOf(id) === 3 && id !== ARCHIVE.gate)!;
+  const s = out(['R'], adj, st => {
+    st.awake = [bm]; st.still = { [bm]: { kind: 'bookmark', took: 0 } };
+  });
+  assert.equal(wakesAt(s, bm), 'bookmark');
+  assert.ok(s.archive);
+  /* round end tags hero with ribbon */
+  const r1 = end(s);
+  assert.equal(hero(r1.state, 'R').ribbon, bm);
+  assert.ok(r1.events.some(e => e.type === 'ribbonTag' && e.hero === 'R' && e.spot === bm));
+  /* move 2 steps away -> still ribboned, coming() shows pull, endRound pulls 1 step closer */
+  const away2 = inRing(3).map(x => x.id).find(id => steps(bm, id) === 2)!;
+  hero(r1.state, 'R').at = away2;
+  assert.ok(r1.state.awake.includes(bm));
+  const cPull = coming(r1.state);
+  assert.ok(cPull.some(x => x.type === 'ribbonPull' && x.hero === 'R' && x.spot === bm));
+  /* snap via gem */
+  hero(r1.state, 'R').gems = 2;
+  const snapped = play(r1.state, { type: 'snapRibbon', hero: 'R' });
+  assert.equal(hero(snapped.state, 'R').ribbon, null);
+  assert.equal(hero(snapped.state, 'R').gems, 1);
+  assert.ok(snapped.events.some(e => e.type === 'ribbonSnap' && e.how === 'gem'));
+  /* Brace blocks pull */
+  hero(r1.state, 'R').ribbon = bm; hero(r1.state, 'R').guard = true;
+  const braced = end(r1.state);
+  assert.ok(!braced.events.some(e => e.type === 'ribbonPull'));
+  assert.equal(hero(braced.state, 'R').at, away2);
+  /* Book-Binder snaps ribbon */
+  const sb = out(['R'], PEOPLE.binder, st => { st.chapter!.finds!.person = 'binder'; st.chapter!.finds!.done = false; hero(st, 'R').ribbon = bm; });
+  const rb = play(sb, { type: 'binder', hero: 'R' });
+  assert.equal(hero(rb.state, 'R').ribbon, null);
+  assert.ok(rb.events.some(e => e.type === 'ribbonSnap' && e.how === 'binder'));
+});
+
+test('Redacted telegraphs and copies last basic action; boss 1/3 milestone wakes a Redacted', () => {
+  const rd = REDACTEDS[0]; /* 3:7 Rag House */
+  assert.equal(wakesAt(out(['R']), rd), 'redacted');
+  const s = out(['R'], rd, st => { st.awake = [rd]; st.who = { [rd]: 'redacted' }; });
+  /* rest/other -> harmless */
+  hero(s, 'R').lastAct = 'other';
+  assert.equal(copyOf(s, rd)?.does, 'nothing');
+  /* search -> fades */
+  hero(s, 'R').lastAct = 'search';
+  assert.equal(copyOf(s, rd)?.does, 'fade');
+  assert.ok(coming(s).some(x => x.type === 'copy' && x.does === 'fade'));
+  /* walk -> hunts */
+  hero(s, 'R').lastAct = 'walk';
+  assert.equal(copyOf(s, rd)?.does, 'hunt');
+  /* fight -> strikes for 2 */
+  hero(s, 'R').lastAct = 'fight'; hero(s, 'R').hp = 5;
+  assert.equal(copyOf(s, rd)?.does, 'strike');
+  const rs = end(s);
+  assert.equal(hero(rs.state, 'R').hp, 3, 'Redacted copied fight and hit for 2');
+  /* boss 1/3 milestone wakes a redacted */
+  const bs = out(['R', 'B'], ARCHIVE.gate, st => { st.archive!.found = true; st.archive!.slips = ['R']; st.archive!.landed = bossOf(st).hits - marks(st).steps - 1; });
+  const br = play(bs, { type: 'fileSlip', hero: 'R' });
+  const woke = br.events.find(e => e.type === 'bossSteps');
+  assert.ok(woke && woke.type === 'bossSteps');
+  assert.equal(foeAt(br.state, woke.spot), 'redacted');
+});
+
+test('Press or Brace on miss-by-1 works solo, and solo Brace cuts dmg & exposes enemy', () => {
+  let closeState: BState | null = null;
+  for (let seed = 1; seed < 200 && !closeState; seed++) {
+    const s = out(['P'], '3:1', st => { st.seed = seed; st.awake = ['3:1']; hero(st, 'P').gems = 2; hero(st, 'P').hp = 5; });
+    const r = play(s, { type: 'fight', hero: 'P' });
+    if (r.state.phase === 'fight' && r.state.fight?.close) closeState = r.state;
+  }
+  assert.ok(closeState, 'found a deterministic miss-by-1 state');
+  /* Press Through wins paying 1 gem */
+  const pr = play(closeState, { type: 'pressFight' });
+  assert.equal(pr.state.phase, 'dive');
+  assert.equal(pr.state.awake.length, 0);
+  assert.ok(pr.events.some(e => e.type === 'pressed' && e.paid === 'gem'));
+  /* Brace & Expose takes 1 less wound (1 instead of 2) and exposes foe by 2 */
+  const br = play(closeState, { type: 'braceFight' });
+  assert.equal(br.state.phase, 'dive');
+  assert.equal(hero(br.state, 'P').hp, 4, 'missed Ring 3 fight did 1 wound instead of 2');
+  assert.equal(weakness(br.state, '3:1'), 2, 'enemy exposed by 2 for solo hero');
+  /* Solo Guard/Brace is legal and counters */
+  const gs = out(['R'], '3:1', st => { st.awake = ['3:1']; hero(st, 'R').hp = 5; });
+  assert.ok(legal(gs).some(a => a.type === 'guard' && a.hero === 'R'));
+  const g1 = play(gs, { type: 'guard', hero: 'R' }).state;
+  const g2 = end(g1).state;
+  assert.equal(hero(g2, 'R').hp, 4, 'solo Brace reduced strike from 2 to 1');
+  assert.equal(weakness(g2, '3:1'), 2, 'solo Brace exposed attacker for next round');
+});
+
+test('Read the Street peeks a neighbor on nothing; Ring 3 Listen advances vaults & grants slip; Surety marks boss', () => {
+  /* Read the Street: find a nothing search roll */
+  let peeked = false;
+  for (let seed = 1; seed < 100 && !peeked; seed++) {
+    const s = out(['R'], '3:1', st => { st.seed = seed; st.kinds['3:1'] = 'plain'; });
+    const r = play(s, { type: 'search', hero: 'R' });
+    if (r.events.some(e => e.type === 'nothing')) {
+      const f = r.events.find(e => e.type === 'foretold');
+      assert.ok(f && f.type === 'foretold' && f.spots.length === 1);
+      assert.ok(foretold(r.state, f.spots[0], 'R'));
+      peeked = true;
+    }
+  }
+  assert.ok(peeked, 'found a nothing search roll to verify Read the Street');
+
+  /* Listen costs 2 solo, 1 with friend; on Ring 3 it counts 2 toward vault & grants Lost Slip */
+  const lsSolo = out(['R'], '3:2', st => { st.awake = ['3:2']; });
+  assert.equal(listenCost(lsSolo, 'R'), 2);
+  const lr = play(lsSolo, { type: 'listen', hero: 'R' });
+  assert.equal(lr.state.archive!.known.length, 1, 'listen revealed this third’s vault');
+  assert.ok(lr.state.archive!.slips.includes('R'), 'listen granted Lost Slip');
+  const lsCoop = out(['R', 'B'], '3:2', st => { st.awake = ['3:2']; });
+  assert.equal(listenCost(lsCoop, 'R'), 1, 'listen costs 1 action with a friend');
+
+  /* Surety can mark the boss */
+  const ms = out(['U'], ARCHIVE.gate, st => { st.archive!.found = true; hero(st, 'U').marks = 1; hero(st, 'U').at = ARCHIVE.gate; });
+  assert.ok(legal(ms).some(a => a.type === 'mark' && a.hero === 'U' && a.spot === ARCHIVE.gate));
+  const mr = play(ms, { type: 'mark', hero: 'U', spot: ARCHIVE.gate }).state;
+  assert.equal(mr.marked, ARCHIVE.gate);
+  assert.ok(foeNeeds(mr, ARCHIVE.gate) > 0);
 });
