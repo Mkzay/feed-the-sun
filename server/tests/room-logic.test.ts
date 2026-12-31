@@ -540,3 +540,27 @@ test('nobody is sent the Matron’s round before the crew has learned it', () =>
   }
   assert.equal(ward.route.filter(Boolean).length, 6);
 });
+
+test('cleanse action enforces hero ownership in shared rooms', () => {
+  const room = createRoomRecord({ code: 'CLNS1', mode: 'table', maxPlayers: 2 });
+  joinRoomSeat(room, { playerId: 'p1', role: 'player' });
+  joinRoomSeat(room, { playerId: 'p2', role: 'player' });
+  assert.equal(startRoomGame(room, { playerId: 'p1', isDisplay: false, seed: 99 }).ok, true);
+  const s = play(room.state!, { type: 'setOut' }).state;
+  const [h1, h2] = s.crew;
+  s.heroes[h1]!.at = '1:2';
+  s.heroes[h2]!.at = '1:2';
+  s.heroes[h2]!.curse = 2;
+  room.state = s;
+
+  // Player 2 cannot issue a cleanse acting as Player 1's hero.
+  const denied = applyRoomMove(room, { playerId: 'p2', action: { type: 'cleanse', hero: h1, target: h2 } });
+  assert.equal(denied.ok, false);
+  if (!denied.ok) assert.equal(denied.code, 'not_your_hero');
+
+  // Player 1 CAN cleanse Player 2's cursed hero for free and gain Blessed.
+  const ok = applyRoomMove(room, { playerId: 'p1', action: { type: 'cleanse', hero: h1, target: h2 } });
+  assert.equal(ok.ok, true);
+  assert.equal('curse' in room.state!.heroes[h2]!, false);
+  assert.equal(room.state!.heroes[h1]!.bless, 2);
+});

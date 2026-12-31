@@ -10,13 +10,17 @@ export function outcome(events: BEvent[], before: BState, say: Words): string {
   const roll = of('roll').filter(e => e.why !== 'sea').at(-1), gems = of('gems').at(-1), relic = of('relic').at(-1), lost = (cause: string) => of('wound').filter(e => e.cause === cause).map(e => `${say.hero(e.hero)} lost ${e.count} health`);
   const ahead = events.find((e): e is Extract<BEvent, { spot: string }> => e.type === 'peeked');
   const got = relic ? `found ${say.relic(relic.relic)}` : !gems ? '' : gems.count ? `${plural(gems.count, 'gem')}` : gems.reason === 'hands-full' ? 'your bag is full, so the gems stay here' : gems.reason === 'nothing' ? 'it carried no gems' : 'no gems this time';
+  const fate = (r: Extract<BEvent, { type: 'roll' }>) => r.fate && r.other != null ? `${r.fate === 'blessed' ? 'Blessed' : 'Cursed'}: ${r.fate === 'blessed' ? `${r.other} & ${r.value}` : `${r.value} & ${r.other}`} → ${r.value}` : '';
   if (roll?.why === 'search') {
-    const woke = of('enemy').at(-1), target = roll.need > 0 ? ` (needed ${roll.need}${roll.need < 6 ? '+' : ''})` : '';
-    out.push(`Rolled ${roll.value}${target}: ${roll.found === 'nothing' ? 'you found nothing' : roll.found === 'enemy' ? woke ? `${say.foe(woke.spot).replace(/^The /, 'the ')} woke up` : 'nothing new woke up' : got || 'you found something'}`);
+    const woke = of('enemy').at(-1), f = fate(roll), target = roll.need > 0 ? ` (needed ${roll.need}${roll.need < 6 ? '+' : ''})` : '';
+    out.push(`${f ? `${f} — ` : `Rolled ${roll.value}`}${target}: ${roll.found === 'nothing' ? 'you found nothing' : roll.found === 'enemy' ? woke ? `${say.foe(woke.spot).replace(/^The /, 'the ')} woke up` : 'nothing new woke up' : got || 'you found something'}`);
   } else if (roll?.why === 'fight') {
-    /* the same words as the button: what the die itself had to show */ const least = Math.max(1, roll.need - roll.bonus), won = roll.value >= least, hurt = lost('fight');
-    out.push(`Rolled ${roll.value}, and ${won ? 'you won' : `needed ${least} or more`}${won && got ? `: ${got}` : ''}`); if (!won) out.push(...hurt);
+    /* the same words as the button: what the die itself had to show */ const least = Math.max(1, roll.need - roll.bonus), won = roll.value >= least, hurt = lost('fight'), f = fate(roll);
+    out.push(`${f ? `${f}, ` : `Rolled ${roll.value}, `}and ${won ? 'you won' : `needed ${least} or more`}${won && got ? `: ${got}` : ''}`); if (!won) out.push(...hurt);
   } else if (ahead) out.push(say.look(ahead.spot)); else if (of('listens').length) out.push('You listened, and it left in peace');
+  for (const e of of('cleansed')) out.push(e.hero === e.target ? `${say.hero(e.target)} broke their curse` : `${say.hero(e.hero)} cleansed ${say.hero(e.target)}`);
+  for (const e of of('cursed')) out.push(`${say.hero(e.hero)} is cursed (${e.rounds}r)`);
+  for (const e of of('blessed')) out.push(`${say.hero(e.hero)} is blessed (${e.rounds}r)`);
   const woke_ = of('woken').at(-1), off = of('carries').map(e => `the Procession carried ${say.hero(e.hero).replace(/^The /, 'the ')} farther out`), tied = of('wraps').map(e => `${say.hero(e.hero)} is wrapped up`); if (woke_) out.push('They are awake, and on the way home'); else if (of('sleepsOn').length) out.push('That was the wrong name');
   if (events.some(e => e.type === 'round' || e.type === 'steals' || e.type === 'seaRises')) {
     const took = of('steals'), guest = before.awake.some(id => before.still?.[id]?.kind === 'guest');

@@ -299,6 +299,7 @@ export function renderQuickStrip(G: BState, k: HeroId, ctx: SheetContext): HTMLE
         h('span', { class: 'hs-badge ' + st.kind }, st.text),
         h('span', { class: 'hs-path' }, `Path of ${HERO[k].path}`),
         h('span', { class: 'hs-rank-pill' }, `Rank ${info.rank}`),
+        x?.curse ? h('span', { class: 'bd-fate cursed' }, `Cursed ${x.curse}r`) : x?.bless ? h('span', { class: 'bd-fate blessed' }, `Blessed ${x.bless}r`) : null,
       ),
       h('h3', { class: 'hs-q-name' }, svg(MARK[k], 'mark'), heroName(k)),
       h(
@@ -388,6 +389,7 @@ export function renderCharacterSheet(G: BState, k: HeroId, ctx: SheetContext): H
         { class: 'hs-badges' },
         h('span', { class: 'hs-badge ' + st.kind }, st.text),
         h('span', { class: 'hs-path' }, `Path of ${HERO[k].path}`),
+        x?.curse ? h('span', { class: 'bd-fate cursed' }, `Cursed ${x.curse}r`) : x?.bless ? h('span', { class: 'bd-fate blessed' }, `Blessed ${x.bless}r`) : null,
         h(
           'span',
           { class: 'hs-nights' },

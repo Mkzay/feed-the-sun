@@ -15,8 +15,8 @@ test('nine people, nine different places in Ring 1, and everybody goes home once
 });
 test('looking is free, works with no actions left, and each is found once for the whole crew', () => {
   const s = out(['R', 'B']); put(s, 'R', KEEPSAKES.greta, { actions: 0 }); put(s, 'B', KEEPSAKES.greta); const before = structuredClone(s), a = can(s)!; assert.ok(a);
-  const r = play(s, a); assert.deepEqual(r.events, [{ type: 'keepsake', hero: 'R', who: 'greta' }]); assert.deepEqual(r.state.chapter!.names, ['greta']); assert.equal(can(r.state), undefined); assert.equal(can(r.state, 'B'), undefined); assert.equal(keepsakeAt(r.state, KEEPSAKES.greta), null);
-  /* nothing else changes: no action, no gem, no luck */ delete r.state.chapter!.names; assert.deepEqual({ ...r.state, crew: before.crew }, { ...before, crew: before.crew });
+  const r = play(s, a); assert.deepEqual(r.events, [{ type: 'keepsake', hero: 'R', who: 'greta' }, { type: 'blessed', hero: 'R', rounds: 2 }]); assert.deepEqual(r.state.chapter!.names, ['greta']); assert.equal(r.state.heroes.R!.bless, 2); assert.equal(can(r.state), undefined); assert.equal(can(r.state, 'B'), undefined); assert.equal(keepsakeAt(r.state, KEEPSAKES.greta), null);
+  /* nothing else changes: no action, no gem, no luck */ delete r.state.chapter!.names; delete r.state.heroes.R!.bless; assert.deepEqual({ ...r.state, crew: before.crew }, { ...before, crew: before.crew });
 });
 test('not beside an enemy, and not while being carried', () => {
   const s = out(['R', 'B']); put(s, 'R', KEEPSAKES.pip); s.awake = [KEEPSAKES.pip]; assert.equal(can(s), undefined); s.awake = []; assert.ok(can(s)); put(s, 'B', KEEPSAKES.pip, { hp: 0 }); hero(s, 'R').back = 'B'; assert.equal(can(s), undefined);
