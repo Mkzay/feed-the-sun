@@ -28,9 +28,8 @@ export const WARD_TWO: Plan = { ids: two.IDS, spot: two.SPOT, city: two.CITY, ri
 export const ARCHIVE_THREE: Plan = { ids: three.IDS, spot: three.SPOT, city: three.CITY, ring: three.RING, outside: three.OUTSIDE, main: three.MAIN, roads: three.roads, canals: three.canals, stands: three.STANDS, build: ARCHIVE_BUILD, farOut: three.farOut, land: ARCHIVE_LAND as unknown as Plan['land'],
   art: pictures(import.meta.glob(['./art/archive/*.webp', './art/{ground,wall,sun,city,lamp,fence,birch,pine,tree,hedge,rocks,rubble,cart,hay}.webp', './art/ward/{wardhome,wardhut,wardrow}.webp'], { eager: true, query: '?url', import: 'default' })),
   alias: {
-    // Temporary woodcut stand-ins for archive-21..23 (image-gen quota hit). Replaced automatically as soon as each custom PNG is cut by carved_stage.py.
-    archivegate: 'readinggarden',
-    archrow: 'wardrow', archhome: 'wardhome', archhut: 'wardhut', bookcart: 'cart', paperstack: 'hay', ironpost: 'lamp',
+    // Only the 3 small ground props from archive-23 remain aliased until image-gen quota resets.
+    bookcart: 'cart', paperstack: 'hay', ironpost: 'lamp',
   },
   grass: [[-60, -8, 22], [58, -10, 22], [-96, 16, 26], [96, 12, 26], [-116, 62, 22], [116, 60, 22], [-50, 92, 18], [52, 92, 18], [-104, -64, 58], [104, -64, 58], [0, -158, 56]],
   ground: { mid: 8, size: 344 }, walls: [24, 68], full: [394, 268], tall: 212, sun: { z: -38, size: 1.68 }, fade: .74, lanterns: ARCHIVE.lamps, water: false, rails: true, light: [1.46, 1.44, 1.52] };
