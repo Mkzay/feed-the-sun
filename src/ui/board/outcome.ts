@@ -11,8 +11,8 @@ export function outcome(events: BEvent[], before: BState, say: Words): string {
   const ahead = events.find((e): e is Extract<BEvent, { spot: string }> => e.type === 'peeked');
   const got = relic ? `found ${say.relic(relic.relic)}` : !gems ? '' : gems.count ? `${plural(gems.count, 'gem')}` : gems.reason === 'hands-full' ? 'your bag is full, so the gems stay here' : gems.reason === 'nothing' ? 'it carried no gems' : 'no gems this time';
   if (roll?.why === 'search') {
-    const woke = of('enemy').at(-1);
-    out.push(`Rolled ${roll.value}: ${roll.found === 'nothing' ? 'you found nothing' : roll.found === 'enemy' ? woke ? `${say.foe(woke.spot).replace(/^The /, 'the ')} woke up` : 'nothing new woke up' : got || 'you found something'}`);
+    const woke = of('enemy').at(-1), target = roll.need > 0 ? ` (needed ${roll.need}${roll.need < 6 ? '+' : ''})` : '';
+    out.push(`Rolled ${roll.value}${target}: ${roll.found === 'nothing' ? 'you found nothing' : roll.found === 'enemy' ? woke ? `${say.foe(woke.spot).replace(/^The /, 'the ')} woke up` : 'nothing new woke up' : got || 'you found something'}`);
   } else if (roll?.why === 'fight') {
     /* the same words as the button: what the die itself had to show */ const least = Math.max(1, roll.need - roll.bonus), won = roll.value >= least, hurt = lost('fight');
     out.push(`Rolled ${roll.value}, and ${won ? 'you won' : `needed ${least} or more`}${won && got ? `: ${got}` : ''}`); if (!won) out.push(...hurt);
@@ -21,7 +21,7 @@ export function outcome(events: BEvent[], before: BState, say: Words): string {
   if (events.some(e => e.type === 'round' || e.type === 'steals' || e.type === 'seaRises')) {
     const took = of('steals'), guest = before.awake.some(id => before.still?.[id]?.kind === 'guest');
     if (took.length) out.push(`The Hollow Guest took ${plural(took.length, 'gem')} from ${[...new Set(took.map(e => say.hero(e.hero)))].join(' and ')}`); else if (guest && !before.calm) out.push('The Hollow Guest found nobody close by with gems');
-    out.push(...off, ...tied, ...lost('strike'), ...of('guarded').map(e => `${say.hero(e.hero)}’s guard held`), ...lost('dark').slice(0, 1).map(t => `${t} without light`)); const paid = of('light').reduce((n, e) => n + (e.free ? 0 : e.cost), 0) + of('darkToll').length; if (paid) out.push(`${plural(paid, 'gem')} burned for light`); for (const e of of('seaRises')) out.push(`The dark took ${say.ring(e.ring, e.streets)}`);
+    out.push(...off, ...tied, ...lost('strike'), ...of('guarded').map(e => `${say.hero(e.hero)}’s guard held`), ...lost('dark').slice(0, 1).map(t => `${t} without light`)); const paid = of('light').reduce((n, e) => n + (e.free ? 0 : e.cost), 0) + of('darkToll').length; if (paid) out.push(`−${plural(paid, 'gem')} burned for light in the dark`); for (const e of of('seaRises')) out.push(`The dark took ${say.ring(e.ring, e.streets)}`);
   }
   return out.slice(0, 2).map(cap).join('. ');
 }

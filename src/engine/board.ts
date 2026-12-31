@@ -1284,7 +1284,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
       const spent = (id: string) => { if (!s.empty.includes(id)) s.empty.push(id); };
       const after = () => { if (told(s) === 3 && first && ringOf(at) === 3) { const a = s.archive!, t = thirdOf(at); if (t !== -1) { a.counts[t]++; if (a.counts[t] >= ARCHIVE.searchesPerThird) revealVault(k, t); } } seek(k, at, first); if (first) did('search', k, at); const key = s.tasks.find(t => t.id === 'key' && t.at.includes(at) && !taskDone(t)); if (key) { if (s.keys.includes(at)) did('key', k, at); else key.at = key.at.filter(x => x !== at); } };
       let seen_ = s.shown?.[at]; if (seen_) delete s.shown![at];
-      const roll = () => { const v = seen_ ?? die(k); seen_ = undefined; e.push({ type: 'roll', why: 'search', value: v, bonus: 0, need: 0, hero: k, found: v <= odds.enemy || (bet && v < odds.gems) ? 'enemy' : v < odds.gems ? 'nothing' : 'glow' }); return v; };
+      const roll = () => { const v = seen_ ?? die(k); seen_ = undefined; e.push({ type: 'roll', why: 'search', value: v, bonus: 0, need: odds.gems, hero: k, found: v <= odds.enemy || (bet && v < odds.gems) ? 'enemy' : v < odds.gems ? 'nothing' : 'glow' }); return v; };
       let value = roll(); if (h.reread && value < odds.gems) { h.reread = false; e.push({ type: 'reread', hero: k }); value = roll(); } if (bet && value < odds.gems && h.streak) { h.streak--; e.push({ type: 'streak', hero: k }); value = roll(); } if (value < odds.gems && rewind(k, 'search')) value = roll(); const relic = s.relicDeck[s.relicDeck.length - 1] as RelicId | undefined;
       if (value <= odds.enemy || (bet && value < odds.gems)) wake(k);
       else if (value < odds.gems) {
@@ -1301,7 +1301,7 @@ export function play(old: BState, action: BAction): { state: BState; events: BEv
       else if (take(k, odds.finds + (bet ? POWER.bet.gems : 0))) { spent(at); if (told(s) === 3 && ringOf(at) === 3 && at !== ARCHIVE.gate && !s.archive!.slips.includes(k) && !s.archive!.filed.includes(k)) { s.archive!.slips.push(k); e.push({ type: 'slipFound', hero: k, spot: at }); } }
       after(); /* nothing here, but a bell somewhere */ const bell = value > odds.enemy && value < odds.gems && ringOf(at) === 2 && !matronSeen(s) ? matronAt(s) : null; if (bell) e.push({ type: 'rings', part: depthOf(s, bell) }); break;
     }
-    case 'dig': { const k = action.hero, h = H[k], at = h.at, o = digOdds(s, k), value = (h.actions--, h.lastAct = 'search', (s.dug ??= []).push(at), die(k)); e.push({ type: 'digs', hero: k }, { type: 'roll', why: 'search', value, bonus: 0, need: 0, hero: k, found: value <= o.enemy ? 'enemy' : value < o.gems ? 'nothing' : 'glow' }); if (value <= o.enemy) wake(k); else if (value < o.gems) e.push({ type: 'nothing', hero: k }); else take(k, o.finds); break; }
+    case 'dig': { const k = action.hero, h = H[k], at = h.at, o = digOdds(s, k), value = (h.actions--, h.lastAct = 'search', (s.dug ??= []).push(at), die(k)); e.push({ type: 'digs', hero: k }, { type: 'roll', why: 'search', value, bonus: 0, need: o.gems, hero: k, found: value <= o.enemy ? 'enemy' : value < o.gems ? 'nothing' : 'glow' }); if (value <= o.enemy) wake(k); else if (value < o.gems) e.push({ type: 'nothing', hero: k }); else take(k, o.finds); break; }
     case 'listen': {
       const k = action.hero, h = H[k], spot = h.at, was = learned(s), cost = listenCost(s, k);
       h.actions -= cost; h.lastAct = 'other';

@@ -8,11 +8,11 @@ const night = (): BState => play(newBoard(11, ['R', 'B'], '', false), { type: 's
 const search = (value: number, found: 'enemy' | 'nothing' | 'glow'): BEvent => ({ type: 'roll', why: 'search', value, bonus: 0, need: 4, hero: 'R', found }), fight = (value: number, bonus = 0): BEvent => ({ type: 'roll', why: 'fight', value, bonus, need: 4, hero: 'R' });
 
 test('a search says what it found, also when that is nothing', () => {
-  assert.equal(say([search(3, 'nothing'), { type: 'nothing', hero: 'R' }]), 'Rolled 3: you found nothing');
-  assert.equal(say([search(1, 'enemy'), { type: 'enemy', hero: 'R', spot: '1:4' }]), 'Rolled 1: the Hollow Guest woke up');
-  assert.equal(say([search(5, 'glow'), { type: 'gems', hero: 'R', count: 1, reason: 'found' }]), 'Rolled 5: 1 gem');
-  assert.equal(say([search(5, 'glow'), { type: 'gems', hero: 'R', count: 0, reason: 'hands-full' }]), 'Rolled 5: your bag is full, so the gems stay here');
-  assert.equal(say([search(6, 'glow'), { type: 'relic', hero: 'R', relic: 'S' }]), 'Rolled 6: found the Famine Spoon');
+  assert.equal(say([search(3, 'nothing'), { type: 'nothing', hero: 'R' }]), 'Rolled 3 (needed 4+): you found nothing');
+  assert.equal(say([search(1, 'enemy'), { type: 'enemy', hero: 'R', spot: '1:4' }]), 'Rolled 1 (needed 4+): the Hollow Guest woke up');
+  assert.equal(say([search(5, 'glow'), { type: 'gems', hero: 'R', count: 1, reason: 'found' }]), 'Rolled 5 (needed 4+): 1 gem');
+  assert.equal(say([search(5, 'glow'), { type: 'gems', hero: 'R', count: 0, reason: 'hands-full' }]), 'Rolled 5 (needed 4+): your bag is full, so the gems stay here');
+  assert.equal(say([search(6, 'glow'), { type: 'relic', hero: 'R', relic: 'S' }]), 'Rolled 6 (needed 4+): found the Famine Spoon');
 });
 test('a fight says what the die showed and what it had to show, in the same numbers as the button', () => {
   assert.equal(say([fight(3, 2), { type: 'fightWon', hero: 'R', ate: false }, { type: 'gems', hero: 'R', count: 2, reason: 'found' }]), 'Rolled 3, and you won: 2 gems');

@@ -17,7 +17,7 @@ export function makeChat(client: OnlineClient, talks: boolean) {
   /** What you wrote last, until it shows up in the chat. */ let going: string[] = [], late = 0;
   function pingTyping() { const now = performance.now(); if (now - lastTyped < 4000) return; lastTyped = now; client.typing(); }
   function onTalk(l: TalkLine) {
-    if (l.id <= seen) return; seen = l.id; if (l.seatId === me) going = going.filter(t => t !== l.text);
+    if (l.id <= seen) return; seen = l.id; if (l.seatId === me) { going = going.filter(t => t !== l.text); if (!going.length) clearTimeout(late); }
     if (list) { list.querySelector('.none')?.remove(); list.append(line(l)); list.scrollTop = list.scrollHeight; if (l.seatId !== me) sound('step'); return; }
     if (l.seatId !== me) { sound(l.call === 'help' ? 'danger' : 'open'); if (talks) mark(unread + 1); }
     const el = line(l); heard.append(el); while (heard.children.length > 3) heard.firstElementChild!.remove(); setTimeout(() => el.remove(), talks ? 9000 : 14000);
@@ -28,12 +28,13 @@ export function makeChat(client: OnlineClient, talks: boolean) {
     /** How much room is left, once it matters. Nothing is ever cut off in silence. */
     const room = h('small', { class: 'talk-room', role: 'status', hidden: true }), tally = () => { const n = MAX_SAY_CHARS - field.value.length; room.hidden = n > 60; room.classList.toggle('full', n <= 0); room.textContent = n > 0 ? `${plural(n, 'letter')} left` : 'That is as long as a message can be. Send it, then write the rest.'; };
     const send = () => {
-      const t = field.value.trim(); if (!t) return; lastTyped = 0; client.say({ text: t }); field.value = ''; tally(); clearTimeout(late); going.push(t);
+      const t = field.value.trim(); if (!t) return; lastTyped = 0; field.value = ''; tally(); client.say({ text: t }); clearTimeout(late); going.push(t);
       /* a message that never arrives comes back to you, so nothing you wrote is lost */
       late = window.setTimeout(() => { const lost = going.join(' ').slice(0, MAX_SAY_CHARS); going = []; if (!lost || !field.isConnected) return; if (!field.value) field.value = lost; room.hidden = false; room.classList.add('full'); room.textContent = 'That message didn’t go through. Wait a moment, then press Send again.'; }, 4000);
+      if (matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true });
     };
     list = h('div', { class: 'talk-list', role: 'log' }, old.length ? old.map(line) : [h('p', { class: 'none' }, 'Nobody has said anything yet.')]);
-    page = openLayer('talk-page', [h('div', { class: 'talk-box' }, h('header', {}, h('h2', {}, 'Chat'), h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'talk-close', onclick: close }, h('b', {}, 'Close'))), list, h('div', { class: 'talk-calls' }, (Object.keys(CALLS) as CallId[]).map(c => h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'call-' + c, onclick: () => { client.say({ call: c }); shut(); } }, h('b', {}, CALLS[c])))), room, h('div', { class: 'talk-write' }, field, h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'send', onclick: send }, h('b', {}, 'Send'))))], { back: close, menu: close }, () => page?.el.querySelector<HTMLElement>(matchMedia('(pointer: fine)').matches ? '[data-key=say]' : '[data-key=call-help]') ?? null);
+    page = openLayer('talk-page', [h('div', { class: 'talk-box' }, h('header', {}, h('h2', {}, 'Chat'), h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'talk-close', onclick: close }, h('b', {}, 'Close'))), list, h('div', { class: 'talk-calls' }, (Object.keys(CALLS) as CallId[]).map(c => h('button', { class: 'bd-act', 'data-f': true, 'data-key': 'call-' + c, onclick: () => { client.say({ call: c }); shut(); } }, h('b', {}, CALLS[c])))), room, h('div', { class: 'talk-write' }, field, h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'send', onpointerdown: (e: PointerEvent) => { e.preventDefault(); }, onclick: send }, h('b', {}, 'Send'))))], { back: close, menu: close }, () => page?.el.querySelector<HTMLElement>(matchMedia('(pointer: fine)').matches ? '[data-key=say]' : '[data-key=call-help]') ?? null);
     page.el.addEventListener('click', e => { if (e.target === page?.el) close(); }); list.scrollTop = list.scrollHeight;
   }
   function shut() { const p = page; page = list = null; void p?.close(); }
