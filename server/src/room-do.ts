@@ -17,17 +17,21 @@ import {
   applyRoomMove,
   buildSnapshotFor,
   chooseSeat,
+  clearReturnNotice,
   createRoomRecord,
   heardIn,
   disconnectSeat,
   filmLost,
   filmSeen,
   joinRoomSeat,
+  keepWaiting,
   leaveRoomSeat,
   moreTime,
   nextDeadlineForRoom,
+  noteTyping,
   recordPrivateMessage,
   say,
+  setOutWithout,
   startRoomGame,
   sweepRoomTimeouts,
   touchSeat,
@@ -456,6 +460,46 @@ export class GameRoom extends DurableObject<Env> {
       return;
     }
 
+    if (msg.type === 'keepWaiting' || msg.type === 'setOutWithout') {
+      if (meta.role !== 'player' || !meta.playerId) {
+        this.send(ws, { type: 'error', code: 'not_seated', message: 'Only players can do that.' });
+        return;
+      }
+      const res =
+        msg.type === 'keepWaiting'
+          ? keepWaiting(this.room, meta.playerId, now)
+          : setOutWithout(this.room, meta.playerId, now);
+      if (!res.ok) {
+        this.send(ws, { type: 'error', code: res.code, message: res.message, seq: this.room.seq });
+        this.sendLatest(ws, meta);
+        return;
+      }
+      this.saveRoom();
+      this.broadcastSnapshots(undefined, 'happened' in res ? (res.happened as Happened) : undefined);
+      await this.scheduleNextAlarm();
+      return;
+    }
+
+    if (msg.type === 'clearNotice') {
+      if (meta.role !== 'player' || !meta.playerId) return;
+      if (clearReturnNotice(this.room, meta.playerId)) {
+        this.saveRoom();
+        this.sendLatest(ws, meta);
+      }
+      return;
+    }
+
+    if (msg.type === 'typing') {
+      if (meta.role !== 'player' || !meta.playerId) return;
+      const res = noteTyping(this.room, meta.playerId, now);
+      if (res.ok && res.extended) {
+        this.saveRoom();
+        this.broadcastSnapshots();
+        await this.scheduleNextAlarm();
+      }
+      return;
+    }
+
     if (msg.type === 'say') {
       if (meta.role !== 'player' || !meta.playerId) {
         this.send(ws, { type: 'error', code: 'not_seated', message: 'Only players can talk.' });
@@ -468,6 +512,7 @@ export class GameRoom extends DurableObject<Env> {
       }
       this.saveRoom();
       for (const other of this.ctx.getWebSockets()) if (this.metaOf(other)) this.send(other, { type: 'talk', line: res.line });
+      if (res.extended) this.broadcastSnapshots();
       await this.scheduleNextAlarm();
       return;
     }

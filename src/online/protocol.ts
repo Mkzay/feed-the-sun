@@ -16,6 +16,20 @@ export const PONG = 'pong';
 export const QUIET_MS = 45_000;
 /** A vote closes this long after the first voice. */
 export const VOTE_MS = 45_000;
+/** Setup wait (Market / dawn): warn slow players after this long once at least one player is ready. */
+export const SETUP_WARN_MS = 60_000;
+/** Setup wait: unlock keepWaiting / setOutWithout after this long. */
+export const SETUP_SKIP_MS = 120_000;
+/** keepWaiting extends skipAt by this much. */
+export const SETUP_EXTEND_MS = 60_000;
+/** Active chat cushion: sending a chat message boosts remaining clock time by this much. */
+export const CHAT_EXTEND_MS = 25_000;
+/** Floor for remaining clock time after a chat boost (subject to the per-round cap). */
+export const CHAT_FLOOR_MS = 30_000;
+/** Maximum cumulative extra time granted by chat per round/vote. */
+export const CHAT_CAP_MS = 90_000;
+/** Minimum interval between typing-triggered clock cushions per seat. */
+export const TYPING_COOLDOWN_MS = 15_000;
 /** The opening plays when a game starts and somebody has never seen it. Nobody is hurried while a friend watches, but never for longer than this. */
 export const FILM_MS = 4 * 60_000;
 /** Something said to the crew. */
@@ -78,6 +92,35 @@ export interface PublicPlayer {
   left?: boolean;
   /** They have not moved for a while, so nobody waits for them. */
   idle?: boolean;
+  /** The crew set out without them; their hero is shielded from the dark until they return. */
+  away?: boolean;
+  /** In Market/dawn: true once this player has chosen / readied up. */
+  ready?: boolean;
+}
+
+/** Server-driven wait status when at least 1 connected player is ready in bargain/dawn and others are not. */
+export interface SetupWait {
+  phase: 'bargain' | 'dawn';
+  /** Connected seat IDs that have already readied up. */
+  readySeats: string[];
+  /** Connected non-away seat IDs we are still waiting on. */
+  waitingSeats: string[];
+  /** Epoch ms when the wait started. */
+  waitStartedAt: number;
+  /** Epoch ms when slow players receive the 60s warning. */
+  warnAt: number;
+  /** Epoch ms when ready players unlock keepWaiting / setOutWithout. */
+  skipAt: number;
+  /** Milliseconds remaining until warnAt when snapshot was built. */
+  warnIn: number;
+  /** Milliseconds remaining until skipAt when snapshot was built. */
+  skipIn: number;
+  /** True once the 60s warning threshold has been reached. */
+  warned: boolean;
+  /** True once the 120s skip threshold has been reached. */
+  canSkip: boolean;
+  /** Warning text for slow player(s) once warned. */
+  warningText?: string;
 }
 
 /** What everybody is waiting for, and how long it will wait. */
@@ -87,6 +130,10 @@ export interface Clock {
   left: number;
   /** Who it is waiting for. */
   seats: string[];
+  /** Cumulative extra ms added by chat/typing in this round or vote. */
+  extendedMs?: number;
+  /** Maximum extra ms allowed by chat/typing in this round or vote. */
+  extendCapMs?: number;
 }
 
 export interface TalkLine {
@@ -128,6 +175,7 @@ export interface RoomSnapshot {
   players: PublicPlayer[];
   ready: ReadyVote[];
   clock?: Clock | null;
+  setupWait?: SetupWait | null;
   /** The opening is playing: who is still watching, and whether it is on the big screen instead of their own. */
   film?: { seats: string[]; big: boolean } | null;
   displayCount: number;
@@ -140,6 +188,8 @@ export interface RoomSnapshot {
     canPlay: HeroId[];
     /** Your hero was lost, and you have not chosen another. */
     lost: boolean;
+    /** Friendly return notice when an away player comes back after the crew went ahead. */
+    returnNotice?: string | null;
   };
   state: PublicBoardState | null;
   yourActions: BAction[];
@@ -170,6 +220,14 @@ export type ClientMsg =
   | { type: 'seat'; hero?: string; nickname?: string }
   /** Still thinking: the clock starts again. */
   | { type: 'more' }
+  /** Setup wait: ready player extends skipAt by +60s and clears stale skip prompt. */
+  | { type: 'keepWaiting' }
+  /** Setup wait: ready player marks unready player(s) away, locks in ready gate choice, and starts the night. */
+  | { type: 'setOutWithout' }
+  /** Lightweight typing signal to cushion the active round/vote countdown. */
+  | { type: 'typing' }
+  /** Dismisses the player's returnNotice after they've seen it. */
+  | { type: 'clearNotice' }
   /** A vote for how to spend what came home. */
   | { type: 'plan'; plan: PlanId }
   | { type: 'say'; text?: string; call?: CallId }

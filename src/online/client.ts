@@ -86,6 +86,14 @@ export interface OnlineClient {
   chooseSeat(choice: { hero?: string; nickname?: string }): void;
   /** Still thinking: the clock starts again. */
   moreTime(): void;
+  /** Setup wait: ready player extends skipAt by +60s. */
+  keepWaiting(): void;
+  /** Setup wait: ready player marks unready player(s) away and locks in ready gate/phase choice. */
+  setOutWithout(): void;
+  /** Lightweight typing signal to cushion an active turn/vote countdown. */
+  typing(): void;
+  /** Dismisses the returning-player notice banner. */
+  clearNotice(): void;
   /** One voice for how to spend what came home. */
   votePlan(plan: PlanId): void;
   /** A quick call, or a few words, for the whole crew. */
@@ -502,6 +510,18 @@ export function createOnlineClient(options: OnlineClientOptions = {}): OnlineCli
     getTalk: () => [...talk],
     moreTime() {
       sendRaw({ type: 'more' });
+    },
+    keepWaiting() {
+      sendRaw({ type: 'keepWaiting' });
+    },
+    setOutWithout() {
+      sendRaw({ type: 'setOutWithout' });
+    },
+    typing() {
+      sendRaw({ type: 'typing' });
+    },
+    clearNotice() {
+      sendRaw({ type: 'clearNotice' });
     },
     votePlan(plan) {
       sendRaw({ type: 'plan', plan });

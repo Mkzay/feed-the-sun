@@ -1,7 +1,13 @@
 import type { BAction } from '../../engine/board.ts';
 import type { HeroId } from '../../engine/types.ts';
 import type { OnlineClient } from '../../online/client.ts';
-import type { Clock, Happened, PublicPlayer, RoomSnapshot } from '../../online/protocol.ts';
+import type { Clock, Happened, PublicPlayer, RoomSnapshot, SetupWait } from '../../online/protocol.ts';
+
+/** Setup wait anchored to this device's monotonic clock so skewed clocks still count down accurately. */
+export interface NetSetupWait extends SetupWait {
+  warnUntil: number;
+  skipUntil: number;
+}
 
 /** One change to a shared game: how the room is now, and the move that led there, if there was one. */
 export interface Update { room: RoomSnapshot; happened?: Happened }
@@ -16,20 +22,23 @@ export interface Net {
   /** How many changes are still waiting to be shown. */
   behind(): number;
   /** What the crew is waiting for right now, whatever the board is still showing. `until` is on this device's own clock. */
-  clock: { kind: Clock['kind']; until: number; seats: string[] } | null;
+  clock: { kind: Clock['kind']; until: number; seats: string[]; extendedMs?: number; extendCapMs?: number } | null;
+  /** Setup wait status in Market/dawn, anchored to this device's own clock. */
+  setupWait: NetSetupWait | null;
   /** Called when there is something to take. */
   onNews: (() => void) | null; onTrouble: ((text: string) => void) | null; onLine: ((there: boolean) => void) | null;
   /** This player goes for good, so the others hear it. */ goodbye(): void; stop(): void;
 }
-const timed = (room: RoomSnapshot) => room.clock ? { kind: room.clock.kind, seats: room.clock.seats, until: performance.now() + room.clock.left } : null;
+const timed = (room: RoomSnapshot) => room.clock ? { kind: room.clock.kind, seats: room.clock.seats, until: performance.now() + room.clock.left, ...(room.clock.extendedMs !== undefined ? { extendedMs: room.clock.extendedMs } : {}), ...(room.clock.extendCapMs !== undefined ? { extendCapMs: room.clock.extendCapMs } : {}) } : null;
+const waitTimed = (room: RoomSnapshot): NetSetupWait | null => room.setupWait ? { ...room.setupWait, warnUntil: performance.now() + room.setupWait.warnIn, skipUntil: performance.now() + room.setupWait.skipIn } : null;
 export function makeNet(client: OnlineClient): Net {
   let left = false;
   const queue: Update[] = [], off = [
-    client.onChange((room, happened) => { net.clock = timed(room); queue.push({ room, happened }); net.onNews?.(); }),
+    client.onChange((room, happened) => { net.clock = timed(room); net.setupWait = waitTimed(room); queue.push({ room, happened }); net.onNews?.(); }),
     client.onError(e => { if (e.code !== 'network_error') net.onTrouble?.(e.code === 'stale_state' ? '' : e.message); }),
     client.onStatus(s => net.onLine?.(s === 'open')),
   ];
-  const net: Net = { client, room: client.getSnapshot()!, watching: client.getSnapshot()!.you.role === 'display', clock: timed(client.getSnapshot()!), onNews: null, onTrouble: null, onLine: null,
+  const net: Net = { client, room: client.getSnapshot()!, watching: client.getSnapshot()!.you.role === 'display', clock: timed(client.getSnapshot()!), setupWait: waitTimed(client.getSnapshot()!), onNews: null, onTrouble: null, onLine: null,
     take() { const u = queue.shift(); if (u) net.room = u.room; return u; }, behind: () => queue.length, goodbye() { left = true; }, stop() { for (const f of off) f(); if (left && !net.watching) client.leave(); else client.disconnect(); } };
   return net;
 }
@@ -37,8 +46,25 @@ export function makeNet(client: OnlineClient): Net {
 export const mineIn = (net: Net) => net.room.you.hero as HeroId | null;
 /** Who plays this hero now. Two friends can share one. */
 export const playersOf = (net: Net, k: HeroId): PublicPlayer[] => net.room.players.filter(p => p.hero === k);
-/** Nobody is at the controls of this hero, so the crew can move them. */
-export const isAway = (net: Net, k: HeroId) => !playersOf(net, k).some(p => p.connected);
+/** Nobody is actively at the controls of this hero (disconnected or set out without), so the crew can move them. */
+export const isAway = (net: Net, k: HeroId) => !playersOf(net, k).some(p => p.connected && !p.away);
+/** True when a seat has readied up in bargain/dawn. */
+export const isSeatReady = (net: Net, seatId: string) => {
+  const p = net.room.players.find(x => x.seatId === seatId);
+  if (p?.ready) return true;
+  const phase = net.room.state?.phase;
+  if (phase === 'bargain') return net.room.ready.some(r => r.key.startsWith('setOut') && r.seats.includes(seatId));
+  if (phase === 'dawn') return net.room.ready.some(r => (r.key === 'nextNight' || r.key === 'stop') && r.seats.includes(seatId));
+  return false;
+};
+/** True when all connected non-away players of a hero have readied up in bargain/dawn. */
+export const isHeroReady = (net: Net, k: HeroId) => {
+  const active = playersOf(net, k).filter(p => p.connected && !p.away);
+  return active.length > 0 && active.every(p => isSeatReady(net, p.seatId));
+};
+export const keepWaiting = (net: Net) => net.client.keepWaiting();
+export const setOutWithout = (net: Net) => net.client.setOutWithout();
+export const clearNotice = (net: Net) => net.client.clearNotice();
 export const namesOf = (net: Net, k: HeroId) => { const all = playersOf(net, k), here = all.filter(p => p.connected); return joined((here.length ? here : all).map(p => p.nickname)); };
 export const joined = (list: string[]) => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
 /** Things the whole crew has to agree on. */

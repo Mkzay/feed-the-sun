@@ -1,4 +1,5 @@
 import {
+  benchHero,
   heardBy,
   isSecret,
   legal,
@@ -22,6 +23,9 @@ import { HEROES } from '../../src/engine/rules.ts';
 import type { GiftId, GodId, HeroId, Kind, RelicId } from '../../src/engine/types.ts';
 import {
   CALLS,
+  CHAT_CAP_MS,
+  CHAT_EXTEND_MS,
+  CHAT_FLOOR_MS,
   FILM_MS,
   HEARTBEAT_TIMEOUT_MS,
   QUIET_MS,
@@ -33,12 +37,16 @@ import {
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
   ROOM_TTL_MS,
+  SETUP_EXTEND_MS,
+  SETUP_WARN_MS,
   TALK_BURST,
   TALK_BURST_MS,
   TALK_KEPT,
+  TYPING_COOLDOWN_MS,
   VOTE_MS,
   type CallId,
   type Clock,
+  type SetupWait,
   type TalkLine,
   type ClientRole,
   type Happened,
@@ -80,6 +88,23 @@ export interface RoomRecord {
   /** When the wait for whoever is next began, who has gone quiet, and when the first voice of a vote was heard. */
   turnAt?: number;
   idle?: string[];
+  /** Seats the crew set out without; protected from the dark until they return. */
+  away?: string[];
+  /** Friendly return notices keyed by seatId when an away player comes back. */
+  returnNotice?: Record<string, string>;
+  /** Setup wait state when >=1 connected player has readied in bargain/dawn and others have not. */
+  setupWait?: {
+    phase: 'bargain' | 'dawn';
+    waitStartedAt: number;
+    warnAt: number;
+    skipAt: number;
+    warned?: boolean;
+    canSkipNotified?: boolean;
+  } | null;
+  /** Chat-aware turn/vote extension tracking, capped per round/vote. */
+  chatExtend?: { key: string; extra: number } | null;
+  /** Last time each seat triggered a typing-based clock extension. */
+  typingAt?: Record<string, number>;
   voteAt?: number | null;
   /** The opening, while somebody still watches it. */
   film?: { seats: string[]; big: boolean; until: number } | null;
@@ -188,6 +213,41 @@ function ensureHost(room: RoomRecord): void {
   next.isHost = true;
 }
 
+function returnNoticeFor(room: RoomRecord, seat: SeatRecord): string {
+  const s = room.state;
+  const k = seat.hero as HeroId;
+  if (s && resting(s).includes(k) && !s.crew.includes(k)) {
+    return 'Your crew went ahead without you. Rejoin their party at the next Market!';
+  }
+  if (s && s.phase === 'dive') {
+    const h = s.heroes[k];
+    if (h?.sheltered && h.home && !h.lost && h.hp > 0) {
+      return 'Your crew went ahead and sheltered you. Come back out when you’re ready.';
+    }
+    if (h && up(s, k)) {
+      return 'Your crew went ahead. You’re back in control!';
+    }
+  }
+  return 'Your crew went ahead. Jump back in next round.';
+}
+
+function clearAwayForSeat(room: RoomRecord, seat: SeatRecord, withNotice = true): boolean {
+  if (!room.away?.includes(seat.seatId)) return false;
+  room.away = room.away.filter((id) => id !== seat.seatId);
+  if (room.idle?.includes(seat.seatId)) room.idle = room.idle.filter((id) => id !== seat.seatId);
+  if (withNotice) {
+    (room.returnNotice ??= {})[seat.seatId] = returnNoticeFor(room, seat);
+  }
+  return true;
+}
+
+export function clearReturnNotice(room: RoomRecord, playerId: string): boolean {
+  const seat = findSeat(room, playerId);
+  if (!seat || !room.returnNotice?.[seat.seatId]) return false;
+  delete room.returnNotice[seat.seatId];
+  return true;
+}
+
 export function touchSeat(room: RoomRecord, playerId: string | null, now = Date.now()): void {
   room.lastActivityAt = now;
   if (!playerId) return;
@@ -195,6 +255,7 @@ export function touchSeat(room: RoomRecord, playerId: string | null, now = Date.
   if (seat) {
     seat.lastSeenAt = now;
     if (room.idle?.includes(seat.seatId)) room.idle = room.idle.filter((id) => id !== seat.seatId);
+    clearAwayForSeat(room, seat, true);
     if (seat.connected) seat.disconnectedAt = null;
   }
 }
@@ -219,10 +280,13 @@ export function joinRoomSeat(
     existing.lastSeenAt = now;
     existing.disconnectedAt = null;
     delete existing.left;
+    if (room.idle?.includes(existing.seatId)) room.idle = room.idle.filter((id) => id !== existing.seatId);
+    clearAwayForSeat(room, existing, true);
     if (opts.fresh !== undefined) existing.fresh = opts.fresh;
     if (opts.nickname) {
       existing.nickname = sanitizeNickname(opts.nickname, existing.nickname);
     }
+    syncSetupWait(room, now);
     return { ok: true, role: 'player', seat: existing, reconnected: true };
   }
 
@@ -296,25 +360,31 @@ export function playerOf(room: RoomRecord, hero: string): SeatRecord | undefined
 /** Whoever is here and plays this hero. Two friends can share one. */
 const seatsOf = (room: RoomRecord, k: string) => room.players.filter((p) => p.connected && p.hero === k);
 
-/** Heroes in the crew with nobody at the controls, or only somebody who has gone quiet. The dark never takes them. */
+/** Heroes in the crew with nobody at the controls, or only somebody who has gone quiet or away. The dark never takes them. */
 export function awayHeroes(room: RoomRecord): HeroId[] {
-  return room.state ? room.state.crew.filter((k) => !playerOf(room, k) || seatsOf(room, k).every((p) => room.idle?.includes(p.seatId))) : [];
+  return room.state
+    ? room.state.crew.filter(
+        (k) => !playerOf(room, k) || seatsOf(room, k).every((p) => room.idle?.includes(p.seatId) || room.away?.includes(p.seatId)),
+      )
+    : [];
 }
 
-/** Somebody whose hero was lost for good, and who has not chosen another. */
+/** Somebody whose hero was lost for good, and who has not chosen another. Resting/benched heroes are not lost. */
 function isLost(room: RoomRecord, seat: SeatRecord): boolean {
   const s = room.state;
-  return !!s && s.phase === 'bargain' && !s.crew.includes(seat.hero as HeroId);
+  return !!s && s.phase === 'bargain' && !s.crew.includes(seat.hero as HeroId) && !resting(s).includes(seat.hero as HeroId);
 }
 
 /** Everyone a crew decision has to wait for. */
-const needsFor = (room: RoomRecord): string[] => room.players.filter((p) => p.connected).map((p) => p.seatId);
+const needsFor = (room: RoomRecord): string[] =>
+  room.players.filter((p) => p.connected && !room.away?.includes(p.seatId)).map((p) => p.seatId);
 
 /** Heroes who keep the round going: they have moves left, and somebody here to use them. A friend who is quiet or away holds nobody up, unless nobody else is still standing. */
 function holding(room: RoomRecord): HeroId[] {
   const s = room.state;
   if (!s) return [];
-  const played = (k: HeroId) => seatsOf(room, k).some((p) => !room.idle?.includes(p.seatId));
+  const played = (k: HeroId) =>
+    seatsOf(room, k).some((p) => !room.idle?.includes(p.seatId) && !room.away?.includes(p.seatId));
   const left = s.crew.filter((k) => !roundDone(s, k));
   return s.crew.some((k) => up(s, k) && played(k)) ? left.filter(played) : left;
 }
@@ -343,16 +413,59 @@ function advance(room: RoomRecord, action: BAction, bySeatId: string | null, now
   room.lastActivityAt = now;
   if (next.phase === 'end') room.status = 'ended';
   if (next.night !== before.night) settleSeats(room);
-  if (next.phase !== before.phase) room.voteAt = null;
+  if (before.phase !== 'bargain' && next.phase === 'bargain') {
+    benchDisconnectedAtMarket(room, now);
+  }
+  if (next.phase !== before.phase) {
+    room.voteAt = null;
+    room.setupWait = null;
+  }
+  if (next.phase !== before.phase || next.round !== before.round || next.night !== before.night) {
+    room.chatExtend = null;
+  }
   if (!isSecret(action)) room.turnAt = now;
+  syncSetupWait(room, now);
   return { action, events, bySeatId };
 }
 
-/** After a night: whoever lost their hero can choose another. With none left to choose, two friends share one. */
+/** Benches a disconnected or skipped player's hero during bargain if at least one other hero remains in the active crew. */
+function benchHeroIfPossible(room: RoomRecord, seat: SeatRecord): BEvent[] {
+  const s = room.state;
+  if (!s || s.crew.length <= 1) return [];
+  const k = seat.hero as HeroId;
+  if (!s.crew.includes(k)) return [];
+  // Do not bench a hero actively played by another connected, non-away teammate.
+  if (room.players.some((p) => p !== seat && p.connected && !room.away?.includes(p.seatId) && p.hero === k)) {
+    return [];
+  }
+  const next = benchHero({ ...s, away: awayHeroes(room) }, k);
+  room.state = next;
+  room.seq++;
+  return [{ type: 'stayed', hero: k }];
+}
+
+/** Automatically benches heroes of disconnected or away players in the Market so present players play at true crew size. */
+function benchDisconnectedAtMarket(room: RoomRecord, now: number): BEvent[] {
+  const s = room.state;
+  if (!s || s.phase !== 'bargain') return [];
+  const events: BEvent[] = [];
+  for (const seat of room.players) {
+    if (!seat.connected || room.away?.includes(seat.seatId)) {
+      if (!seat.connected) {
+        room.away = [...new Set([...(room.away ?? []), seat.seatId])];
+      }
+      events.push(...benchHeroIfPossible(room, seat));
+    }
+  }
+  if (events.length) room.lastActivityAt = now;
+  return events;
+}
+
+/** After a night: whoever lost their hero can choose another. With none left to choose, two friends share one. Resting heroes stay assigned to their player. */
 function settleSeats(room: RoomRecord): void {
   const s = room.state!;
   for (const seat of room.players) {
-    if (s.crew.includes(seat.hero as HeroId)) continue;
+    if (s.crew.includes(seat.hero as HeroId) || resting(s).includes(seat.hero as HeroId)) continue;
     // The hero with the fewest players, so a big crew shares fairly.
     const players = (k: HeroId) => room.players.filter((p) => p !== seat && p.hero === k).length;
     if (heroesToPlay(room, seat).length === 0) seat.hero = [...s.crew].sort((a, b) => players(a) - players(b))[0];
@@ -369,10 +482,12 @@ export function heroesToPlay(room: RoomRecord, seat: SeatRecord): HeroId[] {
     const own = s.heroes[seat.hero as HeroId]!;
     if (own.god || own.favours?.length) return [];
   }
-  return [...s.crew, ...resting(s), ...strangers(s)].filter((k) => k !== seat.hero && !taken.has(k));
+  return [...s.crew, ...resting(s), ...strangers(s)].filter(
+    (k) => (k !== seat.hero || !s.crew.includes(seat.hero as HeroId)) && !taken.has(k),
+  );
 }
 
-/** In the lobby: another hero or name. In the Market: go out as somebody else, and leave this hero to rest. */
+/** In the lobby: another hero or name. In the Market: go out as somebody else (or rejoin your own benched hero), and leave this hero to rest. */
 export function chooseSeat(
   room: RoomRecord,
   playerId: string,
@@ -384,7 +499,14 @@ export function chooseSeat(
   touchSeat(room, playerId, now);
   if (choice.nickname !== undefined) seat.nickname = sanitizeNickname(choice.nickname, seat.nickname);
   const hero = choice.hero;
-  if (hero === undefined || hero === seat.hero) return { ok: true, happened: NOTHING_HAPPENED };
+  const rejoiningOwn =
+    hero !== undefined &&
+    hero === seat.hero &&
+    room.status === 'playing' &&
+    room.state?.phase === 'bargain' &&
+    !room.state.crew.includes(hero as HeroId) &&
+    resting(room.state).includes(hero as HeroId);
+  if (hero === undefined || (hero === seat.hero && !rejoiningOwn)) return { ok: true, happened: NOTHING_HAPPENED };
   if (room.status === 'lobby') {
     if (!room.roster.includes(hero)) return { ok: false, code: 'bad_message', message: 'That hero is not in this game.' };
     if (room.players.some((p) => p.hero === hero)) return { ok: false, code: 'hero_taken', message: 'A friend already has that hero.' };
@@ -415,6 +537,7 @@ export function chooseSeat(
   // That may have been the last free hero, and somebody else may still need one.
   settleSeats(room);
   removeSeatFromReady(room, seat.seatId);
+  syncSetupWait(room, now);
   return { ok: true, happened: { action: null, events, bySeatId: seat.seatId } };
 }
 
@@ -430,11 +553,165 @@ const splitNow = (room: RoomRecord) => {
   return !split ? null : { ...split, timed: split.timed && !(s.phase === 'dawn' && legal(s).some((a) => a.type === 'rise')) };
 };
 
+function hasReadyForPhase(room: RoomRecord, seatId: string, phase: 'bargain' | 'dawn'): boolean {
+  const split = SPLITS[phase];
+  if (!split) return false;
+  return room.ready.some((r) => split.is(r.key) && r.seats.includes(seatId));
+}
+
+function readySeatsForPhase(room: RoomRecord, phase: 'bargain' | 'dawn'): string[] {
+  return room.players.filter((p) => p.connected && hasReadyForPhase(room, p.seatId, phase)).map((p) => p.seatId);
+}
+
+function waitingSeatsForPhase(room: RoomRecord, phase: 'bargain' | 'dawn'): string[] {
+  return room.players
+    .filter((p) => p.connected && !room.away?.includes(p.seatId) && !hasReadyForPhase(room, p.seatId, phase))
+    .map((p) => p.seatId);
+}
+
+function syncSetupWait(room: RoomRecord, now: number): void {
+  if (room.film || room.status !== 'playing' || !room.state) {
+    room.setupWait = null;
+    return;
+  }
+  const phase = room.state.phase;
+  if (phase !== 'bargain' && phase !== 'dawn') {
+    room.setupWait = null;
+    return;
+  }
+  const readySeats = readySeatsForPhase(room, phase);
+  const waitingSeats = waitingSeatsForPhase(room, phase);
+  if (readySeats.length >= 1 && waitingSeats.length >= 1) {
+    if (!room.setupWait || room.setupWait.phase !== phase) {
+      room.setupWait = {
+        phase,
+        waitStartedAt: now,
+        warnAt: now + SETUP_WARN_MS,
+        // Immediate choice: ready players can go ahead without waiting 120s.
+        skipAt: now,
+        warned: false,
+        canSkipNotified: true,
+      };
+    }
+  } else {
+    room.setupWait = null;
+  }
+}
+
+function setupWaitView(room: RoomRecord, now: number): SetupWait | null {
+  if (room.film || room.status !== 'playing' || !room.state || !room.setupWait) return null;
+  const phase = room.state.phase;
+  if (phase !== 'bargain' && phase !== 'dawn') return null;
+  const readySeats = readySeatsForPhase(room, phase);
+  const waitingSeats = waitingSeatsForPhase(room, phase);
+  if (!readySeats.length || !waitingSeats.length) return null;
+  const { waitStartedAt, warnAt, skipAt } = room.setupWait;
+  const warned = now >= warnAt;
+  const canSkip = now >= skipAt;
+  const warningText = warned
+    ? phase === 'bargain'
+      ? 'Still there? Your crew sets out without you in 60 seconds.'
+      : 'Still there? Your crew moves on without you in 60 seconds.'
+    : undefined;
+  return {
+    phase,
+    readySeats,
+    waitingSeats,
+    waitStartedAt,
+    warnAt,
+    skipAt,
+    warnIn: Math.max(0, warnAt - now),
+    skipIn: Math.max(0, skipAt - now),
+    warned,
+    canSkip,
+    ...(warningText ? { warningText } : {}),
+  };
+}
+
+/** Ready player chooses to keep waiting (+60s) and clears the prompt until the snooze expires. */
+export function keepWaiting(
+  room: RoomRecord,
+  playerId: string,
+  now = Date.now(),
+): { ok: true } | LogicError {
+  const seat = findSeat(room, playerId);
+  if (!seat || !seat.connected) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
+  syncSetupWait(room, now);
+  if (room.status !== 'playing' || !room.state || !room.setupWait) {
+    return { ok: false, code: 'not_allowed', message: 'Nobody is holding up setup right now.' };
+  }
+  const phase = room.state.phase;
+  if (phase !== 'bargain' && phase !== 'dawn') {
+    return { ok: false, code: 'not_allowed', message: 'Nobody is holding up setup right now.' };
+  }
+  if (!readySeatsForPhase(room, phase).includes(seat.seatId)) {
+    return { ok: false, code: 'not_allowed', message: 'Ready up first to decide.' };
+  }
+  room.setupWait.skipAt = Math.max(room.setupWait.skipAt, now) + SETUP_EXTEND_MS;
+  room.setupWait.canSkipNotified = false;
+  room.lastActivityAt = now;
+  seat.lastSeenAt = now;
+  return { ok: true };
+}
+
+/** Ready player locks in the ready crew's gate/phase choice, benches/marks unready player(s) away, and starts immediately. */
+export function setOutWithout(
+  room: RoomRecord,
+  playerId: string,
+  now = Date.now(),
+): { ok: true; happened: Happened } | LogicError {
+  const seat = findSeat(room, playerId);
+  if (!seat || !seat.connected) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
+  syncSetupWait(room, now);
+  if (room.status !== 'playing' || !room.state || !room.setupWait) {
+    return { ok: false, code: 'not_allowed', message: 'Nobody is holding up setup right now.' };
+  }
+  const phase = room.state.phase;
+  if (phase !== 'bargain' && phase !== 'dawn') {
+    return { ok: false, code: 'not_allowed', message: 'Nobody is holding up setup right now.' };
+  }
+  const readySeats = readySeatsForPhase(room, phase);
+  if (!readySeats.includes(seat.seatId)) {
+    return { ok: false, code: 'not_allowed', message: 'Ready up first to set out without them.' };
+  }
+  const waitingSeats = waitingSeatsForPhase(room, phase);
+  const split = SPLITS[phase]!;
+  const said = room.ready
+    .filter((r) => split.is(r.key))
+    .map((r) => ({ r, n: r.seats.filter((id) => readySeats.includes(id)).length }))
+    .filter((x) => x.n > 0);
+  if (!said.length) {
+    return { ok: false, code: 'not_allowed', message: 'No ready choice to lock in.' };
+  }
+  const most = Math.max(...said.map((x) => x.n));
+  const top = said.filter((x) => x.n === most);
+  const chosen = top.length === 1 ? top[0].r : said.find((x) => x.r.key === split.tie)?.r ?? top[0].r;
+  const allowed = legal(room.state);
+  const target = allowed.some((a) => sameAction(a, chosen.action))
+    ? chosen.action
+    : said.find((x) => allowed.some((a) => sameAction(a, x.r.action)))?.r.action;
+  if (!target) {
+    return { ok: false, code: 'not_allowed', message: 'That move is not allowed right now.' };
+  }
+  room.away = [...new Set([...(room.away ?? []), ...waitingSeats])];
+  room.idle = [...new Set([...(room.idle ?? []), ...waitingSeats])];
+  const benchEvents = phase === 'bargain' ? benchDisconnectedAtMarket(room, now) : [];
+  room.ready = [];
+  room.voteAt = null;
+  room.setupWait = null;
+  seat.lastSeenAt = now;
+  const happened = advance(room, target, seat.seatId, now);
+  return {
+    ok: true,
+    happened: benchEvents.length ? { ...happened, events: [...benchEvents, ...happened.events] } : happened,
+  };
+}
+
 /** The vote that won, once everyone has spoken or the time is up. */
 function winner(room: RoomRecord, now: number): ReadyVote | null {
   const split = splitNow(room);
   if (!split) return null;
-  const here = room.players.filter((p) => p.connected).map((p) => p.seatId);
+  const here = room.players.filter((p) => p.connected && !room.away?.includes(p.seatId)).map((p) => p.seatId);
   const said = room.ready.filter((r) => split.is(r.key)).map((r) => ({ r, n: r.seats.filter((id) => here.includes(id)).length })).filter((x) => x.n);
   if (!said.length) return null;
   const voices = said.reduce((n, x) => n + x.n, 0), late = split.timed && room.voteAt != null && now >= room.voteAt + VOTE_MS;
@@ -450,7 +727,7 @@ function winner(room: RoomRecord, now: number): ReadyVote | null {
 function waitedFor(room: RoomRecord): string[] {
   const s = room.state;
   if (room.status !== 'playing' || !s) return [];
-  const here = room.players.filter((p) => p.connected && !room.idle?.includes(p.seatId));
+  const here = room.players.filter((p) => p.connected && !room.idle?.includes(p.seatId) && !room.away?.includes(p.seatId));
   if (s.phase === 'dive') {
     const left = holding(room), seats = room.players.filter((p) => p.connected && left.includes(p.hero as HeroId)).map((p) => p.seatId);
     // Only heroes whose players are away: anybody can move them.
@@ -472,6 +749,7 @@ function endFilm(room: RoomRecord, now: number): boolean {
   room.film = null;
   room.turnAt = now;
   if (room.voteAt != null) room.voteAt = now;
+  syncSetupWait(room, now);
   return true;
 }
 
@@ -494,17 +772,63 @@ export function filmLost(room: RoomRecord, now = Date.now()): boolean {
   return endFilm(room, now);
 }
 
+function clockKeyFor(room: RoomRecord, kind: Clock['kind']): string | null {
+  if (!room.state) return null;
+  return kind === 'turn'
+    ? `${room.state.night}:${room.state.round}:${room.state.phase}`
+    : `${room.state.night}:${room.state.phase}:vote`;
+}
+
+/** Cushions the active turn/vote clock when players are actively chatting or typing (capped per round/vote). */
+function extendClockForChat(room: RoomRecord, now: number): boolean {
+  const clock = clockOf(room);
+  if (!clock || !room.state) return false;
+  const key = clockKeyFor(room, clock.kind);
+  if (!key) return false;
+  const prev = room.chatExtend && room.chatExtend.key === key ? room.chatExtend.extra : 0;
+  const budget = Math.max(0, CHAT_CAP_MS - prev);
+  if (budget <= 0) return false;
+  const remaining = Math.max(0, clock.until - now);
+  const desired = Math.max(remaining + CHAT_EXTEND_MS, CHAT_FLOOR_MS);
+  const boost = Math.min(Math.max(0, desired - remaining), budget);
+  if (boost <= 0) return false;
+  if (clock.kind === 'turn') {
+    room.turnAt = clock.until + boost - QUIET_MS;
+  } else {
+    room.voteAt = clock.until + boost - VOTE_MS;
+  }
+  room.chatExtend = { key, extra: prev + boost };
+  return true;
+}
+
+/** Optional lightweight typing signal that gently cushions an active countdown with per-seat cooldown. */
+export function noteTyping(
+  room: RoomRecord,
+  playerId: string,
+  now = Date.now(),
+): { ok: true; extended: boolean } | LogicError {
+  const seat = findSeat(room, playerId);
+  if (!seat) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
+  seat.lastSeenAt = now;
+  room.lastActivityAt = now;
+  const last = room.typingAt?.[seat.seatId] ?? -Infinity;
+  if (now - last < TYPING_COOLDOWN_MS) return { ok: true, extended: false };
+  const extended = extendClockForChat(room, now);
+  if (extended) (room.typingAt ??= {})[seat.seatId] = now;
+  return { ok: true, extended };
+}
+
 /** What everybody is waiting for, and until when. */
 function clockOf(room: RoomRecord): { kind: Clock['kind']; until: number; seats: string[] } | null {
   if (room.film) return null;
   const split = splitNow(room);
   if (room.status === 'playing' && split?.timed && room.voteAt != null) {
     const said = room.ready.filter((r) => split.is(r.key)).flatMap((r) => r.seats);
-    if (said.length) return { kind: 'vote', until: room.voteAt + VOTE_MS, seats: room.players.filter((p) => p.connected && !said.includes(p.seatId)).map((p) => p.seatId) };
+    if (said.length) return { kind: 'vote', until: room.voteAt + VOTE_MS, seats: room.players.filter((p) => p.connected && !room.away?.includes(p.seatId) && !said.includes(p.seatId)).map((p) => p.seatId) };
   }
   const seats = waitedFor(room);
   // Alone at the table, nobody is waiting.
-  if (!seats.length || room.players.filter((p) => p.connected).length < 2) return null;
+  if (!seats.length || room.players.filter((p) => p.connected && !room.away?.includes(p.seatId)).length < 2) return null;
   return { kind: 'turn', until: (room.turnAt ?? room.lastActivityAt) + QUIET_MS, seats };
 }
 
@@ -541,7 +865,14 @@ function tryFireReady(room: RoomRecord, now = Date.now()): { fired: boolean; hap
     if (!won) return no;
     room.ready = [];
     room.voteAt = null;
-    if (!won.key.startsWith('plan:')) return { fired: true, happened: advance(room, won.action, null, now) };
+    if (!won.key.startsWith('plan:')) {
+      const benchEvents = room.state.phase === 'bargain' ? benchDisconnectedAtMarket(room, now) : [];
+      const res = advance(room, won.action, null, now);
+      return {
+        fired: true,
+        happened: benchEvents.length ? { ...res, events: [...benchEvents, ...res.events] } : res,
+      };
+    }
     const plans = plansFor(room.state), plan = plans.find((p) => `plan:${p.id}` === won.key) ?? plans[0], events: BEvent[] = [];
     for (const step of plan.moves) events.push(...advance(room, step, null, now).events);
     const end = advance(room, won.action, null, now);
@@ -584,7 +915,9 @@ export function disconnectSeat(
   removeSeatFromReady(room, seat.seatId);
   if (!room.ready.length) room.voteAt = null;
   endFilm(room, now);
-  return { changed: true, happened: tryFireReady(room, now).happened };
+  const res = tryFireReady(room, now).happened;
+  syncSetupWait(room, now);
+  return { changed: true, happened: res };
 }
 
 export function leaveRoomSeat(
@@ -610,7 +943,9 @@ export function leaveRoomSeat(
   seat.disconnectedAt = now;
   removeSeatFromReady(room, seat.seatId);
   endFilm(room, now);
-  return { changed: true, happened: tryFireReady(room, now).happened };
+  const res = tryFireReady(room, now).happened;
+  syncSetupWait(room, now);
+  return { changed: true, happened: res };
 }
 
 export function unreadySeat(
@@ -624,6 +959,7 @@ export function unreadySeat(
   touchSeat(room, playerId, now);
   const changed = removeSeatFromReady(room, seat.seatId, key);
   if (!room.ready.length) room.voteAt = null;
+  syncSetupWait(room, now);
   return { ok: true, changed };
 }
 
@@ -725,7 +1061,11 @@ function checkOwnership(
   if (action.type === 'neverFull' || action.type === 'again' || action.type === 'takeWounds' || action.type === 'pressFight' || action.type === 'braceFight') return answers(state.fight?.hero);
 
   // Changing heroes goes through chooseSeat, so nobody can send a friend's hero home.
-  if (action.type === 'join' || action.type === 'stay') return notYours;
+  // Allow a returning player to rejoin their own benched hero in the Market.
+  if (action.type === 'join') {
+    return action.hero === seat.hero && resting(state).includes(action.hero) ? { ok: true } : notYours;
+  }
+  if (action.type === 'stay') return notYours;
 
   if ('hero' in action) {
     // Only the player can take a hero back out, not somebody who moves it for them.
@@ -797,6 +1137,7 @@ export function applyRoomMove(
       entry.seats.push(seat.seatId);
     }
     const res = tryFireReady(room, now);
+    syncSetupWait(room, now);
     return {
       ok: true,
       applied: res.fired,
@@ -834,7 +1175,7 @@ export function votePlan(
 export function say(
   room: RoomRecord,
   opts: { playerId: string; text?: unknown; call?: unknown; now?: number },
-): { ok: true; line: TalkLine } | LogicError {
+): { ok: true; line: TalkLine; extended: boolean } | LogicError {
   const now = opts.now ?? Date.now(), seat = findSeat(room, opts.playerId);
   if (!seat) return { ok: false, code: 'not_seated', message: 'You are not in this game.' };
   const call = typeof opts.call === 'string' && Object.hasOwn(CALLS, opts.call) ? (opts.call as CallId) : undefined;
@@ -848,7 +1189,8 @@ export function say(
   room.lastActivityAt = now;
   const line: TalkLine = { id: (room.nextTalkNum = (room.nextTalkNum ?? 0) + 1), seatId: seat.seatId, nickname: seat.nickname, hero: seat.hero, ...(call ? { call } : {}), text };
   room.talk = [...(room.talk ?? []), line].slice(-TALK_KEPT);
-  return { ok: true, line };
+  const extended = extendClockForChat(room, now);
+  return { ok: true, line, extended };
 }
 
 export function sweepRoomTimeouts(
@@ -922,6 +1264,18 @@ export function sweepRoomTimeouts(
     happened = res.fired ? { ...res.happened, events: [...passed.events, ...res.happened.events] } : passed;
   }
 
+  syncSetupWait(room, now);
+  if (room.setupWait) {
+    if (!room.setupWait.warned && now >= room.setupWait.warnAt) {
+      room.setupWait.warned = true;
+      changed = true;
+    }
+    if (!room.setupWait.canSkipNotified && now >= room.setupWait.skipAt) {
+      room.setupWait.canSkipNotified = true;
+      changed = true;
+    }
+  }
+
   return { expired: false, changed, timedOutSeats, evictedSeats, happened };
 }
 
@@ -939,6 +1293,10 @@ export function nextDeadlineForRoom(room: RoomRecord, opts: TimeoutOptions = {})
     }
   }
   if (room.film) return Math.min(next, room.film.until);
+  if (room.setupWait) {
+    if (!room.setupWait.warned) next = Math.min(next, room.setupWait.warnAt);
+    else if (!room.setupWait.canSkipNotified) next = Math.min(next, room.setupWait.skipAt);
+  }
   const clock = clockOf(room);
   return clock ? Math.min(next, clock.until) : next;
 }
@@ -1001,6 +1359,10 @@ export function buildSnapshotFor(
 ): RoomSnapshot {
   const now = opts.now ?? Date.now();
   const seat = opts.playerId ? findSeat(room, opts.playerId) : undefined;
+  const phase = room.state?.phase;
+  const readySet = new Set(
+    phase === 'bargain' || phase === 'dawn' ? readySeatsForPhase(room, phase) : [],
+  );
   const players: PublicPlayer[] = room.players.map((p) => ({
     seatId: p.seatId,
     nickname: p.nickname,
@@ -1009,8 +1371,14 @@ export function buildSnapshotFor(
     isHost: p.isHost,
     ...(p.left && !p.connected ? { left: true } : {}),
     ...(room.idle?.includes(p.seatId) ? { idle: true } : {}),
+    ...(room.away?.includes(p.seatId) ? { away: true } : {}),
+    ...(readySet.has(p.seatId) ? { ready: true } : {}),
   }));
   const clock = clockOf(room);
+  const cKey = clock ? clockKeyFor(room, clock.kind) : null;
+  const extendedMs = cKey && room.chatExtend?.key === cKey ? room.chatExtend.extra : 0;
+  const setupWait = setupWaitView(room, now);
+  const returnNotice = seat ? (room.returnNotice?.[seat.seatId] ?? null) : null;
 
   return {
     code: room.code,
@@ -1021,7 +1389,14 @@ export function buildSnapshotFor(
     roster: [...room.roster],
     players,
     ready: room.ready.map((r) => ({ key: r.key, action: r.action, seats: [...r.seats], needs: needsFor(room) })),
-    clock: clock && { kind: clock.kind, left: Math.max(0, clock.until - now), seats: clock.seats },
+    clock:
+      clock && {
+        kind: clock.kind,
+        left: Math.max(0, clock.until - now),
+        seats: clock.seats,
+        ...(extendedMs > 0 ? { extendedMs, extendCapMs: CHAT_CAP_MS } : {}),
+      },
+    setupWait,
     film: room.film ? { seats: watchers(room), big: room.film.big } : null,
     displayCount: opts.displayCount ?? 0,
     you: {
@@ -1031,6 +1406,7 @@ export function buildSnapshotFor(
       isHost: seat?.isHost ?? false,
       canPlay: seat && room.status === 'playing' ? heroesToPlay(room, seat) : [],
       lost: !!seat && isLost(room, seat),
+      ...(returnNotice ? { returnNotice } : {}),
     },
     state: room.state ? sanitizeState(room.state, (opts.role === 'player' && seat?.hero as HeroId) || null) : null,
     yourActions: actionsForRecipient(room, opts.role, opts.playerId),
