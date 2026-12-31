@@ -73,7 +73,7 @@ const PULL = (() => {
       to[i][0] += (from[i][0] - to[i][0]) * .012;
       to[i][1] += (from[i][1] - to[i][1]) * .012;
       const p = to[i], id = IDS[i];
-      if (id === ARCHIVE.in) { p[0] = 0; p[1] = 4; continue; }
+      if (id === ARCHIVE.in) { p[0] = 0; p[1] = 22; continue; }
       if (id === ARCHIVE.gate) { p[0] = 0; p[1] = RING.z + RING.r - 12; continue; }
       const side = Math.sign(from[i][0]) || 1;
       if (Math.abs(p[0]) < 8 && id !== '3:6' && id !== '3:19') p[0] = side * 8;
@@ -106,8 +106,8 @@ const at = (p: readonly [number, number]): XZ => lay(p[0] * 1680, p[1] * 944);
 
 export const SPOT = Object.fromEntries(IDS.map(id => [id, at(groundOf(id, 3))])) as Record<string, XZ>;
 const GATES: [readonly [number, number], XZ][] = [
-  [MAPS[3].inn!.sign, [0, .4]],
-  [MAPS[3].inn!.ground, [0, 4]],
+  [MAPS[3].inn!.sign, [0, -9]],
+  [MAPS[3].inn!.ground, [0, 1.2]],
   [MAPS[3].out!.sign, [0, RING.z + RING.r]],
   [MAPS[3].out!.ground, [0, RING.z + RING.r - 12]],
 ];

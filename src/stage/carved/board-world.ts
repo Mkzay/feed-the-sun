@@ -116,6 +116,10 @@ export async function makeBoard(on: HTMLCanvasElement | Host, plan: Plan = RING_
   const mark = (tone: (id: string) => number) => { IDS.forEach((id, i) => plates.setColorAt(i, new THREE.Color(tone(id)))); plates.instanceColor!.needsUpdate = true; };
   // Fading Map violet warning shimmer (same look on all unheld vaults so it never leaks the key)
   const fadeRings = new THREE.InstancedMesh(new THREE.RingGeometry(2.35, 3.05, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xa689d9, transparent: true, opacity: .72, depthWrite: false, blending: THREE.AdditiveBlending }), Math.max(1, IDS.length)); fadeRings.count = 0; fadeRings.frustumCulled = false; fadeRings.renderOrder = 3; scene.add(fadeRings);
+  // Found shut-road barriers: bold ink-bordered crimson/amber crossed X + barricade strip directly on every blocked edge so detours read immediately.
+  const MAX_SHUT = 24, shutInk = new THREE.InstancedMesh(new THREE.PlaneGeometry(5.8, .92).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0a0806, transparent: true, opacity: .94, depthWrite: false }), MAX_SHUT * 2); shutInk.count = 0; shutInk.frustumCulled = false; shutInk.renderOrder = 4;
+  const shutBar = new THREE.InstancedMesh(new THREE.PlaneGeometry(5.2, .48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd9533a, transparent: true, opacity: .95, depthWrite: false }), MAX_SHUT * 2); shutBar.count = 0; shutBar.frustumCulled = false; shutBar.renderOrder = 5;
+  scene.add(shutInk, shutBar); let shutKey = '';
   // Subtle drifting blank bone-white pages across Ring 3's streets (1 draw call)
   const pageCount = railed ? 26 : 0, pages = pageCount ? new THREE.InstancedMesh(new THREE.PlaneGeometry(.62, .82), new THREE.MeshBasicMaterial({ color: 0xddd6c5, transparent: true, opacity: .65, side: THREE.DoubleSide, depthWrite: false }), pageCount) : null;
   const pageSeed = Array.from({ length: pageCount }, (_, i) => ({ x: Math.sin(i * 12.9898) * 112, z: 12 + Math.cos(i * 78.233) * 90, sp: 1.4 + (i % 5) * .35, ph: i * 1.7 }));
@@ -142,7 +146,7 @@ export async function makeBoard(on: HTMLCanvasElement | Host, plan: Plan = RING_
   const resize = (w: number, h: number, u: number, left = 0) => { const same = w === size.w && h === size.h; Object.assign(size, { w, h, under: u, left }); if (!same) fit(); };
   const aim = (s: { x?: number; z?: number; zoom?: number }, speed = 3.2) => { Object.assign(to, s); to.zoom = clamp(to.zoom); to.x = clamp(to.x, -98, 98); to.z = clamp(to.z, -26, 90); glide = speed; }, home = (speed = 2.6) => aim({ x: 0, z: size.w < size.h ? 22 : 17, zoom: 0 }, speed), rest = (p: XZ, speed = 2.6) => aim({ x: p[0], z: p[1] - 2, zoom: middle() }, speed);
   let big = 0; const lit = { half: 0, x: 0, z: 0 };
-  const state = { dark: OUTSIDE, sun: 1, open: false, shining: [] as string[], fading: [] as string[], lamps: [] as { x: number; z: number; s: number }[], people: [] as Standing[], walk: null as null | ((dt: number) => void) }; let night = OUTSIDE, lifted = 0, burn = 1; const v3 = new THREE.Vector3(), look = new THREE.Vector3(), blocked = (x: number, z: number, half: number, d: number) => { const dz = z - view.z; return view.zoom > .5 && dz > .45 && dz < d + 4 && Math.abs(x - view.x) < half + Math.max(1, (d - dz) * .55 * Math.max(.55, cam.aspect)); };
+  const state = { dark: OUTSIDE, sun: 1, open: false, shining: [] as string[], fading: [] as string[], shut: [] as [string, string][], lamps: [] as { x: number; z: number; s: number }[], people: [] as Standing[], walk: null as null | ((dt: number) => void) }; let night = OUTSIDE, lifted = 0, burn = 1; const v3 = new THREE.Vector3(), look = new THREE.Vector3(), blocked = (x: number, z: number, half: number, d: number) => { const dz = z - view.z; return view.zoom > .5 && dz > .45 && dz < d + 4 && Math.abs(x - view.x) < half + Math.max(1, (d - dz) * .55 * Math.max(.55, cam.aspect)); };
   function update(dt: number) {
     t += dt; tick++; shared.uTime.value = t; open = Math.min(5, open + dt); shared.uRing.value.set(RING.x, RING.z, 1); shared.uFall.value = plan.fade; shared.uDark.value = night = near(night, state.dark, dt * .9); lifted = near(lifted, state.open ? 1 : 0, dt * 1.6); if (bars_) { bars_.position.y = lifted * 5.2; bars_.visible = lifted < .97; } burn = near(burn, state.sun, dt * 2.4); state.walk?.(dt); shineOn(dt);
     const e = dt * glide; view.x = near(view.x, to.x, e); view.z = near(view.z, to.z, e); view.zoom = near(view.zoom, to.zoom, e); shake = near(shake, 0, dt * 5); low = near(low, size.under, dt * 5); side = near(side, size.left, dt * 5);
@@ -165,6 +169,23 @@ export async function makeBoard(on: HTMLCanvasElement | Host, plan: Plan = RING_
       fadeRings.count = n; fadeRings.instanceMatrix.needsUpdate = true;
       (fadeRings.material as THREE.MeshBasicMaterial).opacity = .48 + .26 * Math.sin(t * 4.2);
     } else if (fadeRings.count) fadeRings.count = 0;
+    // Draw high-contrast crossed crimson barriers across every found shut road (dirty-checked so idle frames upload nothing).
+    const nextShut = state.shut.map(([a, b]) => a + '|' + b).join(',');
+    if (nextShut !== shutKey) {
+      shutKey = nextShut; let n = 0;
+      for (const [a, b] of state.shut) {
+        if (n >= MAX_SHUT * 2) break;
+        const pa = SPOT[a], pb = SPOT[b]; if (!pa || !pb) continue;
+        const mx = (pa[0] + pb[0]) / 2, mz = (pa[1] + pb[1]) / 2, ang = Math.atan2(-(pb[1] - pa[1]), pb[0] - pa[0]);
+        for (const s of [-.68, .68]) {
+          M4.makeRotationY(ang + s).setPosition(mx, .085, mz); shutInk.setMatrixAt(n, M4);
+          M4.makeRotationY(ang + s).setPosition(mx, .095, mz); shutBar.setMatrixAt(n, M4);
+          n++;
+        }
+      }
+      shutInk.count = shutBar.count = n;
+      if (n) { shutInk.instanceMatrix.needsUpdate = true; shutBar.instanceMatrix.needsUpdate = true; }
+    }
     // Ambient drifting blank pages on Ring 3
     if (pages) {
       for (let i = 0; i < pageCount; i++) {
