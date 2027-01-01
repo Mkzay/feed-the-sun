@@ -1,6 +1,7 @@
 import type { Stage } from '../stage/stage.ts';
 import { ENDING_LENGTH, ENDING_LINES, ENDING_SHOTS, WINDOWS_LIT } from '../content/ending.ts';
 import { LAMPS_LIT, MORNING_LENGTH, MORNING_LINES, MORNING_SHOTS } from '../content/ending-2.ts';
+import { ARCHIVE_LAMPS_LIT, ARCHIVE_LENGTH, ARCHIVE_LINES, ARCHIVE_SHOTS } from '../content/ending-3.ts';
 import { FILM_LENGTH, FILM_LINES, FILM_SHOTS } from '../content/film.ts';
 import { filmSound, music, recording } from '../audio/audio.ts';
 import { settings } from '../platform/settings.ts';
@@ -29,7 +30,10 @@ const ENDING: Film = { name: 'ending', voice: 'ending-voice', score: 'ending-mus
 const MORNING: Film = { name: 'ending-2', voice: 'ending-2-voice', score: 'ending-2-music', length: MORNING_LENGTH, lines: MORNING_LINES, wait: 'It’s nearly morning', shots: shotsOf(MORNING_SHOTS, {
   visit: [.5, .47, [.62, .42]], bell: [.36, .55, [.5, .62]], ward: [.14, .5, [.34, .96]], bridge: [.66, .34, [.5, .72]], nell: [.36, .42, [.62, .66]],
 }, MORNING_LENGTH), calls: { shot: 'ward', at: LAMPS_LIT }, above: 'Somebody is ringing the morning bell.' };
-const endOf = (ring: 1 | 2) => ring === 2 ? MORNING : ENDING;
+const ARCHIVE_END: Film = { name: 'ending-3', voice: 'ending-3-voice', score: 'ending-3-music', length: ARCHIVE_LENGTH, lines: ARCHIVE_LINES, wait: 'Turning the last page', shots: shotsOf(ARCHIVE_SHOTS, {
+  drawers: [.5, .48, [.62, .44]], snow: [.44, .54, [.5, .68]], lamps: [.16, .52, [.36, .96]], card: [.5, .5, [.6, .5]], beyond: [.5, .5, [.7, .42]],
+}, ARCHIVE_LENGTH), calls: { shot: 'lamps', at: ARCHIVE_LAMPS_LIT }, above: 'A name is written on the last card.' };
+const endOf = (ring: 1 | 2 | 3) => ring === 3 ? ARCHIVE_END : ring === 2 ? MORNING : ENDING;
 const cutAt = (f: Film, t: number) => f.shots.find(c => t < c.end) ?? f.shots[f.shots.length - 1];
 const file = (name: string) => `${import.meta.env.BASE_URL}film/${name}`;
 
@@ -43,7 +47,7 @@ const load = (f: Film) => { let got = fetched.get(f.name); if (!got) fetched.set
     for (;;) { const { done, value } = await reader.read(); if (done) break; bits.push(value); n += value.length; if (all) part = Math.min(1, n / all); } return new Blob(bits, { type: 'video/mp4' });
   } catch { fetched.delete(f.name); return null; }
 })()); return got; };
-export const loadFilm = () => load(OPENING), loadEnding = (ring: 1 | 2 = 1) => load(endOf(ring));
+export const loadFilm = () => load(OPENING), loadEnding = (ring: 1 | 2 | 3 = 1) => load(endOf(ring));
 
 /** Lays the film over the screen: filled to the edges on wide screens, a slice that follows the picture on upright ones. */
 function frame(film: HTMLVideoElement, f: Film, t: number) {
@@ -60,13 +64,13 @@ function frame(film: HTMLVideoElement, f: Film, t: number) {
 /** `shared` is the big screen of a shared game: nothing here skips it, because the players do that on their phones. It hands over the way to stop it early. */
 export const playIntro = async (stage: Stage, shared?: (stop: () => void) => void) => { await play(stage, OPENING, shared); markIntroSeen(); };
 /** The end of a ring. `names` are the ones who go home. Each name comes with its own window, or its own lamp. */
-export function playEnding(stage: Stage, ring: 1 | 2, names: string[], shared?: (stop: () => void) => void) {
+export function playEnding(stage: Stage, ring: 1 | 2 | 3, names: string[], shared?: (stop: () => void) => void) {
   const film = endOf(ring), lit = film.calls!.at;
   const row = h('p', { class: 'film-words film-names', 'aria-live': 'polite' }, names.map((n, i) => h('span', {}, n + (i < names.length - 1 ? ', ' : '.')))), spans = [...row.children];
   return play(stage, film, shared, { el: row, at: t => { const over = t > lit[lit.length - 1] + (ring === 1 ? .7 : 1.6) || t < lit[0]; row.classList.toggle('show', !over); spans.forEach((s, i) => s.classList.toggle('on', t >= lit[i])); } });
 }
 /** The end of a ring for a phone beside the big screen, which shows it to everybody. */
-export function endingAbove(ring: 1 | 2 = 1): Promise<void> {
+export function endingAbove(ring: 1 | 2 | 3 = 1): Promise<void> {
   return new Promise(done => { const l = openLayer('prologue look-up', [h('div', {}, h('h2', {}, 'Look at the big screen'), h('p', {}, endOf(ring).above!), h('button', { class: 'bd-act go', 'data-f': true, 'data-key': 'skip-film', onclick: () => end() }, h('b', {}, 'Go on'), h('small', {}, 'Only for you')))], { back: () => {}, menu: () => {} }); let over = false; const end = () => { if (over) return; over = true; clearTimeout(late); void l.close(); done(); }, late = setTimeout(end, (endOf(ring).length + 3) * 1000); });
 }
 async function play(stage: Stage, f: Film, shared?: (stop: () => void) => void, more?: { el: HTMLElement; at(t: number): void }) {
@@ -77,7 +81,7 @@ async function play(stage: Stage, f: Film, shared?: (stop: () => void) => void, 
   shared?.(over); if (!shared) l.el.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('.prompt')) next(); });
   music({}); const later = setTimeout(() => waiting.classList.add('on'), 700), told = setInterval(() => { if (part > 0 && part < 1) waiting.textContent = `${f.wait}: ${Math.round(part * 100)}%`; }, 300);
   /* On a very slow connection the voice and the words tell it without the picture, instead of keeping anyone waiting for a minute. */
-  const got = Promise.all([Promise.race([load(f), wait(45000).then(() => null)]), recording(file(f.voice + '.mp3')), recording(file(f.score + '.mp3'))]), all = await Promise.race([got, ended]); clearTimeout(later); clearInterval(told); let address = '';
+  const got = Promise.all([Promise.race([load(f), wait(45000).then(() => null)]), recording(file(f.voice + '.mp3')).catch(() => null), recording(file(f.score + '.mp3')).catch(() => null)]), all = await Promise.race([got, ended]); clearTimeout(later); clearInterval(told); let address = '';
   if (all && !done) {
     const [picture, voice, score] = all; let ready = false;
     if (picture) { address = URL.createObjectURL(picture); film.src = address; ready = await Promise.race([new Promise<boolean>(r => { film.oncanplay = () => r(true); film.onerror = () => r(false); film.load(); }), wait(9000).then(() => false), ended.then(() => false)]); }
