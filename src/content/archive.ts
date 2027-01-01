@@ -2,7 +2,7 @@
 import type { CardId } from '../engine/archive.ts';
 
 export const ARCHIVE_BOSS = {
-  name: 'The Unread Index', art: 'enemy-3', line: 'A bowed head archivist whose back has grown into a crooked tower of card drawers, breathing out swirling ribbons of blank paper.',
+  name: 'The Unread Index', art: 'archive-boss', line: 'A bowed head archivist whose back has grown into a crooked tower of card drawers, breathing out swirling ribbons of blank paper.',
   wakes: 'At the Archive Gate, the drawers rattle open. Something has heard the key.',
   hit: ['A top drawer slams shut, and the drifting paper slows.', 'A row of cards settles flat and quiet.', 'Another drawer clicks home, flush with the wood.', 'One side of the swirling paper drops to the cobbles.'],
   steps: 'The top drawers rattle shut. Nearby unpinned streets shimmer, and The Redacted unfolds beside the gate.',

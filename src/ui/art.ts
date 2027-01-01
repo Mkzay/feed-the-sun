@@ -21,7 +21,7 @@ async function drawn(stage: Stage, name: string, img: HTMLImageElement) {
 const WARD_ART = ['ward-bearers', 'ward-nurse', 'ward-roller', 'ward-boss', 'ward-boss-1', 'ward-boss-2', 'ward-boss-3', ...['ringer', 'laundry', 'driver', 'chute', 'back', 'ladder'].map(n => 'find-' + n), ...['edda', 'joss', 'pip', 'wren', 'hob', 'cass', 'dunn', 'greta', 'nell'].map(n => 'bed-' + n)]; let warding: Promise<void> | null = null;
 export const loadWard = (stage: Stage) => warding ??= (async () => { for (const name of WARD_ART) { const img = new Image(); kept.push(img); try { await drawn(stage, name, img); } catch { console.error('Missing picture: ' + name); } } })();
 /** What lives in Ring 3 (the Blank Archives). Lazy-loaded only once Ring 2's gate is open so phones keep low memory. */
-const ARCHIVE_ART: string[] = []; let archiving: Promise<void> | null = null;
+const ARCHIVE_ART = ['archive-ruler', 'face-archive-ruler', 'archive-bookmark', 'face-archive-bookmark', 'archive-redacted', 'face-archive-redacted', 'archive-boss', 'face-archive-boss']; let archiving: Promise<void> | null = null;
 export const loadArchive = (stage: Stage) => archiving ??= (async () => { for (const name of ARCHIVE_ART) { const img = new Image(); kept.push(img); try { await drawn(stage, name, img); } catch { console.error('Missing picture: ' + name); } } })();
 /** Loads every picture before play starts, so nothing pops in later. */
 export async function loadArt(stage: Stage, progress: (share: number) => void) {

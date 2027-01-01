@@ -26,11 +26,15 @@ export const FOES: Record<string, FoeBuild> = {
   'ward-roller': { body: 'trunk', tall: 1.24, looks: -1, cloth: .5, lunge: .2, limbs: [
     { part: 'endA', at: 'back', z: -.03, turn: .12, sway: [.16, 1.7, 0], act: .3 }, { part: 'endB', at: 'low', z: -.028, turn: -.1, sway: [.18, 1.5, 2], act: .4 }, { part: 'grab', at: 'far', z: -.02, sway: [.07, 1, 0], act: .45, turn: .2 }, { part: 'roll', on: 'grab', at: 'palm', z: .012, sway: [.1, 1.2, 1] },
     { part: 'legR', at: 'hipR', z: .012, size: .8, sway: [.015, .9, 0], step: .42 }, { part: 'legL', at: 'hipL', z: .016, size: .8, sway: [.015, .9, 3], step: .42 }, { part: 'face', at: 'neck', z: .024, turn: .5, sway: [.08, .8, .4], act: .15 }, { part: 'give', at: 'arm', z: .034, turn: .1, sway: [.08, 1.1, 1.5], act: -.4 }] },
-  // Ring 3 stand-in jointed puppets (violet-slate Archive tinting & distinct posture/motion until custom sheets paint).
-  ruler: { ...unnamed('a', 2.18, .42, .68), cloth: 1.55, lunge: .22, tint: 0x9ea0be },
-  'enemy-3': { ...unnamed('a', 2.18, .42, .68), cloth: 1.55, lunge: .22, tint: 0x9ea0be },
-  bookmark: { ...turned('a', 1.66, .06, .016), cloth: .85, sobs: 2.1, tint: 0x8c7ea6 },
-  redacted: { ...unnamed('c', 1.94, -.55, 1.05), cloth: 1.7, lunge: .18, tint: 0xb6aec8 },
+  // Real approved Ring 3 monsters (cut from ring-3-enemies-look.png; untinted true art with subtle cloth sway & lunge).
+  'archive-ruler': { body: 'body', tall: 2.22, looks: 1, cloth: 1.05, lunge: .18, limbs: [] },
+  ruler: { body: 'body', tall: 2.22, looks: 1, cloth: 1.05, lunge: .18, limbs: [] },
+  'enemy-3': { body: 'body', tall: 2.22, looks: 1, cloth: 1.05, lunge: .18, limbs: [] },
+  'archive-bookmark': { body: 'body', tall: 1.48, looks: -1, cloth: .75, sobs: 1.6, lunge: 0, limbs: [] },
+  bookmark: { body: 'body', tall: 1.48, looks: -1, cloth: .75, sobs: 1.6, lunge: 0, limbs: [] },
+  'archive-redacted': { body: 'body', tall: 2.15, looks: 0, cloth: 1.35, lunge: .16, limbs: [] },
+  redacted: { body: 'body', tall: 2.15, looks: 0, cloth: 1.35, lunge: .16, limbs: [] },
+  'archive-boss': { body: 'body', tall: 2.85, looks: 0, cloth: .45, sobs: .9, lunge: .12, limbs: [] },
 };
 const basket: FoeLimb = { part: 'arms', at: 'arm', z: .03, sway: [.025, 1, 0], act: -.16 };
 /** The Last in Line, from the first to the last. The one at the back is always the first to go home. */
