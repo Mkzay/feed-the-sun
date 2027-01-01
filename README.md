@@ -24,12 +24,13 @@ A story-driven digital board game, alone or with friends.
 ## What's in it now
 
 - An animated opening with a narrator, a three-minute tutorial, and a film at the end of each ring
-- Two rings with a full chapter each: a story, a hidden key, enemies, traps, a boss and a gate that stays open for good
-- Nine heroes who change as they grow, and nine gods with 27 gifts
-- Shared games with chat, votes and secret goals. If you drop out, you can come back in
+- Three rings with a full chapter each: a story, a hidden key, enemies, traps, a boss and a gate that stays open for good
+- Nine heroes who change as they grow (with a full RPG-style Character Sheet in the Guild Hall), and nine gods with 27 gifts
+- **Tactical Choices & Cursed/Blessed:** close-fight Press Through or Brace & Expose, Read the Street, round-based Cursed (2d6 low, hunted farther) and Blessed (2d6 high) states with free co-op Cleanse
+- Shared games with chat, votes and secret goals (3 actions/round for 4–9 player crews). If you drop out, you can come back in
 - Two looks: 3D boards of standing painted pieces, or flat painted maps (Settings, "Map look")
 
-Ring 3 exists as a smaller, older map. It gets its full chapter next, and more rings are planned after it.
+Rings 1, 2 and 3 are complete. Rings 4 to 9 are designed and reviewed, waiting next.
 
 ## Run it yourself
 
@@ -84,7 +85,8 @@ TypeScript and [Vite](https://vite.dev), with [three.js](https://threejs.org) fo
 | The rules in full | [docs/rules/big-board.md](docs/rules/big-board.md). They are also in the game, under Rules |
 | How the code is put together | [docs/tech/architecture.md](docs/tech/architecture.md) and [playing together](docs/tech/online.md) |
 | How it should feel, and look | [Creative direction](docs/design/creative-direction.md) and the [art bible](docs/art/art-bible.md) |
-| Ring 2, from idea to finished | [docs/design/ring-2-plan.md](docs/design/ring-2-plan.md) |
+| Ring 2 & Ring 3, from idea to finished | [docs/design/ring-2-plan.md](docs/design/ring-2-plan.md) · [docs/design/ring-3-plan.md](docs/design/ring-3-plan.md) |
+| Ring 4–9 & tactical reviews | [docs/design/power-rings-and-3d-review.md](docs/design/power-rings-and-3d-review.md) · [docs/design/tactical-choices-review.md](docs/design/tactical-choices-review.md) |
 | Testing it | [docs/playtests/how-to-test.md](docs/playtests/how-to-test.md) |
 | What comes next | [docs/later.md](docs/later.md) |
 | Everything at once, for whoever builds Ring 3 | [docs/HANDOVER.md](docs/HANDOVER.md) |

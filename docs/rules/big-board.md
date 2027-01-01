@@ -1,6 +1,6 @@
 # Feed the Sun: the rules
 
-*Rules v11, 29 December 2026. This is the one game. Play it alone with one to three heroes under "Single player", or with one to eight friends under "Multiplayer". This page tells Ring 1's chapter in full. Ring 2 has had its own since 30 December: [the Pale Ward](../design/ring-2-plan.md). Ring 3 still uses its older, smaller map and rules.*
+*Rules v12, 1 January 2027. This is the one game. Play it alone with one to three heroes under "Single player", or with one to eight friends under "Multiplayer". Rings 1, 2 ([the Pale Ward](../design/ring-2-plan.md)) and 3 ([the Blank Archives](../design/ring-3-plan.md)) all have full chapters.*
 
 **Goal:** open the gate out of Ring 1. Find the key, beat what guards the gate, and it stays open for good. Take as many nights as you need.
 
@@ -516,6 +516,34 @@ Check again with `node tools/playtest/heroes-odds.ts 200`, or `CREWS=RBLP,RBLPW 
 **Known limits**
 - The computer uses clues perfectly and never forgets a move, so a person will do worse and need more nights.
 - If people find a crew too easy, make the boss tougher first: `CHAPTER.boss` in `src/engine/board.ts`.
+
+## Ring 3: the Blank Archives
+
+A district of printing shops, paper mills, and blank record halls (41 places, split into three flat quarters by iron-railed Book-Cart Ways). See [the full Ring 3 plan](../design/ring-3-plan.md).
+
+- **Three Fading Vaults.** One vault hides in each third. Lighting a Reading Lamp or searching any 2 places in a third reveals its vault (with no per-night limit). At round's end the key shifts between unheld vaults, shimmering identically across all unheld known vaults. Pin a vault (1 action, free) and check it empty (1 action, no dice) so it stays ruled out across nights. Rule out two, and the key locks in the third.
+- **The Fading Map.** Up to 3 unlit, unpinned places near heroes shimmer before shifting at round's end (quiet/risky swap; searched spots turn unsearched again). Stand on a spot, light a Reading Lamp, or pin it to hold it still.
+- **Reading Lamps & the sun.** 7 Reading Lamps across the district. Bright sun grants 2 free lamps, keeps the Gatehouse lit, and protects the upper Press Quarter. Dimming grants 1 free lamp and lights the Gatehouse. Guttering grants 0 free lamps, leaves the Gatehouse dark, and speeds the dark by 1 round. Extra lamps cost 1 gem.
+- **Lost Name Cards, locals & jobs.** 8 Lost Name Cards (free pickup for 2 gems, 2 health, or a nearby lamp, plus a free hit at the boss's second mark and a lamp in the ending film *"A name on the card"*). One night person waits out each night (Type-Setter, Book-Binder, Night Watchman), plus 2 small jobs per night and 3 shortcuts.
+- **Enemies & boss.** *The Empty Ruler* (silences first hero power beside it; hits curse on landing), *The Bookmark* (ribbon tags and pulls; tags curse), *The Redacted* (telegraphs and copies nearest hero's last basic action within 2 places), and *The Unread Index* at the Archive Gate (supports filing a Lost Slip for 1 sure hit/hero/night and Read Aloud for −2 boss roll needed once per round).
+- **Gate reward.** A **Kept Name** (each hero regains one sold price for free, or +1 max health) and the Market Chest grows from 10 to **14 gems**.
+
+## Cursed and Blessed
+
+Round-based fate states lasting **2 rounds** (mutually exclusive — gaining one clears the other; both clear at dawn).
+
+- **Blessed:** roll **2d6 keep highest** on searches, digs and fights. Earned by lighting a lamp (`light` / `kindle`), recovering a Lost Name Card or keepsake, waking a Sleeper, or helping a friend (`unwrap` friend, `lift`, `takePain`, `sharedBreath` for a friend, co-op `cleanse`).
+- **Cursed:** roll **2d6 keep lowest**, and awake enemies smell you from **5 places** away (prioritizing Cursed heroes over uncursed ones). Caused by dark wounds (unless shielded), ambush or blank-page traps (unless blocked by a clean sheet), failed Gambit bets, the Bookmark's ribbon, or the Empty Ruler's blow.
+- **Cleansing:** A friend at the same spot (`know`) can cleanse your curse for **1 action (0 gems)** and become Blessed for 2 rounds. Alone, break it yourself for 1 action — **free in light** or when resting, or **1 gem** in the dark.
+
+## Tactical choices & 4–9 player crews
+
+- **Close fights (miss by 1):** choose **Press Through** (pay 1 gem or 1 health to land the hit) or **Brace & Expose** (reduce wounds taken and expose the enemy for −2 next round, works solo and blocks pulls/pushbacks).
+- **Read the Street:** a "nothing" search peeks 1 adjacent unrevealed spot, or steadies a non-vault Ring 3 spot for the round.
+- **Ring 3 Listen:** advances vault discovery in that third by 2 places and grants a Lost Slip.
+- **Boss Distract:** calling a boss puts it off balance for a friend at the gate.
+- **Character Sheet:** open any hero in the Guild Hall to inspect rank progress, core stats, base powers, ranks, shard sockets, relics, active deals, sold prices, and active Cursed/Blessed status.
+- **4–9 player action economy:** crews of **4 to 9 heroes** receive **3 actions per round** (1 / 2 / 3 heroes remain 4 / 3 / 2).
 
 ## Older saved games
 

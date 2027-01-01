@@ -2,11 +2,11 @@
 
 *Everything on this list is finished. What comes next is in [To be done later](later.md).*
 
-*Brought up to date 30 December 2026. Play it at **feedthesun.pages.dev**.*
+*Brought up to date 1 January 2027. Play it at **feedthesun.pages.dev**.*
 
 ## To do now
 
-Ring 2 is published. The next things are in [To be done later](later.md).
+Rings 1, 2 and 3 are complete. The next things (Rings 4–9 and optional voice lines) are in [To be done later](later.md).
 
 ## Done
 
@@ -18,6 +18,8 @@ Ring 2 is published. The next things are in [To be done later](later.md).
 
 ### Working today
 
+- [x] **Ring 3: the Blank Archives is complete,** 1 January 2027: 41 custom-painted places + 3 filler houses, 3 Fading Vaults, Reading Lamps, Pinning, sun rules, limited gems, 8 Lost Name Cards, 3 night people, 5 small jobs, 3 shortcuts, 4 monsters (Empty Ruler, Bookmark, Redacted, Unread Index), Kept Name + deeper chest reward, and ending film *"A name on the card"*. [The plan](design/ring-3-plan.md)
+- [x] **Guild Hall RPG Character Sheet, Tier 1 Tactical Choices & Cursed/Blessed fate system,** 31 December 2026 – 1 January 2027: full character dossier inside the Guild Hall; Press Through / Brace & Expose on miss-by-1, Read the Street, Ring 3 Listen, Boss Distract; round-based Cursed (2d6 low, 5-place hunt priority) & Blessed (2d6 high) with Cleanse (co-op free + helper Blessed, solo free in light / rest / 1 gem); 3 actions/round for 4–9 player crews
 - [x] **Ring 2 is live,** 30 December: the healers' town, its story, three enemies, the boss and its film. [The plan](design/ring-2-plan.md). Your agents test it on every screen
 - [x] **The project is tidied up,** 30 December. *You asked for this.* The first version of the game, its test pages, the old voice recordings and finished job notes are gone. They stay in the history
 

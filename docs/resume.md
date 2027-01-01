@@ -42,9 +42,16 @@ The browser pane changes its size by itself, so read `innerWidth * devicePixelRa
 
 **How to collect a picture without the Download button:** in a 984 by 675 window, show the picture at its real size (divide by `devicePixelRatio`, which is often 1.25) in four parts, at (0,0), (360,0), (0,81) and (360,81). Zoom into each one so the browser saves it, then join them: `TILES=<the session's tool-results folder> python tools/art-prep/gemini/join-tiles.py market-goods 1344 756 0,0,<tail> 360,0,<tail> 0,81,<tail> 360,81,<tail>`. The tail is the last 6 letters of each saved file.
 
-## Where we are now, 30 December 2026
+## Where we are now, 1 January 2027
 
-**Ring 2 is published,** 30 December, the game and its server together. [The plan](design/ring-2-plan.md) says what it is and why. The user's own agents test it on every screen, and their feedback comes next. **Ring 3 has not started.** [The handover](HANDOVER.md) holds everything another model needs to build it, with the steps and where to stop. The plan comes first, and the user approves it before anything is built.
+**Rings 1, 2 and 3 are complete.**
+- **Ring 3 (`ARCHIVE`):** `src/engine/archive.ts`, `src/content/archive.ts`, `src/content/ending-3.ts`, `src/stage/carved/archive-plan.ts`, 41/41 custom buildings + 3 custom filler houses (only 3 small props from `archive-23` remain aliased). Monsters (`archive-ruler`, `archive-bookmark`, `archive-redacted`, `archive-boss`) are cut directly from the approved `art/source/full/ring-3-enemies-look.png`. Ending film *"A name on the card"* (`ending-3`) plays on boss defeat and replays from the open Archive Gate. Tests: `tests/archive.test.ts`, `tests/ending-3.test.ts`.
+- **Guild Hall RPG Character Sheet:** `src/ui/board/sheet.ts` renders the full dossier (rank track, core stats, base powers, ranks, shard sockets, relics, active deals & sold prices, Cursed/Blessed status) right inside the Guild Hall.
+- **Tier 1 Tactical Choices & Cursed/Blessed:** close-fight Press Through / Brace & Expose, Read the Street, Ring 3 Listen, Boss Distract; round-based `curse`/`bless` (`FATE = { rounds: 2, huntBonus: 2 }`), 2d6 high/low rolls, 5-place Cursed hunting, `cleanse` action (co-op free + helper Blessed, solo free in light / rest / 1 gem), and `BOARD.size[4..9].actions = 3`. Tests: `tests/fate.test.ts`, `tests/playtest-fixes.test.ts`.
+- **Design reviews:** [power-rings-and-3d-review.md](design/power-rings-and-3d-review.md) (Rings 4–9) and [tactical-choices-review.md](design/tactical-choices-review.md).
+- **Live Worker:** deployed at `fab19ccd-72ae-41d5-9a9e-bcc23a5a43b8` prior to Step 7/8 polish.
+
+**Ring 2 is published,** 30 December, the game and its server together. [The plan](design/ring-2-plan.md) says what it is and why.
 
 - **Ring 2's rules:** `WARD` and `s.ward` in `src/engine/board.ts`; `told(s)` says which ring's chapter is on. The words, signs and marks are in `src/content/ward.ts`. Tests: `tests/ward.test.ts`
 - **Ring 2's map:** the full painting is `art/source/full/map-ring-2.png`, the game's is `public/art/map-2-ward.webp`, and `tools/art-prep/ward-dark.py` paints which part of the town goes dark first

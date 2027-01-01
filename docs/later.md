@@ -1,6 +1,6 @@
 # To be done later
 
-*Brought up to date 30 December 2026. Ring 2 is live. Ring 3 is next, and [the handover](HANDOVER.md) has everything for whoever builds it.*
+*Brought up to date 1 January 2027. Rings 1, 2 and 3 are complete.*
 
 # First: Ring 1
 
@@ -18,10 +18,13 @@
 
 - [x] Ring 2's monsters and boss: chosen, painted and built
 - [ ] Small: in a small window (780 wide), the Pause button is partly off screen on the last page of a shared game
-- [ ] Ring 3's monsters and boss: whoever builds the ring chooses and designs them, worse than Ring 2's
+- [x] Ring 3's monsters and boss: The Empty Ruler, The Bookmark, The Redacted, and The Unread Index — painted, cut, and wired
 - [x] **Ring 2 as a full chapter.** Live since 30 December: the healers' town with 34 places and its 3D board, the key that walks with the Matron, the Soft Sleep, the ward lamps, the dangers, seven sleepers to wake, three enemies, the boss and the film at the end. [The plan](design/ring-2-plan.md)
 - [ ] Ring 2 tested on every screen, alone and with friends. *Your agents do this, and you give me the feedback*
-- [ ] Ring 3 as a full chapter, the same way
+- [x] **Ring 3 as a full chapter.** Complete: the Blank Archives with 41 custom-painted places, 3 custom filler houses, 3 Fading Vaults, Reading Lamps, Pinning, 8 Lost Name Cards, 3 night people, 5 small jobs, 3 shortcuts, 4 monsters, the Kept Name reward, and the ending film *"A name on the card"*. [The plan](design/ring-3-plan.md)
+- [x] **Guild Hall RPG Character Sheet, Tier 1 Tactical Choices, Cursed & Blessed, and 3 actions/round for 4–9 players.** All built and tested
+- [ ] Only the 3 small ground props from `archive-23` (`bookcart`, `paperstack`, `ironpost`) remain aliased until the next image-gen reset
+- [ ] Drop final Enceladus voice lines (`art/source/film/voice/end3-*.wav`) into `ending_3.py` if desired (film plays with music + captions + SFX cleanly today)
 - [ ] **Less of the same.** *From the feedback, 28 December.* The long walk from Ring 1 to Ring 2, and searching and digging again and again with bad rolls
 - [ ] Traps, ambushes and monsters: set the numbers for Rings 2 and 3 once their maps are drawn. This is also where enemies start already walking about. *The system itself is built, and works in Ring 1*
 
@@ -32,7 +35,7 @@
 
 ## 5. The bigger world
 
-- [ ] Rings 4 to 10: maps, enemies and bosses. Ring 4 has the first giant, fought by all the heroes at once. *Gemini's designs for Rings 4 to 6 are finished, and wait for us to go through them*
+- [ ] Rings 4 to 10: maps, enemies and bosses. Ring 4 has the first giant, fought by all the heroes at once. *See [power-rings-and-3d-review.md](design/power-rings-and-3d-review.md) for the Ring 4–9 design review*
 - [ ] Rare, huge things you can't fight, only avoid, in the farther rings
 - [ ] The blazing sun, which lights as far as Ring 4
 - [ ] The view of the whole world, with all ten rings
