@@ -2,11 +2,11 @@
 
 *Everything on this list is finished. What comes next is in [To be done later](later.md).*
 
-*Brought up to date 1 January 2027. Play it at **feedthesun.pages.dev**.*
+*Brought up to date 2 January 2027. Play it at **feedthesun.pages.dev**.*
 
 ## To do now
 
-Rings 1, 2 and 3 are complete. The next things (Rings 4–9 and optional voice lines) are in [To be done later](later.md).
+Rings 1, 2 and 3 are published live (`e991f21`). Left for Ring 3 before Ring 4: `archive-23` props + optional film stills (once image-gen quota resets) and the 4 Google AI Studio voice lines (`end3-1..4.wav`). Everything else is in [To be done later](later.md).
 
 ## Done
 

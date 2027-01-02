@@ -90,7 +90,7 @@ def drawers(t, d, S={}):
     """Shot 1: The Unread Index slows; drawers click shut; warm light finds the centre drawer."""
     if not S:
         if _has_still('film-3-drawers'):
-            base = _load('film-3-drawers')
+            base = _load(f'{FULL}film-3-drawers.png')
         else:
             boss = Image.open(ROOT + '/src/stage/carved/art/foes/archive-boss.webp').convert('RGBA')
             canvas = Image.new('RGB', (PW, PH), (0, 0, 0))
