@@ -102,9 +102,9 @@ def drawers(t, d, S={}):
         S['f'] = cut.boil(base)
         S['glow'] = np.exp(-(((xx - PW * 0.49) / 185) ** 2 + ((yy - PH * 0.58) / 160) ** 2))[..., None]
     fr = S['f'][int(t * 5) % 3]
-    # Gentle warm pulse on centre drawer as surrounding paper slows
     settle = ramp(t, 1.5, 9.5)
-    fr = _stamp_pages(fr, t, fall_scale=1.1 - 0.65 * settle, alpha_mul=0.55 - 0.25 * settle)
+    if not _has_still('film-3-drawers'):
+        fr = _stamp_pages(fr, t, fall_scale=1.1 - 0.65 * settle, alpha_mul=0.55 - 0.25 * settle)
     lamp = (0.28 + 0.72 * ramp(t, 0.2, 3.0)) * (1.0 - 0.45 * ramp(t, d - 1.6, d))
     warm_lift = S['glow'] * (0.22 + 0.55 * ramp(t, 3.5, 8.5)) * flicker(t, 2, 0.08) * np.array([1.1, 0.72, 0.28], np.float32)
     p = ramp(t, 0, d)
@@ -118,7 +118,8 @@ def snow(t, d, S={}):
         cold = np.clip(grey * np.array([0.46, 0.46, 0.58], np.float32), 0, 1)
         S['f'] = cut.boil(cold)
     fr = S['f'][int(t * 5) % 3]
-    fr = _stamp_pages(fr, t + 4.0, fall_scale=0.85, alpha_mul=0.78)
+    if not _has_still('film-3-snow'):
+        fr = _stamp_pages(fr, t + 4.0, fall_scale=0.85, alpha_mul=0.78)
     p = ramp(t, 0, d)
     return _vignette(fr * (0.72 + 0.28 * ramp(t, 0, 1.6)), 0.58), (0.48 + 0.05 * p, 0.44 + 0.06 * p, 1.18 - 0.10 * p)
 
@@ -187,20 +188,23 @@ def card(t, d, S={}):
 def beyond(t, d, S={}):
     """Shot 5: Pull back past the third great wall into the vast dark beyond, where something huge shifts."""
     if not S:
-        base = _load(f'{FULL}film-3-beyond.png' if _has_still('film-3-beyond') else f'{FULL}map-ring-3.png')
-        grey = base.mean(-1, keepdims=True)
-        # Push into deep ink-night beyond the third wall with faint amber glow shrinking behind
-        S['base'] = base * np.array([0.52, 0.48, 0.62], np.float32)
-        S['glow'] = np.exp(-(((xx - PW * 0.50) / 280) ** 2 + ((yy - PH * 0.34) / 180) ** 2))[..., None]
+        has_still = _has_still('film-3-beyond')
+        base = _load(f'{FULL}film-3-beyond.png' if has_still else f'{FULL}map-ring-3.png')
+        S['has'] = has_still
+        S['base'] = base * np.array([0.82, 0.80, 0.88] if has_still else [0.52, 0.48, 0.62], np.float32)
+        S['glow'] = np.exp(-(((xx - PW * 0.50) / 340) ** 2 + ((yy - PH * 0.52) / 260) ** 2))[..., None]
         S['n'] = noise(38, 17)[..., None]
     p = ramp(t, 0, d)
-    # A colossal dark silhouette shifts silently across the lower-far horizon
+    pull = ramp(t, 0.5, d)
+    fade_out = 1.0 - 0.88 * ramp(t, d - 1.8, d)
+    if S['has']:
+        fr = S['base'] * (1.0 - 0.35 * pull) + S['glow'] * (0.14 * (1.0 - 0.55 * pull)) * np.array([1.0, 0.68, 0.30], np.float32)
+        return _vignette(fr * fade_out, 0.56), (0.50, 0.47 + 0.02 * p, 1.18 - 0.16 * p)
+    # Fallback silhouette when no dedicated painting exists
     cx = PW * (0.44 + 0.12 * p)
     cy = PH * 0.78
     sil = np.exp(-(((xx - cx) / 360) ** 2 + ((yy - cy) / 210) ** 2))
     sil_edge = np.clip((sil - 0.30) * 6.0, 0, 1)[..., None]
-    pull = ramp(t, 0.5, d)
-    fade_out = 1.0 - 0.85 * ramp(t, d - 1.8, d)
     fr = S['base'] * (1.0 - 0.78 * pull) + S['glow'] * (0.30 * (1.0 - 0.65 * pull)) * np.array([1.0, 0.68, 0.30], np.float32)
     fr = fr * (1.0 - sil_edge * 0.92 * ramp(t, 1.2, 4.5))
     return _vignette(fr * fade_out, 0.72), (0.50, 0.48 + 0.04 * p, 1.32 - 0.32 * p)

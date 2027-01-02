@@ -6,7 +6,7 @@
 
 ## To do now
 
-Rings 1, 2 and 3 are published live (`e991f21`). Left for Ring 3 before Ring 4: `archive-23` props + optional film stills (once image-gen quota resets) and the 4 Google AI Studio voice lines (`end3-1..4.wav`). Everything else is in [To be done later](later.md).
+Rings 1, 2 and 3 are complete, including all 41 Ring 3 landmarks, 3 filler houses, 3 custom street props (`archive-23`), 4 custom monsters, and the painted Ring 3 ending film (*"A name on the card"*). Only the optional 4 Google AI Studio voice lines (`end3-1..4.wav`) remain before Ring 4. Everything else is in [To be done later](later.md).
 
 ## Done
 

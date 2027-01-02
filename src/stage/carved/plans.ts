@@ -26,10 +26,6 @@ export const WARD_TWO: Plan = { ids: two.IDS, spot: two.SPOT, city: two.CITY, ri
   ground: { mid: 6, size: 316 }, walls: [22, 62], full: [364, 246], tall: 196, sun: { z: -34, size: 1.62 }, fade: .8, lanterns: WARD.lamps, water: true, light: [1.5, 1.52, 1.4] };
 /** Ring 3, the Blank Archives. Only loads shared props it actually uses (no hero/guest atlases) to keep phone VRAM lean. */
 export const ARCHIVE_THREE: Plan = { ids: three.IDS, spot: three.SPOT, city: three.CITY, ring: three.RING, outside: three.OUTSIDE, main: three.MAIN, roads: three.roads, canals: three.canals, stands: three.STANDS, build: ARCHIVE_BUILD, farOut: three.farOut, land: ARCHIVE_LAND as unknown as Plan['land'],
-  art: pictures(import.meta.glob(['./art/archive/*.webp', './art/{ground,wall,sun,city,lamp,fence,birch,pine,tree,hedge,rocks,rubble,cart,hay}.webp', './art/ward/{wardhome,wardhut,wardrow}.webp'], { eager: true, query: '?url', import: 'default' })),
-  alias: {
-    // Only the 3 small ground props from archive-23 remain aliased until image-gen quota resets.
-    bookcart: 'cart', paperstack: 'hay', ironpost: 'lamp',
-  },
+  art: pictures(import.meta.glob(['./art/archive/*.webp', './art/{ground,wall,sun,city,lamp,fence,birch,pine,tree,hedge,rocks,rubble}.webp', './art/ward/{wardhome,wardhut,wardrow}.webp'], { eager: true, query: '?url', import: 'default' })),
   grass: [[-60, -8, 22], [58, -10, 22], [-96, 16, 26], [96, 12, 26], [-116, 62, 22], [116, 60, 22], [-50, 92, 18], [52, 92, 18], [-104, -64, 58], [104, -64, 58], [0, -158, 56]],
   ground: { mid: 8, size: 344 }, walls: [24, 68], full: [394, 268], tall: 212, sun: { z: -38, size: 1.68 }, fade: .74, lanterns: ARCHIVE.lamps, water: false, rails: true, light: [1.46, 1.44, 1.52] };

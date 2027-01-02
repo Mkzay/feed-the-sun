@@ -23,8 +23,8 @@
 - [ ] Ring 2 tested on every screen, alone and with friends. *Your agents do this, and you give me the feedback*
 - [x] **Ring 3 as a full chapter.** Live on `main` (`e991f21`): the Blank Archives with 41 custom-painted places, 3 custom filler houses, 3 Fading Vaults, Reading Lamps, Pinning, 8 Lost Name Cards, 3 night people, 5 small jobs, 3 shortcuts, 4 monsters, the Kept Name reward, and the ending film *"A name on the card"* (shared TV + 2-phone ending verified 2 January 2027 via `RING=3 tools/playtest/ending-together.mjs`). [The plan](design/ring-3-plan.md)
 - [x] **Guild Hall RPG Character Sheet, Tier 1 Tactical Choices, Cursed & Blessed, and 3 actions/round for 4–9 players.** All built and tested
-- [ ] **3 small ground props from `archive-23` (`bookcart`, `paperstack`, `ironpost`)** remain aliased to Ring 1/2 props until image-gen quota resets *(last checked 2 Jan 2027 08:06 UTC: resets in ~2h43m)*
-- [ ] **Optional painted stills for the Ring 3 ending film (`film-3-drawers.png`, `film-3-snow.png`, `film-3-beyond.png`)** once image-gen quota resets *(script path bug in `ending_3.py` fixed 2 Jan 2027 so stills drop right in)*
+- [x] **3 small ground props from `archive-23` (`bookcart`, `paperstack`, `ironpost`)** painted, cut cleanly, and wired directly into `ARCHIVE_THREE` (alias removed 2 Jan 2027)
+- [x] **Painted stills for the Ring 3 ending film (`film-3-drawers.png`, `film-3-snow.png`, `film-3-beyond.png`)** painted and built into `ending-3.mp4` / `ending-3-phone.mp4` (2 Jan 2027)
 - [ ] **Enceladus voice lines for Ring 3 ending film** (`art/source/film/voice/end3-1.wav` .. `end3-4.wav` from Google AI Studio, then run `python tools/film/ending_3.py game`; film plays cleanly with music + captions + SFX today)
 - [ ] **Less of the same.** *From the feedback, 28 December.* The long walk from Ring 1 to Ring 2, and searching and digging again and again with bad rolls
 - [x] Traps, ambushes and monsters balance check for Rings 2 and 3 *(2 Jan 2027 simulations pass targets with 0 stuck: Ring 3 `R` 88% / `RBL` 93% / `RBLP` 100%, Ring 2 `R` 98% / `RBL` 100% — tune further only if live playtests ask for it)*
